@@ -26,17 +26,23 @@ export function EnableNotifications() {
   const [view, setView] = useState<View>("loading");
   const [busy, setBusy] = useState(false);
 
-  const detect = useCallback(async () => {
-    if (!pushAvailable()) return setView("hidden");
-    if (!pushSupported()) return setView("unsupported");
-    if (iosNeedsInstall()) return setView("ios");
-    if (Notification.permission === "denied") return setView("denied");
-    setView((await isSubscribed()) ? "enabled" : "prompt");
+  // Returns the view rather than setting it, so the effect never calls setState
+  // synchronously (the first setView happens after an await, in a microtask).
+  const resolveView = useCallback(async (): Promise<View> => {
+    if (!pushAvailable()) return "hidden";
+    if (!pushSupported()) return "unsupported";
+    if (iosNeedsInstall()) return "ios";
+    if (Notification.permission === "denied") return "denied";
+    return (await isSubscribed()) ? "enabled" : "prompt";
   }, []);
 
+  const refresh = useCallback(async () => {
+    setView(await resolveView());
+  }, [resolveView]);
+
   useEffect(() => {
-    void detect();
-  }, [detect]);
+    void refresh();
+  }, [refresh]);
 
   const onEnable = useCallback(async () => {
     setBusy(true);
@@ -44,8 +50,8 @@ export function EnableNotifications() {
     setBusy(false);
     if (result.ok) return setView("enabled");
     if (result.reason === "denied") return setView("denied");
-    await detect();
-  }, [detect]);
+    await refresh();
+  }, [refresh]);
 
   const onDisable = useCallback(async () => {
     setBusy(true);
