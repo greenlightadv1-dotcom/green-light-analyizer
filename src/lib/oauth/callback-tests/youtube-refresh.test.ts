@@ -65,6 +65,7 @@ test("invalid_grant deletes the token and every piece of the creator's YouTube A
     recent_views_sample: null,
     youtube_stats_synced_at: null,
     engagement_rate: null,
+    avg_views: null,
     recent_videos_complete: null,
   });
   assert.deepEqual(
