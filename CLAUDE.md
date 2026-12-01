@@ -1810,6 +1810,10 @@ the product exists to escape). Migration **0045** (`push_subscriptions`).
   running now outside a request); a bare `void promise` could be frozen before
   the push left. The intake now also pushes when a sponsor writes again into an
   open room (a counter-offer), which previously alerted nobody.
-- **Known gaps (not changed):** Twitch/Kick/TikTok/Instagram counts only update
-  when the creator syncs by hand; TikTok's median views is not copied into
+- **Connector refresh.** The same daily job also refreshes connected Twitch,
+  Kick and TikTok accounts whose counts are over 2 days old
+  (`lib/connect/refresh.ts`, sharing the cron because Hobby caps cron count).
+  A connection whose token cannot refresh is skipped, never deleted.
+- **Known gaps (not changed):** Instagram counts still update only by hand
+  (disabled pending Meta review); TikTok's median views is not copied into
   `avg_views`.
