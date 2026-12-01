@@ -22,7 +22,7 @@ export function LandingNav() {
           {/* The product name in text, next to the mark: Google's OAuth
               branding review checks that the consent screen's app name
               appears on the home page. */}
-          <span className="text-base font-bold tracking-tight text-fg" dir="ltr">Green Light</span>
+          <span className="text-base font-semibold tracking-tight text-fg" dir="ltr">Green Light</span>
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3">
