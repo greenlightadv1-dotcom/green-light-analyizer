@@ -398,6 +398,7 @@ const fr: Dictionary = {
     whereAudienceIs: "Où se trouve votre audience",
     countriesHint:
       "Un pays par ligne : code à deux lettres, puis un pourcentage. Ceci est enregistré comme auto-déclaré jusqu'à ce que vous connectiez les analyses de la plateforme.",
+    handleManagedByConnection: "Votre chaîne est identifiée automatiquement via votre connexion ; aucun identifiant à saisir. Gérez la connexion dans les Paramètres.",
     handle: "Identifiant",
     avgViews: "Vues moyennes",
     avgCcv: "CCV moyen",
@@ -448,6 +449,7 @@ const fr: Dictionary = {
     lifetimeViews: "Vues totales",
     videos: "Vidéos",
     engagementLast10: "Engagement (10 dernières)",
+    notSyncedConnected: "Connecté — appuyez sur « Synchroniser » pour récupérer les statistiques de votre chaîne ; elles se synchronisent aussi à la connexion.",
     notSyncedRequiresHandle: "Pas encore synchronisé. Nécessite un identifiant de chaîne ci-dessus.",
     notSyncedYet: "Pas encore synchronisé.",
     syncFromYoutube: "Synchroniser depuis YouTube",
@@ -1437,6 +1439,7 @@ const fr: Dictionary = {
     instagramNoResponse: "Instagram n'a pas répondu ; rien n'a été synchronisé et vos chiffres actuels sont inchangés. Réessayez dans quelques minutes.",
     geoFetchedNotSaved: "Vos données d'audience ont été récupérées mais n'ont pas pu être enregistrées ; les chiffres affichés sont inchangés. Relancez la synchronisation.",
     youtubeNotReached: "YouTube n'a renvoyé aucune chaîne pour cet identifiant, ou n'a pas pu être joint. Rien n'a été synchronisé. Vérifiez l'identifiant ci-dessus puis réessayez ; si le problème persiste, contactez le support.",
+    youtubeConnectOrHandle: "Connectez YouTube ou ajoutez l'identifiant de votre chaîne ci-dessus avant de synchroniser.",
     youtubeStatsNotSaved: "Vos statistiques YouTube ont été récupérées mais n'ont pas pu être enregistrées ; les chiffres affichés sont inchangés. Relancez la synchronisation.",
     instagramStatsNotSaved: "Vos statistiques Instagram ont été récupérées mais n'ont pas pu être enregistrées ; les chiffres affichés sont inchangés. Relancez la synchronisation.",
     youtubeVideosUnreadable: "Vos vidéos YouTube récentes n'ont pas pu être lues ; votre niche n'a pas changé. Vérifiez l'identifiant de la chaîne ci-dessus puis réessayez ; si le problème persiste, contactez le support.",

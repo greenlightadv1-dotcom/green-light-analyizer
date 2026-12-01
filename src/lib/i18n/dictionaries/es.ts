@@ -398,6 +398,7 @@ const es: Dictionary = {
     whereAudienceIs: "Dónde está tu audiencia",
     countriesHint:
       "Un país por línea: código de dos letras, luego un porcentaje. Esto se registra como autodeclarado hasta que conectes las analíticas de la plataforma.",
+    handleManagedByConnection: "Tu canal se identifica automáticamente desde tu conexión, así que no hay identificador que escribir. Gestiona la conexión en Ajustes.",
     handle: "Usuario",
     avgViews: "Vistas promedio",
     avgCcv: "CCV promedio",
@@ -448,6 +449,7 @@ const es: Dictionary = {
     lifetimeViews: "Vistas totales",
     videos: "Vídeos",
     engagementLast10: "Interacción (últimos 10)",
+    notSyncedConnected: "Conectado: pulsa «Sincronizar» para traer las estadísticas de tu canal; también se sincronizan al conectar.",
     notSyncedRequiresHandle: "Aún no sincronizado. Requiere un usuario de canal arriba.",
     notSyncedYet: "Aún no sincronizado.",
     syncFromYoutube: "Sincronizar desde YouTube",
@@ -1437,6 +1439,7 @@ const es: Dictionary = {
     instagramNoResponse: "Instagram no respondió, así que no se sincronizó nada y tus cifras actuales no cambiaron. Inténtalo de nuevo en unos minutos.",
     geoFetchedNotSaved: "Se obtuvieron tus datos de audiencia pero no se pudieron guardar, así que las cifras mostradas no cambiaron. Vuelve a sincronizar.",
     youtubeNotReached: "YouTube no devolvió ningún canal para este identificador o no se pudo contactar. No se sincronizó nada. Revisa el identificador de arriba e inténtalo de nuevo; si sigue fallando, contacta con soporte.",
+    youtubeConnectOrHandle: "Conecta YouTube o añade el identificador de tu canal arriba antes de sincronizar.",
     youtubeStatsNotSaved: "Se obtuvieron tus estadísticas de YouTube pero no se pudieron guardar, así que las cifras mostradas no cambiaron. Vuelve a sincronizar.",
     instagramStatsNotSaved: "Se obtuvieron tus estadísticas de Instagram pero no se pudieron guardar, así que las cifras mostradas no cambiaron. Vuelve a sincronizar.",
     youtubeVideosUnreadable: "No se pudieron leer tus vídeos recientes de YouTube, así que tu nicho no cambió. Revisa el identificador del canal de arriba e inténtalo de nuevo; si sigue fallando, contacta con soporte.",

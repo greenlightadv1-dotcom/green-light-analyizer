@@ -10,6 +10,7 @@ import { useTranslation } from "@/components/LocaleProvider";
 import { saveMediaKit, type MediaKitState } from "@/lib/media-kit/actions";
 import { formatCountryShares } from "@/lib/media-kit/countries";
 import { PLATFORM_LABELS } from "@/lib/media-kit/platforms";
+import { isRealOAuthPlatform } from "@/lib/oauth/platforms";
 import type { MediaKit } from "@/lib/media-kit/queries";
 import type { CountryShare, Platform } from "@/lib/types/database";
 
@@ -59,6 +60,10 @@ export function PlatformCard({
   const [open, setOpen] = useState(false);
 
   const saved = state.savedPlatform === platform && !state.error;
+  // A connected YouTube/Instagram account is identified by its OAuth
+  // connection, so the manual handle field is redundant — hide it and point
+  // to the one place the connection is managed (§7.3, Settings).
+  const oauthManaged = isRealOAuthPlatform(platform) && kit?.analytics_oauth_connected === true;
 
   if (locked) {
     return (
@@ -97,13 +102,19 @@ export function PlatformCard({
         <form action={formAction} className="mt-4 space-y-4">
           <input type="hidden" name="platform" value={platform} />
 
-          <Field
-            id={`${platform}-handle`}
-            name="platform_handle"
-            label={t("mediaKit.handle")}
-            defaultValue={kit?.platform_handle ?? ""}
-            placeholder="@yourchannel"
-          />
+          {oauthManaged ? (
+            <p className="rounded-xl border border-line bg-surface-soft px-3.5 py-2.5 text-xs leading-relaxed text-fg-muted">
+              {t("mediaKit.handleManagedByConnection")}
+            </p>
+          ) : (
+            <Field
+              id={`${platform}-handle`}
+              name="platform_handle"
+              label={t("mediaKit.handle")}
+              defaultValue={kit?.platform_handle ?? ""}
+              placeholder="@yourchannel"
+            />
+          )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field

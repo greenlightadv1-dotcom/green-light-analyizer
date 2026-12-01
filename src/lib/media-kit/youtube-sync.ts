@@ -1,0 +1,138 @@
+import "server-only";
+
+import { createAdminClient } from "@/lib/supabase/admin";
+import { log } from "@/lib/log";
+import { cutoffDay } from "./growth";
+import {
+  fetchYoutubeChannelStats,
+  type ChannelRef,
+  type YoutubeChannelStats,
+} from "@/lib/youtube/client";
+import * as youtubeOAuth from "@/lib/oauth/youtube";
+import { verifiedGeoUpdate } from "@/lib/oauth/youtube-geo";
+
+/**
+ * Writes one YouTube stats sync: the channel counts and engagement on the
+ * kit, the recent-uploads set (0035), and the dated growth snapshot (0025).
+ * Shared by the "Sync from YouTube" action and the automatic sync that runs
+ * the moment a creator connects (so connecting is enough — they never type a
+ * handle). Service-role throughout: subscriber_count and friends are withheld
+ * from the creator's own column grant (§7.2). Every secondary write (videos,
+ * snapshot) is best-effort and logged; only the main stats update decides ok.
+ */
+export async function persistYoutubeStats(
+  mediaKitId: string,
+  creatorId: string,
+  stats: YoutubeChannelStats,
+): Promise<{ ok: boolean }> {
+  const service = createAdminClient();
+  const now = new Date();
+  const { error } = await service
+    .from("media_kits")
+    .update({
+      subscriber_count: stats.subscriberCount,
+      channel_view_count: stats.viewCount,
+      media_count: stats.videoCount,
+      ...(stats.engagementRate !== null && { engagement_rate: stats.engagementRate }),
+      recent_median_views: stats.recentViews?.median ?? null,
+      recent_views_sample: stats.recentViews?.sample ?? null,
+      last_synced_at: now.toISOString(),
+      youtube_stats_synced_at: now.toISOString(),
+    })
+    .eq("id", mediaKitId);
+  if (error) {
+    log.error("youtube.stats_not_saved", { media_kit_id: mediaKitId, error });
+    return { ok: false };
+  }
+
+  if (stats.videos) {
+    const syncedAt = now.toISOString();
+    const { error: delErr } = await service.from("media_kit_videos").delete().eq("media_kit_id", mediaKitId);
+    if (delErr && delErr.code !== "42P01" && delErr.code !== "PGRST205") log.error("youtube.videos_replace_failed", { code: delErr.code });
+    if (!delErr && stats.videos.length) {
+      const { error: insErr } = await service.from("media_kit_videos").insert(
+        stats.videos.map((v) => ({ ...v, media_kit_id: mediaKitId, creator_id: creatorId, platform: "youtube" as const, synced_at: syncedAt })),
+      );
+      if (insErr) log.error("youtube.videos_insert_failed", { code: insErr.code });
+    }
+    if (!delErr) {
+      await service.from("media_kits").update({ recent_videos_complete: stats.videosComplete }).eq("id", mediaKitId).then(({ error: e }) => {
+        if (e && e.code !== "42703" && e.code !== "PGRST204") log.warn("youtube.videos_complete_flag_failed", { code: e.code });
+      });
+    }
+  }
+
+  const today = now.toISOString().slice(0, 10);
+  const { error: snapshotError } = await service.from("media_kit_snapshots").upsert(
+    {
+      media_kit_id: mediaKitId,
+      creator_id: creatorId,
+      platform: "youtube",
+      source: "youtube_data_api",
+      captured_on: today,
+      captured_at: now.toISOString(),
+      subscriber_count: stats.subscriberCount,
+      channel_view_count: stats.viewCount,
+      media_count: stats.videoCount,
+    },
+    { onConflict: "media_kit_id,captured_on" },
+  );
+  if (snapshotError) log.error("media_kit_snapshot.write_failed", { media_kit_id: mediaKitId, error: snapshotError });
+  const { error: pruneError } = await service
+    .from("media_kit_snapshots")
+    .delete()
+    .eq("media_kit_id", mediaKitId)
+    .lt("captured_on", cutoffDay(now));
+  if (pruneError) log.error("media_kit_snapshot.prune_failed", { media_kit_id: mediaKitId, error: pruneError });
+
+  return { ok: true };
+}
+
+/**
+ * Pull YouTube channel stats the instant a creator connects, so the Media Kit
+ * already shows data when they land on it — no second click, no handle. The
+ * channel id comes from the OAuth connection that was just saved. Entirely
+ * best-effort: any failure is swallowed (logged inside the fetch/write), and
+ * the creator can still press "Sync now". Never blocks or fails the connect.
+ */
+export async function autoSyncYoutubeOnConnect(creatorId: string, channelId: string): Promise<void> {
+  try {
+    const service = createAdminClient();
+    const { data: kit } = await service
+      .from("media_kits")
+      .select("id")
+      .eq("creator_id", creatorId)
+      .eq("platform", "youtube")
+      .maybeSingle();
+    if (!kit) return;
+    const ref: ChannelRef = { channelId };
+    const stats = await fetchYoutubeChannelStats(ref);
+    if (stats) await persistYoutubeStats(kit.id, creatorId, stats);
+  } catch (error) {
+    log.warn("youtube.auto_sync_on_connect_failed", { error });
+  }
+}
+
+/**
+ * Pull verified audience geography the instant a creator connects (§7.3), the
+ * geography half of the connect-once flow. Best-effort and self-contained:
+ * refreshes the token, queries the Analytics API, writes verified geography
+ * only on a clean result. Never blocks or fails the connect.
+ */
+export async function autoSyncYoutubeGeoOnConnect(creatorId: string, channelId: string): Promise<void> {
+  try {
+    const accessToken = await youtubeOAuth.getValidAccessToken(creatorId);
+    if (!accessToken) return;
+    const result = await youtubeOAuth.fetchAudienceCountries(accessToken, channelId);
+    const outcome = verifiedGeoUpdate(result);
+    if (!outcome.update) return;
+    const now = new Date().toISOString();
+    await createAdminClient()
+      .from("media_kits")
+      .update({ ...outcome.update, last_synced_at: now, verified_geo_synced_at: now })
+      .eq("creator_id", creatorId)
+      .eq("platform", "youtube");
+  } catch (error) {
+    log.warn("youtube.auto_geo_sync_on_connect_failed", { error });
+  }
+}

@@ -7,7 +7,8 @@ import { toHandle } from "@/lib/alias";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { fetchYoutubeChannelStats, fetchYoutubeRecentVideos } from "@/lib/youtube/client";
+import { fetchYoutubeChannelStats, fetchYoutubeRecentVideos, type ChannelRef } from "@/lib/youtube/client";
+import { persistYoutubeStats } from "./youtube-sync";
 import { deleteOAuthConnection } from "@/lib/oauth/tokens";
 import * as youtubeOAuth from "@/lib/oauth/youtube";
 import * as instagramOAuth from "@/lib/oauth/instagram";
@@ -19,7 +20,6 @@ import { detectNiche as detectNicheWithAi } from "@/lib/ai/niche";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import type { CountryShare, Database, Platform, SocialLinks } from "@/lib/types/database";
 import { parseCountryShares } from "./countries";
-import { cutoffDay } from "./growth";
 import { MAX_CONNECTIONS, PLATFORMS, canAddConnection } from "./platforms";
 import { isRealOAuthPlatform } from "@/lib/oauth/platforms";
 
@@ -299,6 +299,30 @@ export type SyncYoutubeState = {
   synced: boolean;
 };
 
+
+/**
+ * How to locate a creator's YouTube channel for a stats/niche sync. Once the
+ * creator has connected YouTube, the OAuth flow already resolved and stored
+ * their channel id (oauth_connections.external_account_id), so they never
+ * have to type a handle — the connect-once flow. A still-unconnected creator
+ * falls back to the handle they typed. Returns null only when neither exists.
+ */
+async function youtubeChannelRef(
+  creatorId: string,
+  platformHandle: string | null,
+): Promise<ChannelRef | null> {
+  const service = createAdminClient();
+  const { data: connection } = await service
+    .from("oauth_connections")
+    .select("external_account_id")
+    .eq("creator_id", creatorId)
+    .eq("platform", "youtube")
+    .maybeSingle();
+  if (connection?.external_account_id) return { channelId: connection.external_account_id };
+  if (platformHandle) return { handle: platformHandle };
+  return null;
+}
+
 /**
  * "Sync from YouTube" — channel-level stats via the YouTube Data API v3
  * (§9), distinct from the §7.3 Analytics OAuth flow above: this is a public,
@@ -343,14 +367,12 @@ export async function syncYoutubeStats(
   // account must not be able to exhaust it for everyone.
   const limit = await consumeRateLimit("platform_sync", profile.id);
   if (!limit.allowed) return { error: limit.message, synced: false };
-  if (!kit.platform_handle) {
-    return {
-      error: "Add your channel handle above before syncing.",
-      synced: false,
-    };
+  const ref = await youtubeChannelRef(profile.id, kit.platform_handle);
+  if (!ref) {
+    return { error: "actionErrors.youtubeConnectOrHandle", synced: false };
   }
 
-  const stats = await fetchYoutubeChannelStats(kit.platform_handle);
+  const stats = await fetchYoutubeChannelStats(ref);
   if (!stats) {
     return {
       error:
@@ -359,85 +381,10 @@ export async function syncYoutubeStats(
     };
   }
 
-  const service = createAdminClient();
-  const { error } = await service
-    .from("media_kits")
-    .update({
-      subscriber_count: stats.subscriberCount,
-      channel_view_count: stats.viewCount,
-      media_count: stats.videoCount,
-      // Only overwrite if a rate could actually be computed (needs at least
-      // one recent video with views) — a temporary computation failure
-      // should never silently blank out a value the creator already set.
-      ...(stats.engagementRate !== null && { engagement_rate: stats.engagementRate }),
-      // Synced reach (0031): the median views of the recent uploads. Kept
-      // apart from the creator-typed avg_views, and cleared with the stats above.
-      recent_median_views: stats.recentViews?.median ?? null,
-      recent_views_sample: stats.recentViews?.sample ?? null,
-      last_synced_at: new Date().toISOString(),
-      // The freshness clock for the three stats above (0023): refreshed or
-      // deleted within 30 days by the youtube-data-freshness cron.
-      youtube_stats_synced_at: new Date().toISOString(),
-    })
-    .eq("id", mediaKitId);
-
-  if (error) {
-    return {
-      error: "actionErrors.youtubeStatsNotSaved",
-      synced: false,
-    };
+  const result = await persistYoutubeStats(kit.id, profile.id, stats);
+  if (!result.ok) {
+    return { error: "actionErrors.youtubeStatsNotSaved", synced: false };
   }
-
-  // Recent uploads (0035): replaced on every sync, so the stored set is
-  // always the last one the API returned. Only written when the upload list
-  // could be read; a partial failure keeps the previous set rather than
-  // blanking it. Non-Authorized Data: the freshness job deletes rows older
-  // than 29 days. A failure here is logged and never fails the sync.
-  if (stats.videos) {
-    const syncedAt = new Date().toISOString();
-    const { error: delErr } = await service.from("media_kit_videos").delete().eq("media_kit_id", mediaKitId);
-    if (delErr && delErr.code !== "42P01" && delErr.code !== "PGRST205") log.error("youtube.videos_replace_failed", { code: delErr.code });
-    if (!delErr && stats.videos.length) {
-      const { error: insErr } = await service.from("media_kit_videos").insert(
-        stats.videos.map((v) => ({ ...v, media_kit_id: mediaKitId, creator_id: profile.id, platform: "youtube" as const, synced_at: syncedAt })),
-      );
-      if (insErr) log.error("youtube.videos_insert_failed", { code: insErr.code });
-    }
-    if (!delErr) {
-      await service.from("media_kits").update({ recent_videos_complete: stats.videosComplete }).eq("id", mediaKitId).then(({ error: e }) => {
-        if (e && e.code !== "42703" && e.code !== "PGRST204") log.warn("youtube.videos_complete_flag_failed", { code: e.code });
-      });
-    }
-  }
-
-  // Growth history (0025): one dated snapshot per kit per UTC day, written
-  // only after the stats themselves were saved. These are YouTube
-  // Non-Authorized Data, which may not be stored for more than 30 days, so
-  // this kit's snapshots older than 29 days are deleted here as well as by
-  // the daily freshness job. A failure here is logged and does not undo or
-  // fail the sync the creator just completed.
-  const today = new Date().toISOString().slice(0, 10);
-  const { error: snapshotError } = await service.from("media_kit_snapshots").upsert(
-    {
-      media_kit_id: kit.id,
-      creator_id: profile.id,
-      platform: "youtube",
-      source: "youtube_data_api",
-      captured_on: today,
-      captured_at: new Date().toISOString(),
-      subscriber_count: stats.subscriberCount,
-      channel_view_count: stats.viewCount,
-      media_count: stats.videoCount,
-    },
-    { onConflict: "media_kit_id,captured_on" },
-  );
-  if (snapshotError) log.error("media_kit_snapshot.write_failed", { media_kit_id: kit.id, error: snapshotError });
-  const { error: pruneError } = await service
-    .from("media_kit_snapshots")
-    .delete()
-    .eq("media_kit_id", kit.id)
-    .lt("captured_on", cutoffDay(new Date()));
-  if (pruneError) log.error("media_kit_snapshot.prune_failed", { media_kit_id: kit.id, error: pruneError });
 
   revalidatePath("/media-kit");
   revalidatePath("/analyzer");
@@ -562,13 +509,11 @@ export async function detectNiche(
 
   let items: string[] = [];
   if (kit.platform === "youtube") {
-    if (!kit.platform_handle) {
-      return {
-        error: "Add your channel handle above before detecting your niche.",
-        result: null,
-      };
+    const ref = await youtubeChannelRef(profile.id, kit.platform_handle);
+    if (!ref) {
+      return { error: "actionErrors.youtubeConnectOrHandle", result: null };
     }
-    const videos = await fetchYoutubeRecentVideos(kit.platform_handle);
+    const videos = await fetchYoutubeRecentVideos(ref);
     if (!videos) {
       return {
         error: "actionErrors.youtubeVideosUnreadable",

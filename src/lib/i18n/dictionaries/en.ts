@@ -410,6 +410,7 @@ const en = {
     whereAudienceIs: "Where your audience is",
     countriesHint:
       "One country per line: two-letter code, then a percentage. This is recorded as self-reported until you connect platform analytics.",
+    handleManagedByConnection: "Your channel is identified automatically from your connection, so there's no handle to enter. Manage the connection in Settings.",
     handle: "Handle",
     avgViews: "Average views",
     avgCcv: "Average CCV",
@@ -460,6 +461,7 @@ const en = {
     lifetimeViews: "Lifetime views",
     videos: "Videos",
     engagementLast10: "Engagement (last 10)",
+    notSyncedConnected: "Connected — press Sync now to pull your channel stats, or they sync when you connect.",
     notSyncedRequiresHandle: "Not synced yet. Requires a channel handle above.",
     notSyncedYet: "Not synced yet.",
     syncFromYoutube: "Sync from YouTube",
@@ -1449,6 +1451,7 @@ const en = {
     instagramNoResponse: "Instagram did not respond, so nothing was synced and your existing figures are unchanged. Try again in a few minutes.",
     geoFetchedNotSaved: "Your audience data was fetched but could not be saved, so the figures shown are unchanged. Try syncing again.",
     youtubeNotReached: "YouTube returned no channel for this handle, or could not be reached. Nothing was synced. Check the handle above, then try again; if it keeps failing, contact support.",
+    youtubeConnectOrHandle: "Connect YouTube or add your channel handle above before syncing.",
     youtubeStatsNotSaved: "Your YouTube stats were fetched but could not be saved, so the figures shown are unchanged. Try syncing again.",
     instagramStatsNotSaved: "Your Instagram stats were fetched but could not be saved, so the figures shown are unchanged. Try syncing again.",
     youtubeVideosUnreadable: "Your recent YouTube videos could not be read, so your niche was not changed. Check the channel handle above, then try again; if it keeps failing, contact support.",

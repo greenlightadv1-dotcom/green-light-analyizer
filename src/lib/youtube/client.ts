@@ -64,9 +64,27 @@ async function resolveChannel(
 ): Promise<ChannelLookup | null> {
   const cleanHandle = handle.trim().replace(/^@/, "");
   if (!cleanHandle) return null;
+  return channelLookup(key, `forHandle=${encodeURIComponent(cleanHandle)}`);
+}
 
+/**
+ * The same channel lookup, but by the channel id the OAuth connection
+ * already resolved (oauth_connections.external_account_id) — so a connected
+ * creator never has to type a handle for stats or niche (the connect-once
+ * flow). The id path and the handle path return the identical shape.
+ */
+async function resolveChannelByChannelId(
+  key: string,
+  channelId: string,
+): Promise<ChannelLookup | null> {
+  const id = channelId.trim();
+  if (!id) return null;
+  return channelLookup(key, `id=${encodeURIComponent(id)}`);
+}
+
+async function channelLookup(key: string, selector: string): Promise<ChannelLookup | null> {
   try {
-    const url = `${CHANNELS_ENDPOINT}?part=statistics,contentDetails&forHandle=${encodeURIComponent(cleanHandle)}&key=${encodeURIComponent(key)}`;
+    const url = `${CHANNELS_ENDPOINT}?part=statistics,contentDetails&${selector}&key=${encodeURIComponent(key)}`;
     const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
     if (!response.ok) {
       // e.g. 403 quotaExceeded: without this the sync looked successful (report A3).
@@ -179,13 +197,22 @@ async function fetchVideoDetails(
  * each of the last RECENT_VIDEO_COUNT uploads individually, not computed
  * from summed totals, so one viral outlier can't dominate the number.
  */
+/** How a channel is located: a connected creator uses the OAuth channel id, a manual one a handle. */
+export type ChannelRef = { channelId: string } | { handle: string };
+
+async function resolveRef(key: string, ref: ChannelRef): Promise<ChannelLookup | null> {
+  return "channelId" in ref
+    ? resolveChannelByChannelId(key, ref.channelId)
+    : resolveChannel(key, ref.handle);
+}
+
 export async function fetchYoutubeChannelStats(
-  handle: string,
+  ref: ChannelRef,
 ): Promise<YoutubeChannelStats | null> {
   const key = process.env.YOUTUBE_API_KEY;
   if (!key) return null;
 
-  const channel = await resolveChannel(key, handle);
+  const channel = await resolveRef(key, ref);
   if (!channel) return null;
 
   let engagementRate: number | null = null;
@@ -238,12 +265,12 @@ export async function fetchYoutubeChannelStats(
  * actions just to share one channels.list call between them.
  */
 export async function fetchYoutubeRecentVideos(
-  handle: string,
+  ref: ChannelRef,
 ): Promise<YoutubeRecentVideo[] | null> {
   const key = process.env.YOUTUBE_API_KEY;
   if (!key) return null;
 
-  const channel = await resolveChannel(key, handle);
+  const channel = await resolveRef(key, ref);
   if (!channel?.uploadsPlaylistId) return null;
 
   const recent = await fetchRecentVideoIds(key, channel.uploadsPlaylistId);
