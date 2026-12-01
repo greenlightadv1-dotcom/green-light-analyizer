@@ -730,6 +730,10 @@ export type Database = {
           Exclude<keyof OAuthConnection, "creator_id" | "platform" | "access_token" | "expires_at">
         >
       >;
+      push_subscriptions: Table<
+        { id: string; profile_id: string; endpoint: string; p256dh: string; auth: string; user_agent: string | null; created_at: string; last_used_at: string },
+        { profile_id: string; endpoint: string; p256dh: string; auth: string; user_agent?: string | null; last_used_at?: string }
+      >;
     };
     Views: Record<never, never>;
     Functions: {

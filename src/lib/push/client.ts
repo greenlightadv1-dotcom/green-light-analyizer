@@ -82,7 +82,9 @@ export async function enablePush(): Promise<EnableResult> {
     if (!sub) {
       sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(key),
+        // Uint8Array is a valid BufferSource; the cast only bridges the TS 5.7
+        // ArrayBufferLike-generic mismatch against the DOM lib's signature.
+        applicationServerKey: urlBase64ToUint8Array(key) as BufferSource,
       });
     }
 

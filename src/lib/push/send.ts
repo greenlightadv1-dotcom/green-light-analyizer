@@ -47,7 +47,9 @@ export async function sendPush(sub: PushSubscriptionKeys, payload: string): Prom
     const response = await fetch(request.endpoint, {
       method: "POST",
       headers: request.headers,
-      body: request.body,
+      // Copy into a plain Uint8Array: a Node Buffer is ArrayBufferLike-generic
+      // under TS 5.7 and doesn't match BodyInit directly.
+      body: Uint8Array.from(request.body),
       signal: controller.signal,
     });
     if (response.ok) return { ok: true };
