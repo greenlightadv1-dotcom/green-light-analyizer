@@ -41,4 +41,8 @@ CREATE POLICY push_subscriptions_delete_own ON public.push_subscriptions
   FOR DELETE TO authenticated
   USING (profile_id = auth.uid());
 
+-- This project grants new public tables ALL to authenticated by default, so
+-- revoke first and hand back only SELECT/DELETE — the server (service role)
+-- does every INSERT/UPDATE after validating the session (same intent as 0022).
+REVOKE ALL ON public.push_subscriptions FROM authenticated;
 GRANT SELECT, DELETE ON public.push_subscriptions TO authenticated;
