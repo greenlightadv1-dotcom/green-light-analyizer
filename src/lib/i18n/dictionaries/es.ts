@@ -398,7 +398,9 @@ const es: Dictionary = {
     whereAudienceIs: "Dónde está tu audiencia",
     countriesHint:
       "Un país por línea: código de dos letras, luego un porcentaje. Esto se registra como autodeclarado hasta que conectes las analíticas de la plataforma.",
-    handleManagedByConnection: "Tu canal se identifica automáticamente desde tu conexión, así que no hay identificador que escribir. Gestiona la conexión en Ajustes.",
+    handleManagedByConnection: "Tu canal se identifica automáticamente desde tu conexión, así que no hay identificador que escribir.",
+    handleOrLink: "Identificador o enlace",
+    handleOrLinkHint: "Pega el enlace de tu canal o escribe tu identificador: ambos sirven.",
     handle: "Usuario",
     avgViews: "Vistas promedio",
     avgCcv: "CCV promedio",

@@ -410,7 +410,9 @@ const en = {
     whereAudienceIs: "Where your audience is",
     countriesHint:
       "One country per line: two-letter code, then a percentage. This is recorded as self-reported until you connect platform analytics.",
-    handleManagedByConnection: "Your channel is identified automatically from your connection, so there's no handle to enter. Manage the connection in Settings.",
+    handleManagedByConnection: "Your channel is identified automatically from your connection, so there's no handle to enter.",
+    handleOrLink: "Handle or link",
+    handleOrLinkHint: "Paste your channel link or type your handle — either works.",
     handle: "Handle",
     avgViews: "Average views",
     avgCcv: "Average CCV",

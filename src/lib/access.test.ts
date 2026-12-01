@@ -90,7 +90,6 @@ test("no access decision reads the stored subscription plan any more", () => {
     "app/(app)/media-kit/page.tsx",
     "components/views/MediaKitView.tsx",
     "components/views/DashboardView.tsx",
-    "components/settings/SocialConnections.tsx",
     "components/media-kit/VerificationPanel.tsx",
   ]) {
     assert.doesNotMatch(read(file), /subscription_plan/, `${file} still reads subscription_plan`);

@@ -398,7 +398,9 @@ const fr: Dictionary = {
     whereAudienceIs: "Où se trouve votre audience",
     countriesHint:
       "Un pays par ligne : code à deux lettres, puis un pourcentage. Ceci est enregistré comme auto-déclaré jusqu'à ce que vous connectiez les analyses de la plateforme.",
-    handleManagedByConnection: "Votre chaîne est identifiée automatiquement via votre connexion ; aucun identifiant à saisir. Gérez la connexion dans les Paramètres.",
+    handleManagedByConnection: "Votre chaîne est identifiée automatiquement via votre connexion ; aucun identifiant à saisir.",
+    handleOrLink: "Identifiant ou lien",
+    handleOrLinkHint: "Collez le lien de votre chaîne ou saisissez votre identifiant — les deux marchent.",
     handle: "Identifiant",
     avgViews: "Vues moyennes",
     avgCcv: "CCV moyen",

@@ -27,7 +27,7 @@ import {
   canAddConnection,
 } from "@/lib/media-kit/platforms";
 import type { Profile } from "@/lib/auth";
-import type { CountryShare, Platform } from "@/lib/types/database";
+import type { CountryShare, OAuthPlatform, Platform } from "@/lib/types/database";
 import { isVerifiedGeoFresh } from "@/lib/oauth/youtube-freshness";
 
 /** Media kit (§7), presentation only. Shared with /preview. */
@@ -40,6 +40,7 @@ export function MediaKitView({
   oauthError = null,
   accountConnected = null,
   connectError = null,
+  oauthConfigured,
   demo = false,
 }: {
   profile: Profile;
@@ -56,6 +57,8 @@ export function MediaKitView({
   /** Set after /api/connect/[platform]/callback (0042): a platform, or "platform:reason". */
   accountConnected?: string | null;
   connectError?: string | null;
+  /** Whether each OAuth platform's app is registered on this environment. */
+  oauthConfigured?: Partial<Record<OAuthPlatform, boolean>>;
 }) {
   const { t } = useTranslation();
   const byPlatform = kitByPlatform(kits);
@@ -227,6 +230,8 @@ export function MediaKitView({
                   <VerificationPanel
                     platform={platform}
                     connected={kit.analytics_oauth_connected === true}
+                    configured={oauthConfigured?.[platform as OAuthPlatform] === true}
+                    demo={demo}
                   />
 
                   {platform === "youtube" ? (

@@ -110,9 +110,11 @@ export function PlatformCard({
             <Field
               id={`${platform}-handle`}
               name="platform_handle"
-              label={t("mediaKit.handle")}
+              label={t("mediaKit.handleOrLink")}
+              hint={t("mediaKit.handleOrLinkHint")}
               defaultValue={kit?.platform_handle ?? ""}
-              placeholder="@yourchannel"
+              placeholder="@yourchannel · youtube.com/@yourchannel"
+              dir="ltr"
             />
           )}
 

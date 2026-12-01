@@ -24,6 +24,7 @@ export default function PreviewMediaKit() {
       kits={mockKits}
       snapshots={mockSnapshots}
       videos={mockKitVideos}
+      oauthConfigured={{ youtube: true, instagram: true }}
       demo
     />
   );

@@ -398,7 +398,9 @@ const de: Dictionary = {
     whereAudienceIs: "Wo sich deine Audience befindet",
     countriesHint:
       "Ein Land pro Zeile: zweibuchstabiger Code, dann ein Prozentsatz. Dies wird als selbst gemeldet erfasst, bis du die Plattform-Analytics verbindest.",
-    handleManagedByConnection: "Dein Kanal wird automatisch über deine Verbindung erkannt – kein Handle nötig. Verwalte die Verbindung in den Einstellungen.",
+    handleManagedByConnection: "Dein Kanal wird automatisch über deine Verbindung erkannt – kein Handle nötig.",
+    handleOrLink: "Handle oder Link",
+    handleOrLinkHint: "Füge den Link deines Kanals ein oder tippe deinen Handle – beides geht.",
     handle: "Handle",
     avgViews: "Durchschnittliche Views",
     avgCcv: "Durchschnittliche CCV",
