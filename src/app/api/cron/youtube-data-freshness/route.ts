@@ -5,10 +5,12 @@ import { clearedVerifiedGeo, clearedYouTubeStats, staleCleanupCutoff } from "@/l
 import { getValidAccessToken } from "@/lib/oauth/youtube";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cutoffDay } from "@/lib/media-kit/growth";
+import { refreshConnectedAccounts } from "@/lib/connect/refresh";
 import { refreshYoutubeStatsForCreator } from "@/lib/media-kit/youtube-sync";
 
 /**
- * Daily YouTube API data upkeep (G1) — see lib/oauth/youtube-freshness.ts for
+ * Daily YouTube API data upkeep (G1), plus the daily count refresh of connected
+ * Twitch/Kick/TikTok accounts (lib/connect/refresh.ts) — see lib/oauth/youtube-freshness.ts for
  * the policy text this implements.
  *
  * 1. Deletes verified geography older than STALE_CLEANUP_AFTER_MS (or with no
@@ -112,7 +114,13 @@ export async function GET(request: NextRequest) {
     if (await refreshYoutubeStatsForCreator(connection.creator_id)) refreshed++;
   }
 
+  // Twitch / Kick / TikTok counts: same upkeep, run in the remaining time of
+  // this job (Hobby plans cap the number of crons, so it shares this one).
+  const connected = await refreshConnectedAccounts(started + 55_000);
+
   const summary = {
+    connected_refreshed: connected.refreshed,
+    connected_skipped: connected.skipped,
     stale_kits_cleared: cleared?.length ?? 0,
     stale_stats_cleared: statsCleared?.length ?? 0,
     snapshots_deleted: snapshotsDeleted?.length ?? 0,
