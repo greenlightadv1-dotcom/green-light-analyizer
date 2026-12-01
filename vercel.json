@@ -1,7 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
-    { "path": "/api/cron/youtube-data-freshness", "schedule": "17 3 * * *" },
-    { "path": "/api/cron/verification-retention", "schedule": "43 2 * * *" }
+    {
+      "path": "/api/cron/youtube-data-freshness",
+      "schedule": "17 3 * * *"
+    },
+    {
+      "path": "/api/cron/verification-retention",
+      "schedule": "43 2 * * *"
+    },
+    {
+      "path": "/api/cron/daily-content-suggestions",
+      "schedule": "7 9 * * *"
+    }
   ]
 }

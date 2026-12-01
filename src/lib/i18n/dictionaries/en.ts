@@ -2536,6 +2536,20 @@ const en = {
     flagTitle: "Flag this case for enhanced review?",
     flagBody: "The case keeps its status and the applicant is not told. Approving this case, or any later case from the same email, will require an internal justification note.",
   },
+  push: {
+    title: "Deal notifications",
+    benefit: "So new offers, deal updates and your daily content idea reach you instantly — even when the site is closed.",
+    enable: "Enable notifications",
+    enabling: "Enabling…",
+    enabled: "Notifications are on for this device",
+    turnOff: "Turn off",
+    iosTitle: "Install the app first",
+    iosStep1: "Tap the Share button in Safari.",
+    iosStep2: "Choose \"Add to Home Screen\".",
+    iosStep3: "Open Green Light from your home screen, then enable notifications.",
+    denied: "Notifications are blocked in your browser. Turn them on from the site settings.",
+    unsupported: "Your browser does not support notifications.",
+  },
 };
 
 export default en;

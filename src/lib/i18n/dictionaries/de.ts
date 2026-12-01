@@ -2524,6 +2524,20 @@ const de: Dictionary = {
     flagTitle: "Flag this case for enhanced review?",
     flagBody: "The case keeps its status and the applicant is not told. Approving this case, or any later case from the same email, will require an internal justification note.",
   },
+  push: {
+    title: "Deal-Benachrichtigungen",
+    benefit: "Damit neue Angebote, Deal-Updates und deine tägliche Content-Idee sofort ankommen — auch wenn die Seite geschlossen ist.",
+    enable: "Benachrichtigungen aktivieren",
+    enabling: "Wird aktiviert…",
+    enabled: "Benachrichtigungen auf diesem Gerät aktiv",
+    turnOff: "Ausschalten",
+    iosTitle: "Zuerst die App installieren",
+    iosStep1: "Tippe in Safari auf die Teilen-Schaltfläche.",
+    iosStep2: "Wähle „Zum Home-Bildschirm“.",
+    iosStep3: "Öffne Green Light über den Home-Bildschirm und aktiviere dann Benachrichtigungen.",
+    denied: "Benachrichtigungen sind im Browser blockiert. Aktiviere sie in den Website-Einstellungen.",
+    unsupported: "Dein Browser unterstützt keine Benachrichtigungen.",
+  },
 };
 
 export default de;

@@ -7,6 +7,7 @@ import { relayMessageToCompany, relaySubject } from "@/lib/email/outbound";
 import { processRelay } from "@/lib/email/relay-queue";
 import { relayIdempotencyKey } from "@/lib/email/relay-lifecycle";
 import { generateReplyDraft } from "@/lib/ai/reply-draft";
+import { pushDealStatus, pushNewMessage } from "@/lib/push/notify";
 import { generateCompanyProfile } from "@/lib/ai/company-intel";
 import type { CompanyProfile } from "@/lib/ai/company-intel-types";
 import { normalizeSecurityCheck } from "@/lib/deals/intel-shape";
@@ -165,6 +166,12 @@ export async function sendMessage(
     }
   }
 
+  // Notify the other in-app party (if any) on their devices. An email/manual
+  // room has no company_id, so the sponsor is reached by the relay above, not
+  // push; and we never push the sender their own message.
+  const inAppRecipient = profile.id === chat.creator_id ? chat.company_id : chat.creator_id;
+  if (inAppRecipient && inAppRecipient !== profile.id) pushNewMessage(inAppRecipient, chatId);
+
   revalidatePath(`/inbox/${chatId}`);
 
   return {
@@ -219,6 +226,12 @@ export async function updateDealStatus(
     return failWith("dealStatus.errors.failed");
   }
   if (!data?.length) return failWith("dealStatus.errors.locked");
+
+  // Push every party that isn't the actor: the other side on a party move, or
+  // both sides when an admin marks the deal paid (admin is neither party).
+  for (const partyId of [chat.creator_id, chat.company_id]) {
+    if (partyId && partyId !== profile.id) pushDealStatus(partyId, chatId, status);
+  }
 
   revalidatePath(`/inbox/${chatId}`);
   revalidatePath("/inbox");

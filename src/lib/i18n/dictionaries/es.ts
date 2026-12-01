@@ -2524,6 +2524,20 @@ const es: Dictionary = {
     flagTitle: "Flag this case for enhanced review?",
     flagBody: "The case keeps its status and the applicant is not told. Approving this case, or any later case from the same email, will require an internal justification note.",
   },
+  push: {
+    title: "Notificaciones de acuerdos",
+    benefit: "Para recibir al instante las nuevas ofertas, las actualizaciones y tu idea de contenido diaria, aunque el sitio esté cerrado.",
+    enable: "Activar notificaciones",
+    enabling: "Activando…",
+    enabled: "Notificaciones activadas en este dispositivo",
+    turnOff: "Desactivar",
+    iosTitle: "Instala primero la app",
+    iosStep1: "Toca el botón Compartir en Safari.",
+    iosStep2: "Elige «Añadir a pantalla de inicio».",
+    iosStep3: "Abre Green Light desde la pantalla de inicio y activa las notificaciones.",
+    denied: "Las notificaciones están bloqueadas en tu navegador. Actívalas en los ajustes del sitio.",
+    unsupported: "Tu navegador no admite notificaciones.",
+  },
 };
 
 export default es;

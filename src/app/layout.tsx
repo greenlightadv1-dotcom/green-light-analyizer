@@ -28,9 +28,15 @@ export const metadata: Metadata = {
     template: "%s · Green Light",
   },
   description: "Your Personal Business Manager.",
+  manifest: "/manifest.webmanifest",
   icons: {
     icon: "/branding/icon_color.png",
     apple: "/branding/icon_color.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Green Light",
+    statusBarStyle: "default",
   },
 };
 
