@@ -8,7 +8,11 @@ const VALUE_PROPS = [
   { titleKey: "landing.valueProp3Title", bodyKey: "landing.valueProp3Body" },
 ];
 
-/** The three real value propositions (CLAUDE.md §1), as cards; the middle one is the lime highlight. */
+/**
+ * The three real value propositions (CLAUDE.md §1), as cards; the middle one
+ * is the lime highlight. No 01/02/03 numerals: the hero's steps are already
+ * numbered, and these are not a sequence.
+ */
 export function ValueProps() {
   const { t } = useTranslation();
 
@@ -19,16 +23,8 @@ export function ValueProps() {
           const lime = i === 1;
           return (
             <div key={prop.titleKey} className={`${lime ? "surface-lime" : "glass-panel"} p-7`}>
-              <span
-                aria-hidden
-                className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold ${
-                  lime ? "bg-ink text-brand-green" : "bg-forest-soft text-forest dark:text-info"
-                }`}
-              >
-                0{i + 1}
-              </span>
-              <h3 className={`mt-6 text-xl font-bold ${lime ? "text-ink" : "text-fg"}`}>{t(prop.titleKey)}</h3>
-              <p className={`mt-3 text-[15px] leading-relaxed ${lime ? "text-ink/75" : "text-fg-muted"}`}>
+              <h3 className={`text-xl font-semibold ${lime ? "text-ink" : "text-fg"}`}>{t(prop.titleKey)}</h3>
+              <p className={`mt-3 text-base leading-relaxed ${lime ? "text-ink/75" : "text-fg-muted"}`}>
                 {t(prop.bodyKey)}
               </p>
             </div>

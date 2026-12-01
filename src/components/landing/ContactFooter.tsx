@@ -31,10 +31,10 @@ export function ContactFooter() {
 
   return (
     <footer className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
-      <div className="glass-panel flex flex-col items-center gap-6 px-6 py-8 text-center sm:flex-row sm:justify-between sm:text-start">
+      <div className="flex flex-col items-center gap-6 border-t border-line pt-8 text-center sm:flex-row sm:justify-between sm:text-start">
         <div className="flex items-center gap-3">
           <ThemedLogo size={28} />
-          <span className="text-sm font-bold tracking-tight text-fg" dir="ltr">Green Light</span>
+          <span className="text-sm font-semibold tracking-tight text-fg" dir="ltr">Green Light</span>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-end">
