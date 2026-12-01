@@ -14,6 +14,7 @@ import { maskSensitiveData } from "@/lib/mask";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notifyNewDeal } from "@/lib/whatsapp";
+import { pushNewDeal } from "@/lib/push/notify";
 import type { SponsorshipType } from "@/lib/types/database";
 
 const SPONSORSHIP_TYPES: SponsorshipType[] = [
@@ -263,6 +264,7 @@ export async function sendOfferToCreator(
   }
 
   notifyNewDeal(creator, `New in-app offer from ${profile.full_name}.`);
+  pushNewDeal(creator.id);
 
   // The company wrote this themselves, so — unlike the Manual Analyzer's
   // "pasted someone else's message" case — this IS their own violation to

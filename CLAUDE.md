@@ -1751,3 +1751,41 @@ platform felt managed in two places.
   `tiktok.com/@name`, and `twitch`/`kick`/`instagram` links all reduce to the
   handle; a plain typed handle is unchanged. Parsing is covered by
   `handle.test.ts`.
+
+## 26. Web Push notifications (2026-12-01, owner-requested)
+
+The owner chose Web Push as the one notification channel (WhatsApp API is paid,
+a native app on iOS can't ship outside the App Store, and email is the clutter
+the product exists to escape). Migration **0045** (`push_subscriptions`).
+
+- **No dependency.** `web-push` can't be added here (locked installs), so
+  `src/lib/push/webpush.ts` implements VAPID (RFC 8292) + aes128gcm payload
+  encryption (RFC 8291/8188) on Node's built-in `crypto`. `webpush.test.ts`
+  round-trips a real encrypt→decrypt against a generated UA keypair and
+  verifies the VAPID JWT signature.
+- **Engine.** `send.ts` posts one encrypted message and degrades quietly like
+  every optional integration (unconfigured → no-op, never throws); a 404/410
+  marks a dead subscription. `notify.ts` fans out to every device of a profile,
+  resolves the recipient's language from `profiles.primary_language`, prunes
+  dead subs, and exposes `pushNewDeal` / `pushNewMessage` / `pushDealStatus` /
+  `pushDailySuggestion`. Copy is baked per message (`copy.ts`), Arabic-first.
+- **Three events, wired at the same sites as the WhatsApp alert.** New deal
+  (Discover, Analyzer, email intake), deal tracking (`sendMessage` → the other
+  in-app party; `updateDealStatus` → every party but the actor, so an admin
+  marking paid notifies both), and a daily AI content idea
+  (`/api/cron/daily-content-suggestions`, 09:07 UTC, `CRON_SECRET`-gated, one
+  idea per *subscribed* creator from their niche via the live engine with a
+  deterministic fallback — `src/lib/ai/content-idea.ts`).
+- **Subscribe/unsubscribe** (`/api/push/subscribe|unsubscribe`): service-role
+  writes scoped to the session's own id (0045 grants `authenticated` only
+  SELECT/DELETE on its own rows, no INSERT — same boundary as 0022/0044).
+- **Install + enable UI.** `public/manifest.webmanifest` + `public/sw.js`
+  (both excluded from the session proxy), and `EnableNotifications`
+  (`src/components/push/EnableNotifications.tsx`) on the Dashboard and
+  Onboarding: a one-tap enable on Android/desktop, and the add-to-home-screen
+  steps on iOS (where Web Push only works once installed, iOS 16.4+). It renders
+  nothing when the browser can't do push or `NEXT_PUBLIC_VAPID_PUBLIC_KEY` is
+  unset. Copy is in all five languages (`push` namespace).
+- **New env (required for delivery):** `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
+  `VAPID_SUBJECT`, and the client-exposed `NEXT_PUBLIC_VAPID_PUBLIC_KEY`.
+  Without them the UI hides and sends are a no-op — the product is unaffected.

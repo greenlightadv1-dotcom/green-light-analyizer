@@ -7,6 +7,7 @@ import { useTranslation } from "@/components/LocaleProvider";
 import { ClassificationForm } from "@/components/onboarding/ClassificationForm";
 import { CompanyDetailsForm, type CompanyInitial } from "@/components/onboarding/CompanyDetailsForm";
 import { GlassPanel } from "@/components/ui/GlassPanel";
+import { EnableNotifications } from "@/components/push/EnableNotifications";
 import { AvatarUpload } from "@/components/uploads/AvatarUpload";
 import { DocumentsUpload } from "@/components/uploads/DocumentsUpload";
 import type { Onboarding, OnboardingStepId } from "@/lib/onboarding";
@@ -47,6 +48,10 @@ export function OnboardingView({
   return (
     <>
       <SectionHeader title={t("onboarding.title")} description={t(role === "creator" ? "onboarding.creatorIntro" : "onboarding.companyIntro")} />
+
+      <div className="mb-4">
+        <EnableNotifications />
+      </div>
 
       <GlassPanel as="section" className="mb-4 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 text-sm">

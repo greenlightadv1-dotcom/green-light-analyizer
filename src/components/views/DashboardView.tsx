@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { EmptyState } from "@/components/dashboard/EmptyState";
+import { EnableNotifications } from "@/components/push/EnableNotifications";
 import { SectionHeader } from "@/components/dashboard/SectionHeader";
 import { DealList } from "@/components/dashboard/DealList";
 import { CREATOR_ACTIONS, QuickActions } from "@/components/dashboard/QuickActions";
@@ -65,6 +66,8 @@ export function DashboardView({
       ) : null}
 
       <QuickActions actions={CREATOR_ACTIONS} basePath={basePath} />
+
+      {basePath === "" ? <div className="mb-4"><EnableNotifications /></div> : null}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="surface-lime flex flex-col p-5 sm:p-6">

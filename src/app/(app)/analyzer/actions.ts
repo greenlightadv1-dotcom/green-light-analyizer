@@ -22,6 +22,7 @@ import { runSecurityCheck } from "@/lib/security/check";
 import type { SecurityCheckResult } from "@/lib/security/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notifyNewDeal } from "@/lib/whatsapp";
+import { pushNewDeal } from "@/lib/push/notify";
 import type { SponsorshipType } from "@/lib/types/database";
 
 export type AnalyzerState = {
@@ -233,6 +234,7 @@ export async function createDealFromAnalysis(
       ? `New offer from ${senderEmail} — $${offeredAmount.toLocaleString("en-US")}.`
       : `New offer from ${senderEmail}.`,
   );
+  pushNewDeal(profile.id);
 
   const { maskedText, isMasked, matched } = maskSensitiveData(offerText);
 

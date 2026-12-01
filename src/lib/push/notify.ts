@@ -1,0 +1,102 @@
+import "server-only";
+
+import { createAdminClient } from "@/lib/supabase/admin";
+import { log } from "@/lib/log";
+import { pushConfigured, sendPush } from "./send";
+import {
+  dailySuggestionCopy,
+  dealStatusCopy,
+  newDealCopy,
+  newMessageCopy,
+  pushLang,
+  type PushCopy,
+  type PushLang,
+} from "./copy";
+
+/**
+ * Fan a Web Push out to every device a profile enabled notifications on.
+ *
+ * Fire-and-forget from the event sites (parallel to notifyNewDeal's WhatsApp
+ * alert): this never throws — a failed push must not break the action that
+ * triggered it. The recipient's language is resolved here from
+ * profiles.primary_language, so a caller that only has an id still gets correct
+ * copy. Dead subscriptions (404/410) are pruned so a stale device stops being
+ * retried. The subscription's existence is the opt-in; nothing else gates it.
+ */
+export type PushPayload = PushCopy & { url?: string; tag?: string };
+type PayloadBuilder = (lang: PushLang) => PushPayload;
+
+export async function pushToProfile(profileId: string, build: PayloadBuilder): Promise<void> {
+  if (!pushConfigured()) return;
+  try {
+    const admin = createAdminClient();
+    const { data: subs } = await admin
+      .from("push_subscriptions")
+      .select("id, endpoint, p256dh, auth")
+      .eq("profile_id", profileId);
+    if (!subs || subs.length === 0) return;
+
+    const { data: prof } = await admin
+      .from("profiles")
+      .select("primary_language")
+      .eq("id", profileId)
+      .maybeSingle();
+
+    const payload = build(pushLang(prof?.primary_language));
+    const json = JSON.stringify({
+      title: payload.title,
+      body: payload.body,
+      url: payload.url ?? "/dashboard",
+      tag: payload.tag,
+    });
+
+    const dead: string[] = [];
+    await Promise.all(
+      subs.map(async (s) => {
+        const result = await sendPush({ endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth }, json);
+        if (!result.ok && result.gone) dead.push(s.id);
+      }),
+    );
+
+    if (dead.length > 0) {
+      await admin.from("push_subscriptions").delete().in("id", dead);
+    } else {
+      await admin
+        .from("push_subscriptions")
+        .update({ last_used_at: new Date().toISOString() })
+        .eq("profile_id", profileId);
+    }
+  } catch (error) {
+    log.error("push.notify_failed", { error });
+  }
+}
+
+// --- typed helpers for the events (fire-and-forget; pass an id) --------------
+
+export function pushNewDeal(creatorId: string): void {
+  void pushToProfile(creatorId, (lang) => ({ ...newDealCopy(lang), url: "/inbox", tag: "deal" }));
+}
+
+export function pushNewMessage(recipientId: string, chatId: string): void {
+  void pushToProfile(recipientId, (lang) => ({
+    ...newMessageCopy(lang),
+    url: `/inbox/${chatId}`,
+    tag: `chat-${chatId}`,
+  }));
+}
+
+export function pushDealStatus(recipientId: string, chatId: string, status: string): void {
+  void pushToProfile(recipientId, (lang) => ({
+    ...dealStatusCopy(lang, status),
+    url: `/inbox/${chatId}`,
+    tag: `chat-${chatId}`,
+  }));
+}
+
+export function pushDailySuggestion(creatorId: string, idea: string): void {
+  void pushToProfile(creatorId, (lang) => ({
+    ...dailySuggestionCopy(lang, idea),
+    url: "/content",
+    tag: "daily-suggestion",
+  }));
+}

@@ -11,6 +11,7 @@ import { runSecurityCheck } from "@/lib/security/check";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { escapeLikePattern } from "@/lib/supabase/like";
 import { notifyNewDeal } from "@/lib/whatsapp";
+import { pushNewDeal } from "@/lib/push/notify";
 import { log } from "@/lib/log";
 import type { CountryShare, SponsorshipType } from "@/lib/types/database";
 import { isVerifiedGeoFresh } from "@/lib/oauth/youtube-freshness";
@@ -577,6 +578,7 @@ export async function processInboundEmail(
         ? `New offer from ${sender} — $${offered.toLocaleString("en-US")}.`
         : `New offer from ${sender}.`,
     );
+    pushNewDeal(creator.id);
 
     // The opening summary, posted by the platform. sender_id is null because
     // no user wrote it — the room renders that as a system message.

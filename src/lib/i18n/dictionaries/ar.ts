@@ -2516,6 +2516,20 @@ const ar: Dictionary = {
     flagTitle: "Flag this case for enhanced review?",
     flagBody: "The case keeps its status and the applicant is not told. Approving this case, or any later case from the same email, will require an internal justification note.",
   },
+  push: {
+    title: "إشعارات الصفقات",
+    benefit: "عشان الصفقات الجديدة وتحديثاتها وفكرة المحتوى اليومية توصلك فورًا — حتى والموقع مقفول.",
+    enable: "فعّل الإشعارات",
+    enabling: "جاري التفعيل…",
+    enabled: "الإشعارات مفعّلة على هذا الجهاز",
+    turnOff: "إيقاف",
+    iosTitle: "ثبّت التطبيق الأول",
+    iosStep1: "اضغط زر المشاركة (Share) في سفاري.",
+    iosStep2: "اختر \"إضافة إلى الشاشة الرئيسية\".",
+    iosStep3: "افتح جرين لايت من الشاشة الرئيسية، وبعدين فعّل الإشعارات.",
+    denied: "الإشعارات متوقفة من المتصفح. فعّلها من إعدادات الموقع.",
+    unsupported: "متصفحك لا يدعم الإشعارات.",
+  },
 };
 
 export default ar;
