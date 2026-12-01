@@ -35,6 +35,21 @@ export function fromBase64Url(value: string): Buffer {
   return Buffer.from(value, "base64url");
 }
 
+/**
+ * Env values pasted into a dashboard often carry a trailing newline, quotes or
+ * standard-base64 characters. Normalise them to plain base64url so a harmless
+ * paste artefact never breaks signing.
+ */
+export function cleanVapidKey(value: string): string {
+  return value
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .replace(/\s+/g, "")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
 // ---- VAPID (RFC 8292) ------------------------------------------------------
 
 /** The push-service origin, which is the JWT `aud`. */
@@ -46,6 +61,14 @@ function endpointAudience(endpoint: string): string {
 /** Imports a raw base64url VAPID keypair (65-byte public point, 32-byte d) as a Node private key. */
 function vapidPrivateKey(publicKey: string, privateKey: string) {
   const pub = fromBase64Url(publicKey); // 0x04 || x(32) || y(32)
+  const priv = fromBase64Url(privateKey);
+  // Report only lengths, never key material, so the log can say which one is wrong.
+  if (pub.length !== 65 || pub[0] !== 0x04) {
+    throw new Error(`VAPID_PUBLIC_KEY must decode to 65 bytes starting 0x04 (got ${pub.length} bytes)`);
+  }
+  if (priv.length !== 32) {
+    throw new Error(`VAPID_PRIVATE_KEY must decode to 32 bytes (got ${priv.length} bytes)`);
+  }
   return createPrivateKey({
     format: "jwk",
     key: {
