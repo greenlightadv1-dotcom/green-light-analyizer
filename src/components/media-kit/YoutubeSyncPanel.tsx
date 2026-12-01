@@ -49,6 +49,7 @@ export function YoutubeSyncPanel({ kit, snapshots = [] }: { kit: MediaKit; snaps
     kit.subscriber_count !== null ||
     kit.channel_view_count !== null ||
     kit.media_count !== null;
+  const connected = kit.analytics_oauth_connected === true;
 
   return (
     <div className="space-y-3">
@@ -91,7 +92,7 @@ export function YoutubeSyncPanel({ kit, snapshots = [] }: { kit: MediaKit; snaps
         {hasStats ? <GrowthSummary snapshots={snapshots} /> : null}
         {hasStats ? null : (
           <p className="mt-2 text-xs leading-relaxed text-fg-muted">
-            {t("mediaKit.notSyncedRequiresHandle")}
+            {connected ? t("mediaKit.notSyncedConnected") : t("mediaKit.notSyncedRequiresHandle")}
           </p>
         )}
 

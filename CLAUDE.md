@@ -1705,3 +1705,30 @@ Migration **0044** (`unread_email_rooms_and_account_closure`).
   to the undeliverable address, banned. Deal rooms, messages, violations and
   verification cases stay under Privacy §9; none holds YouTube API data.
   Privacy §10 describes the button.
+
+## 25. YouTube: connect once, no handle (2026-12-01, owner-requested)
+
+Owner reported (screenshots) that a connected YouTube account still demanded a
+manually-typed channel handle and showed red English errors ("Add your channel
+handle above before syncing / …before detecting your niche"), and that the
+platform felt managed in two places.
+
+- **Sync off the connection, not a handle.** `youtubeChannelRef` resolves a
+  kit's channel from `oauth_connections.external_account_id` (the id the OAuth
+  flow already stored); `fetchYoutubeChannelStats`/`fetchYoutubeRecentVideos`
+  now take a `ChannelRef` (`{channelId}` when connected, `{handle}` for the
+  manual path). `syncYoutubeStats` and `detectNiche` only need a typed handle
+  when there is no connection.
+- **Connect once → data pulled.** The OAuth callback, after marking connected,
+  runs `autoSyncYoutubeOnConnect` + `autoSyncYoutubeGeoOnConnect`
+  (`src/lib/media-kit/youtube-sync.ts`, best-effort via `Promise.allSettled`;
+  never blocks the redirect), so stats + verified geography are there when the
+  creator lands on the Media Kit. The stats write is shared with the manual
+  sync via `persistYoutubeStats` (snapshot guards updated for the move).
+- **No handle nag when connected.** The "requires a channel handle" hint becomes
+  `notSyncedConnected`; a connected OAuth platform hides the manual handle field
+  (`handleManagedByConnection`). The two hardcoded English errors are now the
+  translated `actionErrors.youtubeConnectOrHandle`.
+- **One connect home.** Unchanged by design: Settings owns the §7.3
+  connect/sync/disconnect lifecycle and the Media Kit links there (the Media
+  Kit no longer asks for inputs the connection already provides).

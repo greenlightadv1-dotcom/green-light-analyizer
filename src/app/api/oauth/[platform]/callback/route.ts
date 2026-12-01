@@ -3,6 +3,7 @@ import { requireProfile } from "@/lib/auth";
 import { canUseCreatorFeatures } from "@/lib/access";
 import { verificationAvailability } from "@/lib/media-kit/platforms";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { autoSyncYoutubeOnConnect, autoSyncYoutubeGeoOnConnect } from "@/lib/media-kit/youtube-sync";
 import {
   isOAuthPlaceholderPlatform,
   isRealOAuthPlatform,
@@ -137,6 +138,18 @@ export async function GET(
     },
     { onConflict: "creator_id,platform" },
   );
+
+  // Connect once, data pulled: the moment YouTube is connected, use the
+  // channel id we just resolved to pull stats and verified geography, so the
+  // Media Kit already shows data and never asks for a handle. Best-effort —
+  // a slow or failed sync here never blocks the redirect (the creator can
+  // still press "Sync now"). Instagram keeps its own on-page sync for now.
+  if (platform === "youtube") {
+    await Promise.allSettled([
+      autoSyncYoutubeOnConnect(profile.id, externalAccountId),
+      autoSyncYoutubeGeoOnConnect(profile.id, externalAccountId),
+    ]);
+  }
 
   const successUrl = new URL("/media-kit", request.url);
   successUrl.searchParams.set("oauth_connected", platform);

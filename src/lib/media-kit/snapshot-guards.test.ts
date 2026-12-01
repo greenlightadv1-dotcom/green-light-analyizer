@@ -12,21 +12,29 @@ const SRC = join(import.meta.dirname, "..", "..");
 const read = (p: string) => readFileSync(join(SRC, p), "utf8");
 
 test("the YouTube sync writes a snapshot only after the stats update succeeded", () => {
-  const src = read("lib/media-kit/actions.ts");
-  const start = src.indexOf("export async function syncYoutubeStats(");
+  // The stats write + snapshot now live in persistYoutubeStats, shared by the
+  // "Sync from YouTube" action and the automatic sync on connect.
+  const src = read("lib/media-kit/youtube-sync.ts");
+  const start = src.indexOf("export async function persistYoutubeStats(");
   const body = src.slice(start, src.indexOf("\nexport ", start + 1));
-  const failAt = body.indexOf('"actionErrors.youtubeStatsNotSaved"');
+  const failAt = body.indexOf("return { ok: false }");
   const writeAt = body.indexOf('.from("media_kit_snapshots").upsert(');
   const pruneAt = body.indexOf('.lt("captured_on", cutoffDay(');
-  assert.ok(failAt > 0 && writeAt > failAt && pruneAt > writeAt, "order: save stats, then snapshot, then prune");
+  assert.ok(failAt > 0 && writeAt > failAt && pruneAt > writeAt, "order: save stats (bail on error), then snapshot, then prune");
   assert.match(body, /source: "youtube_data_api"/);
   assert.match(body, /onConflict: "media_kit_id,captured_on"/);
 });
 
 test("no other server action writes snapshots (self-reported values never become history)", () => {
-  for (const f of ["lib/media-kit/actions.ts", "app/(app)/settings/actions.ts", "app/(app)/onboarding/actions.ts"]) {
+  const counts: Record<string, number> = {
+    "lib/media-kit/youtube-sync.ts": 1,
+    "lib/media-kit/actions.ts": 0,
+    "app/(app)/settings/actions.ts": 0,
+    "app/(app)/onboarding/actions.ts": 0,
+  };
+  for (const [f, expected] of Object.entries(counts)) {
     const n = (read(f).match(/from\("media_kit_snapshots"\)\.upsert|from\("media_kit_snapshots"\)\.insert/g) ?? []).length;
-    assert.equal(n, f === "lib/media-kit/actions.ts" ? 1 : 0, f);
+    assert.equal(n, expected, f);
   }
 });
 

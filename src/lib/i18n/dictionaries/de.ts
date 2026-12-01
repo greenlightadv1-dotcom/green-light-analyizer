@@ -398,6 +398,7 @@ const de: Dictionary = {
     whereAudienceIs: "Wo sich deine Audience befindet",
     countriesHint:
       "Ein Land pro Zeile: zweibuchstabiger Code, dann ein Prozentsatz. Dies wird als selbst gemeldet erfasst, bis du die Plattform-Analytics verbindest.",
+    handleManagedByConnection: "Dein Kanal wird automatisch über deine Verbindung erkannt – kein Handle nötig. Verwalte die Verbindung in den Einstellungen.",
     handle: "Handle",
     avgViews: "Durchschnittliche Views",
     avgCcv: "Durchschnittliche CCV",
@@ -448,6 +449,7 @@ const de: Dictionary = {
     lifetimeViews: "Views insgesamt",
     videos: "Videos",
     engagementLast10: "Engagement (letzte 10)",
+    notSyncedConnected: "Verbunden – tippe auf „Jetzt synchronisieren“, um deine Kanalstatistiken zu laden; sie werden auch beim Verbinden synchronisiert.",
     notSyncedRequiresHandle: "Noch nicht synchronisiert. Erfordert oben ein Kanal-Handle.",
     notSyncedYet: "Noch nicht synchronisiert.",
     syncFromYoutube: "Von YouTube synchronisieren",
@@ -1437,6 +1439,7 @@ const de: Dictionary = {
     instagramNoResponse: "Instagram hat nicht geantwortet; nichts wurde synchronisiert und deine bisherigen Zahlen sind unverändert. Versuch es in ein paar Minuten erneut.",
     geoFetchedNotSaved: "Deine Zielgruppendaten wurden abgerufen, konnten aber nicht gespeichert werden; die angezeigten Zahlen sind unverändert. Synchronisiere erneut.",
     youtubeNotReached: "YouTube hat für dieses Handle keinen Kanal geliefert oder war nicht erreichbar. Nichts wurde synchronisiert. Prüfe das Handle oben und versuch es erneut; wenn es weiter fehlschlägt, wende dich an den Support.",
+    youtubeConnectOrHandle: "Verbinde YouTube oder füge oben deinen Kanal-Handle hinzu, bevor du synchronisierst.",
     youtubeStatsNotSaved: "Deine YouTube-Statistiken wurden abgerufen, konnten aber nicht gespeichert werden; die angezeigten Zahlen sind unverändert. Synchronisiere erneut.",
     instagramStatsNotSaved: "Deine Instagram-Statistiken wurden abgerufen, konnten aber nicht gespeichert werden; die angezeigten Zahlen sind unverändert. Synchronisiere erneut.",
     youtubeVideosUnreadable: "Deine neuesten YouTube-Videos konnten nicht gelesen werden; deine Nische wurde nicht geändert. Prüfe das Kanal-Handle oben und versuch es erneut; wenn es weiter fehlschlägt, wende dich an den Support.",
