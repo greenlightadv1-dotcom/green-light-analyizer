@@ -64,6 +64,9 @@ export function PlatformCard({
   // connection, so the manual handle field is redundant — hide it and point
   // to the one place the connection is managed (§7.3, Settings).
   const oauthManaged = isRealOAuthPlatform(platform) && kit?.analytics_oauth_connected === true;
+  // A connected YouTube channel's average views is the synced median of its
+  // recent uploads, never typed. Without a connection the field stays manual.
+  const viewsAuto = platform === "youtube" && oauthManaged;
 
   if (locked) {
     return (
@@ -119,14 +122,26 @@ export function PlatformCard({
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              id={`${platform}-views`}
-              name="avg_views"
-              type="number"
-              min={0}
-              label={t("mediaKit.avgViews")}
-              defaultValue={kit?.avg_views ?? ""}
-            />
+            {viewsAuto ? (
+              <div className="space-y-1.5">
+                <p className="text-sm font-medium text-fg-muted">{t("mediaKit.avgViews")}</p>
+                <p className="rounded-xl border border-line bg-surface-soft px-3.5 py-2.5 text-sm text-fg tabular-nums">
+                  {kit?.recent_median_views != null
+                    ? kit.recent_median_views.toLocaleString("en-US")
+                    : t("mediaKit.avgViewsAwaiting")}
+                </p>
+                <p className="text-xs text-fg-muted">{t("mediaKit.avgViewsAuto")}</p>
+              </div>
+            ) : (
+              <Field
+                id={`${platform}-views`}
+                name="avg_views"
+                type="number"
+                min={0}
+                label={t("mediaKit.avgViews")}
+                defaultValue={kit?.avg_views ?? ""}
+              />
+            )}
             <Field
               id={`${platform}-ccv`}
               name="avg_ccv"

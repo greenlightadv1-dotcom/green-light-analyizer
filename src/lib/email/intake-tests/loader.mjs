@@ -22,6 +22,7 @@ const FAKED = new Set([
   "@/lib/ai/evaluate",
   "@/lib/security/check",
   "@/lib/whatsapp",
+  "next/server",
 ]);
 
 export async function resolve(specifier, context, next) {

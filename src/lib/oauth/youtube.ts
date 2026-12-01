@@ -115,8 +115,9 @@ async function refreshAccessToken(refreshToken: string): Promise<RefreshResult> 
  * stored token, the verified geography, the synced public statistics (and
  * engagement_rate, whose provenance is mixed and unrecorded, so it is cleared
  * rather than risk keeping a synced value), the stored recent uploads and the
- * growth snapshots. What the creator typed in themselves (handle, avg_views,
- * declared countries, category) stays.
+ * growth snapshots. What the creator typed in themselves (handle,
+ * declared countries, category) stays; avg_views goes, since once connected it
+ * is the synced median of recent uploads.
  *
  * Used on an in-app disconnect and when Google reports the grant revoked, the
  * two moments the Privacy Policy (section 5) and Google's verification review
@@ -131,6 +132,9 @@ export async function purgeYouTubeData(creatorId: string): Promise<void> {
       ...clearedVerifiedGeo({ disconnect: true }),
       ...clearedYouTubeStats(),
       engagement_rate: null,
+      // Derived from the synced uploads once connected (youtube-sync.ts), so it
+      // is API data too and goes with the rest.
+      avg_views: null,
       recent_videos_complete: null,
     })
     .eq("creator_id", creatorId)

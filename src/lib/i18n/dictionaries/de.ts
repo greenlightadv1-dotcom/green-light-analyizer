@@ -403,6 +403,8 @@ const de: Dictionary = {
     handleOrLinkHint: "Füge den Link deines Kanals ein oder tippe deinen Handle – beides geht.",
     handle: "Handle",
     avgViews: "Durchschnittliche Views",
+    avgViewsAwaiting: "Warte auf die erste Synchronisierung mit YouTube…",
+    avgViewsAuto: "Wird automatisch aus Ihren letzten Uploads berechnet (der Median, damit ein viraler Clip das Ergebnis nicht verzerrt) und täglich aktualisiert. Keine Eingabe nötig.",
     avgCcv: "Durchschnittliche CCV",
     avgCcvHint: "Gleichzeitige Live-Zuschauer, falls du streamst.",
     engagementPct: "Engagement %",

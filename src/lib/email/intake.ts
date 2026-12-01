@@ -11,7 +11,7 @@ import { runSecurityCheck } from "@/lib/security/check";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { escapeLikePattern } from "@/lib/supabase/like";
 import { notifyNewDeal } from "@/lib/whatsapp";
-import { pushNewDeal } from "@/lib/push/notify";
+import { pushNewDeal, pushNewMessage } from "@/lib/push/notify";
 import { log } from "@/lib/log";
 import type { CountryShare, SponsorshipType } from "@/lib/types/database";
 import { isVerifiedGeoFresh } from "@/lib/oauth/youtube-freshness";
@@ -637,6 +637,12 @@ export async function processInboundEmail(
       spamReasons: screen.reasons,
     });
   }
+
+  // A sponsor writing again into a negotiation already open is the event a
+  // creator most needs to hear about (a counter, an answer, a deadline), and
+  // it opened no new room so nothing above alerted them. Not on a recovered
+  // delivery: that one was announced by the run that stored it.
+  if (openChat && !priorChatId && !alreadyStoredId) pushNewMessage(creator.id, chatId);
 
   // §6 wants the record even when the contact details were the sender's, not
   // the creator's — the log is attributed to the creator whose room it entered,

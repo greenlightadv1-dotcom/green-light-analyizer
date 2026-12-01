@@ -119,3 +119,12 @@ test("deal summary counts statuses and open deals", () => {
   assert.equal(a.deals.byStatus.paid, 1);
   assert.ok(a.nextActions.includes("open_inbox"));
 });
+
+test("YouTube average views is 'synced' once it equals the synced median, 'stale' when old, else self-reported", () => {
+  const view = (kit: KitInput) => assessCreator(profile, [kit], [], NOW).platforms[0].metrics.find((m) => m.key === "avg_views")!;
+  const synced = view({ ...youtube, avg_views: 9000, recent_median_views: 9000 });
+  assert.deepEqual([synced.value, synced.provenance], [9000, "synced"]);
+  assert.equal(view({ ...youtube, avg_views: 9000, recent_median_views: 9000, youtube_stats_synced_at: DAYS(40) }).provenance, "stale");
+  // A typed value that differs from the synced median is still the creator's own claim.
+  assert.equal(view({ ...youtube, avg_views: 12000, recent_median_views: 9000 }).provenance, "self_reported");
+});

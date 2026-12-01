@@ -403,6 +403,8 @@ const fr: Dictionary = {
     handleOrLinkHint: "Collez le lien de votre chaîne ou saisissez votre identifiant — les deux marchent.",
     handle: "Identifiant",
     avgViews: "Vues moyennes",
+    avgViewsAwaiting: "En attente de la première synchronisation YouTube…",
+    avgViewsAuto: "Calculé automatiquement à partir de vos dernières vidéos (la médiane, pour qu'une vidéo virale ne fausse pas le chiffre) et actualisé chaque jour. Rien à saisir.",
     avgCcv: "CCV moyen",
     avgCcvHint: "Spectateurs simultanés en direct, si vous streamez.",
     engagementPct: "Engagement %",

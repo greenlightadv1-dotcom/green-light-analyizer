@@ -127,3 +127,9 @@ export function notifyNewDeal() {
   state.notifications++;
 }
 
+
+// next/server (push/notify.ts defers sends with after()): outside a request
+// there is no scheduler, so run the task now like the production fallback.
+export function after(task) {
+  void Promise.resolve().then(task);
+}
