@@ -29,6 +29,8 @@ test("the projection carries exactly the public fields — no internal column le
   const projected = toHeldDelivery(row());
   assert.deepEqual(Object.keys(projected).sort(), [
     "confirmationCode",
+    "confirmationLink",
+    "confirmationRequester",
     "id",
     "reason",
     "receivedAt",
@@ -181,4 +183,17 @@ test("no confirmation code is surfaced for any other held delivery", () => {
     spam_score: null,
   });
   assert.equal(toHeldDelivery(wrongSender).confirmationCode, null);
+});
+
+test("a link-format Gmail confirmation shows an Approve link, but only from Google and only to mail-settings.google.com", () => {
+  const path = "/mail/vf-%5BANGjdJ8Qw-nWhIndnwtTk4QIH0SW-L6qAPb8GMV19U7BCDsPwqnG666x5%5D-ujhk7zXgdEBW7SeUshwWzZ2wDKc";
+  const detail = `gmail forwarding confirmation|${path}|creator@mail.example`;
+  const ok = toHeldDelivery(row({ sender_email: "forwarding-noreply@google.com", subject: "(Gmail Forwarding Confirmation - Receive Mail from creator@mail.example", detail, spam_score: null }));
+  assert.equal(ok.confirmationLink, `https://mail-settings.google.com${path}`);
+  assert.equal(ok.confirmationRequester, "creator@mail.example");
+  assert.equal(ok.confirmationCode, null);
+  const wrongSender = toHeldDelivery(row({ sender_email: "attacker@evil.example", detail, spam_score: null }));
+  assert.equal(wrongSender.confirmationLink, null);
+  const tampered = toHeldDelivery(row({ sender_email: "forwarding-noreply@google.com", detail: "gmail forwarding confirmation|//evil.example/x|", spam_score: null }));
+  assert.equal(tampered.confirmationLink, null);
 });

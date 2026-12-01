@@ -66,9 +66,33 @@ export function HeldDeliveriesPanel({ held }: { held: HeldDeliveries | null }) {
 
       {/*
         Always visible, not behind "Show": finishing Gmail forwarding setup
-        is the one held item the creator has to act on (D4). Digits only —
-        the server never shows or follows the confirmation link.
+        is the one held item the creator has to act on (D4): the code (older
+        format) or an "Approve in Gmail" link (current format). The link is a
+        fixed-host mail-settings.google.com URL; the server never follows it.
       */}
+      {held.items
+        .filter((item) => item.confirmationLink)
+        .map((item) => (
+          <div
+            key={`link-${item.id}`}
+            className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-green/25 bg-brand-green/10 px-3.5 py-2.5"
+          >
+            <p className="min-w-0 flex-1 text-sm text-fg/85">
+              {item.confirmationRequester
+                ? t("inbox.heldConfirmLinkFrom", { email: item.confirmationRequester })
+                : t("inbox.heldConfirmLink")}
+            </p>
+            {/* An ordinary link the creator chooses to open: the server never visits it. */}
+            <a
+              href={item.confirmationLink ?? undefined}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 rounded-lg border border-brand-green/30 bg-brand-green px-3 py-1.5 text-xs font-semibold text-ink transition hover:opacity-90 focus-visible:focus-ring"
+            >
+              {t("inbox.heldConfirmLinkButton")}
+            </a>
+          </div>
+        ))}
       {held.items
         .filter((item) => item.confirmationCode)
         .map((item) => (
