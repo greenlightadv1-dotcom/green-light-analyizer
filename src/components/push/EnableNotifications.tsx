@@ -36,13 +36,17 @@ export function EnableNotifications() {
     return (await isSubscribed()) ? "enabled" : "prompt";
   }, []);
 
-  const refresh = useCallback(async () => {
-    setView(await resolveView());
-  }, [resolveView]);
-
+  // Set state only in the promise continuation, never in the effect body, so
+  // it isn't a synchronous setState-in-effect.
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    let active = true;
+    void resolveView().then((v) => {
+      if (active) setView(v);
+    });
+    return () => {
+      active = false;
+    };
+  }, [resolveView]);
 
   const onEnable = useCallback(async () => {
     setBusy(true);
@@ -50,8 +54,8 @@ export function EnableNotifications() {
     setBusy(false);
     if (result.ok) return setView("enabled");
     if (result.reason === "denied") return setView("denied");
-    await refresh();
-  }, [refresh]);
+    setView(await resolveView());
+  }, [resolveView]);
 
   const onDisable = useCallback(async () => {
     setBusy(true);
