@@ -30,8 +30,12 @@ export function EnableNotifications() {
   // synchronously (the first setView happens after an await, in a microtask).
   const resolveView = useCallback(async (): Promise<View> => {
     if (!pushAvailable()) return "hidden";
-    if (!pushSupported()) return "unsupported";
+    // iOS check comes first: Safari exposes no Push/Notification APIs in a
+    // normal tab (so pushSupported() is false there), but that's precisely
+    // because the site must be added to the home screen first — show the
+    // install steps, not "unsupported".
     if (iosNeedsInstall()) return "ios";
+    if (!pushSupported()) return "unsupported";
     if (Notification.permission === "denied") return "denied";
     return (await isSubscribed()) ? "enabled" : "prompt";
   }, []);
