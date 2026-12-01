@@ -1,8 +1,9 @@
 import { maskSensitiveData } from "../mask.ts";
 import {
-  GMAIL_CONFIRMATION_DETAIL,
   GMAIL_FORWARDING_SENDER,
   confirmationCodeFromSubject,
+  decodeConfirmationDetail,
+  isConfirmationDetail,
 } from "./gmail-confirmation.ts";
 
 /**
@@ -51,6 +52,10 @@ export type HeldDelivery = {
   reason: HeldReason;
   /** Digits only, and only for a Gmail forwarding confirmation (D4). */
   confirmationCode: string | null;
+  /** A mail-settings.google.com link, only for a genuine Gmail confirmation sent by Google. */
+  confirmationLink: string | null;
+  /** The Gmail address asking to forward, so the creator can recognise it as their own. */
+  confirmationRequester: string | null;
 };
 
 /** What the inbox receives: the held items and whether the list was capped. */
@@ -98,7 +103,7 @@ export function isShownToCreator(row: HeldRow): boolean {
   return (
     row.spam_score !== null ||
     row.detail === EMPTY_BODY_DETAIL ||
-    row.detail === GMAIL_CONFIRMATION_DETAIL
+    isConfirmationDetail(row.detail)
   );
 }
 
@@ -113,7 +118,7 @@ const NO_REPLY = /cannot receive replies/i;
  */
 export function classifyHeldReason(row: HeldRow): HeldReason {
   if (row.detail === EMPTY_BODY_DETAIL) return "empty";
-  if (row.detail === GMAIL_CONFIRMATION_DETAIL) return "forwardingConfirmation";
+  if (isConfirmationDetail(row.detail)) return "forwardingConfirmation";
 
   const reasons = (row.spam_reasons ?? []).join("\n");
   if (NO_REPLY.test(reasons)) return "noReply";
@@ -124,6 +129,8 @@ export function classifyHeldReason(row: HeldRow): HeldReason {
 export function toHeldDelivery(row: HeldRow): HeldDelivery {
   const { maskedText, isMasked } = maskSensitiveData((row.subject ?? "").trim());
   const reason = classifyHeldReason(row);
+  const fromGoogle = reason === "forwardingConfirmation" && (row.sender_email ?? "").toLowerCase() === GMAIL_FORWARDING_SENDER;
+  const link = fromGoogle ? decodeConfirmationDetail(row.detail) : { link: null, requester: null };
 
   return {
     id: row.id,
@@ -132,11 +139,9 @@ export function toHeldDelivery(row: HeldRow): HeldDelivery {
     subject: maskedText,
     subjectRedacted: isMasked,
     reason,
-    confirmationCode:
-      reason === "forwardingConfirmation" &&
-      (row.sender_email ?? "").toLowerCase() === GMAIL_FORWARDING_SENDER
-        ? confirmationCodeFromSubject(row.subject)
-        : null,
+    confirmationCode: fromGoogle ? confirmationCodeFromSubject(row.subject) : null,
+    confirmationLink: link.link,
+    confirmationRequester: link.requester,
   };
 }
 

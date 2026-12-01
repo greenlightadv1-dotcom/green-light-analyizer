@@ -3,6 +3,11 @@ import { test } from "node:test";
 
 import {
   confirmationCodeFromSubject,
+  confirmationLinkPathFromText,
+  confirmationRequesterFromText,
+  decodeConfirmationDetail,
+  encodeConfirmationDetail,
+  isConfirmationDetail,
   isGmailForwardingConfirmation,
 } from "./gmail-confirmation.ts";
 
@@ -73,4 +78,44 @@ test("only the digits are extracted — never a link or other text", () => {
   assert.equal(confirmationCodeFromSubject("  (#555666777) x https://evil.example"), "555666777");
   assert.equal(confirmationCodeFromSubject("https://evil.example (#555666777)"), null);
   assert.equal(confirmationCodeFromSubject(null), null);
+});
+
+// --- the link-only format (no `(#code)` in the subject) -----------------------
+
+const PATH = "/mail/vf-%5BANGjdJ8Qw-nWhIndnwtTk4QIH0SW-L6qAPb8GMV19U7BCDsPwqnG666x5%5D-ujhk7zXgdEBW7SeUshwWzZ2wDKc";
+const LINK_BODY = `rezka@gmail.com has requested to automatically forward mail to your email\naddress a@analyze.example.\n\nplease click the link below to confirm the request:\n\nhttps://mail-settings.google.com${PATH}\n\nThanks for using Gmail!`;
+const LINK_SUBJECT = "(Gmail Forwarding Confirmation - Receive Mail from rezka@gmail.com";
+
+test("the code-less format is recognised by its Google link, not its subject", () => {
+  assert.ok(isGmailForwardingConfirmation({ from: FROM, subject: LINK_SUBJECT, text: LINK_BODY }));
+  assert.equal(isGmailForwardingConfirmation({ from: FROM, subject: LINK_SUBJECT, text: "no link here" }), false);
+  assert.equal(isGmailForwardingConfirmation({ from: "deals@brand.example", subject: LINK_SUBJECT, text: LINK_BODY }), false);
+  assert.equal(
+    isGmailForwardingConfirmation({ from: FROM, subject: LINK_SUBJECT, text: LINK_BODY, authentication: { dkim: "fail" } }),
+    false,
+    "a DKIM failure is still not trusted",
+  );
+});
+
+test("only a mail-settings.google.com /mail/vf- path is ever extracted", () => {
+  assert.equal(confirmationLinkPathFromText(LINK_BODY), PATH);
+  assert.equal(confirmationLinkPathFromText("https://evil.example/mail/vf-%5BANGjdJ8Qw-nWhIndnwtTk4QIH0SW%5D"), null);
+  assert.equal(confirmationLinkPathFromText("https://mail-settings.google.com.evil.example/mail/vf-%5BANGjdJ8Qw-nWhIndnwtTk4QIH0SW%5D"), null);
+  assert.equal(confirmationLinkPathFromText("http://mail-settings.google.com/mail/vf-%5BANGjdJ8Qw-nWhIndnwtTk4QIH0SW%5D"), null);
+  assert.equal(confirmationRequesterFromText(LINK_BODY), "rezka@gmail.com");
+});
+
+test("the stored detail round-trips to a fixed-host link and refuses anything else", () => {
+  const detail = encodeConfirmationDetail(PATH, "rezka@gmail.com");
+  assert.ok(isConfirmationDetail(detail));
+  assert.deepEqual(decodeConfirmationDetail(detail), {
+    link: `https://mail-settings.google.com${PATH}`,
+    requester: "rezka@gmail.com",
+  });
+  assert.equal(encodeConfirmationDetail("/anything", null), "gmail forwarding confirmation");
+  assert.equal(isConfirmationDetail("gmail forwarding confirmation"), true);
+  // A tampered row cannot point the creator anywhere else.
+  assert.equal(decodeConfirmationDetail("gmail forwarding confirmation|//evil.example/x|").link, null);
+  assert.equal(decodeConfirmationDetail("gmail forwarding confirmation|/mail/vf-short|").link, null);
+  assert.equal(decodeConfirmationDetail("something else|" + PATH + "|").link, null);
 });

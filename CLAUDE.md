@@ -1817,3 +1817,17 @@ the product exists to escape). Migration **0045** (`push_subscriptions`).
 - **Known gaps (not changed):** Instagram counts still update only by hand
   (disabled pending Meta review); TikTok's median views is not copied into
   `avg_views`.
+
+## 28. Gmail confirmation is link-only now (2026-12-02)
+
+Gmail's forwarding confirmation no longer carries a `(#code)` subject, only a
+`mail-settings.google.com/mail/vf-…` link, so D4's detector missed it and it
+became a junk deal room with no way to finish setup. `isGmailForwardingConfirmation`
+now also accepts an exact Google sender whose body has that link (DKIM/DMARC
+failure still rejects). The intake stores only the link's **path** and the
+requesting address in `inbound_emails.detail` (`gmail forwarding confirmation|<path>|<email>`,
+no migration); `held.ts` re-validates it and rebuilds the URL with the host fixed
+in code, only for a Google-sent row. The held panel shows an "Approve in Gmail"
+button (a plain link the creator opens; the server never visits it) and who is
+asking. This relaxes §5's earlier "digits only" rule, on the owner's approval.
+

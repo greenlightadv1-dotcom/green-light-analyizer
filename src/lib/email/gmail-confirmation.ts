@@ -27,6 +27,46 @@ export const GMAIL_CONFIRMATION_DETAIL = "gmail forwarding confirmation";
 
 const SUBJECT_CODE = /^\s*\(#(\d{6,12})\)/;
 
+/**
+ * Since late 2026 Gmail's confirmation carries a link and no code: the subject
+ * is "(Gmail Forwarding Confirmation - Receive Mail from …" with no `(#code)`.
+ * Only the path of the link is kept, and the host is fixed in code, so what a
+ * creator is ever offered is a page on mail-settings.google.com — never a URL
+ * taken from the email. The server still never visits it.
+ */
+export const GMAIL_CONFIRMATION_HOST = "https://mail-settings.google.com";
+const LINK_PATH = /^\/mail\/vf-[A-Za-z0-9%_.~-]{20,600}$/;
+const LINK_IN_TEXT = /https:\/\/mail-settings\.google\.com(\/mail\/vf-[A-Za-z0-9%_.~-]{20,600})/;
+const REQUESTER = /([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}) has requested to automatically forward/i;
+
+/** The `/mail/vf-…` path of the confirmation link in a body, or null. */
+export function confirmationLinkPathFromText(text: string | null | undefined): string | null {
+  return text?.match(LINK_IN_TEXT)?.[1] ?? null;
+}
+
+/** The Gmail address asking to forward to the alias, when the body names it. */
+export function confirmationRequesterFromText(text: string | null | undefined): string | null {
+  return text?.match(REQUESTER)?.[1] ?? null;
+}
+
+/** `detail` for a recognised confirmation: the marker, then the link path and requester. */
+export function encodeConfirmationDetail(path: string | null, requester: string | null): string {
+  if (!path || !LINK_PATH.test(path)) return GMAIL_CONFIRMATION_DETAIL;
+  return `${GMAIL_CONFIRMATION_DETAIL}|${path}|${requester ?? ""}`;
+}
+
+export function isConfirmationDetail(detail: string | null | undefined): boolean {
+  return detail === GMAIL_CONFIRMATION_DETAIL || !!detail?.startsWith(`${GMAIL_CONFIRMATION_DETAIL}|`);
+}
+
+/** Re-validated on the way out: a stored value that is not exactly a Gmail link path yields no link. */
+export function decodeConfirmationDetail(detail: string | null | undefined): { link: string | null; requester: string | null } {
+  if (!detail || !detail.startsWith(`${GMAIL_CONFIRMATION_DETAIL}|`)) return { link: null, requester: null };
+  const [, path, requester] = detail.split("|");
+  const okRequester = requester && /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(requester) ? requester : null;
+  return { link: path && LINK_PATH.test(path) ? `${GMAIL_CONFIRMATION_HOST}${path}` : null, requester: okRequester };
+}
+
 /** The confirmation code from a Gmail forwarding-confirmation subject, or null. */
 export function confirmationCodeFromSubject(subject: string | null | undefined): string | null {
   return subject?.match(SUBJECT_CODE)?.[1] ?? null;
@@ -42,12 +82,14 @@ export function confirmationCodeFromSubject(subject: string | null | undefined):
 export function isGmailForwardingConfirmation(input: {
   from: string | null;
   subject: string | null | undefined;
+  /** The plain-text body; its Gmail link also identifies the newer, code-less format. */
+  text?: string | null;
   headers?: Record<string, string>;
   /** Resend's received-email `authentication` object ({ spf, dkim, dmarc }), as fetched. */
   authentication?: unknown;
 }): boolean {
   if ((input.from ?? "").trim().toLowerCase() !== GMAIL_FORWARDING_SENDER) return false;
-  if (!confirmationCodeFromSubject(input.subject)) return false;
+  if (!confirmationCodeFromSubject(input.subject) && !confirmationLinkPathFromText(input.text)) return false;
 
   const auth = input.headers?.["authentication-results"] ?? "";
   if (/\b(dkim|dmarc)=(fail|softfail|permerror)\b/i.test(auth)) return false;

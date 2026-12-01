@@ -298,6 +298,18 @@ test("a Gmail forwarding confirmation opens no room, runs no evaluation and send
   }
 });
 
+test("a link-format Gmail confirmation (no code in the subject) opens no room and stores the link path", async () => {
+  const path = "/mail/vf-%5BANGjdJ8Qw-nWhIndnwtTk4QIH0SW-L6qAPb8GMV19U7BCDsPwqnG666x5%5D-ujhk7zXgdEBW7SeUshwWzZ2wDKc";
+  const gmail = { from: "forwarding-noreply@google.com", subject: "(Gmail Forwarding Confirmation - Receive Mail from creator@mail.example" };
+  const outcome = await processInboundEmail(meta(gmail), {
+    fetchContent: content({ ...gmail, text: `creator@mail.example has requested to automatically forward mail to your email\naddress x.\n\nhttps://mail-settings.google.com${path}\n`, headers: {} }),
+  });
+  assert.equal(outcome.status, "rejected");
+  assert.equal(db.deal_chats.length, 0);
+  assert.equal(state.evaluations.length, 0);
+  assert.equal(inbound().detail, `gmail forwarding confirmation|${path}|creator@mail.example`);
+});
+
 test("a 'confirmation' that failed DKIM is not trusted and goes through the normal screen", async () => {
   const forged = { from: "forwarding-noreply@google.com", subject: GMAIL_SUBJECT };
   await processInboundEmail(meta(forged), {
