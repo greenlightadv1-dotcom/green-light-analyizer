@@ -9,6 +9,7 @@ import {
   verify as cryptoVerify,
 } from "node:crypto";
 import {
+  cleanVapidKey,
   buildPushRequest,
   encryptPayload,
   fromBase64Url,
@@ -131,4 +132,9 @@ test("buildPushRequest carries the required headers", () => {
   assert.equal(req.headers["Content-Type"], "application/octet-stream");
   assert.ok(req.headers.Authorization.startsWith("vapid t="));
   assert.ok(Buffer.isBuffer(req.body));
+});
+
+test("cleanVapidKey strips whitespace, quotes, padding and standard-base64 characters", () => {
+  assert.equal(cleanVapidKey('  "ab+c/d==" \n'), "ab-c_d");
+  assert.equal(cleanVapidKey("plain-Key_1"), "plain-Key_1");
 });

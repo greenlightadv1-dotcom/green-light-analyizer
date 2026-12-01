@@ -53,20 +53,24 @@ export async function pushToProfile(profileId: string, build: PayloadBuilder): P
     });
 
     const dead: string[] = [];
+    const delivered: string[] = [];
     await Promise.all(
       subs.map(async (s) => {
         const result = await sendPush({ endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth }, json);
-        if (!result.ok && result.gone) dead.push(s.id);
+        if (result.ok) delivered.push(s.id);
+        else if (result.gone) dead.push(s.id);
       }),
     );
 
     if (dead.length > 0) {
       await admin.from("push_subscriptions").delete().in("id", dead);
-    } else {
+    }
+    // last_used_at means "the push service accepted a message", not "we tried".
+    if (delivered.length > 0) {
       await admin
         .from("push_subscriptions")
         .update({ last_used_at: new Date().toISOString() })
-        .eq("profile_id", profileId);
+        .in("id", delivered);
     }
   } catch (error) {
     log.error("push.notify_failed", { error });

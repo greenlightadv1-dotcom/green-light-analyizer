@@ -1,7 +1,7 @@
 import "server-only";
 
 import { log } from "@/lib/log";
-import { buildPushRequest, type PushSubscriptionKeys, type VapidConfig } from "./webpush";
+import { buildPushRequest, cleanVapidKey, type PushSubscriptionKeys, type VapidConfig } from "./webpush";
 
 /**
  * Sends one encrypted Web Push message. Like every other optional integration
@@ -26,7 +26,7 @@ function vapidConfig(): VapidConfig | null {
     log.warnOnce("push.unconfigured", { missing: "VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY" });
     return null;
   }
-  return { publicKey, privateKey, subject: process.env.VAPID_SUBJECT || DEFAULT_SUBJECT };
+  return { publicKey: cleanVapidKey(publicKey), privateKey: cleanVapidKey(privateKey), subject: process.env.VAPID_SUBJECT || DEFAULT_SUBJECT };
 }
 
 export async function sendPush(sub: PushSubscriptionKeys, payload: string): Promise<PushSendResult> {
