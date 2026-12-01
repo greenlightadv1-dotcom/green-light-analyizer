@@ -403,6 +403,8 @@ const es: Dictionary = {
     handleOrLinkHint: "Pega el enlace de tu canal o escribe tu identificador: ambos sirven.",
     handle: "Usuario",
     avgViews: "Vistas promedio",
+    avgViewsAwaiting: "Esperando la primera sincronización de YouTube…",
+    avgViewsAuto: "Se calcula automáticamente con tus últimos vídeos (la mediana, para que un vídeo viral no distorsione el dato) y se actualiza a diario. No hay nada que introducir.",
     avgCcv: "CCV promedio",
     avgCcvHint: "Espectadores simultáneos en directo, si haces streaming.",
     engagementPct: "Interacción %",

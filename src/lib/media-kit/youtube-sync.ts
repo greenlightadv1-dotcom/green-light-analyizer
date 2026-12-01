@@ -34,6 +34,11 @@ export async function persistYoutubeStats(
       channel_view_count: stats.viewCount,
       media_count: stats.videoCount,
       ...(stats.engagementRate !== null && { engagement_rate: stats.engagementRate }),
+      // Average views is derived, not typed: the median of the recent uploads
+      // (robust to one viral video). Only overwritten when the API returned a
+      // sample, so a failed video fetch never wipes a good value. It is YouTube
+      // API data, so purge/stale cleanup clear it (youtube-freshness.ts).
+      ...(stats.recentViews && { avg_views: stats.recentViews.median }),
       recent_median_views: stats.recentViews?.median ?? null,
       recent_views_sample: stats.recentViews?.sample ?? null,
       last_synced_at: now.toISOString(),
@@ -134,5 +139,42 @@ export async function autoSyncYoutubeGeoOnConnect(creatorId: string, channelId: 
       .eq("platform", "youtube");
   } catch (error) {
     log.warn("youtube.auto_geo_sync_on_connect_failed", { error });
+  }
+}
+
+/** A synced kit younger than this is not re-fetched by the daily refresh. */
+const REFRESH_AFTER_MS = 2 * 86_400_000;
+
+/**
+ * Daily refresh of a connected creator's public stats (and so their average
+ * views and growth snapshot) without them pressing anything. Skips a kit that
+ * synced recently; best-effort, never throws. Returns true when it refreshed.
+ */
+export async function refreshYoutubeStatsForCreator(creatorId: string, now: Date = new Date()): Promise<boolean> {
+  try {
+    const service = createAdminClient();
+    const { data: connection } = await service
+      .from("oauth_connections")
+      .select("external_account_id")
+      .eq("creator_id", creatorId)
+      .eq("platform", "youtube")
+      .maybeSingle();
+    const channelId = connection?.external_account_id;
+    if (!channelId) return false;
+    const { data: kit } = await service
+      .from("media_kits")
+      .select("id, youtube_stats_synced_at")
+      .eq("creator_id", creatorId)
+      .eq("platform", "youtube")
+      .maybeSingle();
+    if (!kit) return false;
+    const last = kit.youtube_stats_synced_at ? Date.parse(kit.youtube_stats_synced_at) : Number.NaN;
+    if (Number.isFinite(last) && now.getTime() - last < REFRESH_AFTER_MS) return false;
+    const stats = await fetchYoutubeChannelStats({ channelId });
+    if (!stats) return false;
+    return (await persistYoutubeStats(kit.id, creatorId, stats)).ok;
+  } catch (error) {
+    log.warn("youtube.daily_refresh_failed", { creator_id: creatorId, error });
+    return false;
   }
 }

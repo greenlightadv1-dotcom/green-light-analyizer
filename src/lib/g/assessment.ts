@@ -105,8 +105,11 @@ function geographyOf(kit: KitInput, now: Date): PlatformAssessment["geography"] 
 
 function platformMetrics(kit: KitInput, now: Date): Metric[] {
   const out: Metric[] = [
-    // Typed by the creator in the Media Kit form.
-    metric("avg_views", kit.avg_views, "self_reported"),
+    // Typed by the creator, except on YouTube once synced: then it is the
+    // median of the recent uploads from the Data API (youtube-sync.ts).
+    kit.platform === "youtube" && kit.recent_median_views != null && kit.avg_views === kit.recent_median_views
+      ? metric("avg_views", kit.avg_views, isFresh(kit.youtube_stats_synced_at, now) ? "synced" : "stale", kit.youtube_stats_synced_at ?? null)
+      : metric("avg_views", kit.avg_views, "self_reported"),
     metric("avg_ccv", kit.avg_ccv, "self_reported"),
     // Mixed provenance (form or sync) with no record of which: shown as
     // self-reported, the conservative label (CLAUDE.md §12, G1).

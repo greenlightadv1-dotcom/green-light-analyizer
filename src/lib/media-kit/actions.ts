@@ -96,7 +96,9 @@ export async function saveMediaKit(
       creator_id: profile.id,
       platform,
       platform_handle: parsePlatformHandle(platform, String(formData.get("platform_handle") ?? "")) || null,
-      avg_views: num(formData, "avg_views"),
+      // Absent for a connected YouTube channel (the field is hidden and the
+      // value is synced), so an edit never overwrites the synced median.
+      ...(formData.has("avg_views") && { avg_views: num(formData, "avg_views") }),
       avg_ccv: num(formData, "avg_ccv"),
       engagement_rate: engagement,
       content_category:

@@ -5,6 +5,7 @@ import { clearedVerifiedGeo, clearedYouTubeStats, staleCleanupCutoff } from "@/l
 import { getValidAccessToken } from "@/lib/oauth/youtube";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cutoffDay } from "@/lib/media-kit/growth";
+import { refreshYoutubeStatsForCreator } from "@/lib/media-kit/youtube-sync";
 
 /**
  * Daily YouTube API data upkeep (G1) — see lib/oauth/youtube-freshness.ts for
@@ -48,6 +49,17 @@ export async function GET(request: NextRequest) {
     .select("id");
   if (clearError) log.error("youtube_freshness.stale_clear_failed", { error: clearError });
 
+  // Average views is the synced median once a kit has synced stats, so it ages
+  // out with them. Only rows with a stats timestamp: a never-synced kit's
+  // avg_views is the creator's own typing and is left alone. Must run before
+  // the stats clear below, which nulls the timestamp.
+  const { error: viewsError } = await service
+    .from("media_kits")
+    .update({ avg_views: null })
+    .eq("platform", "youtube")
+    .lt("youtube_stats_synced_at", cutoff);
+  if (viewsError) log.error("youtube_freshness.views_clear_failed", { error: viewsError });
+
   // Public YouTube stats from the API-key sync: same 30-day rule. Only the
   // columns that sync alone writes are cleared (0023), never creator input.
   const { data: statsCleared, error: statsError } = await service
@@ -86,11 +98,18 @@ export async function GET(request: NextRequest) {
 
   let checked = 0;
   let unavailable = 0;
+  let refreshed = 0;
   for (const connection of connections ?? []) {
     if (Date.now() - started > TOKEN_CHECK_BUDGET_MS) break;
     const token = await getValidAccessToken(connection.creator_id);
     checked++;
-    if (!token) unavailable++;
+    if (!token) {
+      unavailable++;
+      continue;
+    }
+    // Connected and still authorised: keep their stats (and average views)
+    // current so nothing depends on them pressing Sync.
+    if (await refreshYoutubeStatsForCreator(connection.creator_id)) refreshed++;
   }
 
   const summary = {
@@ -98,6 +117,7 @@ export async function GET(request: NextRequest) {
     stale_stats_cleared: statsCleared?.length ?? 0,
     snapshots_deleted: snapshotsDeleted?.length ?? 0,
     videos_deleted: videosDeleted?.length ?? 0,
+    stats_refreshed: refreshed,
     tokens_checked: checked,
     tokens_unavailable: unavailable,
     tokens_pending: Math.max((connections?.length ?? 0) - checked, 0),

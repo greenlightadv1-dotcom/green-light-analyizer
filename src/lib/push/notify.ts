@@ -1,5 +1,7 @@
 import "server-only";
 
+import { after } from "next/server";
+
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
 import { pushConfigured, sendPush } from "./send";
@@ -73,30 +75,45 @@ export async function pushToProfile(profileId: string, build: PayloadBuilder): P
 
 // --- typed helpers for the events (fire-and-forget; pass an id) --------------
 
+/**
+ * Runs the send after the response, kept alive by the platform. A bare
+ * `void promise` is not enough on Vercel: once a server action or route
+ * returns, the function can be frozen before the push leaves, so the
+ * notification silently never arrives. `after()` extends the invocation.
+ * Outside a request (tests, scripts) it throws, so fall back to running now.
+ */
+function defer(task: () => Promise<void>): void {
+  try {
+    after(task);
+  } catch {
+    void task();
+  }
+}
+
 export function pushNewDeal(creatorId: string): void {
-  void pushToProfile(creatorId, (lang) => ({ ...newDealCopy(lang), url: "/inbox", tag: "deal" }));
+  defer(() => pushToProfile(creatorId, (lang) => ({ ...newDealCopy(lang), url: "/inbox", tag: "deal" })));
 }
 
 export function pushNewMessage(recipientId: string, chatId: string): void {
-  void pushToProfile(recipientId, (lang) => ({
+  defer(() => pushToProfile(recipientId, (lang) => ({
     ...newMessageCopy(lang),
     url: `/inbox/${chatId}`,
     tag: `chat-${chatId}`,
-  }));
+  })));
 }
 
 export function pushDealStatus(recipientId: string, chatId: string, status: string): void {
-  void pushToProfile(recipientId, (lang) => ({
+  defer(() => pushToProfile(recipientId, (lang) => ({
     ...dealStatusCopy(lang, status),
     url: `/inbox/${chatId}`,
     tag: `chat-${chatId}`,
-  }));
+  })));
 }
 
 export function pushDailySuggestion(creatorId: string, idea: string): void {
-  void pushToProfile(creatorId, (lang) => ({
+  defer(() => pushToProfile(creatorId, (lang) => ({
     ...dailySuggestionCopy(lang, idea),
     url: "/content",
     tag: "daily-suggestion",
-  }));
+  })));
 }

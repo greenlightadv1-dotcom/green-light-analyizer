@@ -415,6 +415,8 @@ const en = {
     handleOrLinkHint: "Paste your channel link or type your handle — either works.",
     handle: "Handle",
     avgViews: "Average views",
+    avgViewsAwaiting: "Waiting for the first sync from YouTube…",
+    avgViewsAuto: "Calculated automatically from your recent uploads (the median, so one viral video doesn't skew it) and refreshed daily. Nothing to enter.",
     avgCcv: "Average CCV",
     avgCcvHint: "Live concurrent viewers, if you stream.",
     engagementPct: "Engagement %",

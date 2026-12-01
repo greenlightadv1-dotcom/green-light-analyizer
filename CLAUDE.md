@@ -1789,3 +1789,27 @@ the product exists to escape). Migration **0045** (`push_subscriptions`).
 - **New env (required for delivery):** `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
   `VAPID_SUBJECT`, and the client-exposed `NEXT_PUBLIC_VAPID_PUBLIC_KEY`.
   Without them the UI hides and sends are a no-op — the product is unaffected.
+
+## 27. YouTube average views is derived, and pushes survive serverless (2026-12-02)
+
+- **avg_views for YouTube is never typed once connected.** `persistYoutubeStats`
+  writes the median of the recent uploads into `avg_views` (only when the API
+  returned a sample). The Media Kit card shows it read-only with a note, and
+  `saveMediaKit` leaves the column alone when the form omits it. Without a
+  connection the field stays manual. `assessment.ts` labels it `synced` while
+  it equals the synced median and the stats are fresh.
+- **Retention.** It is YouTube API data now: `purgeYouTubeData` clears it, and
+  the daily freshness job clears it only for kits whose stats timestamp is
+  older than 29 days (never for a kit that never synced, whose value is the
+  creator's own).
+- **Daily refresh.** The same cron re-fetches stats for every connected,
+  still-authorised creator whose last sync is over 2 days old
+  (`refreshYoutubeStatsForCreator`), so views, engagement and growth snapshots
+  stay current without anyone pressing Sync.
+- **Push delivery.** `notify.ts` defers every send with `after()` (falls back to
+  running now outside a request); a bare `void promise` could be frozen before
+  the push left. The intake now also pushes when a sponsor writes again into an
+  open room (a counter-offer), which previously alerted nobody.
+- **Known gaps (not changed):** Twitch/Kick/TikTok/Instagram counts only update
+  when the creator syncs by hand; TikTok's median views is not copied into
+  `avg_views`.
