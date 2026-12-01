@@ -9,6 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchYoutubeChannelStats, fetchYoutubeRecentVideos, type ChannelRef } from "@/lib/youtube/client";
 import { persistYoutubeStats } from "./youtube-sync";
+import { parsePlatformHandle, isYoutubeChannelId } from "./handle";
 import { deleteOAuthConnection } from "@/lib/oauth/tokens";
 import * as youtubeOAuth from "@/lib/oauth/youtube";
 import * as instagramOAuth from "@/lib/oauth/instagram";
@@ -94,7 +95,7 @@ export async function saveMediaKit(
     {
       creator_id: profile.id,
       platform,
-      platform_handle: String(formData.get("platform_handle") ?? "").trim() || null,
+      platform_handle: parsePlatformHandle(platform, String(formData.get("platform_handle") ?? "")) || null,
       avg_views: num(formData, "avg_views"),
       avg_ccv: num(formData, "avg_ccv"),
       engagement_rate: engagement,
@@ -319,6 +320,9 @@ async function youtubeChannelRef(
     .eq("platform", "youtube")
     .maybeSingle();
   if (connection?.external_account_id) return { channelId: connection.external_account_id };
+  // A creator who pasted a youtube.com/channel/UC… link stored the channel id
+  // itself (handle.ts); use it directly rather than as a handle lookup.
+  if (isYoutubeChannelId(platformHandle)) return { channelId: platformHandle! };
   if (platformHandle) return { handle: platformHandle };
   return null;
 }

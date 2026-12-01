@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { MediaKitView } from "@/components/views/MediaKitView";
 import { requireCreatorFeatures } from "@/lib/auth";
 import { listKitVideos, listMediaKits, listSnapshots } from "@/lib/media-kit/queries";
+import { oauthConfigured } from "@/lib/oauth/config";
 
 export const metadata: Metadata = { title: "Media kit" };
 /**
@@ -41,6 +42,7 @@ export default async function MediaKitPage({
       oauthError={oauth_error ?? null}
       accountConnected={account_connected ?? null}
       connectError={connect_error ?? null}
+      oauthConfigured={oauthConfigured()}
     />
   );
 }

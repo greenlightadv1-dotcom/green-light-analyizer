@@ -1729,6 +1729,25 @@ platform felt managed in two places.
   `notSyncedConnected`; a connected OAuth platform hides the manual handle field
   (`handleManagedByConnection`). The two hardcoded English errors are now the
   translated `actionErrors.youtubeConnectOrHandle`.
-- **One connect home.** Unchanged by design: Settings owns the §7.3
-  connect/sync/disconnect lifecycle and the Media Kit links there (the Media
-  Kit no longer asks for inputs the connection already provides).
+- **One connect home — the Media Kit (owner follow-up, 2026-12-01).** The §7.3
+  connect/sync/disconnect lifecycle now lives *in* each platform's Media Kit
+  card, not in Settings. `VerificationPanel` (rendered per platform in
+  `MediaKitView`) is no longer a read-only "manage in Settings" link: it holds
+  the Connect link (`/api/oauth/<platform>/start`), the Sync-now form
+  (`syncVerifiedGeo`) and the Disconnect form (`disconnectAnalytics`), the same
+  controls the old `SocialConnections` card held. `MediaKitView` takes
+  `oauthConfigured` (from the page via `oauthConfigured()`), so a platform whose
+  app is not registered on this environment shows "pending review" instead of a
+  dead Connect button. `SocialConnections` is deleted and `/settings` no longer
+  loads or renders connections — Settings is now Account + email intake +
+  WhatsApp only. So nothing about a platform is managed in two places.
+- **A link is accepted in place of a handle (owner request).** The manual
+  handle field (shown only when a platform is *not* OAuth-connected) now accepts
+  a pasted profile URL as readily as a bare `@handle`
+  (`src/lib/media-kit/handle.ts`, `parsePlatformHandle`, applied in
+  `saveMediaKit`). A `youtube.com/channel/UC…` link is stored as the channel id
+  itself, and `youtubeChannelRef` routes a stored `UC…` value through the
+  `{channelId}` sync path with no lookup. `youtube.com/@name`, `/c/`, `/user/`,
+  `tiktok.com/@name`, and `twitch`/`kick`/`instagram` links all reduce to the
+  handle; a plain typed handle is unchanged. Parsing is covered by
+  `handle.test.ts`.
