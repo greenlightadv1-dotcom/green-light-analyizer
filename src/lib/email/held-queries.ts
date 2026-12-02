@@ -2,7 +2,7 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
-import { toHeldDeliveries, type HeldDeliveries, type HeldRow } from "./held";
+import { dropDoneConfirmations, toHeldDeliveries, type HeldDeliveries, type HeldRow } from "./held";
 
 /**
  * Deliveries to a creator's alias that the screener held back (§5).
@@ -47,9 +47,18 @@ export async function listHeldDeliveries(creatorId: string): Promise<HeldDeliver
     return { items: [], truncated: false };
   }
 
+  const { data: last } = await createAdminClient()
+    .from("inbound_emails")
+    .select("created_at")
+    .eq("creator_id", creatorId)
+    .eq("status", "processed")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
   const rows = (data ?? []) as HeldRow[];
   return {
-    items: toHeldDeliveries(rows.slice(0, HELD_LIMIT)),
+    items: dropDoneConfirmations(toHeldDeliveries(rows.slice(0, HELD_LIMIT)), (last?.created_at as string | null) ?? null),
     truncated: rows.length > HELD_LIMIT,
   };
 }

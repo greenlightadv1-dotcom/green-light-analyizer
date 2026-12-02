@@ -197,3 +197,15 @@ test("a link-format Gmail confirmation shows an Approve link, but only from Goog
   const tampered = toHeldDelivery(row({ sender_email: "forwarding-noreply@google.com", detail: "gmail forwarding confirmation|//evil.example/x|", spam_score: null }));
   assert.equal(tampered.confirmationLink, null);
 });
+
+import { dropDoneConfirmations, type HeldDelivery } from "./held.ts";
+test("a confirmation older than a real offer, or superseded by a newer one, is dropped", () => {
+  const mk = (id: string, at: string, reason: HeldDelivery["reason"], req = "a@gmail.com"): HeldDelivery => ({
+    id, receivedAt: at, sender: "x", subject: "", subjectRedacted: false, reason,
+    confirmationCode: null, confirmationLink: null, confirmationRequester: req,
+  });
+  const items = [mk("new", "2026-12-02T13:00:00Z", "forwardingConfirmation"), mk("old", "2026-12-02T11:00:00Z", "forwardingConfirmation"), mk("news", "2026-12-02T10:00:00Z", "bulk")];
+  assert.deepEqual(dropDoneConfirmations(items, null).map((i) => i.id), ["new", "news"]);
+  assert.deepEqual(dropDoneConfirmations(items, "2026-12-02T12:00:00Z").map((i) => i.id), ["new", "news"]);
+  assert.deepEqual(dropDoneConfirmations(items, "2026-12-02T14:00:00Z").map((i) => i.id), ["news"]);
+});

@@ -3,6 +3,7 @@ import "server-only";
 import type { SecurityCheckResult } from "@/lib/security/types";
 import type { CompanyProfile, CompanyTrustBand } from "./company-intel-types";
 import { AiUnavailableError, chatJson } from "./chat";
+import { bandFromScore, stableTrustScore } from "./trust-score";
 
 /**
  * "Company background, history and trustworthiness" for the Deal Room —
@@ -106,7 +107,7 @@ export async function generateCompanyProfile(
         // Lower than the reply drafter's 0.5: this output is read as fact by
         // someone deciding whether to trust a stranger with their audience,
         // so the flourish that makes a good reply is a liability here.
-        temperature: 0.2,
+        temperature: 0,
         maxTokens: 700,
       },
       (raw) => {
@@ -124,6 +125,11 @@ export async function generateCompanyProfile(
 
     const rawScore = Number(parsed.trustworthiness_score);
     const isKnown = parsed.is_known_to_model === true;
+    const score = stableTrustScore(rawScore, {
+      isFreeEmail: input.isFreeEmail,
+      isKnown,
+      flagged: input.security?.safeBrowsing?.flagged === true,
+    });
 
     return {
       ok: true,
@@ -135,10 +141,8 @@ export async function generateCompanyProfile(
         // background. The UI's unknown state is the honest answer.
         background: isKnown && typeof parsed.background === "string" ? parsed.background.trim() : "",
         history: isKnown && typeof parsed.history === "string" ? parsed.history.trim() : "",
-        trustworthinessScore: Number.isFinite(rawScore)
-          ? Math.max(0, Math.min(100, Math.round(rawScore)))
-          : 50,
-        band: band(parsed.band),
+        trustworthinessScore: score,
+        band: bandFromScore(score),
         signals: Array.isArray(parsed.signals)
           ? parsed.signals
               .filter((s): s is string => typeof s === "string" && s.trim().length > 0)
