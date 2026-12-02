@@ -149,3 +149,23 @@ export function toHeldDelivery(row: HeldRow): HeldDelivery {
 export function toHeldDeliveries(rows: HeldRow[]): HeldDelivery[] {
   return rows.filter(isShownToCreator).map(toHeldDelivery);
 }
+
+/**
+ * A forwarding confirmation is "done" once the rule works, and Gmail gives no
+ * signal when it is approved. The best proof available is a real offer that
+ * arrived after it, so such confirmations are dropped; and of the rest only the
+ * newest per requesting address is kept (Gmail resends one per attempt, and the
+ * older links are superseded). `lastProcessedAt` is the newest delivery the
+ * intake accepted for this creator, or null.
+ */
+export function dropDoneConfirmations(items: HeldDelivery[], lastProcessedAt: string | null): HeldDelivery[] {
+  const seen = new Set<string>();
+  return items.filter((d) => {
+    if (d.reason !== "forwardingConfirmation") return true;
+    if (lastProcessedAt && d.receivedAt && d.receivedAt < lastProcessedAt) return false;
+    const key = (d.confirmationRequester ?? "").toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
