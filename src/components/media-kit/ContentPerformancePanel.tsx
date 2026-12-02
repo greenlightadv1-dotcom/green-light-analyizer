@@ -24,6 +24,10 @@ export function ContentPerformancePanel({ videos, complete }: { videos: KitVideo
   }
   const syncedAt = videos.reduce((a, v) => (v.synced_at > a ? v.synced_at : a), videos[0].synced_at);
   const top = topContent(videos, 5);
+  const latest = [...videos]
+    .filter((v) => v.published_at)
+    .sort((a, b) => (b.published_at ?? "").localeCompare(a.published_at ?? ""))
+    .slice(0, 6);
   const c = cadence(videos, new Date(), complete);
   const unknown = t("mediaKit.content.unknown");
   return (
@@ -32,6 +36,27 @@ export function ContentPerformancePanel({ videos, complete }: { videos: KitVideo
         <h4 className="text-sm font-semibold text-fg">{t("mediaKit.content.title")}</h4>
         <span className="text-[11px] text-fg-muted">{t("mediaKit.content.source", { n: videos.length, date: df.format(new Date(syncedAt)) })}</span>
       </div>
+      {latest.length ? (
+        <div>
+          <h5 className="mb-1 text-xs font-medium text-fg-secondary">{t("mediaKit.content.latest")}</h5>
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {latest.map((v) => (
+              <li key={v.video_id}>
+                <a href={`https://www.youtube.com/watch?v=${encodeURIComponent(v.video_id)}`} target="_blank" rel="noopener noreferrer" className="group block">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own thumbnail host */}
+                  <img
+                    src={`https://i.ytimg.com/vi/${encodeURIComponent(v.video_id)}/mqdefault.jpg`}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-video w-full rounded-control border border-line object-cover"
+                  />
+                  <span dir="auto" className="mt-1 block truncate text-[11px] text-fg group-hover:underline">{v.title ?? v.video_id}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <div>
         <h5 className="mb-1 text-xs font-medium text-fg-secondary">{t("mediaKit.content.top")}</h5>
         <ol className="space-y-1 text-xs">

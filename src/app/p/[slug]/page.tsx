@@ -6,6 +6,7 @@ import { ThemedLogo } from "@/components/brand/ThemedLogo";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { PLATFORM_LABELS } from "@/lib/media-kit/platforms";
+import { socialUrl } from "@/lib/media-kit/social-url";
 import type { CreatorPublicProfile, PublicPortfolioItem } from "@/lib/types/database";
 
 /**
@@ -119,14 +120,18 @@ export default async function PublicProfilePage({
 
         {socialEntries.length ? (
           <div className="mt-5 flex flex-wrap justify-center gap-2">
-            {socialEntries.map((key) => (
-              <span
-                key={key}
-                className="rounded-lg border border-fg/10 bg-fg/5 px-3 py-1.5 text-xs text-fg/70"
-              >
-                {SOCIAL_LABELS[key]}: {profile.social_links?.[key]}
-              </span>
-            ))}
+            {socialEntries.map((key) => {
+              const label = `${SOCIAL_LABELS[key]}: ${profile.social_links?.[key]}`;
+              const href = socialUrl(key, profile.social_links?.[key]);
+              const cls = "rounded-lg border border-fg/10 bg-fg/5 px-3 py-1.5 text-xs text-fg/70";
+              return href ? (
+                <a key={key} href={href} target="_blank" rel="noopener noreferrer nofollow" className={`${cls} underline-offset-2 hover:underline`}>
+                  {label}
+                </a>
+              ) : (
+                <span key={key} className={cls}>{label}</span>
+              );
+            })}
           </div>
         ) : null}
 

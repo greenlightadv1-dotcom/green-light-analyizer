@@ -3,6 +3,7 @@
 import { requireRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
+import type { Role } from "@/lib/types/database";
 import { pushBroadcast } from "@/lib/push/notify";
 import { pushConfigured } from "@/lib/push/send";
 import { fail, OK, type ActionResult } from "@/lib/ui/action-result";
@@ -31,7 +32,7 @@ export async function sendBroadcast(_prev: ActionResult | null, fd: FormData): P
   if (url === null) return fail("adminBroadcast.invalid");
 
   const admin = createAdminClient();
-  const roles = audience === "all" ? ["creator", "company"] : [audience];
+  const roles: Role[] = audience === "all" ? ["creator", "company"] : [audience as Role];
   const { data: subs, error } = await admin.from("push_subscriptions").select("profile_id");
   if (error) {
     log.error("broadcast.read_failed", { error });

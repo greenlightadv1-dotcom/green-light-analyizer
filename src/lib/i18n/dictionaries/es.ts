@@ -364,6 +364,7 @@ const es: Dictionary = {
     content: {
       title: "Rendimiento del contenido",
       source: "YouTube Data API · {n} subidas recientes · sincronizado el {date}",
+      latest: "Últimos videos",
       top: "Subidas con más vistas",
       views: "{n} vistas",
       engagement: "{pct} % de interacción",

@@ -376,6 +376,7 @@ const en = {
     content: {
       title: "Content performance",
       source: "YouTube Data API · {n} recent uploads · synced {date}",
+      latest: "Latest videos",
       top: "Top uploads by views",
       views: "{n} views",
       engagement: "{pct}% engagement",

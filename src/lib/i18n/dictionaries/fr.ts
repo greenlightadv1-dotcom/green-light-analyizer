@@ -364,6 +364,7 @@ const fr: Dictionary = {
     content: {
       title: "Performance du contenu",
       source: "YouTube Data API · {n} mises en ligne récentes · synchronisé le {date}",
+      latest: "Dernières vidéos",
       top: "Meilleures vidéos par vues",
       views: "{n} vues",
       engagement: "{pct} % d’engagement",

@@ -360,6 +360,7 @@ const ar: Dictionary = {
     content: {
       title: "أداء المحتوى",
       source: "YouTube Data API · {n} من أحدث الرفعات · مُزامَن {date}",
+      latest: "أحدث الفيديوهات",
       top: "أعلى الرفعات مشاهدةً",
       views: "{n} مشاهدة",
       engagement: "تفاعل {pct}%",
