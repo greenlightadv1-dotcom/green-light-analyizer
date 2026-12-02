@@ -21,6 +21,7 @@ import { detectNiche as detectNicheWithAi } from "@/lib/ai/niche";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import type { CountryShare, Database, Platform, SocialLinks } from "@/lib/types/database";
 import { parseCountryShares } from "./countries";
+import { normalizeSocial } from "./social-url";
 import { MAX_CONNECTIONS, PLATFORMS, canAddConnection } from "./platforms";
 import { isRealOAuthPlatform } from "@/lib/oauth/platforms";
 
@@ -649,7 +650,8 @@ export async function saveCreatorProfile(
   const socialLinks: SocialLinks = {};
   for (const key of SOCIAL_KEYS) {
     const value = String(formData.get(`social_${key}`) ?? "").trim();
-    if (value) socialLinks[key] = value.slice(0, 200);
+    const handle = normalizeSocial(key, value);
+    if (handle) socialLinks[key] = handle.slice(0, 200);
   }
 
   const admin = createAdminClient();

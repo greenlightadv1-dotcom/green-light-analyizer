@@ -122,3 +122,23 @@ export function pushDailySuggestion(creatorId: string, idea: string): void {
     tag: "daily-suggestion",
   })));
 }
+
+/**
+ * A manual announcement from an admin to every subscribed device of the chosen
+ * audience. Sent now (the admin is waiting on the page), a few profiles at a
+ * time. Returns how many profiles had at least one subscription to try.
+ */
+export async function pushBroadcast(
+  profileIds: readonly string[],
+  message: { title: string; body: string; url: string },
+): Promise<number> {
+  const unique = [...new Set(profileIds)];
+  for (let i = 0; i < unique.length; i += 10) {
+    await Promise.all(
+      unique.slice(i, i + 10).map((id) =>
+        pushToProfile(id, () => ({ title: message.title, body: message.body, url: message.url, tag: "announcement" })),
+      ),
+    );
+  }
+  return unique.length;
+}

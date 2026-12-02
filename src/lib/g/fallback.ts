@@ -38,6 +38,9 @@ export type FallbackInput = {
     maxBudgetUsd: number | null;
   };
   message?: string;
+  /** Creator: their own niche and connected platforms, for a ready content plan. */
+  creatorCategories?: readonly string[];
+  creatorPlatforms?: readonly string[];
   /** Either side: the deal room on the current page, party-checked by the loader. */
   dealRoom?: DealRoomBrief;
 };
@@ -50,7 +53,32 @@ type Templates = {
   /** Deal room follow-ups. The bracketed part is for the user to fill in; nothing is invented. */
   answerQuestion: string;
   followUp: string;
+  /** A weekly content plan built only from the creator's own niche and platforms. */
+  planTitle: string;
+  plan: (niche: string, platforms: string) => string;
 };
+
+const PLAN_DAYS = {
+  en: ["Idea video: one problem your audience has in {n}, and your answer", "Short clip: the strongest 30 seconds of that video, as a teaser", "Community post: ask your audience which part they want in depth", "Deep dive: the part they chose, with one clear takeaway", "Recap and call to action: what to do next"],
+  ar: ["فيديو الفكرة: مشكلة واحدة يعاني منها جمهورك في {n} وإجابتك عنها", "مقطع قصير: أقوى ٣٠ ثانية من الفيديو كتشويقة", "منشور تفاعلي: اسأل جمهورك أي جزء يريدون شرحه بالتفصيل", "فيديو معمّق: الجزء الذي اختاروه مع خلاصة واحدة واضحة", "ملخص ودعوة لاتخاذ إجراء: ماذا يفعلون بعد ذلك"],
+  fr: ["Vidéo idée : un problème de votre audience en {n} et votre réponse", "Court extrait : les 30 meilleures secondes, en teaser", "Publication communautaire : demandez quelle partie approfondir", "Vidéo approfondie : la partie choisie, avec un point clé", "Récap et appel à l'action : la suite"],
+  es: ["Video de la idea: un problema de tu audiencia en {n} y tu respuesta", "Clip corto: los mejores 30 segundos, como adelanto", "Publicación para la comunidad: pregunta qué parte quieren a fondo", "Video a fondo: la parte elegida, con una conclusión clara", "Resumen y llamada a la acción: qué hacer después"],
+  de: ["Ideen-Video: ein Problem deines Publikums bei {n} und deine Antwort", "Kurzclip: die stärksten 30 Sekunden als Teaser", "Community-Beitrag: frage, welchen Teil sie vertieft sehen wollen", "Vertiefung: der gewählte Teil mit einer klaren Erkenntnis", "Rückblick und Handlungsaufforderung: wie es weitergeht"],
+} as const;
+const PLAN_LABELS = {
+  en: { head: "Weekly content plan", day: "Day", on: "Platforms" },
+  ar: { head: "خطة محتوى أسبوعية", day: "اليوم", on: "المنصات" },
+  fr: { head: "Plan de contenu hebdomadaire", day: "Jour", on: "Plateformes" },
+  es: { head: "Plan de contenido semanal", day: "Día", on: "Plataformas" },
+  de: { head: "Wöchentlicher Inhaltsplan", day: "Tag", on: "Plattformen" },
+} as const;
+
+function buildPlan(locale: GLocale, niche: string, platforms: string): string {
+  const l = PLAN_LABELS[locale] ?? PLAN_LABELS.en;
+  const days = PLAN_DAYS[locale] ?? PLAN_DAYS.en;
+  const lines = days.map((d, i) => `${l.day} ${i + 1}: ${d.replace("{n}", niche)}`);
+  return `${l.head}\n${l.on}: ${platforms}\n\n${lines.join("\n")}`;
+}
 
 const T: Record<GLocale, Templates> = {
   en: {
@@ -60,6 +88,8 @@ const T: Record<GLocale, Templates> = {
     ideaBody: (h, s, d, u) => `Based on an official update: ${h}\nSource: ${s}, ${d}\n${u}\n\nAngle: explain what changed and what it means for your audience.`,
     answerQuestion: "Hi, thanks for your message. On your question: [your answer]. Let me know if anything else is open on your side.",
     followUp: "Hi, following up on our conversation here. Could you confirm the next step on your side?",
+    planTitle: "Weekly content plan (draft from G)",
+    plan: (n, pl) => buildPlan("en", n, pl),
   },
   ar: {
     briefTitle: "موجز حملة (مسودة من G)",
@@ -68,6 +98,8 @@ const T: Record<GLocale, Templates> = {
     ideaBody: (h, s, d, u) => `مستوحاة من تحديث رسمي: ${h}\nالمصدر: ${s}، ${d}\n${u}\n\nالزاوية: اشرح ما الذي تغيّر وما يعنيه لجمهورك.`,
     answerQuestion: "مرحبًا، شكرًا على رسالتك. بخصوص سؤالك: [إجابتك]. أخبرني إن كان هناك أي شيء آخر معلّق من جهتك.",
     followUp: "مرحبًا، أتابع محادثتنا هنا. هل يمكنك تأكيد الخطوة التالية من جهتك؟",
+    planTitle: "خطة محتوى أسبوعية (مسودة من G)",
+    plan: (n, pl) => buildPlan("ar", n, pl),
   },
   fr: {
     briefTitle: "Brief de campagne (brouillon de G)",
@@ -76,6 +108,8 @@ const T: Record<GLocale, Templates> = {
     ideaBody: (h, s, d, u) => `D'après une annonce officielle : ${h}\nSource : ${s}, ${d}\n${u}\n\nAngle : expliquez ce qui a changé et ce que cela signifie pour votre audience.`,
     answerQuestion: "Bonjour, merci pour votre message. Concernant votre question : [votre réponse]. Dites-moi si autre chose reste en suspens de votre côté.",
     followUp: "Bonjour, je fais suite à notre échange ici. Pouvez-vous confirmer la prochaine étape de votre côté ?",
+    planTitle: "Plan de contenu hebdomadaire (brouillon de G)",
+    plan: (n, pl) => buildPlan("fr", n, pl),
   },
   es: {
     briefTitle: "Brief de campaña (borrador de G)",
@@ -84,6 +118,8 @@ const T: Record<GLocale, Templates> = {
     ideaBody: (h, s, d, u) => `Basado en una actualización oficial: ${h}\nFuente: ${s}, ${d}\n${u}\n\nEnfoque: explica qué cambió y qué significa para tu audiencia.`,
     answerQuestion: "Hola, gracias por tu mensaje. Sobre tu pregunta: [tu respuesta]. Avísame si queda algo pendiente por tu parte.",
     followUp: "Hola, hago seguimiento de nuestra conversación aquí. ¿Puedes confirmar el siguiente paso por tu parte?",
+    planTitle: "Plan de contenido semanal (borrador de G)",
+    plan: (n, pl) => buildPlan("es", n, pl),
   },
   de: {
     briefTitle: "Kampagnen-Briefing (Entwurf von G)",
@@ -92,6 +128,8 @@ const T: Record<GLocale, Templates> = {
     ideaBody: (h, s, d, u) => `Basierend auf einer offiziellen Meldung: ${h}\nQuelle: ${s}, ${d}\n${u}\n\nAnsatz: Erkläre, was sich geändert hat und was das für dein Publikum bedeutet.`,
     answerQuestion: "Hallo, danke für deine Nachricht. Zu deiner Frage: [deine Antwort]. Sag Bescheid, falls bei dir noch etwas offen ist.",
     followUp: "Hallo, ich knüpfe an unser Gespräch hier an. Kannst du den nächsten Schritt auf deiner Seite bestätigen?",
+    planTitle: "Wöchentlicher Inhaltsplan (Entwurf von G)",
+    plan: (n, pl) => buildPlan("de", n, pl),
   },
 };
 
@@ -141,6 +179,11 @@ export function fallbackProposals(input: FallbackInput): GProposal[] {
   }
 
   if (role === "creator" && intents.includes("content")) {
+    const niche = (input.creatorCategories ?? []).map((c) => c.replace(/[_-]/g, " ")).join(", ");
+    const platforms = (input.creatorPlatforms ?? []).join(", ");
+    if (niche || platforms) {
+      candidates.push({ type: "content_draft", kind: "idea", title: tpl.planTitle, body: tpl.plan(niche || platforms, platforms || niche) });
+    }
     const item = (input.news ?? [])[0];
     if (item && item.title.trim()) {
       candidates.push({

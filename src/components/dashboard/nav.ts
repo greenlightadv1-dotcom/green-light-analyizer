@@ -52,6 +52,7 @@ export const NAV: readonly NavItem[] = [
   { href: "/admin/relays", labelKey: "nav.adminRelays", roles: ["admin"], section: "admin" },
   { href: "/admin/taxonomy", labelKey: "nav.adminTaxonomy", roles: ["admin"], section: "admin" },
   { href: "/admin/news", labelKey: "nav.adminNews", roles: ["admin"], section: "admin" },
+  { href: "/admin/broadcast", labelKey: "nav.adminBroadcast", roles: ["admin"], section: "admin" },
   { href: "/admin/promo-codes", labelKey: "nav.adminPromoCodes", roles: ["admin"], section: "admin" },
   { href: "/admin/system", labelKey: "nav.adminSystem", roles: ["admin"], section: "admin" },
   { href: "/team", labelKey: "nav.team", roles: ["company"], section: "account" },

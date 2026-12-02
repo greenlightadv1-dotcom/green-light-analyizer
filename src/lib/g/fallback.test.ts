@@ -111,3 +111,18 @@ test("no brief draft without stated criteria, for a creator, or for a one-word m
   assert.deepEqual(fallbackProposals({ ...base, role: "creator", brief: { categories: ["gaming"], platforms: [], countries: [], maxBudgetUsd: null } }), []);
   assert.deepEqual(fallbackProposals({ ...base, message: "brief", brief: { categories: ["gaming"], platforms: [], countries: [], maxBudgetUsd: null } }), []);
 });
+
+test("a creator asking for a content plan gets a ready weekly plan from their own niche", () => {
+  const out = fallbackProposals({
+    role: "creator",
+    locale: "ar",
+    intents: ["content"],
+    scope: { role: "creator", publishedBriefIds: new Set(), creatorIds: new Set(), invited: new Set(), collaborationIds: new Set() },
+    creatorCategories: ["gaming"],
+    creatorPlatforms: ["youtube"],
+  });
+  const plan = out.find((p) => p.type === "content_draft");
+  assert.ok(plan && plan.type === "content_draft");
+  assert.match(plan.body, /اليوم 1/);
+  assert.match(plan.body, /gaming/);
+});

@@ -38,6 +38,7 @@ const en = {
     adminViolations: "Violations",
     adminRelays: "Email relays",
     adminNews: "Official news",
+    adminBroadcast: "Announcements",
     adminSystem: "System",
     sectionDeals: "Deals",
     sectionCampaigns: "Campaigns",
@@ -375,6 +376,7 @@ const en = {
     content: {
       title: "Content performance",
       source: "YouTube Data API · {n} recent uploads · synced {date}",
+      latest: "Latest videos",
       top: "Top uploads by views",
       views: "{n} views",
       engagement: "{pct}% engagement",
@@ -2507,6 +2509,15 @@ const en = {
     sent: "Sent.",
     notRetryable: "This relay is not in a failed state.",
     stillFailing: "The retry did not go through. Check the error code.",
+  },
+  adminBroadcast: {
+    send: "Send announcement",
+    title: "Send this announcement?",
+    body: "This sends a push notification to every device of the chosen audience right away. It cannot be recalled.",
+    done: "Announcement sent.",
+    notConfigured: "Push is not configured on this deployment.",
+    nobody: "Nobody in that audience has turned notifications on.",
+    invalid: "Check the audience, title, message and page path.",
   },
   adminNews: {
     refresh: "Refresh from official sources now",
