@@ -37,12 +37,39 @@ export function iosNeedsInstall(): boolean {
   return isIos() && !isStandalone();
 }
 
-function vapidPublicKey(): string | undefined {
-  return process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+/** Only a "feature is switched on" flag now; the key itself comes from the server. */
+export function pushAvailable(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY);
 }
 
-export function pushAvailable(): boolean {
-  return Boolean(vapidPublicKey());
+/**
+ * The key the server signs with, derived from its private key. Reading it at
+ * runtime (not from a build-time env var) means a device can never subscribe
+ * with a key the server does not hold.
+ */
+async function serverVapidKey(): Promise<string | null> {
+  try {
+    const res = await fetch("/api/push/key", { cache: "no-store" });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { key?: unknown };
+    return typeof body.key === "string" && body.key.length > 0 ? body.key : null;
+  } catch {
+    return null;
+  }
+}
+
+async function syncToServer(sub: PushSubscription): Promise<boolean> {
+  const json = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
+  try {
+    const res = await fetch("/api/push/subscribe", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ endpoint: json.endpoint, keys: json.keys }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 function urlBase64ToUint8Array(base64: string): Uint8Array {
@@ -64,7 +91,7 @@ export async function currentPermission(): Promise<NotificationPermission | "uns
  * the push service rejects (VapidPkHashMismatch) any send signed with another.
  * After a key rotation the old subscription must be replaced, not reused.
  */
-const KEY_MARKER = "gl:push:vapid-key";
+const KEY_MARKER = "gl:push:vapid-key-v2";
 
 function matchesCurrentKey(sub: PushSubscription, key: string): boolean {
   const bound = sub.options?.applicationServerKey;
@@ -85,11 +112,16 @@ function matchesCurrentKey(sub: PushSubscription, key: string): boolean {
 
 export async function isSubscribed(): Promise<boolean> {
   if (!pushSupported()) return false;
-  const key = vapidPublicKey();
+  const key = await serverVapidKey();
+  if (!key) return false;
   const reg = await navigator.serviceWorker.getRegistration();
   const sub = await reg?.pushManager.getSubscription();
   if (!sub) return false;
-  if (!key || matchesCurrentKey(sub, key)) return true;
+  if (matchesCurrentKey(sub, key)) {
+    // The server prunes subscriptions the push service rejects, so a device can
+    // still hold a valid one the server forgot. Re-send it (an upsert).
+    return syncToServer(sub);
+  }
   // Stale subscription from before a key rotation. Permission is already
   // granted, so re-subscribe silently; otherwise ask again via the card.
   if (Notification.permission === "granted") return (await enablePush()).ok;
@@ -98,7 +130,7 @@ export async function isSubscribed(): Promise<boolean> {
 
 export async function enablePush(): Promise<EnableResult> {
   if (!pushSupported()) return { ok: false, reason: "unsupported" };
-  const key = vapidPublicKey();
+  const key = await serverVapidKey();
   if (!key) return { ok: false, reason: "unconfigured" };
 
   try {
@@ -128,13 +160,7 @@ export async function enablePush(): Promise<EnableResult> {
       });
     }
 
-    const json = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
-    const res = await fetch("/api/push/subscribe", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ endpoint: json.endpoint, keys: json.keys }),
-    });
-    if (!res.ok) return { ok: false, reason: "error" };
+    if (!(await syncToServer(sub))) return { ok: false, reason: "error" };
     try {
       localStorage.setItem(KEY_MARKER, key);
     } catch {

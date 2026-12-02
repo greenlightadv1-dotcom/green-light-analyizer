@@ -1,7 +1,7 @@
 import "server-only";
 
 import { log } from "@/lib/log";
-import { buildPushRequest, cleanVapidKey, type PushSubscriptionKeys, type VapidConfig } from "./webpush";
+import { buildPushRequest, cleanVapidKey, derivePublicKey, type PushSubscriptionKeys, type VapidConfig } from "./webpush";
 
 /**
  * Sends one encrypted Web Push message. Like every other optional integration
@@ -16,17 +16,30 @@ export type PushSendResult = { ok: true } | { ok: false; gone: boolean; reason: 
 const DEFAULT_SUBJECT = "mailto:support@greenlightadvs.com";
 
 export function pushConfigured(): boolean {
-  return Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY);
+  return Boolean(process.env.VAPID_PRIVATE_KEY);
+}
+
+/** The public key devices must subscribe with: always derived from the private key. */
+export function vapidPublicKeyForClients(): string | null {
+  const privateKey = process.env.VAPID_PRIVATE_KEY;
+  if (!privateKey) return null;
+  try {
+    return derivePublicKey(cleanVapidKey(privateKey));
+  } catch (error) {
+    log.error("push.key_invalid", { error });
+    return null;
+  }
 }
 
 function vapidConfig(): VapidConfig | null {
-  const publicKey = process.env.VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
-  if (!publicKey || !privateKey) {
-    log.warnOnce("push.unconfigured", { missing: "VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY" });
+  if (!privateKey) {
+    log.warnOnce("push.unconfigured", { missing: "VAPID_PRIVATE_KEY" });
     return null;
   }
-  return { publicKey: cleanVapidKey(publicKey), privateKey: cleanVapidKey(privateKey), subject: process.env.VAPID_SUBJECT || DEFAULT_SUBJECT };
+  const publicKey = vapidPublicKeyForClients();
+  if (!publicKey) return null;
+  return { publicKey, privateKey: cleanVapidKey(privateKey), subject: process.env.VAPID_SUBJECT || DEFAULT_SUBJECT };
 }
 
 export async function sendPush(sub: PushSubscriptionKeys, payload: string): Promise<PushSendResult> {

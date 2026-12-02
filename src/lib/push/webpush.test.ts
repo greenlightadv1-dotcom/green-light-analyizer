@@ -10,6 +10,7 @@ import {
 } from "node:crypto";
 import {
   cleanVapidKey,
+  derivePublicKey,
   buildPushRequest,
   encryptPayload,
   fromBase64Url,
@@ -137,4 +138,12 @@ test("buildPushRequest carries the required headers", () => {
 test("cleanVapidKey strips whitespace, quotes, padding and standard-base64 characters", () => {
   assert.equal(cleanVapidKey('  "ab+c/d==" \n'), "ab-c_d");
   assert.equal(cleanVapidKey("plain-Key_1"), "plain-Key_1");
+});
+
+test("derivePublicKey yields the public half of the private key", () => {
+  const ecdh = createECDH("prime256v1");
+  ecdh.generateKeys();
+  const priv = toBase64Url(ecdh.getPrivateKey());
+  assert.equal(derivePublicKey(priv), toBase64Url(ecdh.getPublicKey()));
+  assert.throws(() => derivePublicKey("abc"), /32 bytes/);
 });
