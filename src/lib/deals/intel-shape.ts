@@ -45,13 +45,13 @@ function sponsorVerdict(v: unknown): StoredSponsorVerdict | null {
   const verdict = v.verdict;
   if (verdict !== "trusted" && verdict !== "needs_verification" && verdict !== "avoid") return null;
   const reasons = Array.isArray(v.reasons)
-    ? v.reasons.flatMap((r) => {
+    ? v.reasons.flatMap<StoredSponsorVerdict["reasons"][number]>((r) => {
         if (!isObj(r)) return [];
         const code = str(r.code);
         const detail = str(r.detail);
         const weight = r.weight;
         if (!code || !detail || (weight !== "avoid" && weight !== "verify" && weight !== "trust")) return [];
-        return [{ code, weight, detail }];
+        return [{ code, weight: weight as "avoid" | "verify" | "trust", detail }];
       })
     : [];
   return { verdict, reasons };
