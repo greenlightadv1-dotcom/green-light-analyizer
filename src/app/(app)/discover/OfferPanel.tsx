@@ -5,9 +5,9 @@ import { useFormStatus } from "react-dom";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import { useTranslation } from "@/components/LocaleProvider";
 import { RiskBadge } from "@/components/deals/RiskBadge";
 import {
-import { useTranslation } from "@/components/LocaleProvider";
   previewOfferToCreator,
   sendOfferToCreator,
   type OfferPreviewState,
