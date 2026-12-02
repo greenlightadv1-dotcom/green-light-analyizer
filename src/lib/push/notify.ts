@@ -63,6 +63,7 @@ export async function pushToProfile(profileId: string, build: PayloadBuilder): P
     );
 
     if (dead.length > 0) {
+      log.warn("push.subscriptions_pruned", { count: dead.length });
       await admin.from("push_subscriptions").delete().in("id", dead);
     }
     // last_used_at means "the push service accepted a message", not "we tried".

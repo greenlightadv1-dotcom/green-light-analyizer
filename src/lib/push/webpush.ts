@@ -58,6 +58,21 @@ function endpointAudience(endpoint: string): string {
   return `${u.protocol}//${u.host}`;
 }
 
+/**
+ * The public key is a pure function of the private key, so derive it instead of
+ * trusting a second env var. A VAPID_PUBLIC_KEY that does not belong to the
+ * private key makes the push service answer VapidPkHashMismatch forever.
+ */
+export function derivePublicKey(privateKey: string): string {
+  const priv = fromBase64Url(privateKey);
+  if (priv.length !== 32) {
+    throw new Error(`VAPID_PRIVATE_KEY must decode to 32 bytes (got ${priv.length} bytes)`);
+  }
+  const ecdh = createECDH("prime256v1");
+  ecdh.setPrivateKey(priv);
+  return toBase64Url(ecdh.getPublicKey());
+}
+
 /** Imports a raw base64url VAPID keypair (65-byte public point, 32-byte d) as a Node private key. */
 function vapidPrivateKey(publicKey: string, privateKey: string) {
   const pub = fromBase64Url(publicKey); // 0x04 || x(32) || y(32)
