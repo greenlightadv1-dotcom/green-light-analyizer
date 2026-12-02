@@ -54,7 +54,12 @@ export async function sendPush(sub: PushSubscriptionKeys, payload: string): Prom
     });
     if (response.ok) return { ok: true };
     const gone = response.status === 404 || response.status === 410;
-    if (!gone) log.error("push.send_failed", { status: response.status });
+    if (!gone) {
+      // Apple/FCM/Mozilla answer with a short machine reason (e.g. BadJwtToken).
+      // It carries no user data, so log a bounded copy to tell failures apart.
+      const reasonText = await response.text().then((t) => t.slice(0, 200), () => "");
+      log.error("push.send_failed", { status: response.status, push_service_reason: reasonText });
+    }
     return { ok: false, gone, reason: `push service returned ${response.status}` };
   } catch (error) {
     log.error("push.send_error", { error });
