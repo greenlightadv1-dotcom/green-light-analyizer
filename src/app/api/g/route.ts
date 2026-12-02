@@ -166,7 +166,12 @@ export async function POST(request: Request) {
       const news = intents.includes("content")
         ? await newsFor(newsTagsFor(profile, (ctx.assessment.platforms ?? []).map((p) => p.platform)), 5)
         : [];
-      fallback = { collaborations: collab.collaborations, news };
+      fallback = {
+        collaborations: collab.collaborations,
+        news,
+        creatorCategories: profile.creator_categories ?? [],
+        creatorPlatforms: (ctx.assessment.platforms ?? []).map((p) => p.platform),
+      };
       modelData = {
         intents,
         ...entityData(),

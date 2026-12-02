@@ -26,6 +26,7 @@ const ar: Dictionary = {
     adminViolations: "المخالفات",
     adminRelays: "مرحّلات البريد",
     adminNews: "الأخبار الرسمية",
+    adminBroadcast: "الإعلانات",
     adminSystem: "النظام",
     sectionDeals: "الصفقات",
     sectionCampaigns: "الحملات",
@@ -2487,6 +2488,15 @@ const ar: Dictionary = {
     sent: "Sent.",
     notRetryable: "This relay is not in a failed state.",
     stillFailing: "The retry did not go through. Check the error code.",
+  },
+  adminBroadcast: {
+    send: "إرسال الإعلان",
+    title: "إرسال هذا الإعلان؟",
+    body: "سيصل إشعار فوري إلى كل أجهزة الفئة المختارة الآن، ولا يمكن سحبه.",
+    done: "تم إرسال الإعلان.",
+    notConfigured: "الإشعارات غير مفعّلة في هذا الإصدار.",
+    nobody: "لا أحد في هذه الفئة فعّل الإشعارات.",
+    invalid: "راجع الفئة والعنوان والرسالة ومسار الصفحة.",
   },
   adminNews: {
     refresh: "Refresh from official sources now",

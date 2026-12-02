@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { useTranslation } from "@/components/LocaleProvider";
 import { SectionHeader } from "@/components/dashboard/SectionHeader";
@@ -58,12 +59,30 @@ export function NotificationsView({
               <ul className="divide-y divide-line">
                 {notifications.map((n) => (
                   <li key={n.id}>
-                    <form action={demo ? undefined : openNotification}>
-                      <input type="hidden" name="notification_id" value={n.id} />
-                      <button
-                        type={demo ? "button" : "submit"}
-                        className="flex w-full items-start gap-3 px-5 py-3.5 text-start hover:bg-surface-hover focus-visible:focus-ring"
-                      >
+                    {n.chat_id && !demo ? (
+                      // A message opens its room directly; the room marks itself
+                      // read. No server action in between, so it cannot silently
+                      // stay on this page.
+                      <Link href={`/inbox/${n.chat_id}`} className="flex w-full items-start gap-3 px-5 py-3.5 text-start hover:bg-surface-hover focus-visible:focus-ring">
+                        <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-brand-green"}`} />
+                        <span className="min-w-0 flex-1">
+                          <span className={`block text-sm ${n.read_at ? "text-fg-secondary" : "font-semibold text-fg"}`}>
+                            {t(`collab.events.${n.kind}`)}
+                            {!n.read_at ? <span className="sr-only"> ({t("notifications.unread")})</span> : null}
+                          </span>
+                          <span dir="auto" className="block truncate text-xs text-fg-muted">
+                            {n.brief_id && briefTitles[n.brief_id] ? briefTitles[n.brief_id] : ""}
+                          </span>
+                          <span className="block text-xs text-fg-muted">
+                            {n.actor_id && names[n.actor_id] ? `${t("notifications.from", { name: names[n.actor_id] })} · ` : ""}
+                            {day(n.created_at)}
+                          </span>
+                        </span>
+                      </Link>
+                    ) : (
+                      <form action={demo ? undefined : openNotification}>
+                        <input type="hidden" name="notification_id" value={n.id} />
+                        <button type={demo ? "button" : "submit"} className="flex w-full items-start gap-3 px-5 py-3.5 text-start hover:bg-surface-hover focus-visible:focus-ring">
                         <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-brand-green"}`} />
                         <span className="min-w-0 flex-1">
                           <span className={`block text-sm ${n.read_at ? "text-fg-secondary" : "font-semibold text-fg"}`}>
@@ -79,7 +98,8 @@ export function NotificationsView({
                           </span>
                         </span>
                       </button>
-                    </form>
+                      </form>
+                    )}
                   </li>
                 ))}
               </ul>

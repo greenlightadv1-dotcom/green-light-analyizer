@@ -26,6 +26,7 @@ const es: Dictionary = {
     adminViolations: "Infracciones",
     adminRelays: "Reenvíos de correo",
     adminNews: "Noticias oficiales",
+    adminBroadcast: "Anuncios",
     adminSystem: "Sistema",
     sectionDeals: "Acuerdos",
     sectionCampaigns: "Campañas",
@@ -2495,6 +2496,15 @@ const es: Dictionary = {
     sent: "Sent.",
     notRetryable: "This relay is not in a failed state.",
     stillFailing: "The retry did not go through. Check the error code.",
+  },
+  adminBroadcast: {
+    send: "Enviar anuncio",
+    title: "¿Enviar este anuncio?",
+    body: "Se envía una notificación push ahora mismo a todos los dispositivos del público elegido. No se puede retirar.",
+    done: "Anuncio enviado.",
+    notConfigured: "El push no está configurado en este despliegue.",
+    nobody: "Nadie de ese público activó las notificaciones.",
+    invalid: "Revisa el público, el título, el mensaje y la ruta de la página.",
   },
   adminNews: {
     refresh: "Refresh from official sources now",
