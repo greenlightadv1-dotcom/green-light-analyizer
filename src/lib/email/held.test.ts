@@ -189,7 +189,7 @@ test("a link-format Gmail confirmation shows an Approve link, but only from Goog
   const path = "/mail/vf-%5BANGjdJ8Qw-nWhIndnwtTk4QIH0SW-L6qAPb8GMV19U7BCDsPwqnG666x5%5D-ujhk7zXgdEBW7SeUshwWzZ2wDKc";
   const detail = `gmail forwarding confirmation|${path}|creator@mail.example`;
   const ok = toHeldDelivery(row({ sender_email: "forwarding-noreply@google.com", subject: "(Gmail Forwarding Confirmation - Receive Mail from creator@mail.example", detail, spam_score: null }));
-  assert.equal(ok.confirmationLink, `https://mail-settings.google.com${path}`);
+  assert.equal(ok.confirmationLink, `https://mail.google.com${path}`);
   assert.equal(ok.confirmationRequester, "creator@mail.example");
   assert.equal(ok.confirmationCode, null);
   const wrongSender = toHeldDelivery(row({ sender_email: "attacker@evil.example", detail, spam_score: null }));

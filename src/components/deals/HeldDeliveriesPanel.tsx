@@ -68,7 +68,7 @@ export function HeldDeliveriesPanel({ held }: { held: HeldDeliveries | null }) {
         Always visible, not behind "Show": finishing Gmail forwarding setup
         is the one held item the creator has to act on (D4): the code (older
         format) or an "Approve in Gmail" link (current format). The link is a
-        fixed-host mail-settings.google.com URL; the server never follows it.
+        fixed-host mail.google.com URL; the server never follows it.
       */}
       {held.items
         .filter((item) => item.confirmationLink)

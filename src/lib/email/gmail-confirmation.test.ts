@@ -109,7 +109,7 @@ test("the stored detail round-trips to a fixed-host link and refuses anything el
   const detail = encodeConfirmationDetail(PATH, "rezka@gmail.com");
   assert.ok(isConfirmationDetail(detail));
   assert.deepEqual(decodeConfirmationDetail(detail), {
-    link: `https://mail-settings.google.com${PATH}`,
+    link: `https://mail.google.com${PATH}`,
     requester: "rezka@gmail.com",
   });
   assert.equal(encodeConfirmationDetail("/anything", null), "gmail forwarding confirmation");
@@ -118,4 +118,11 @@ test("the stored detail round-trips to a fixed-host link and refuses anything el
   assert.equal(decodeConfirmationDetail("gmail forwarding confirmation|//evil.example/x|").link, null);
   assert.equal(decodeConfirmationDetail("gmail forwarding confirmation|/mail/vf-short|").link, null);
   assert.equal(decodeConfirmationDetail("something else|" + PATH + "|").link, null);
+});
+
+test("the real mail.google.com confirmation link (Dec 2026) is recognised, the cancel link is not taken", () => {
+  const body = "x@gmail.com has requested to automatically forward mail to your email\naddress a@analyze.example.\n\nhttps://mail.google.com/mail/vf-%5BANGjdJ_Dh6txE4suQWKBx7s8--BqPGvewTFIqfxAuB6fzd2qDEOV6HZS8isE98FvvIkUwnEs6CYTm%5D-VnT0DSzLgkpXNXflLhKOTXxcdWg\n\ncancel:\nhttps://mail.google.com/mail/uf-%5BANGjdJ_d%5D-VnT0\n";
+  const path = confirmationLinkPathFromText(body);
+  assert.match(path ?? "", /^\/mail\/vf-/);
+  assert.equal(isGmailForwardingConfirmation({ from: "forwarding-noreply@google.com", subject: "(Gmail Forwarding Confirmation - Receive Mail from x@gmail.com", text: body }), true);
 });

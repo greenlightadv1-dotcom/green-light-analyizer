@@ -52,7 +52,7 @@ export type HeldDelivery = {
   reason: HeldReason;
   /** Digits only, and only for a Gmail forwarding confirmation (D4). */
   confirmationCode: string | null;
-  /** A mail-settings.google.com link, only for a genuine Gmail confirmation sent by Google. */
+  /** A mail.google.com link, only for a genuine Gmail confirmation sent by Google. */
   confirmationLink: string | null;
   /** The Gmail address asking to forward, so the creator can recognise it as their own. */
   confirmationRequester: string | null;
