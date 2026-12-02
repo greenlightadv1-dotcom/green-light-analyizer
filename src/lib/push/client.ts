@@ -64,9 +64,20 @@ export async function currentPermission(): Promise<NotificationPermission | "uns
  * the push service rejects (VapidPkHashMismatch) any send signed with another.
  * After a key rotation the old subscription must be replaced, not reused.
  */
+const KEY_MARKER = "gl:push:vapid-key";
+
 function matchesCurrentKey(sub: PushSubscription, key: string): boolean {
   const bound = sub.options?.applicationServerKey;
-  if (!bound) return true; // cannot tell: keep it rather than churn
+  if (!bound) {
+    // Some browsers (iOS Safari) do not expose the bound key. Fall back to the
+    // key we recorded when we subscribed; no record means a pre-rotation
+    // subscription, so treat it as stale and replace it once.
+    try {
+      return localStorage.getItem(KEY_MARKER) === key;
+    } catch {
+      return false;
+    }
+  }
   const a = new Uint8Array(bound);
   const b = urlBase64ToUint8Array(key);
   return a.length === b.length && a.every((v, i) => v === b[i]);
@@ -124,6 +135,11 @@ export async function enablePush(): Promise<EnableResult> {
       body: JSON.stringify({ endpoint: json.endpoint, keys: json.keys }),
     });
     if (!res.ok) return { ok: false, reason: "error" };
+    try {
+      localStorage.setItem(KEY_MARKER, key);
+    } catch {
+      /* private mode: next load simply re-subscribes once more */
+    }
     return { ok: true };
   } catch {
     return { ok: false, reason: "error" };

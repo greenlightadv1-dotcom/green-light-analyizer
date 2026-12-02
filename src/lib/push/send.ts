@@ -53,7 +53,11 @@ export async function sendPush(sub: PushSubscriptionKeys, payload: string): Prom
       signal: controller.signal,
     });
     if (response.ok) return { ok: true };
-    const gone = response.status === 404 || response.status === 410;
+    // VapidPkHashMismatch: the subscription belongs to a different VAPID key
+    // (rotated since). It can never succeed, so treat it as dead and let the
+    // device create a fresh one.
+    const staleKey = response.status === 400 && (await response.clone().text().catch(() => "")).includes("VapidPkHashMismatch");
+    const gone = response.status === 404 || response.status === 410 || staleKey;
     if (!gone) {
       // Apple/FCM/Mozilla answer with a short machine reason (e.g. BadJwtToken).
       // It carries no user data, so log a bounded copy to tell failures apart.
