@@ -325,6 +325,10 @@ const de: Dictionary = {
     aiCompanyUnknown:
       "Keine belastbaren öffentlichen Informationen zu dieser Domain. Das ist bei kleinen oder neuen Sponsoren normal und für sich genommen kein Warnsignal — richte dich nach der geprüften Abfrage oben.",
     aiTrustRead: "KI-Vertrauenswert",
+    verdictTitle: "Sponsor-Prüfung",
+    verdictTrusted: "Vertrauenswürdiger Absender",
+    verdictVerify: "Prüfung nötig",
+    verdictAvoid: "Absender meiden",
     aiBackground: "Hintergrund",
     aiHistory: "Historie",
     aiSignals: "Worauf zu achten ist",

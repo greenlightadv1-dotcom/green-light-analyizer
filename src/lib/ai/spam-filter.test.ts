@@ -110,3 +110,23 @@ test("missing headers are treated as not asserted, never as asserted false", () 
   const result = screenInboundEmail(offer);
   assert.ok(!result.reasons.some((r) => r.toLowerCase().includes("precedence")));
 });
+
+test("platform system mail is refused even when it says 'collaboration' or 'partner'", () => {
+  for (const from of [
+    "invite@notification.miro.com",
+    "yt-partner-support@google.com",
+    "esignature-noreply@google.com",
+  ]) {
+    const result = screenInboundEmail({
+      subject: "Invitation to join Collaboration team",
+      bodyText: "You have been invited to a partner collaboration board.",
+      from,
+    });
+    assert.equal(result.verdict, "reject", from);
+  }
+});
+
+test("a real person at a big domain is not mistaken for a system sender", () => {
+  const result = screenInboundEmail({ ...offer, from: "maya.cohen@google.com" });
+  assert.equal(result.verdict, "accept");
+});

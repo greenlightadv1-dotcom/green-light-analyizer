@@ -325,6 +325,10 @@ const es: Dictionary = {
     aiCompanyUnknown:
       "No hay información pública fiable sobre este dominio. Es habitual en patrocinadores pequeños o nuevos y no es por sí solo una señal de alarma: guíate por la comprobación verificada de arriba.",
     aiTrustRead: "Lectura de confianza por IA",
+    verdictTitle: "Verificación del patrocinador",
+    verdictTrusted: "Remitente de confianza",
+    verdictVerify: "Requiere verificación",
+    verdictAvoid: "Evitar este remitente",
     aiBackground: "Antecedentes",
     aiHistory: "Historial",
     aiSignals: "A qué prestar atención",

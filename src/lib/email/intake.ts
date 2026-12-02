@@ -3,6 +3,7 @@ import "server-only";
 import { evaluateOffer } from "@/lib/ai/evaluate";
 import type { EvaluationResult } from "@/lib/ai/types";
 import { screenInboundEmail } from "@/lib/ai/spam-filter";
+import { domainOf, judgeSponsor } from "@/lib/ai/sponsor-verdict";
 import {
   confirmationLinkPathFromText,
   confirmationRequesterFromText,
@@ -563,6 +564,35 @@ export async function processInboundEmail(
     ]);
 
 
+    // Who is this sender? Pure rules over the mail plus the lookups already
+    // made above; stored inside security_check so no schema change is needed.
+    const senderDomain = domainOf(sender);
+    let priorPaidDeals = 0;
+    if (senderDomain) {
+      const { count } = await admin
+        .from("deal_chats")
+        .select("id", { count: "exact", head: true })
+        .eq("creator_id", creator.id)
+        .eq("deal_status", "paid")
+        .ilike("sender_email", `%@${escapeLikePattern(senderDomain)}`);
+      priorPaidDeals = count ?? 0;
+    }
+    const whoisCreated = security?.whois?.createdAt ? Date.parse(security.whois.createdAt) : NaN;
+    const sponsor = judgeSponsor({
+      from: sender,
+      subject: email.subject,
+      bodyText: offerText,
+      domainAgeDays: Number.isFinite(whoisCreated)
+        ? Math.max(0, Math.floor((Date.now() - whoisCreated) / 86_400_000))
+        : null,
+      flaggedByLookup: security?.safeBrowsing?.flagged === true,
+      priorPaidDeals,
+    });
+    const securityStored = {
+      ...(security ?? { domain: senderDomain ?? sender, safeBrowsing: null, whois: null, trustScore: null, reasons: [] }),
+      sponsorVerdict: sponsor,
+    };
+
     const { data: chat, error: chatError } = await admin
       .from("deal_chats")
       .insert({
@@ -572,10 +602,12 @@ export async function processInboundEmail(
         deal_status: "new",
         offered_amount: offered,
         recommended_price_usd: evaluation.recommended_price_usd,
-        ai_evaluation: evaluation.risk,
+        // A sender judged "avoid" is never rated better than red (§1: scam-
+        // shaped offers reach the creator rated red rather than vanish).
+        ai_evaluation: sponsor.verdict === "avoid" ? "red" : evaluation.risk,
         sponsorship_type: sponsorshipType,
         target_countries: null,
-        security_check: security,
+        security_check: securityStored,
         is_likely_sponsorship: screen.verdict === "accept",
       })
       .select("id")

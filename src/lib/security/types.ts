@@ -34,4 +34,12 @@ export type SecurityCheckResult = {
   trustScore: number | null;
   /** Every deduction actually applied, in plain language. */
   reasons: string[];
+  /** Added at intake; absent on rooms created before the verdict existed. */
+  sponsorVerdict?: StoredSponsorVerdict | null;
+};
+
+/** Trust verdict stored inside `deal_chats.security_check` (see lib/ai/sponsor-verdict.ts). */
+export type StoredSponsorVerdict = {
+  verdict: "trusted" | "needs_verification" | "avoid";
+  reasons: { code: string; weight: "avoid" | "verify" | "trust"; detail: string }[];
 };

@@ -321,6 +321,10 @@ const ar: Dictionary = {
     aiCompanyUnknown:
       "لا تتوفر معلومات عامة موثوقة عن هذا النطاق. هذا شائع مع الرعاة الصغار أو الجدد وليس مؤشر خطر بحد ذاته — اعتمدي على البحث الموثّق أعلاه.",
     aiTrustRead: "تقدير الثقة بالذكاء الاصطناعي",
+    verdictTitle: "فحص الراعي",
+    verdictTrusted: "جهة موثوقة",
+    verdictVerify: "تحتاج تحقق",
+    verdictAvoid: "تجنّب هذه الجهة",
     aiBackground: "نبذة",
     aiHistory: "السجل",
     aiSignals: "ما ينبغي الانتباه له",
