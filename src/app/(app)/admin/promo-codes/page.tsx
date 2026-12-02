@@ -3,6 +3,7 @@ import { SectionHeader } from "@/components/dashboard/SectionHeader";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { requireRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { T } from "@/components/ui/T";
 
 export const metadata: Metadata = { title: "Promo codes" };
 
@@ -31,8 +32,8 @@ export default async function PromoCodesPage() {
   return (
     <>
       <SectionHeader
-        title="Promo codes"
-        description="Retired. Every creator is on the same Creator Plan, so codes are no longer generated or redeemed. Past codes are kept here as history."
+        title={<T k="adminPages.promo.title" />}
+        description={<T k="adminPages.promo.description" />}
       />
 
       <div>
@@ -47,22 +48,22 @@ export default async function PromoCodesPage() {
                   {c.code}
                 </span>
                 <span className="text-xs text-fg/60">
-                  {c.target_plan} (legacy) · {c.duration_days}d
+                  {c.target_plan} <T k="adminPages.promo.legacy" /> · {c.duration_days}d
                 </span>
                 <span className="text-xs text-fg-muted">
-                  code valid until{" "}
+                  <T k="adminPages.promo.validUntil" />{" "}
                   {new Date(c.expires_at).toLocaleDateString()}
                 </span>
                 {c.is_used ? (
-                  <span className="text-xs text-fg-muted">Redeemed</span>
+                  <span className="text-xs text-fg-muted"><T k="adminPages.promo.redeemed" /></span>
                 ) : (
-                  <span className="text-xs text-accent">Unused</span>
+                  <span className="text-xs text-accent"><T k="adminPages.promo.unused" /></span>
                 )}
               </li>
             ))}
             {!codes?.length ? (
               <li className="px-5 py-8 text-sm text-fg-muted">
-                No codes yet.
+                <T k="adminPages.promo.empty" />
               </li>
             ) : null}
           </ul>

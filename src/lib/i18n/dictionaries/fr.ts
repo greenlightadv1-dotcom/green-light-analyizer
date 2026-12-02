@@ -1,4 +1,5 @@
 import type { Dictionary } from "./en";
+import { adminPagesEn } from "./admin-pages.ts";
 
 const fr: Dictionary = {
   nav: {
@@ -2565,6 +2566,7 @@ const fr: Dictionary = {
     denied: "Les notifications sont bloquées dans votre navigateur. Activez-les dans les réglages du site.",
     unsupported: "Votre navigateur ne prend pas en charge les notifications.",
   },
+  adminPages: adminPagesEn,
 };
 
 export default fr;

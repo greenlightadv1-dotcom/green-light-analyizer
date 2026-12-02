@@ -3,6 +3,7 @@
 import { SectionHeader } from "@/components/dashboard/SectionHeader";
 import { ADMIN_ACTIONS, QuickActions } from "@/components/dashboard/QuickActions";
 import { useTranslation } from "@/components/LocaleProvider";
+import { EnableNotifications } from "@/components/push/EnableNotifications";
 
 /**
  * Admin home. Admins have no inbound alias, media kit or deals of their own,
@@ -15,6 +16,7 @@ export function AdminDashboardView() {
   return (
     <>
       <SectionHeader title={t("dashboard.adminTitle")} description={t("dashboard.adminSubtitle")} />
+      <div className="mb-4"><EnableNotifications /></div>
       <QuickActions actions={ADMIN_ACTIONS} />
     </>
   );

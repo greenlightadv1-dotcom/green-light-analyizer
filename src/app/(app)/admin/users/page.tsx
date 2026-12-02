@@ -8,6 +8,8 @@ import { roleForJourney } from "@/lib/access-requests";
 import { CreateUserForm, type CreateUserPrefill } from "./CreateUserForm";
 import { setBan, updateProfile } from "./actions";
 import { ConfirmActionForm } from "@/components/ui/ConfirmActionForm";
+import { T } from "@/components/ui/T";
+import { TInput } from "@/components/ui/TField";
 
 export const metadata: Metadata = { title: "Accounts" };
 
@@ -78,8 +80,8 @@ export default async function AdminUsersPage({
   return (
     <>
       <SectionHeader
-        title="Accounts"
-        description="Accounts you open here are active at once. People can also open their own account on Get Started; those stay on hold until a reviewer approves them under Verification."
+        title={<T k="adminPages.users.title" />}
+        description={<T k="adminPages.users.description" />}
       />
 
       <div className="grid gap-4 lg:grid-cols-5">
@@ -101,35 +103,35 @@ export default async function AdminUsersPage({
                     </span>
                   </div>
                   <span className="text-xs text-fg/60 capitalize">
-                    {p.role}
+                    <T k={`adminPages.users.role${p.role.charAt(0).toUpperCase()}${p.role.slice(1)}`} />
                   </span>
                   <span className="text-xs text-fg/60">
                     {p.subscription_plan}
                     {p.subscription_expires_at ? (
                       <>
                         {" "}
-                        · ends{" "}
+                        · <T k="adminPages.users.ends" />{" "}
                         {new Date(p.subscription_expires_at).toLocaleDateString()}
                       </>
                     ) : null}
                   </span>
                   {p.banned_at ? (
-                    <span className="text-danger">Banned</span>
+                    <span className="text-danger"><T k="adminPages.users.banned" /></span>
                   ) : p.must_change_password ? (
                     <span className="text-xs text-warning/80">
-                      Password reset pending
+                      <T k="adminPages.users.resetPending" />
                     </span>
                   ) : (
-                    <span className="text-xs text-accent">Active</span>
+                    <span className="text-xs text-accent"><T k="adminPages.users.active" /></span>
                   )}
                 </div>
 
                 {p.id === admin.id ? (
-                  <p className="mt-2 text-xs text-fg-muted">This is you.</p>
+                  <p className="mt-2 text-xs text-fg-muted"><T k="adminPages.users.you" /></p>
                 ) : (
                   <details className="mt-2">
                     <summary className="cursor-pointer text-xs text-fg-muted transition select-none hover:text-fg/80">
-                      Manage
+                      <T k="adminPages.users.manage" />
                     </summary>
 
                     <div className="mt-3 space-y-4 rounded-2xl border border-line bg-surface-soft p-4">
@@ -141,7 +143,7 @@ export default async function AdminUsersPage({
 
                         <div className="space-y-1">
                           <label className="block text-[10px] tracking-wide text-fg-muted uppercase">
-                            Legacy plan (no effect on access)
+                            <T k="adminPages.users.legacyPlan" />
                           </label>
                           <select
                             name="subscription_plan"
@@ -156,86 +158,79 @@ export default async function AdminUsersPage({
 
                         <div className="space-y-1">
                           <label className="block text-[10px] tracking-wide text-fg-muted uppercase">
-                            Region
+                            <T k="adminPages.users.region" />
                           </label>
                           <select
                             name="region"
                             defaultValue={p.region ?? "MENA"}
                             className={selectClass}
                           >
-                            <option value="MENA">MENA</option>
+                            <option value="MENA"><T k="adminPages.users.mena" /></option>
                             <option value="International">
-                              International
+                              <T k="adminPages.users.international" />
                             </option>
                           </select>
                         </div>
 
                         <div className="space-y-1">
                           <label className="block text-[10px] tracking-wide text-fg-muted uppercase">
-                            Role
+                            <T k="adminPages.users.role" />
                           </label>
                           <select
                             name="role"
                             defaultValue={p.role}
                             className={selectClass}
                           >
-                            <option value="creator">Creator</option>
-                            <option value="company">Company</option>
-                            <option value="admin">Admin</option>
+                            <option value="creator"><T k="adminPages.users.roleCreator" /></option>
+                            <option value="company"><T k="adminPages.users.roleCompany" /></option>
+                            <option value="admin"><T k="adminPages.users.roleAdmin" /></option>
                           </select>
                         </div>
 
                         <div className="space-y-1">
                           <label className="block text-[10px] tracking-wide text-fg-muted uppercase">
-                            Renew / extend
+                            <T k="adminPages.users.renew" />
                           </label>
                           <select
                             name="duration_preset"
                             defaultValue="none"
                             className={selectClass}
                           >
-                            <option value="none">No change to expiry</option>
-                            <option value="30">Monthly — 30 days</option>
-                            <option value="90">Quarterly — 90 days</option>
-                            <option value="365">Yearly — 365 days</option>
-                            <option value="custom">Custom…</option>
+                            <option value="none"><T k="adminPages.users.noChange" /></option>
+                            <option value="30"><T k="adminPages.users.monthly" /></option>
+                            <option value="90"><T k="adminPages.users.quarterly" /></option>
+                            <option value="365"><T k="adminPages.users.yearly" /></option>
+                            <option value="custom"><T k="adminPages.users.custom" /></option>
                           </select>
                         </div>
 
                         <div className="space-y-1">
                           <label className="block text-[10px] tracking-wide text-fg-muted uppercase">
-                            Custom days
+                            <T k="adminPages.users.customDays" />
                           </label>
-                          <input
+                          <TInput
                             type="number"
                             name="custom_days"
                             min={1}
-                            placeholder="e.g. 45"
+                            phKey="adminPages.users.customPlaceholder"
                             className={`${inputClass} h-9 w-24`}
                           />
                         </div>
 
                         <button type="submit" className={saveButtonClass}>
-                          Save changes
+                          <T k="adminPages.users.save" />
                         </button>
                       </form>
 
                       <p className="text-[11px] leading-relaxed text-fg-muted">
-                        Changing role does not move this account&apos;s
-                        existing deals or media kits — use this to correct a
-                        miscreated account, not to reassign an active one.
-                        Renewing adds to any time already remaining rather
-                        than resetting it, and only applies when a duration
-                        other than &ldquo;No change&rdquo; is picked — editing
-                        plan/region/role alone never touches the expiry date.
+                        <T k="adminPages.users.note" />
                       </p>
 
                       <div className="border-t border-fg/8 pt-3.5">
                         {p.banned_at ? (
                           <div className="flex flex-wrap items-center gap-3">
                             <p className="min-w-0 flex-1 text-xs text-fg-muted">
-                              Banned{" "}
-                              {new Date(p.banned_at).toLocaleDateString()} —{" "}
+                              <T k="adminPages.users.bannedOn" vars={{ date: new Date(p.banned_at).toLocaleDateString() }} />{" "}
                               {p.banned_reason}
                             </p>
                             <ConfirmActionForm
@@ -268,13 +263,13 @@ export default async function AdminUsersPage({
                                 htmlFor={`ban-reason-${p.id}`}
                                 className="block text-[10px] tracking-wide text-fg-muted uppercase"
                               >
-                                Ban reason
+                                <T k="adminPages.users.banReason" />
                               </label>
-                              <input
+                              <TInput
                                 id={`ban-reason-${p.id}`}
                                 name="reason"
                                 required
-                                placeholder="e.g. confirmed fraud, Discord report"
+                                phKey="adminPages.users.banPlaceholder"
                                 className={inputClass}
                               />
                             </div>
@@ -288,7 +283,7 @@ export default async function AdminUsersPage({
             ))}
             {!profiles?.length ? (
               <li className="px-5 py-8 text-sm text-fg-muted">
-                No accounts yet.
+                <T k="adminPages.users.empty" />
               </li>
             ) : null}
           </ul>

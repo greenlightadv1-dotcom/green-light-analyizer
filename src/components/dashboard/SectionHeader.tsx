@@ -4,10 +4,10 @@ export function SectionHeader({
   action,
   compact = false,
 }: {
-  title: string;
+  title: React.ReactNode;
   /** Smaller title, for long data-driven titles such as a sender's address. */
   compact?: boolean;
-  description?: string;
+  description?: React.ReactNode;
   action?: React.ReactNode;
 }) {
   return (

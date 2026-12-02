@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { LinkRepresentativeForm } from "./LinkRepresentativeForm";
 import { rejectRequest, unlinkRepresentative } from "./actions";
 import { ConfirmActionForm } from "@/components/ui/ConfirmActionForm";
+import { T } from "@/components/ui/T";
 
 export const metadata: Metadata = { title: "Applications" };
 
@@ -50,19 +51,19 @@ export default async function AdminRequestsPage() {
 
   return (
     <>
-      <SectionHeader title="Applications" description="Applications from the public Get Started page. New applications are decided under Verification and become accounts only when the applicant uses the emailed activation link. Older applications without a verification case can still be turned into an account here." />
+      <SectionHeader title={<T k="adminPages.requests.title" />} description={<T k="adminPages.requests.description" />} />
 
       {error ? (
         <GlassPanel className="mb-4 p-5 text-sm text-fg/70">
-          Applications are not available on this database yet. Ask the developer to apply the latest database update.
+          <T k="adminPages.requests.unavailable" />
         </GlassPanel>
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <GlassPanel className="overflow-hidden lg:col-span-2">
-          <h2 className="border-b border-fg/5 px-5 py-3 text-sm font-semibold text-fg">Pending ({pending.length})</h2>
+          <h2 className="border-b border-fg/5 px-5 py-3 text-sm font-semibold text-fg"><T k="adminPages.requests.pending" vars={{ count: pending.length }} /></h2>
           {pending.length === 0 ? (
-            <p className="px-5 py-6 text-sm text-fg-muted">No pending applications.</p>
+            <p className="px-5 py-6 text-sm text-fg-muted"><T k="adminPages.requests.nonePending" /></p>
           ) : (
             <ul className="divide-y divide-fg/5">
               {pending.map((r) => (
@@ -70,24 +71,24 @@ export default async function AdminRequestsPage() {
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span className="font-medium text-fg">{r.full_name}</span>
                     <span className="text-xs text-fg-muted" dir="ltr">{r.email}</span>
-                    <span className="rounded-full border border-fg/15 px-2 py-0.5 text-[11px] text-fg/60">{r.journey.replace(/_/g, " ")}</span>
+                    <span className="rounded-full border border-fg/15 px-2 py-0.5 text-[11px] text-fg/60"><T k={`adminPages.journey.${r.journey}`} /></span>
                     <span className="text-xs text-fg-muted">{new Date(r.created_at).toISOString().slice(0, 10)}</span>
                   </div>
                   <dl className="grid gap-x-4 gap-y-0.5 text-xs text-fg/60 sm:grid-cols-2">
-                    {r.company_name ? <div><dt className="inline text-fg-muted">Company: </dt><dd className="inline">{r.company_name}</dd></div> : null}
-                    {r.website ? <div><dt className="inline text-fg-muted">Website: </dt><dd className="inline" dir="ltr">{r.website}</dd></div> : null}
-                    {r.primary_platform ? <div><dt className="inline text-fg-muted">Platform: </dt><dd className="inline">{r.primary_platform}</dd></div> : null}
-                    {r.channel_handle ? <div><dt className="inline text-fg-muted">Channel: </dt><dd className="inline" dir="ltr">{r.channel_handle}</dd></div> : null}
+                    {r.company_name ? <div><dt className="inline text-fg-muted"><T k="adminPages.requests.company" />: </dt><dd className="inline">{r.company_name}</dd></div> : null}
+                    {r.website ? <div><dt className="inline text-fg-muted"><T k="adminPages.requests.website" />: </dt><dd className="inline" dir="ltr">{r.website}</dd></div> : null}
+                    {r.primary_platform ? <div><dt className="inline text-fg-muted"><T k="adminPages.requests.platform" />: </dt><dd className="inline">{r.primary_platform}</dd></div> : null}
+                    {r.channel_handle ? <div><dt className="inline text-fg-muted"><T k="adminPages.requests.channel" />: </dt><dd className="inline" dir="ltr">{r.channel_handle}</dd></div> : null}
                   </dl>
                   {r.message ? <p className="text-xs whitespace-pre-wrap text-fg/60">{r.message}</p> : null}
                   <div className="flex gap-2 pt-1">
                     {caseOf(r.id) ? (
                       <Link href={`/admin/verification/${caseOf(r.id)!.id}`} className="h-9 rounded-lg border border-brand-green/30 bg-brand-green/10 px-3 text-xs leading-9 font-medium text-accent hover:bg-brand-green/20">
-                        Verification: {caseOf(r.id)!.status.replace(/_/g, " ")}
+                        <T k="adminPages.requests.verification" vars={{ status: "" }} /> <T k={`adminPages.status.${caseOf(r.id)!.status}`} />
                       </Link>
                     ) : (
                       <Link href={`/admin/users?request=${r.id}`} className="h-9 rounded-lg border border-brand-green/30 bg-brand-green/10 px-3 text-xs leading-9 font-medium text-accent hover:bg-brand-green/20">
-                        Create account
+                        <T k="adminPages.requests.createAccount" />
                       </Link>
                     )}
                     <ConfirmActionForm
@@ -109,11 +110,11 @@ export default async function AdminRequestsPage() {
           )}
           {reviewed.length ? (
             <details className="border-t border-fg/5 px-5 py-3 text-xs text-fg-muted">
-              <summary className="cursor-pointer">Reviewed ({reviewed.length})</summary>
+              <summary className="cursor-pointer"><T k="adminPages.requests.reviewed" vars={{ count: reviewed.length }} /></summary>
               <ul className="mt-2 space-y-1">
                 {reviewed.map((r) => (
                   <li key={r.id}>
-                    {r.status} · {r.full_name} · <span dir="ltr">{r.email}</span> · {r.journey.replace(/_/g, " ")}
+                    <T k={`adminPages.status.${r.status}`} /> · {r.full_name} · <span dir="ltr">{r.email}</span> · <T k={`adminPages.journey.${r.journey}`} />
                   </li>
                 ))}
               </ul>
@@ -122,9 +123,9 @@ export default async function AdminRequestsPage() {
         </GlassPanel>
 
         <GlassPanel className="p-5">
-          <h2 className="text-base font-semibold text-fg">Company representatives</h2>
+          <h2 className="text-base font-semibold text-fg"><T k="adminPages.requests.reps" /></h2>
           <p className="mt-1 mb-4 text-xs leading-relaxed text-fg-muted">
-            Create the representative as a company account first, then link it to the company it acts for. A link shows the representative who they represent; it does not share the company&apos;s deals.
+            <T k="adminPages.requests.repsBody" />
           </p>
           <LinkRepresentativeForm />
           {(links ?? []).length ? (

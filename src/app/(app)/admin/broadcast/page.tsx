@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { pushConfigured } from "@/lib/push/send";
 import { sendBroadcast } from "./actions";
+import { T } from "@/components/ui/T";
 
 export const metadata: Metadata = { title: "Announcements" };
 export const dynamic = "force-dynamic";
@@ -22,13 +23,13 @@ export default async function AdminBroadcastPage() {
   return (
     <>
       <SectionHeader
-        title="Announcements"
-        description="Send a push notification by hand to everyone who turned notifications on. Automatic notifications (new deal, new message, status) keep working on their own; this is for your own announcements."
+        title={<T k="adminPages.broadcast.title" />}
+        description={<T k="adminPages.broadcast.description" />}
       />
       <GlassPanel className="space-y-4 p-5 text-sm">
         <p className="text-fg-secondary">
-          Reachable now: <strong className="text-fg">{people}</strong> accounts on <strong className="text-fg">{devices}</strong> devices.
-          {pushConfigured() ? "" : " Push is not configured on this deployment."}
+          <T k="adminPages.broadcast.reachable" vars={{ people, devices }} />
+          {pushConfigured() ? "" : <> <T k="adminPages.broadcast.notConfigured" /></>}
         </p>
         <ConfirmActionForm
           action={sendBroadcast}
@@ -42,19 +43,19 @@ export default async function AdminBroadcastPage() {
           className="space-y-3"
         >
           <label className="block space-y-1">
-            <span className="text-xs text-fg-muted">Send to</span>
+            <span className="text-xs text-fg-muted"><T k="adminPages.broadcast.sendTo" /></span>
             <select name="audience" defaultValue="creator" className={FIELD}>
-              <option value="creator">All creators</option>
-              <option value="company">All companies</option>
-              <option value="all">Creators and companies</option>
+              <option value="creator"><T k="adminPages.broadcast.creators" /></option>
+              <option value="company"><T k="adminPages.broadcast.companies" /></option>
+              <option value="all"><T k="adminPages.broadcast.everyone" /></option>
             </select>
           </label>
           <label className="block space-y-1">
-            <span className="text-xs text-fg-muted">Title (up to 60 characters)</span>
+            <span className="text-xs text-fg-muted"><T k="adminPages.broadcast.titleField" /></span>
             <input name="title" required minLength={2} maxLength={60} dir="auto" className={FIELD} />
           </label>
           <label className="block space-y-1">
-            <span className="text-xs text-fg-muted">Message (up to 180 characters)</span>
+            <span className="text-xs text-fg-muted"><T k="adminPages.broadcast.bodyField" /></span>
             <textarea name="body" required minLength={2} maxLength={180} rows={3} dir="auto" className={FIELD} />
           </label>
           <label className="block space-y-1">

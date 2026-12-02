@@ -1,3 +1,4 @@
+import { adminPagesEn } from "./admin-pages.ts";
 /**
  * English is the structural source of truth: every other dictionary must
  * carry exactly these keys (enforced by TypeScript — dictionaries/{ar,fr,es,de}.ts
@@ -2577,6 +2578,7 @@ const en = {
     denied: "Notifications are blocked in your browser. Turn them on from the site settings.",
     unsupported: "Your browser does not support notifications.",
   },
+  adminPages: adminPagesEn,
 };
 
 export default en;

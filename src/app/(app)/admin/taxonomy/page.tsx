@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getTaxonomy } from "@/lib/taxonomy-server";
 import { TERM_KINDS, termsOf } from "@/lib/taxonomy";
 import { TermForm } from "./TermForm";
+import { T } from "@/components/ui/T";
 
 export const metadata: Metadata = { title: "Taxonomy" };
 export const dynamic = "force-dynamic";
@@ -31,12 +32,12 @@ export default async function AdminTaxonomyPage() {
   const parents = termsOf(snap, ["category", "genre"], { activeOnly: false });
   return (
     <>
-      <SectionHeader title="Taxonomy" description="The categories, genres, games, sports, formats, interests, specializations and campaign categories creators and companies pick from. Labels are shown in English and Arabic; other languages fall back to English for terms added here." />
+      <SectionHeader title={<T k="adminPages.taxonomy.title" />} description={<T k="adminPages.taxonomy.description" />} />
       {snap.source === "seed" ? (
-        <GlassPanel className="mb-4 p-5 text-sm text-fg-muted">The taxonomy table is not on this database yet, so the built-in list is in use and cannot be edited. Ask the developer to apply the latest database update.</GlassPanel>
+        <GlassPanel className="mb-4 p-5 text-sm text-fg-muted"><T k="adminPages.taxonomy.seed" /></GlassPanel>
       ) : (
         <GlassPanel className="mb-4 space-y-3 p-5">
-          <h2 className="text-base font-semibold text-fg">Add a term</h2>
+          <h2 className="text-base font-semibold text-fg"><T k="adminPages.taxonomy.add" /></h2>
           <TermForm term={null} parents={parents} />
         </GlassPanel>
       )}
@@ -45,7 +46,7 @@ export default async function AdminTaxonomyPage() {
           const terms = termsOf(snap, kind, { activeOnly: false });
           return (
             <GlassPanel key={kind} className="overflow-hidden">
-              <h2 className="border-b border-line px-5 py-4 text-base font-semibold text-fg">{kind.replace(/_/g, " ")} ({terms.length})</h2>
+              <h2 className="border-b border-line px-5 py-4 text-base font-semibold text-fg"><T k={`adminPages.termKind.${kind}`} /> ({terms.length})</h2>
               {terms.length ? (
                 <ul className="divide-y divide-line">
                   {terms.map((t) => (
@@ -54,7 +55,7 @@ export default async function AdminTaxonomyPage() {
                         <summary className="cursor-pointer text-sm text-fg">
                           <span className={t.active ? "" : "line-through opacity-60"}>{t.label_en}</span>
                           <span className="text-fg-muted" dir="rtl"> · {t.label_ar}</span>
-                          <span className="text-xs text-fg-muted" dir="ltr"> · {t.id}{t.parent_id ? ` ← ${t.parent_id}` : ""}{t.active ? "" : " · inactive"}</span>
+                          <span className="text-xs text-fg-muted" dir="ltr"> · {t.id}{t.parent_id ? ` ← ${t.parent_id}` : ""}{t.active ? "" : <> · <T k="adminPages.taxonomy.inactive" /></>}</span>
                         </summary>
                         {snap.source === "database" ? <div className="mt-3"><TermForm term={t} parents={parents} usage={usage.get(t.id) ?? 0} /></div> : null}
                       </details>
@@ -62,7 +63,7 @@ export default async function AdminTaxonomyPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="px-5 py-4 text-sm text-fg-muted">None yet.</p>
+                <p className="px-5 py-4 text-sm text-fg-muted"><T k="adminPages.common.noneYet" /></p>
               )}
             </GlassPanel>
           );

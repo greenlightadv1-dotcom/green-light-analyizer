@@ -55,6 +55,7 @@ export const ADMIN_ACTIONS: readonly QuickAction[] = [
   { href: "/admin/users", labelKey: "nav.adminUsers", descKey: "dashboard.qa.adminUsers" },
   { href: "/admin/violations", labelKey: "nav.adminViolations", descKey: "dashboard.qa.adminViolations" },
   { href: "/admin/relays", labelKey: "nav.adminRelays", descKey: "dashboard.qa.adminRelays" },
+  { href: "/admin/broadcast", labelKey: "nav.adminBroadcast", descKey: "adminPages.dashboard.broadcast" },
   { href: "/inbox", labelKey: "nav.inbox", descKey: "dashboard.qa.adminInbox" },
   { href: "/collaborations", labelKey: "nav.collaborations", descKey: "dashboard.qa.adminCollaborations" },
   { href: "/admin/system", labelKey: "nav.adminSystem", descKey: "dashboard.qa.adminSystem" },
