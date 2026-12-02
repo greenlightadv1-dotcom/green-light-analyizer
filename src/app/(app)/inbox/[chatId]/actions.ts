@@ -152,6 +152,7 @@ export async function sendMessage(
         creatorDisplayName: profile.full_name,
         // The reply path back into the platform. Never profile.primary_email.
         creatorAlias: profile.inbound_alias,
+        creatorCopyTo: profile.primary_email,
         idempotencyKey: relayIdempotencyKey(inserted.id),
       });
       const { error: recordError } = await admin

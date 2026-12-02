@@ -25,3 +25,10 @@ export function fromAddress(): string {
     process.env.RESEND_FROM_ADDRESS ?? "Green Light <deals@greenlightadvs.com>"
   );
 }
+
+/** True when an address belongs to the platform's own sending domain. */
+export function isPlatformSender(address: string): boolean {
+  const domain = (a: string) => (a.match(/@([^>\s]+)/)?.[1] ?? "").toLowerCase();
+  const own = new Set(["greenlightadvs.com", domain(fromAddress())].filter(Boolean));
+  return own.has(domain(address));
+}
