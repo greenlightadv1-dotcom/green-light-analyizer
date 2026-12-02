@@ -31,7 +31,7 @@ import {
 } from "./parse";
 import { fetchReceivedEmail } from "./received";
 import { buildForward, forwardTarget, roleMailboxIn, type RoleMailbox } from "./role-mailbox";
-import { fromAddress } from "./from";
+import { fromAddress, isPlatformSender } from "./from";
 import {
   CONTENT_FETCH_PERMANENT_PREFIX,
   CONTENT_FETCH_RETRYABLE_PREFIX,
@@ -375,6 +375,12 @@ export async function processInboundEmail(
   }
   if (creator.role !== "creator") {
     return finish({ status: "rejected", detail: "alias belongs to a non-creator account" });
+  }
+  // A creator's own mailbox receives a BCC copy of each relayed reply
+  // (outbound.ts), and their Gmail forwarding rule sends it back here. It is
+  // our own mail, not an offer: opening a room for it would invent a deal.
+  if (isPlatformSender(sender)) {
+    return finish({ status: "rejected", detail: "platform's own mail (creator copy)", creatorId: creator.id });
   }
   if (creator.banned_at) {
     return finish({

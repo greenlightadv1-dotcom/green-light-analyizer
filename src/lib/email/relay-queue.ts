@@ -25,13 +25,14 @@ export async function processRelay(messageId: string): Promise<RelayOutcome> {
         const { data: chat } = await service.from("deal_chats").select("id, creator_id, company_id, sender_email").eq("id", msg.chat_id).maybeSingle();
         // Only email rooms relay; an in-app room's company reads the thread here.
         if (!chat || chat.company_id || !chat.creator_id) return { ok: false, error: "not an email room", status: 400 };
-        const { data: creator } = await service.from("profiles").select("full_name, inbound_alias").eq("id", chat.creator_id).maybeSingle();
+        const { data: creator } = await service.from("profiles").select("full_name, inbound_alias, primary_email").eq("id", chat.creator_id).maybeSingle();
         return relayMessageToCompany({
           to: chat.sender_email,
           subject: relaySubject(chat.id),
           body: msg.message_text,
           creatorDisplayName: creator?.full_name ?? "Green Light creator",
           creatorAlias: creator?.inbound_alias ?? null,
+          creatorCopyTo: creator?.primary_email ?? null,
           idempotencyKey,
         });
       },

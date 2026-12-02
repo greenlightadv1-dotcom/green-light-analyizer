@@ -13,8 +13,8 @@ import { fromAddress } from "./from";
  * Two rules this module exists to keep:
  *
  *   1. `from` is always the platform. The creator's primary_email is never
- *      read here, never passed in, and cannot leak into a header by accident —
- *      the function signature has nowhere to put it.
+ *      shown to the sponsor: its only use is `creatorCopyTo`, sent as BCC so no
+ *      header the sponsor can read carries it.
  *
  *   2. `reply_to` is the creator's §5.1 inbound alias, not their real address.
  *      That is what closes the loop: the company replies, the reply lands on
@@ -40,6 +40,7 @@ export async function relayMessageToCompany({
   body,
   creatorDisplayName,
   creatorAlias,
+  creatorCopyTo,
   idempotencyKey,
 }: {
   /** The company's address, from deal_chats.sender_email. */
@@ -51,6 +52,12 @@ export async function relayMessageToCompany({
   creatorDisplayName: string;
   /** The creator's inbound alias — the reply path back into the platform. */
   creatorAlias: string | null;
+  /**
+   * The creator's own mailbox, for a private copy of what was sent. Always BCC,
+   * never CC or To: a CC header would print the creator's real address in the
+   * sponsor's inbox, which §6 forbids.
+   */
+  creatorCopyTo?: string | null;
   /** Resend Idempotency-Key: the same key never sends a second email (0036). */
   idempotencyKey?: string;
 }): Promise<RelayResult> {
@@ -76,6 +83,7 @@ export async function relayMessageToCompany({
       body: JSON.stringify({
         from: fromAddress(),
         to: [to],
+        ...(creatorCopyTo && creatorCopyTo.toLowerCase() !== to.toLowerCase() ? { bcc: [creatorCopyTo] } : {}),
         // Falls back to the platform address rather than omitting reply_to:
         // a reply that bounces is better than one routed somewhere unintended.
         reply_to: creatorAlias ?? fromAddress(),
