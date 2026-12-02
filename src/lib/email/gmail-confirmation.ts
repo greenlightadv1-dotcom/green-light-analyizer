@@ -31,12 +31,12 @@ const SUBJECT_CODE = /^\s*\(#(\d{6,12})\)/;
  * Since late 2026 Gmail's confirmation carries a link and no code: the subject
  * is "(Gmail Forwarding Confirmation - Receive Mail from …" with no `(#code)`.
  * Only the path of the link is kept, and the host is fixed in code, so what a
- * creator is ever offered is a page on mail-settings.google.com — never a URL
+ * creator is ever offered is a page on mail.google.com — never a URL
  * taken from the email. The server still never visits it.
  */
-export const GMAIL_CONFIRMATION_HOST = "https://mail-settings.google.com";
+export const GMAIL_CONFIRMATION_HOST = "https://mail.google.com";
 const LINK_PATH = /^\/mail\/vf-[A-Za-z0-9%_.~-]{20,600}$/;
-const LINK_IN_TEXT = /https:\/\/mail-settings\.google\.com(\/mail\/vf-[A-Za-z0-9%_.~-]{20,600})/;
+const LINK_IN_TEXT = /https:\/\/mail(?:-settings)?\.google\.com(\/mail\/vf-[A-Za-z0-9%_.~-]{20,600})/;
 const REQUESTER = /([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}) has requested to automatically forward/i;
 
 /** The `/mail/vf-…` path of the confirmation link in a body, or null. */
