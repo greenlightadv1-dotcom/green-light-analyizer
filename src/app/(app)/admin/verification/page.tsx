@@ -9,10 +9,10 @@ import { requireReviewer } from "@/lib/verification/reviewer";
 import { displayNames } from "@/lib/collab/queries";
 import { utcStamp } from "@/lib/ui/format";
 import { VERIFICATION_TONE } from "@/lib/verification/display";
+import { T } from "@/components/ui/T";
 
 export const metadata: Metadata = { title: "Verification queue" };
 
-const KIND = { creator_kyc: "Creator KYC", company_kyb: "Company KYB", representative: "Representative" } as const;
 
 /**
  * Queue of verification cases, oldest submission first. Only a verification
@@ -23,8 +23,8 @@ export default async function AdminVerificationPage() {
   if (!reviewer) {
     return (
       <>
-        <SectionHeader title="Verification queue" description="Identity and company documents are visible only to verification reviewers." />
-        <GlassPanel className="p-5 text-sm text-fg-muted">You are not a verification reviewer. The owner grants review access (docs/IDENTITY_DOCUMENT_SECURITY.md).</GlassPanel>
+        <SectionHeader title={<T k="adminPages.verification.title" />} description={<T k="adminPages.verification.reviewerOnly" />} />
+        <GlassPanel className="p-5 text-sm text-fg-muted"><T k="adminPages.verification.notReviewer" /></GlassPanel>
       </>
     );
   }
@@ -38,7 +38,7 @@ export default async function AdminVerificationPage() {
   const reqIds = (cases ?? []).map((c) => c.access_request_id).filter((x): x is string => !!x);
   const { data: reqs } = reqIds.length ? await createAdminClient().from("access_requests").select("id, full_name, email").in("id", reqIds) : { data: [] };
   const who = (c: { profile_id: string | null; access_request_id: string | null }) =>
-    c.profile_id ? names.get(c.profile_id) ?? "—" : `${reqs?.find((r) => r.id === c.access_request_id)?.full_name ?? "—"} (application, no account yet)`;
+    c.profile_id ? names.get(c.profile_id) ?? "—" : <>{reqs?.find((r) => r.id === c.access_request_id)?.full_name ?? "—"} <T k="adminPages.verification.application" /></>;
   // Enhanced review (0040): read under RLS, reviewers only.
   // A later case from a flagged person (same email) is marked too.
   const { data: flagRows } = await supabase.from("verification_flags").select("case_id, subject_email");
@@ -55,23 +55,23 @@ export default async function AdminVerificationPage() {
       <Link href={`/admin/verification/${c.id}`} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm hover:bg-surface-hover focus-visible:focus-ring">
         <span>
           <span className="font-medium text-fg">{who(c)}</span>
-          <span className="text-fg-muted"> · {KIND[c.kind]} · {c.submitted_at ? `submitted ${utcStamp(c.submitted_at)}` : "not submitted"}</span>
-          {flagged.has(c.id) ? <span className="ms-2 rounded-chip border border-danger/40 bg-danger/10 px-2 py-0.5 text-xs text-danger">enhanced review</span> : null}
+          <span className="text-fg-muted"> · <T k={`adminPages.kind.${c.kind}`} /> · {c.submitted_at ? <T k="adminPages.verification.submittedAt" vars={{ date: utcStamp(c.submitted_at) }} /> : <T k="adminPages.verification.notSubmitted" />}</span>
+          {flagged.has(c.id) ? <span className="ms-2 rounded-chip border border-danger/40 bg-danger/10 px-2 py-0.5 text-xs text-danger"><T k="adminPages.verification.enhanced" /></span> : null}
         </span>
-        <StatusBadge tone={VERIFICATION_TONE[c.status]}>{c.status.replace(/_/g, " ")}</StatusBadge>
+        <StatusBadge tone={VERIFICATION_TONE[c.status]}><T k={`adminPages.status.${c.status}`} /></StatusBadge>
       </Link>
     </li>
   );
   return (
     <>
       <SectionHeader
-        title="Verification queue"
-        description="Creator identity documents, company registration documents and representative authorizations. Approval records a manual document review; no face or liveness check is performed."
+        title={<T k="adminPages.verification.title" />}
+        description={<T k="adminPages.verification.description" />}
       />
-      {error ? <GlassPanel className="mb-4 p-5 text-sm text-fg-muted">Verification is not available on this database yet. Ask the developer to apply the latest database update.</GlassPanel> : null}
+      {error ? <GlassPanel className="mb-4 p-5 text-sm text-fg-muted"><T k="adminPages.verification.unavailable" /></GlassPanel> : null}
       <GlassPanel className="mb-4 overflow-hidden">
         <h2 className="border-b border-line px-5 py-4 text-base font-semibold text-fg">Waiting for review ({open.length})</h2>
-        {open.length ? <ul className="divide-y divide-line">{open.map(row)}</ul> : <p className="px-5 py-4 text-sm text-fg-muted">Nothing is waiting.</p>}
+        {open.length ? <ul className="divide-y divide-line">{open.map(row)}</ul> : <p className="px-5 py-4 text-sm text-fg-muted"><T k="adminPages.verification.nothing" /></p>}
       </GlassPanel>
       {rest.length ? (
         <GlassPanel className="overflow-hidden">

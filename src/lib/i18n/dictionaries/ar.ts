@@ -1,4 +1,5 @@
 import type { Dictionary } from "./en";
+import { adminPagesAr } from "./admin-pages";
 
 const ar: Dictionary = {
   nav: {
@@ -2557,6 +2558,7 @@ const ar: Dictionary = {
     denied: "الإشعارات متوقفة من المتصفح. فعّلها من إعدادات الموقع.",
     unsupported: "متصفحك لا يدعم الإشعارات.",
   },
+  adminPages: adminPagesAr,
 };
 
 export default ar;

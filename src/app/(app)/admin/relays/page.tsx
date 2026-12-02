@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { utcStamp } from "@/lib/ui/format";
 import { retryRelay, runDueRelays } from "./actions";
+import { T } from "@/components/ui/T";
 
 export const metadata: Metadata = { title: "Email relays" };
 export const dynamic = "force-dynamic";
@@ -33,14 +34,14 @@ export default async function AdminRelaysPage() {
   return (
     <>
       <SectionHeader
-        title="Email relays"
-        description="Creator replies in email rooms are relayed to the sponsor as platform email. Sent means the provider accepted the email; it does not prove the sponsor read it. In-app notifications are separate and are not email delivery."
+        title={<T k="adminPages.relays.title" />}
+        description={<T k="adminPages.relays.description" />}
       />
       {error ? (
-        <GlassPanel className="mb-4 p-5 text-sm text-fg-muted">The relay lifecycle is not on this database yet. Ask the developer to apply the latest database update.</GlassPanel>
+        <GlassPanel className="mb-4 p-5 text-sm text-fg-muted"><T k="adminPages.relays.notReady" /></GlassPanel>
       ) : (
         <GlassPanel className="mb-4 flex flex-wrap items-center justify-between gap-3 p-5 text-sm">
-          <span className="text-fg">Accepted by the provider: {sent ?? 0} · Not yet sent or failed: {rows?.length ?? 0}</span>
+          <span className="text-fg"><T k="adminPages.relays.summary" vars={{ sent: sent ?? 0, open: rows?.length ?? 0 }} /></span>
           <ConfirmActionForm action={runDueRelays} hidden={{}} trigger={{ labelKey: "adminRelays.runDue" }} triggerClassName={btn} titleKey="adminRelays.runDueTitle" bodyKey="adminRelays.runDueBody" confirmKey="adminVerification.confirm" successKey="adminVerification.done" />
         </GlassPanel>
       )}
@@ -49,9 +50,9 @@ export default async function AdminRelaysPage() {
           {(rows ?? []).map((r) => (
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
               <span className="min-w-0">
-                <span className="font-medium text-fg">{r.relay_status?.replace(/_/g, " ")}</span>
-                <span className="text-xs text-fg-muted"> · attempts {r.relay_attempts ?? 0} · {code(r.relay_error)} · {utcStamp(r.created_at)}{r.relay_next_attempt_at ? ` · next ${utcStamp(r.relay_next_attempt_at)}` : ""}</span>
-                <span className="block text-[11px] text-fg-muted" dir="ltr">message {r.id} · room {r.chat_id}</span>
+                <span className="font-medium text-fg">{r.relay_status ? <T k={`adminPages.relayStatus.${r.relay_status}`} /> : null}</span>
+                <span className="text-xs text-fg-muted"> · <T k="adminPages.relays.attempts" /> {r.relay_attempts ?? 0} · {code(r.relay_error)} · {utcStamp(r.created_at)}{r.relay_next_attempt_at ? <> · <T k="adminPages.relays.next" /> {utcStamp(r.relay_next_attempt_at)}</> : ""}</span>
+                <span className="block text-[11px] text-fg-muted" dir="ltr"><T k="adminPages.relays.message" /> {r.id} · <T k="adminPages.relays.room" /> {r.chat_id}</span>
               </span>
               {r.relay_status === "failed_permanent" || r.relay_status === "failed_retryable" ? (
                 <ConfirmActionForm action={retryRelay} hidden={{ message_id: r.id }} trigger={{ labelKey: "adminRelays.retry" }} triggerClassName={btn} titleKey="adminRelays.retryTitle" bodyKey="adminRelays.retryBody" confirmKey="adminVerification.confirm" successKey="adminRelays.sent" />
