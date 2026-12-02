@@ -84,9 +84,9 @@ test("contact details in data are masked, admins get nothing, and at most two pr
   assert.ok(many.length <= 2);
 });
 
-test("the G route uses these only when the AI engine did not answer", () => {
+test("the G route uses these when the AI engine did not answer, or answered a plan request without preparing one", () => {
   const route = readFileSync(new URL("../../app/api/g/route.ts", import.meta.url), "utf8");
-  assert.match(route, /if \(engine === "rules"\)[\s\S]*?fallbackProposals\(/);
+  assert.match(route, /if \(engine === "rules" \|\| \(intents\.includes\("content"\) && !proposals\.length\)\)[\s\S]*?fallbackProposals\(/);
 });
 
 test("a company describing a campaign gets a draft brief built from its own words, never published", () => {

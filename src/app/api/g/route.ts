@@ -301,7 +301,9 @@ export async function POST(request: Request) {
 
   // The AI engine did not answer: G still prepares what it can from the
   // caller's own data, with fixed wording in their language (lib/g/fallback).
-  if (engine === "rules") {
+  // A model reply that asked for a plan but prepared none still gets the
+  // rule-built weekly plan, so a plan request never ends in a stats summary.
+  if (engine === "rules" || (intents.includes("content") && !proposals.length)) {
     proposals = fallbackProposals({ role: profile.role, locale: req.locale, intents, scope: proposalScope, ...fallback })
       .map((p) => (p.type === "invitation" ? { ...p, creator_name: creatorNames.get(p.creator_id) } : p));
   }

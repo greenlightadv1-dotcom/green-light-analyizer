@@ -106,10 +106,13 @@ function geographyOf(kit: KitInput, now: Date): PlatformAssessment["geography"] 
 function platformMetrics(kit: KitInput, now: Date): Metric[] {
   const out: Metric[] = [
     // Typed by the creator, except on YouTube once synced: then it is the
-    // median of the recent uploads from the Data API (youtube-sync.ts).
-    kit.platform === "youtube" && kit.recent_median_views != null && kit.avg_views === kit.recent_median_views
-      ? metric("avg_views", kit.avg_views, isFresh(kit.youtube_stats_synced_at, now) ? "synced" : "stale", kit.youtube_stats_synced_at ?? null)
-      : metric("avg_views", kit.avg_views, "self_reported"),
+    // median of the recent uploads from the Data API (youtube-sync.ts). A
+    // kit synced before that rule existed still has avg_views 0 beside a real
+    // median, so the median stands in for an empty or zero typed value instead
+    // of G reporting "0 views" for a channel with thousands.
+    kit.platform === "youtube" && kit.recent_median_views != null && (!kit.avg_views || kit.avg_views === kit.recent_median_views)
+      ? metric("avg_views", kit.recent_median_views, isFresh(kit.youtube_stats_synced_at, now) ? "synced" : "stale", kit.youtube_stats_synced_at ?? null)
+      : metric("avg_views", kit.avg_views || null, "self_reported"),
     metric("avg_ccv", kit.avg_ccv, "self_reported"),
     // Mixed provenance (form or sync) with no record of which: shown as
     // self-reported, the conservative label (CLAUDE.md §12, G1).
@@ -162,7 +165,7 @@ export function assessCreator(
   const kitChecks: [string, boolean][] = [["platform", kits.length > 0]];
   if (kits.length) {
     kitChecks.push(
-      ["reach", kits.every((k) => k.avg_views !== null && k.avg_views > 0)],
+      ["reach", kits.every((k) => (k.avg_views !== null && k.avg_views > 0) || (k.platform === "youtube" && (k.recent_median_views ?? 0) > 0))],
       ["engagement", kits.every((k) => k.engagement_rate !== null)],
       ["kit_category", kits.every((k) => !!k.content_category)],
       ["kit_language", kits.every((k) => !!k.content_language)],
