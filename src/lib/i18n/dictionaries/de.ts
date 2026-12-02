@@ -2498,6 +2498,13 @@ const de: Dictionary = {
     notRetryable: "This relay is not in a failed state.",
     stillFailing: "The retry did not go through. Check the error code.",
   },
+  subscribe: {
+    title: "Abo aktivieren",
+    body: "Deine Creator-Werkzeuge sind gesperrt, bis dein Abo aktiv ist. Wende dich an den Support, um es zu aktivieren oder zu verlängern; sobald ein Admin es aktiviert, ist sofort wieder alles offen.",
+    endedOn: "Dein Abo ist am {date} abgelaufen.",
+    contact: "Support kontaktieren",
+    signOut: "Abmelden",
+  },
   adminBroadcast: {
     send: "Ankündigung senden",
     title: "Diese Ankündigung senden?",

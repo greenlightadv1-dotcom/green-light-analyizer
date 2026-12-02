@@ -2510,6 +2510,13 @@ const en = {
     notRetryable: "This relay is not in a failed state.",
     stillFailing: "The retry did not go through. Check the error code.",
   },
+  subscribe: {
+    title: "Activate your subscription",
+    body: "Your creator tools are locked until your subscription is active. Contact support to activate or renew it; once an admin activates it, everything opens again right away.",
+    endedOn: "Your subscription ended on {date}.",
+    contact: "Contact support",
+    signOut: "Sign out",
+  },
   adminBroadcast: {
     send: "Send announcement",
     title: "Send this announcement?",

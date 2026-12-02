@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { log } from "@/lib/log";
 import { canUseCreatorFeatures } from "@/lib/access";
+import { isCreatorLocked } from "@/lib/subscription";
 import type { Database, Role } from "@/lib/types/database";
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
@@ -24,6 +25,10 @@ export async function requireProfile(): Promise<Profile> {
   // page is /verification. A database without 0032 has no account_status,
   // which reads as active, so admin-created accounts are never affected.
   if (profile.account_status && profile.account_status !== "active") redirect("/verification");
+  // Owner decision (2026-12-02): a creator's platform is locked until an admin
+  // activates their subscription. /subscribe sits outside (app) and uses
+  // requireAnyStatusProfile, so this cannot loop.
+  if (isCreatorLocked(profile)) redirect("/subscribe");
   return profile;
 }
 

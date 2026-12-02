@@ -32,6 +32,7 @@ import {
 import { fetchReceivedEmail } from "./received";
 import { buildForward, forwardTarget, roleMailboxIn, type RoleMailbox } from "./role-mailbox";
 import { fromAddress, isPlatformSender } from "./from";
+import { isCreatorLocked } from "@/lib/subscription";
 import {
   CONTENT_FETCH_PERMANENT_PREFIX,
   CONTENT_FETCH_RETRYABLE_PREFIX,
@@ -115,7 +116,7 @@ export function summaryMessage(
 }
 
 const CREATOR_COLUMNS =
-  "id, role, banned_at, subscription_plan, whatsapp_number, whatsapp_notifications_enabled";
+  "id, role, banned_at, subscription_plan, subscription_expires_at, whatsapp_number, whatsapp_notifications_enabled";
 
 // Mirrors CREATOR_COLUMNS above. Nullability matches public.profiles: the
 // WhatsApp flag is NOT NULL with a default, the rest are nullable.
@@ -124,6 +125,7 @@ type AliasMatch = {
   role: string | null;
   banned_at: string | null;
   subscription_plan: string | null;
+  subscription_expires_at: string | null;
   whatsapp_number: string | null;
   whatsapp_notifications_enabled: boolean;
 };
@@ -381,6 +383,9 @@ export async function processInboundEmail(
   // our own mail, not an offer: opening a room for it would invent a deal.
   if (isPlatformSender(sender)) {
     return finish({ status: "rejected", detail: "platform's own mail (creator copy)", creatorId: creator.id });
+  }
+  if (isCreatorLocked(creator)) {
+    return finish({ status: "rejected", detail: "creator subscription is not active", creatorId: creator.id });
   }
   if (creator.banned_at) {
     return finish({

@@ -2498,6 +2498,13 @@ const es: Dictionary = {
     notRetryable: "This relay is not in a failed state.",
     stillFailing: "The retry did not go through. Check the error code.",
   },
+  subscribe: {
+    title: "Activa tu suscripción",
+    body: "Tus herramientas de creador están bloqueadas hasta que tu suscripción esté activa. Contacta con soporte para activarla o renovarla; en cuanto un administrador la active, todo se abre de inmediato.",
+    endedOn: "Tu suscripción terminó el {date}.",
+    contact: "Contactar con soporte",
+    signOut: "Cerrar sesión",
+  },
   adminBroadcast: {
     send: "Enviar anuncio",
     title: "¿Enviar este anuncio?",

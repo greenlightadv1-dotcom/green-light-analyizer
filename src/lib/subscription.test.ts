@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 
-import { daysUntil, extendExpiry } from "./subscription.ts";
+import { daysUntil, extendExpiry, isCreatorLocked, isSubscriptionActive } from "./subscription.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const isoIn = (ms: number) => new Date(Date.now() + ms).toISOString();
@@ -31,4 +31,20 @@ test("extendExpiry adds to remaining time rather than resetting it", () => {
 test("daysUntil rounds up and goes negative once clearly past", () => {
   assert.equal(daysUntil(isoIn(2 * DAY_MS + 1000)), 3);
   assert.equal(daysUntil(isoIn(-DAY_MS - 1000)), -1);
+});
+
+test("a subscription is active only while its end date is in the future", () => {
+  assert.equal(isSubscriptionActive(null), false);
+  assert.equal(isSubscriptionActive(undefined), false);
+  assert.equal(isSubscriptionActive("not a date"), false);
+  assert.equal(isSubscriptionActive(isoIn(-1000)), false);
+  assert.equal(isSubscriptionActive(isoIn(DAY_MS)), true);
+});
+
+test("only creators are locked by an inactive subscription", () => {
+  assert.equal(isCreatorLocked({ role: "creator", subscription_expires_at: null }), true);
+  assert.equal(isCreatorLocked({ role: "creator", subscription_expires_at: isoIn(-DAY_MS) }), true);
+  assert.equal(isCreatorLocked({ role: "creator", subscription_expires_at: isoIn(DAY_MS) }), false);
+  assert.equal(isCreatorLocked({ role: "company", subscription_expires_at: null }), false);
+  assert.equal(isCreatorLocked({ role: "admin", subscription_expires_at: null }), false);
 });
