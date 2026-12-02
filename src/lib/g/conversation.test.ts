@@ -135,8 +135,8 @@ test("G answers in the language the person wrote in, and separates facts from re
   assert.match(fr, /if it is unclear, reply in French/);
   assert.equal(replyLanguageHint("hello there", "en"), "");
   for (const p of [ar, fr]) {
-    assert.match(p, /label your own suggestions as recommendations/);
-    assert.match(p, /give its source and last update/);
+    assert.match(p, /put your suggestions in their own short closing part/);
+    assert.match(p, /with its last update when DATA has it/);
     assert.match(p, /You cannot execute anything/);
     assert.match(p, /nothing happens until they confirm/);
   }

@@ -128,3 +128,17 @@ test("YouTube average views is 'synced' once it equals the synced median, 'stale
   // A typed value that differs from the synced median is still the creator's own claim.
   assert.equal(view({ ...youtube, avg_views: 12000, recent_median_views: 9000 }).provenance, "self_reported");
 });
+
+test("a YouTube kit synced before avg_views was derived uses its synced median, never a typed 0", () => {
+  const a = assessCreator(profile, [{ ...youtube, avg_views: 0, recent_median_views: 1978 }], [], NOW);
+  const yt = a.platforms.find((p) => p.platform === "youtube")!;
+  const views = yt.metrics.find((m) => m.key === "avg_views")!;
+  assert.equal(views.value, 1978);
+  assert.equal(views.provenance, "synced");
+});
+
+test("a self-reported 0 is missing, not zero", () => {
+  const a = assessCreator(profile, [{ ...youtube, platform: "kick", avg_views: 0 }], [], NOW);
+  const views = a.platforms[0].metrics.find((m) => m.key === "avg_views")!;
+  assert.equal(views.provenance, "missing");
+});
