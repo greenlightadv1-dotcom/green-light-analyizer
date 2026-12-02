@@ -59,11 +59,30 @@ export async function currentPermission(): Promise<NotificationPermission | "uns
   return Notification.permission;
 }
 
+/**
+ * A browser subscription is bound to the VAPID public key it was created with;
+ * the push service rejects (VapidPkHashMismatch) any send signed with another.
+ * After a key rotation the old subscription must be replaced, not reused.
+ */
+function matchesCurrentKey(sub: PushSubscription, key: string): boolean {
+  const bound = sub.options?.applicationServerKey;
+  if (!bound) return true; // cannot tell: keep it rather than churn
+  const a = new Uint8Array(bound);
+  const b = urlBase64ToUint8Array(key);
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
 export async function isSubscribed(): Promise<boolean> {
   if (!pushSupported()) return false;
+  const key = vapidPublicKey();
   const reg = await navigator.serviceWorker.getRegistration();
   const sub = await reg?.pushManager.getSubscription();
-  return Boolean(sub);
+  if (!sub) return false;
+  if (!key || matchesCurrentKey(sub, key)) return true;
+  // Stale subscription from before a key rotation. Permission is already
+  // granted, so re-subscribe silently; otherwise ask again via the card.
+  if (Notification.permission === "granted") return (await enablePush()).ok;
+  return false;
 }
 
 export async function enablePush(): Promise<EnableResult> {
@@ -79,6 +98,16 @@ export async function enablePush(): Promise<EnableResult> {
     if (permission !== "granted") return { ok: false, reason: "denied" };
 
     let sub = await reg.pushManager.getSubscription();
+    if (sub && !matchesCurrentKey(sub, key)) {
+      const staleEndpoint = sub.endpoint;
+      await sub.unsubscribe();
+      await fetch("/api/push/unsubscribe", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ endpoint: staleEndpoint }),
+      }).catch(() => undefined);
+      sub = null;
+    }
     if (!sub) {
       sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
