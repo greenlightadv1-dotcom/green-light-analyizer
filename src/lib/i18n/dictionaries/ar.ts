@@ -1,5 +1,5 @@
 import type { Dictionary } from "./en";
-import { adminPagesAr } from "./admin-pages";
+import { adminPagesAr } from "./admin-pages.ts";
 
 const ar: Dictionary = {
   nav: {
