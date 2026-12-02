@@ -5,6 +5,8 @@ import { requireProfile } from "@/lib/auth";
 import { getOwnHistoryWithDomain } from "@/lib/deals/company-intelligence";
 import { getDealChat, listMessages } from "@/lib/deals/queries";
 import { buildOfferContextBlock } from "@/lib/deals/reply-template";
+import { buildVerificationReply } from "@/lib/deals/verification-reply";
+import { normalizeSecurityCheck } from "@/lib/deals/intel-shape";
 import { planNegotiation } from "@/lib/deals/negotiation-context";
 import { markChatRead } from "@/lib/notifications/badges";
 
@@ -65,7 +67,18 @@ export default async function DealRoomPage({
   if (!chat.company_id && chat.creator_id === profile.id) {
     const plan = await planNegotiation({ chat, profile, messages, privateMinimumUsd: null });
     const statesFigure = plan.analysis.stage === "counter" || plan.analysis.stage === "hold";
-    directReplyBody = `${buildOfferContextBlock({
+    // A sender the verdict could not place gets a request for proof instead of
+    // a rate, but only on the first exchange: once they have answered, the
+    // ordinary staged reply takes over.
+    const verdict = normalizeSecurityCheck(chat.security_check)?.sponsorVerdict;
+    const firstOffer = messages.find((m) => m.sender_id !== profile.id);
+    if (verdict?.verdict === "needs_verification" && plan.analysis.stage === "discovery") {
+      directReplyBody = buildVerificationReply({
+        creatorName: profile.full_name,
+        claimedBrand: null,
+        offerText: firstOffer?.message_text ?? "",
+      });
+    } else directReplyBody = `${buildOfferContextBlock({
       creatorName: profile.full_name,
       offeredAmountUsd: plan.analysis.sponsorOfferUsd,
       recommendedPriceUsd: statesFigure ? plan.analysis.targetUsd : null,
