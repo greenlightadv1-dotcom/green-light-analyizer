@@ -35,6 +35,7 @@ beforeEach(() => {
     role: "creator",
     banned_at: null,
     subscription_plan: "Starter",
+    subscription_expires_at: "2099-01-01T00:00:00.000Z",
     whatsapp_number: null,
     whatsapp_notifications_enabled: false,
     inbound_alias: ALIAS,
@@ -84,6 +85,30 @@ test("a delivery is fetched, masked, stored and marked processed", async () => {
   assert.ok(!JSON.stringify(inbound()).includes("Budget"), "no body in the audit row");
   assert.equal(state.evaluations[0].options?.deadlineAt, deadlineAt, "the evaluator gets the request deadline");
   assertLogsClean();
+});
+
+test("a creator whose subscription is not active gets no deal room", async () => {
+  db.profiles[0].subscription_expires_at = null;
+  const outcome = await processInboundEmail(meta(), { fetchContent: content() });
+  assert.equal(outcome.status, "rejected");
+  assert.equal(outcome.detail, "creator subscription is not active");
+  assert.equal(db.deal_chats.length, 0);
+  assert.equal(state.evaluations.length, 0);
+});
+
+test("a creator whose subscription has ended gets no deal room", async () => {
+  db.profiles[0].subscription_expires_at = "2020-01-01T00:00:00.000Z";
+  const outcome = await processInboundEmail(meta(), { fetchContent: content() });
+  assert.equal(outcome.status, "rejected");
+  assert.equal(db.deal_chats.length, 0);
+});
+
+test("the platform's own copy of a relayed reply is not an offer", async () => {
+  const outcome = await processInboundEmail(meta({ from: "Green Light <deals@greenlightadvs.com>" }), {
+    fetchContent: content({ from: "Green Light <deals@greenlightadvs.com>" }),
+  });
+  assert.equal(outcome.status, "rejected");
+  assert.equal(db.deal_chats.length, 0);
 });
 
 test("a normal duplicate delivery is acknowledged without any work", async () => {

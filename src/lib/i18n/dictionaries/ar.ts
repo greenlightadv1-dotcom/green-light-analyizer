@@ -2490,6 +2490,13 @@ const ar: Dictionary = {
     notRetryable: "This relay is not in a failed state.",
     stillFailing: "The retry did not go through. Check the error code.",
   },
+  subscribe: {
+    title: "فعّل اشتراكك",
+    body: "أدوات الكريتور مقفولة لحد ما اشتراكك يشتغل. كلّم الدعم لتفعيله أو تجديده، وأول ما الأدمن يفعّله كل حاجة بتتفتح فوراً.",
+    endedOn: "اشتراكك انتهى بتاريخ {date}.",
+    contact: "كلّم الدعم",
+    signOut: "تسجيل الخروج",
+  },
   adminBroadcast: {
     send: "إرسال الإعلان",
     title: "إرسال هذا الإعلان؟",

@@ -32,3 +32,19 @@ export function extendExpiry(currentExpiresAt: string | null, days: number): str
   const base = currentMs > now ? currentMs : now;
   return new Date(base + days * DAY_MS).toISOString();
 }
+
+/**
+ * True while a subscription end date is still in the future. A missing date
+ * means never activated, which is inactive (owner decision, 2026-12-02: a
+ * creator's tools are locked until an admin activates the subscription).
+ */
+export function isSubscriptionActive(expiresAt: string | null | undefined, now: number = Date.now()): boolean {
+  if (!expiresAt) return false;
+  const t = new Date(expiresAt).getTime();
+  return Number.isFinite(t) && t > now;
+}
+
+/** A creator whose subscription is not active. Companies and admins are never locked. */
+export function isCreatorLocked(profile: { role: string; subscription_expires_at?: string | null }, now: number = Date.now()): boolean {
+  return profile.role === "creator" && !isSubscriptionActive(profile.subscription_expires_at, now);
+}
