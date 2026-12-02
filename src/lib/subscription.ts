@@ -45,6 +45,6 @@ export function isSubscriptionActive(expiresAt: string | null | undefined, now: 
 }
 
 /** A creator whose subscription is not active. Companies and admins are never locked. */
-export function isCreatorLocked(profile: { role: string; subscription_expires_at?: string | null }, now: number = Date.now()): boolean {
+export function isCreatorLocked(profile: { role: string | null; subscription_expires_at?: string | null }, now: number = Date.now()): boolean {
   return profile.role === "creator" && !isSubscriptionActive(profile.subscription_expires_at, now);
 }
