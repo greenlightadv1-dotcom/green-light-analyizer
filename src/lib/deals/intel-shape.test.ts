@@ -74,3 +74,15 @@ test("the company-intelligence panel sits inside an error boundary, so the chat 
   const room = readFileSync(new URL("../../components/views/DealRoomView.tsx", import.meta.url), "utf8");
   assert.match(room, /<PanelBoundary fallback=\{[\s\S]*?\}>\s*<CompanyIntelligencePanel /);
 });
+
+test("normalizeSecurityCheck keeps a valid sponsor verdict and drops a malformed one", async () => {
+  const { normalizeSecurityCheck } = await import("./intel-shape.ts");
+  const base = { domain: "a.example", safeBrowsing: null, whois: null, trustScore: null, reasons: [] };
+  const ok = normalizeSecurityCheck({
+    ...base,
+    sponsorVerdict: { verdict: "avoid", reasons: [{ code: "x", weight: "avoid", detail: "d" }, { nope: 1 }] },
+  });
+  assert.deepEqual(ok?.sponsorVerdict, { verdict: "avoid", reasons: [{ code: "x", weight: "avoid", detail: "d" }] });
+  assert.equal(normalizeSecurityCheck({ ...base, sponsorVerdict: { verdict: "bogus" } })?.sponsorVerdict, undefined);
+  assert.equal(normalizeSecurityCheck(base)?.sponsorVerdict, undefined);
+});

@@ -325,6 +325,10 @@ const fr: Dictionary = {
     aiCompanyUnknown:
       "Aucune information publique fiable sur ce domaine. C'est courant pour un sponsor petit ou récent et ce n'est pas en soi un signal d'alerte — fiez-vous plutôt à la vérification ci-dessus.",
     aiTrustRead: "Indice de confiance IA",
+    verdictTitle: "Vérification du sponsor",
+    verdictTrusted: "Expéditeur fiable",
+    verdictVerify: "À vérifier",
+    verdictAvoid: "À éviter",
     aiBackground: "Présentation",
     aiHistory: "Historique",
     aiSignals: "Points de vigilance",

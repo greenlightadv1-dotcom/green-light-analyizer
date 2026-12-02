@@ -337,6 +337,10 @@ const en = {
     aiCompanyUnknown:
       "No reliable public information about this domain. That's common for small or new sponsors and isn't a warning sign on its own — weigh the verified lookup above instead.",
     aiTrustRead: "AI trust read",
+    verdictTitle: "Sponsor check",
+    verdictTrusted: "Trusted sender",
+    verdictVerify: "Needs verification",
+    verdictAvoid: "Avoid this sender",
     aiBackground: "Background",
     aiHistory: "History",
     aiSignals: "What to watch",

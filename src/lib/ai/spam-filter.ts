@@ -150,6 +150,27 @@ function authFailures(headers: Record<string, string>): string[] {
   return failures;
 }
 
+/**
+ * Mail sent by a platform's own system (Google support and e-signature, Miro
+ * invitations, YouTube support). A sponsor cannot be one of these, so they are
+ * refused outright even when their text happens to say "partner" or
+ * "collaboration" (a Miro board invite is literally titled "Collaboration team").
+ * Matched on the exact domain plus a system-looking local part, so a real person
+ * at google.com or a company that merely uses Miro is never caught.
+ */
+const SYSTEM_SENDERS: { domain: RegExp; local: RegExp }[] = [
+  { domain: /(^|\.)google\.com$/i, local: /(support|no-?reply|esignature|notification|calendar|workspace|partner-support)/i },
+  { domain: /(^|\.)youtube\.com$/i, local: /(support|no-?reply|notification)/i },
+  { domain: /(^|\.)miro\.com$/i, local: /(invite|no-?reply|notification)/i },
+];
+
+export function isSystemSender(address: string | null): boolean {
+  if (!address || !address.includes("@")) return false;
+  const local = address.slice(0, address.lastIndexOf("@"));
+  const domain = address.slice(address.lastIndexOf("@") + 1);
+  return SYSTEM_SENDERS.some((s) => s.domain.test(domain) && s.local.test(local));
+}
+
 function localPart(address: string): string {
   return address.slice(0, address.lastIndexOf("@"));
 }
@@ -220,7 +241,9 @@ export function screenInboundEmail(input: ScreenInput): ScreenResult {
   //     (which is how agencies send outreach at scale, List-Unsubscribe
   //     header and all) still reaches the creator.
   //   score below the floor — so a single rule firing is never enough.
-  const rejected = machineDeclaredBulk && !sponsorship.length && score < REJECT_BELOW;
+  const systemSender = isSystemSender(input.from);
+  if (systemSender) reasons.push("sent by a platform's own system, not a sponsor");
+  const rejected = systemSender || (machineDeclaredBulk && !sponsorship.length && score < REJECT_BELOW);
 
   const verdict: ScreenVerdict = rejected
     ? "reject"

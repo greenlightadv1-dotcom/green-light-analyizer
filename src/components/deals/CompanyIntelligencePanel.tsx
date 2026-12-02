@@ -37,6 +37,12 @@ function trustScoreClass(score: number): string {
   return "border-danger/30 bg-danger/10 text-danger";
 }
 
+const VERDICT_STYLE = {
+  trusted: "border-success/30 bg-success/10 text-success",
+  needs_verification: "border-warning/30 bg-warning/10 text-warning",
+  avoid: "border-danger/30 bg-danger/10 text-danger",
+} as const;
+
 function AnalyzeButton({ hasProfile, demo }: { hasProfile: boolean; demo: boolean }) {
   const { pending } = useFormStatus();
   const { t } = useTranslation();
@@ -187,6 +193,26 @@ export function CompanyIntelligencePanel({
           </span>
         )}
       </div>
+
+      {security?.sponsorVerdict ? (
+        <div className={`mt-3 rounded-lg border px-3 py-2 ${VERDICT_STYLE[security.sponsorVerdict.verdict]}`}>
+          <p className="text-xs font-semibold">
+            {t("inbox.verdictTitle")}:{" "}
+            {security.sponsorVerdict.verdict === "trusted"
+              ? t("inbox.verdictTrusted")
+              : security.sponsorVerdict.verdict === "avoid"
+                ? t("inbox.verdictAvoid")
+                : t("inbox.verdictVerify")}
+          </p>
+          {security.sponsorVerdict.reasons.length ? (
+            <ul className="mt-1 space-y-0.5 text-[11px] leading-relaxed">
+              {security.sponsorVerdict.reasons.map((r) => (
+                <li key={r.code}>• {r.detail}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
 
       <p className="mt-1 text-xs font-medium text-fg-muted">
         {t("inbox.measuredTag")}

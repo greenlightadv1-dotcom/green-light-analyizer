@@ -1,5 +1,5 @@
 import type { CompanyProfile, CompanyTrustBand } from "@/lib/ai/company-intel-types";
-import type { SafeBrowsingResult, SecurityCheckResult, WhoisResult } from "@/lib/security/types";
+import type { SafeBrowsingResult, SecurityCheckResult, StoredSponsorVerdict, WhoisResult } from "@/lib/security/types";
 
 /**
  * `deal_chats.security_check` and `deal_chats.company_profile` are jsonb
@@ -40,16 +40,37 @@ function whois(v: unknown): WhoisResult | null {
   };
 }
 
+function sponsorVerdict(v: unknown): StoredSponsorVerdict | null {
+  if (!isObj(v)) return null;
+  const verdict = v.verdict;
+  if (verdict !== "trusted" && verdict !== "needs_verification" && verdict !== "avoid") return null;
+  const reasons = Array.isArray(v.reasons)
+    ? v.reasons.flatMap<StoredSponsorVerdict["reasons"][number]>((r) => {
+        if (!isObj(r)) return [];
+        const code = str(r.code);
+        const detail = str(r.detail);
+        const weight = r.weight;
+        if (!code || !detail || (weight !== "avoid" && weight !== "verify" && weight !== "trust")) return [];
+        return [{ code, weight: weight as "avoid" | "verify" | "trust", detail }];
+      })
+    : [];
+  return { verdict, reasons };
+}
+
 export function normalizeSecurityCheck(v: unknown): SecurityCheckResult | null {
   if (!isObj(v)) return null;
   const domain = str(v.domain);
   if (!domain) return null;
+  const verdict = sponsorVerdict(v.sponsorVerdict);
   return {
     domain,
     safeBrowsing: safeBrowsing(v.safeBrowsing),
     whois: whois(v.whois),
     trustScore: num(v.trustScore),
     reasons: strList(v.reasons),
+    // Present only when valid, so rooms created before the verdict existed
+    // normalize to exactly the shape they always had.
+    ...(verdict ? { sponsorVerdict: verdict } : {}),
   };
 }
 
