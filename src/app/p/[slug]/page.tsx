@@ -8,6 +8,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { PLATFORM_LABELS } from "@/lib/media-kit/platforms";
 import { socialUrl } from "@/lib/media-kit/social-url";
 import type { CreatorPublicProfile, PublicPortfolioItem } from "@/lib/types/database";
+import { T } from "@/components/ui/T";
 
 /**
  * Public shareable profile — greenlightadvs.com/p/<slug> (§ Media Kit's
@@ -144,7 +145,7 @@ export default async function PublicProfilePage({
 
       {portfolio.length ? (
         <GlassPanel className="mt-4 w-full p-6">
-          <h2 className="text-base font-semibold text-fg">Selected work</h2>
+          <h2 className="text-base font-semibold text-fg"><T k="authPages.publicProfile.selectedWork" /></h2>
           <ul className="mt-3 divide-y divide-fg/5">
             {portfolio.map((item, i) => (
               <li key={i} className="py-3 text-sm">
@@ -169,8 +170,7 @@ export default async function PublicProfilePage({
       </div>
 
       <p className="mt-6 text-center text-[11px] leading-relaxed text-fg-muted">
-        Sponsorship offers for {profile.full_name} go through Green Light — real
-        contact details stay private, and every negotiation happens on-platform.
+        <T k="authPages.publicProfile.footer" vars={{ name: profile.full_name }} />
       </p>
     </div>
   );

@@ -4,6 +4,7 @@ import { AccountClosedNotice, ForgotPasswordLink, ResetDoneNotice } from "@/comp
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { AccessNote } from "./AccessNote";
 import { LoginForm } from "./LoginForm";
+import { T } from "@/components/ui/T";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -16,9 +17,9 @@ export default async function LoginPage({
 
   return (
     <GlassPanel className="p-7 sm:p-8">
-      <h1 className="text-2xl font-bold text-fg sm:text-3xl">Sign in</h1>
+      <h1 className="text-2xl font-bold text-fg sm:text-3xl"><T k="authPages.login.title" /></h1>
       <p className="mt-1.5 text-sm text-fg-muted">
-        Your Personal Business Manager.
+        <T k="authPages.login.tagline" />
       </p>
 
       {reset === "done" ? <ResetDoneNotice /> : null}
@@ -35,13 +36,13 @@ export default async function LoginPage({
       <AccessNote />
 
       <p className="mt-4 text-xs leading-relaxed text-fg-muted">
-        Signing in means you accept our{" "}
+        <T k="authPages.login.consentPre" />{" "}
         <Link href="/terms" className="text-accent underline underline-offset-2">
-          Terms of Service
+          <T k="authPages.login.terms" />
         </Link>{" "}
-        and{" "}
+        <T k="authPages.login.and" />{" "}
         <Link href="/privacy" className="text-accent underline underline-offset-2">
-          Privacy Policy
+          <T k="authPages.login.privacy" />
         </Link>
         .
       </p>

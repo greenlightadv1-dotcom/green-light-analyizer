@@ -9,6 +9,7 @@ import { consumeRateLimit } from "@/lib/rate-limit";
 import { OK, fail, type ActionResult } from "@/lib/ui/action-result";
 import { isValidWhatsAppNumber } from "@/lib/whatsapp";
 import { nameHasContact } from "@/lib/name-contact";
+import { serverText } from "@/lib/i18n/request-locale";
 
 /** Matches set-password/actions.ts's forced-reset policy. */
 const MIN_PASSWORD_LENGTH = 10;
@@ -23,8 +24,8 @@ export async function updateDisplayName(
   const profile = await requireProfile();
 
   const fullName = String(formData.get("full_name") ?? "").trim();
-  if (!fullName) return { error: "Enter your name.", saved: false };
-  if (fullName.length > 200) return { error: "That name is too long.", saved: false };
+  if (!fullName) return { error: await serverText("Enter your name.", "أدخل اسمك."), saved: false };
+  if (fullName.length > 200) return { error: await serverText("That name is too long.", "هذا الاسم طويل جدًا."), saved: false };
   if (nameHasContact(fullName)) return { error: "actionErrors.nameHasContact", saved: false };
 
   // The user's own client, not the service role — full_name is the one column
@@ -60,10 +61,10 @@ export async function changePassword(
   const confirm = String(formData.get("confirm") ?? "");
 
   if (password.length < MIN_PASSWORD_LENGTH) {
-    return { error: `Use at least ${MIN_PASSWORD_LENGTH} characters.`, saved: false };
+    return { error: await serverText(`Use at least ${MIN_PASSWORD_LENGTH} characters.`, `استخدم ${MIN_PASSWORD_LENGTH} أحرف على الأقل.`), saved: false };
   }
   if (password !== confirm) {
-    return { error: "The two passwords don't match.", saved: false };
+    return { error: await serverText("The two passwords don't match.", "كلمتا المرور غير متطابقتين."), saved: false };
   }
 
   const supabase = await createClient();
@@ -92,12 +93,12 @@ export async function updateWhatsAppSettings(
 
   if (rawNumber && !isValidWhatsAppNumber(rawNumber)) {
     return {
-      error: "Enter a valid WhatsApp number in international format, e.g. +201234567890.",
+      error: await serverText("Enter a valid WhatsApp number in international format, e.g. +201234567890.", "أدخل رقم واتساب صحيحًا بالصيغة الدولية، مثل ‎+201234567890."),
       saved: false,
     };
   }
   if (enabled && !rawNumber) {
-    return { error: "Add a WhatsApp number before enabling notifications.", saved: false };
+    return { error: await serverText("Add a WhatsApp number before enabling notifications.", "أضف رقم واتساب قبل تفعيل الإشعارات."), saved: false };
   }
 
   const supabase = await createClient();

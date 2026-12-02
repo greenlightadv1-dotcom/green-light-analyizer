@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ThemedLogo } from "@/components/brand/ThemedLogo";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { DISCORD_INVITE_URL } from "@/lib/constants/contact";
+import { T } from "@/components/ui/T";
 
 export const metadata: Metadata = { title: "Account suspended" };
 
@@ -23,24 +24,22 @@ export default function SuspendedPage() {
 
         <GlassPanel className="p-7 sm:p-8">
           <h1 className="text-2xl font-bold text-fg sm:text-3xl">
-            This account is suspended
+            <T k="authPages.suspended.title" />
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-fg-muted">
-            Green Light closed this account for attempting to move a deal off
-            the platform or exchange direct contact details, which the terms
-            treat as a permanent breach.
+            <T k="authPages.suspended.body1" />
           </p>
           <p className="mt-3 text-sm leading-relaxed text-fg-muted">
-            If you believe this is a mistake, open a ticket in our{" "}
+            <T k="authPages.suspended.body2Pre" />{" "}
             <a
               href={DISCORD_INVITE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="text-accent underline underline-offset-2 hover:brightness-110"
             >
-              Discord support server
+              <T k="authPages.suspended.discord" />
             </a>{" "}
-            and an administrator will review it.
+            <T k="authPages.suspended.body2Post" />
           </p>
 
           <form action="/auth/signout" method="post" className="mt-6">
@@ -48,7 +47,7 @@ export default function SuspendedPage() {
               type="submit"
               className="text-xs text-fg-muted underline underline-offset-4 transition hover:text-fg/70"
             >
-              Sign out
+              <T k="authPages.suspended.signOut" />
             </button>
           </form>
         </GlassPanel>

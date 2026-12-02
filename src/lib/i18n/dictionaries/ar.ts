@@ -1,5 +1,6 @@
 import type { Dictionary } from "./en";
 import { adminPagesAr } from "./admin-pages.ts";
+import { authPagesAr } from "./auth-pages.ts";
 
 const ar: Dictionary = {
   nav: {
@@ -2559,6 +2560,7 @@ const ar: Dictionary = {
     unsupported: "متصفحك لا يدعم الإشعارات.",
   },
   adminPages: adminPagesAr,
+  authPages: authPagesAr,
 };
 
 export default ar;

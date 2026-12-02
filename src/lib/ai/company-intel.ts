@@ -40,6 +40,8 @@ export type CompanyIntelInput = {
   isFreeEmail: boolean;
   /** The sponsor's own words, as stored (already masked). Bounded. */
   offerText: string;
+  /** Site language of the reader; "ar" makes the written fields Arabic. */
+  locale?: string;
 };
 
 export type CompanyIntelResult =
@@ -85,6 +87,7 @@ function buildPrompt(input: CompanyIntelInput): string {
     '- "trustworthiness_score" is 0-100 for this counterparty overall. A domain you do not recognise is not automatically untrustworthy — most legitimate sponsors are small. Score the evidence, and let low confidence sit near the middle rather than at either extreme.',
     '- "signals" is 2 to 5 short bullets, concerns and positives mixed, each one sentence.',
     "- Never suggest contacting the sender outside this platform.",
+    input.locale === "ar" ? "- Write \"background\", \"history\" and every item of \"signals\" in clear Arabic. Keep company names, domains and numbers as they are." : "",
     "",
     "Respond with ONLY a single JSON object, no markdown fences and no prose outside it, matching exactly this shape:",
     '{"is_known_to_model": boolean, "background": string, "history": string, "trustworthiness_score": number, "band": "low" | "medium" | "high", "signals": string[], "confidence": "low" | "medium" | "high"}',

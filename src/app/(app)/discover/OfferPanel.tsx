@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { RiskBadge } from "@/components/deals/RiskBadge";
 import {
+import { useTranslation } from "@/components/LocaleProvider";
   previewOfferToCreator,
   sendOfferToCreator,
   type OfferPreviewState,
@@ -16,29 +17,24 @@ import {
 const selectClass =
   "h-11 w-full rounded-control border border-line-strong bg-surface px-3.5 text-sm text-fg transition focus:border-forest focus:ring-3 focus:ring-brand-green/30 dark:focus:border-brand-green focus:outline-none";
 
-const TYPES = [
-  { value: "video_dedicated", label: "Dedicated video" },
-  { value: "integration", label: "Integration / segment" },
-  { value: "post", label: "Post" },
-  { value: "story_share", label: "Story share" },
-  { value: "live_mention", label: "Live mention" },
-  { value: "other", label: "Other" },
-];
+const TYPES = ["video_dedicated", "integration", "post", "story_share", "live_mention", "other"];
 
 function PreviewButton() {
+  const { t } = useTranslation();
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending} fullWidth={false}>
-      {pending ? "Checking with the Co-Pilot…" : "Preview with Co-Pilot"}
+      {pending ? t("authPages.offer.previewing") : t("authPages.offer.preview")}
     </Button>
   );
 }
 
 function SendButton() {
+  const { t } = useTranslation();
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending} variant="ghost" fullWidth={false}>
-      {pending ? "Sending…" : "Send this offer"}
+      {pending ? t("authPages.offer.sending") : t("authPages.offer.send")}
     </Button>
   );
 }
@@ -83,6 +79,7 @@ export function OfferPanel({
   creatorId: string;
   creatorName: string;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [state, formAction] = useActionState<OfferPreviewState, FormData>(
     previewOfferToCreator,
@@ -92,7 +89,7 @@ export function OfferPanel({
   if (!open) {
     return (
       <Button fullWidth={false} onClick={() => setOpen(true)}>
-        Send an offer
+        {t("authPages.offer.sendAnOffer")}
       </Button>
     );
   }
@@ -103,14 +100,14 @@ export function OfferPanel({
     <div className="w-full max-w-md space-y-3 rounded-2xl border border-fg/10 bg-fg/5 p-4">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-medium text-fg-muted">
-          Offer to {creatorName}
+          {t("authPages.offer.offerTo", { name: creatorName })}
         </p>
         <button
           type="button"
           onClick={() => setOpen(false)}
           className="text-xs text-fg-muted hover:text-fg/70"
         >
-          Cancel
+          {t("authPages.offer.cancel")}
         </button>
       </div>
 
@@ -124,7 +121,7 @@ export function OfferPanel({
               htmlFor={`sponsorship_type-${creatorId}`}
               className="block text-sm font-medium text-fg-muted"
             >
-              What you want
+              {t("authPages.offer.whatYouWant")}
             </label>
             <select
               id={`sponsorship_type-${creatorId}`}
@@ -133,9 +130,9 @@ export function OfferPanel({
               required
               defaultValue="integration"
             >
-              {TYPES.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
+              {TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {t(`authPages.offer.types.${type}`)}
                 </option>
               ))}
             </select>
@@ -147,17 +144,17 @@ export function OfferPanel({
             type="number"
             min="0"
             step="1"
-            label="Your offer (USD)"
-            placeholder="e.g. 1500"
+            label={t("authPages.offer.yourOffer")}
+            placeholder={t("authPages.offer.offerPh")}
           />
         </div>
 
         <Field
           id={`target_countries-${creatorId}`}
           name="target_countries"
-          label="Target countries"
+          label={t("authPages.offer.targetCountries")}
           placeholder="EG, SA, AE"
-          hint="Optional. Two-letter codes, comma separated."
+          hint={t("authPages.offer.targetHint")}
         />
 
         <div className="space-y-1.5">
@@ -165,7 +162,7 @@ export function OfferPanel({
             htmlFor={`message_text-${creatorId}`}
             className="block text-sm font-medium text-fg-muted"
           >
-            Your message
+            {t("authPages.offer.yourMessage")}
           </label>
           <textarea
             id={`message_text-${creatorId}`}
@@ -173,7 +170,7 @@ export function OfferPanel({
             rows={4}
             maxLength={20000}
             required
-            placeholder="Describe the deliverable, timeline and anything else the creator needs…"
+            placeholder={t("authPages.offer.messagePh")}
             className="w-full resize-y rounded-control border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-subtle transition focus:border-forest focus:ring-3 focus:ring-brand-green/30 dark:focus:border-brand-green focus:outline-none"
           />
         </div>
@@ -187,7 +184,7 @@ export function OfferPanel({
         <div className="space-y-3 border-t border-fg/8 pt-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-semibold text-fg">
-              Co-Pilot recommendation
+              {t("authPages.offer.recommendation")}
             </p>
             <RiskBadge risk={r.risk} capped={r.risk_capped} />
           </div>
@@ -195,7 +192,7 @@ export function OfferPanel({
           <p className="text-lg font-semibold text-fg tabular-nums">
             ${r.recommended_price_usd.toLocaleString("en-US")}{" "}
             <span className="text-xs font-normal text-fg-muted">
-              fair range ${r.price_range_usd.low.toLocaleString("en-US")}–$
+              {t("authPages.offer.fairRange")} ${r.price_range_usd.low.toLocaleString("en-US")}–$
               {r.price_range_usd.high.toLocaleString("en-US")}
             </span>
           </p>
@@ -206,9 +203,7 @@ export function OfferPanel({
 
           {r.engine === "heuristic" ? (
             <p className="text-[11px] leading-relaxed text-fg-muted">
-              Rule-based estimate — the AI engine could not be reached, so
-              this is arithmetic on reach and category rather than an AI
-              reading of the offer.
+              {t("authPages.offer.heuristic")}
             </p>
           ) : null}
 

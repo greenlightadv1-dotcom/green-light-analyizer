@@ -24,6 +24,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { notifyNewDeal } from "@/lib/whatsapp";
 import { pushNewDeal } from "@/lib/push/notify";
 import type { SponsorshipType } from "@/lib/types/database";
+import { getRequestLocale } from "@/lib/i18n/request-locale";
+import { serverText } from "@/lib/i18n/request-locale";
 
 export type AnalyzerState = {
   error: string | null;
@@ -73,13 +75,13 @@ export async function analyzeOffer(
   );
 
   if (!senderEmail || !offerText) {
-    return { error: "Paste the offer and who sent it.", result: null };
+    return { error: await serverText("Paste the offer and who sent it.", "الصق العرض واسم مرسله."), result: null };
   }
   if (!(SPONSORSHIP_TYPES as readonly string[]).includes(sponsorshipType)) {
-    return { error: "Pick what the sponsor is asking for.", result: null };
+    return { error: await serverText("Pick what the sponsor is asking for.", "اختر ما يطلبه الراعي."), result: null };
   }
   if (offerText.length > 20000) {
-    return { error: "That offer is too long to analyse.", result: null };
+    return { error: await serverText("That offer is too long to analyse.", "هذا العرض أطول من أن يُحلَّل."), result: null };
   }
 
   // Charged after validation, before the spend: a mistyped form should not
@@ -102,7 +104,7 @@ export async function analyzeOffer(
   // the security path can never take the price/risk result down with it.
   const [result, security] = await Promise.all([
     // The stated offer joins the §7.4 high-value test (rules.highValueBasisUsd).
-    evaluateOffer({ ...input, offered_amount_usd: extractOfferedAmount(offerText) }),
+    evaluateOffer({ ...input, offered_amount_usd: extractOfferedAmount(offerText), locale: await getRequestLocale() }),
     runSecurityCheck(senderEmail, offerText).catch(() => null),
   ]);
 
@@ -169,11 +171,11 @@ export async function createDealFromAnalysis(
     ? verifyAnalysisQuote(secret, String(formData.get("quote_token") ?? ""), quote)
     : "invalid";
   if (check === "expired") {
-    return { error: "This analysis has expired. Analyse the offer again before opening a deal room." };
+    return { error: await serverText("This analysis has expired. Analyse the offer again before opening a deal room.", "انتهت صلاحية هذا التحليل. حلّل العرض مرة أخرى قبل فتح غرفة الصفقة.") };
   }
   if (check !== "ok") {
     log.warn("analyzer_create.quote_rejected", { creator_id: profile.id });
-    return { error: "This analysis changed after it was produced. Analyse the offer again." };
+    return { error: await serverText("This analysis changed after it was produced. Analyse the offer again.", "تغيّر هذا التحليل بعد إنتاجه. حلّل العرض مرة أخرى.") };
   }
 
   // Every room runs a WHOIS + Safe Browsing check and can fire a WhatsApp

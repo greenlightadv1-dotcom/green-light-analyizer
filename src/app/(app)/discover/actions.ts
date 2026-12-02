@@ -16,6 +16,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { notifyNewDeal } from "@/lib/whatsapp";
 import { pushNewDeal } from "@/lib/push/notify";
 import type { SponsorshipType } from "@/lib/types/database";
+import { getRequestLocale } from "@/lib/i18n/request-locale";
+import { serverText } from "@/lib/i18n/request-locale";
 
 const SPONSORSHIP_TYPES: SponsorshipType[] = [
   "video_dedicated",
@@ -81,13 +83,13 @@ export async function previewOfferToCreator(
     String(formData.get("target_countries") ?? ""),
   );
 
-  if (!creatorId) return { error: "Pick a creator first.", result: null };
-  if (!offerText) return { error: "Write the offer.", result: null };
+  if (!creatorId) return { error: await serverText("Pick a creator first.", "اختر صانع محتوى أولًا."), result: null };
+  if (!offerText) return { error: await serverText("Write the offer.", "اكتب العرض."), result: null };
   if (!SPONSORSHIP_TYPES.includes(sponsorshipType)) {
-    return { error: "Pick what you're asking for.", result: null };
+    return { error: await serverText("Pick what you're asking for.", "اختر ما تطلبه."), result: null };
   }
   if (offerText.length > 20000) {
-    return { error: "That offer is too long to analyse.", result: null };
+    return { error: await serverText("That offer is too long to analyse.", "هذا العرض أطول من أن يُحلَّل."), result: null };
   }
 
   // Keyed to the company doing the previewing, not the creator being priced —
@@ -104,7 +106,7 @@ export async function previewOfferToCreator(
 
   // The company's stated amount joins the §7.4 high-value test. It can only
   // make the cap stricter, so a company inflating it only rates itself down.
-  const result = await evaluateOffer({ ...input, offered_amount_usd: offeredAmount });
+  const result = await evaluateOffer({ ...input, offered_amount_usd: offeredAmount, locale: await getRequestLocale() });
 
   const secret = quoteSecret(process.env.SUPABASE_SERVICE_ROLE_KEY);
   const quote: OfferQuote = {
@@ -161,7 +163,7 @@ export async function sendOfferToCreator(
   // who it is, so a creator never receives an offer from a blank account.
   // Admins (support/testing) are exempt.
   if (profile.role === "company" && !companyDetailsComplete(profile)) {
-    return { error: "Complete your company details on the Get set up page before sending offers." };
+    return { error: await serverText("Complete your company details on the Get set up page before sending offers.", "أكمل بيانات شركتك في صفحة الإعداد قبل إرسال العروض.") };
   }
 
   const creatorId = String(formData.get("creator_id") ?? "").trim();
@@ -179,7 +181,7 @@ export async function sendOfferToCreator(
     Number.isFinite(offeredAmountRaw) && offeredAmountRaw > 0 ? offeredAmountRaw : null;
 
   if (!creatorId || !offerText || !SPONSORSHIP_TYPES.includes(sponsorshipType)) {
-    return { error: "This offer is incomplete. Preview it again." };
+    return { error: await serverText("This offer is incomplete. Preview it again.", "هذا العرض غير مكتمل. اعرض معاينته مرة أخرى.") };
   }
 
   const secret = quoteSecret(process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -196,11 +198,11 @@ export async function sendOfferToCreator(
       })
     : "invalid";
   if (check === "expired") {
-    return { error: "This preview has expired. Preview the offer again before sending." };
+    return { error: await serverText("This preview has expired. Preview the offer again before sending.", "انتهت صلاحية المعاينة. اعرض معاينة العرض مرة أخرى قبل الإرسال.") };
   }
   if (check !== "ok") {
     log.warn("offer_send.quote_rejected", { company_id: profile.id, creator_id: creatorId });
-    return { error: "This offer changed after it was previewed. Preview it again before sending." };
+    return { error: await serverText("This offer changed after it was previewed. Preview it again before sending.", "تغيّر العرض بعد معاينته. اعرض المعاينة مرة أخرى قبل الإرسال.") };
   }
 
   const limit = await consumeRateLimit("offer_send", profile.id);
@@ -215,7 +217,7 @@ export async function sendOfferToCreator(
     .maybeSingle();
 
   if (!creator || creator.role !== "creator" || creator.banned_at) {
-    return { error: "This creator is not available for offers." };
+    return { error: await serverText("This creator is not available for offers.", "هذا الصانع غير متاح لاستقبال العروض.") };
   }
 
   const { maskedText, isMasked, matched } = maskSensitiveData(offerText);
@@ -246,7 +248,7 @@ export async function sendOfferToCreator(
 
   if (error || !chat) {
     log.error("offer_send.deal_insert_failed", { company_id: profile.id, creator_id: creatorId, error });
-    return { error: "The offer could not be sent. Try again in a moment." };
+    return { error: await serverText("The offer could not be sent. Try again in a moment.", "تعذّر إرسال العرض. حاول مرة أخرى بعد قليل.") };
   }
 
   // The opening message is the offer itself, so a room without it is a
@@ -260,7 +262,7 @@ export async function sendOfferToCreator(
   if (messageError) {
     log.error("offer_send.message_insert_failed", { chat_id: chat.id, error: messageError });
     await admin.from("deal_chats").delete().eq("id", chat.id);
-    return { error: "The offer could not be sent. Try again in a moment." };
+    return { error: await serverText("The offer could not be sent. Try again in a moment.", "تعذّر إرسال العرض. حاول مرة أخرى بعد قليل.") };
   }
 
   notifyNewDeal(creator, `New in-app offer from ${profile.full_name}.`);

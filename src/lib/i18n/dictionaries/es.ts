@@ -1,5 +1,6 @@
 import type { Dictionary } from "./en";
 import { adminPagesEn } from "./admin-pages.ts";
+import { authPagesEn } from "./auth-pages.ts";
 
 const es: Dictionary = {
   nav: {
@@ -2567,6 +2568,7 @@ const es: Dictionary = {
     unsupported: "Tu navegador no admite notificaciones.",
   },
   adminPages: adminPagesEn,
+  authPages: authPagesEn,
 };
 
 export default es;

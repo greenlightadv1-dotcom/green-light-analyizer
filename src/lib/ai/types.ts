@@ -36,6 +36,8 @@ export type EvaluationInput = {
    * it is not added to the model prompt, which already reads the offer text.
    */
   offered_amount_usd?: number | null;
+  /** Site language of the person reading the result: free-text fields are written in it (Arabic is written out; other languages get English). */
+  locale?: string;
 };
 
 export type EvaluationResult = {

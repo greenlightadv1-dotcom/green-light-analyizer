@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { serverText } from "@/lib/i18n/request-locale";
 
 export type SetPasswordState = { error: string | null };
 
@@ -25,10 +26,10 @@ export async function setPassword(
   const confirm = String(formData.get("confirm") ?? "");
 
   if (password.length < MIN_LENGTH) {
-    return { error: `Use at least ${MIN_LENGTH} characters.` };
+    return { error: await serverText(`Use at least ${MIN_LENGTH} characters.`, `استخدم ${MIN_LENGTH} أحرف على الأقل.`) };
   }
   if (password !== confirm) {
-    return { error: "The two passwords don't match." };
+    return { error: await serverText("The two passwords don't match.", "كلمتا المرور غير متطابقتين.") };
   }
 
   const supabase = await createClient();

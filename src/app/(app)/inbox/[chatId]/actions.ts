@@ -23,6 +23,8 @@ import { draftIsAcceptable, readPrivateMinimum } from "@/lib/deals/negotiation";
 import { planNegotiation, type NegotiationAnalysis } from "@/lib/deals/negotiation-context";
 import type { DealStatus } from "@/lib/types/database";
 import { OK, fail as failWith, type ActionResult } from "@/lib/ui/action-result";
+import { getRequestLocale } from "@/lib/i18n/request-locale";
+import { serverText } from "@/lib/i18n/request-locale";
 
 export type SendMessageState = {
   /** True once a send has actually gone through, so a caller can say so. */
@@ -268,12 +270,12 @@ export async function generateReply(
 ): Promise<ReplyDraftState> {
   const profile = await requireProfile();
   const chatId = String(formData.get("chat_id") ?? "");
-  if (!chatId) return { error: "Missing conversation.", draft: null, source: null };
+  if (!chatId) return { error: await serverText("Missing conversation.", "المحادثة غير موجودة."), draft: null, source: null };
 
   // RLS already scopes this read to rooms the caller is a party to.
   const chat = await getDealChat(chatId);
   if (!chat) {
-    return { error: "That conversation is not available.", draft: null, source: null };
+    return { error: await serverText("That conversation is not available.", "هذه المحادثة غير متاحة."), draft: null, source: null };
   }
 
   // The creator of this room gets the staged negotiation co-pilot: rate from
@@ -386,17 +388,17 @@ export async function analyzeCompany(
 ): Promise<CompanyIntelState> {
   const profile = await requireProfile();
   const chatId = String(formData.get("chat_id") ?? "");
-  if (!chatId) return { error: "Missing conversation.", profile: null };
+  if (!chatId) return { error: await serverText("Missing conversation.", "المحادثة غير موجودة."), profile: null };
 
   const chat = await getDealChat(chatId);
-  if (!chat) return { error: "That conversation is not available.", profile: null };
+  if (!chat) return { error: await serverText("That conversation is not available.", "هذه المحادثة غير متاحة."), profile: null };
   if (chat.company_id) {
-    return { error: "This offer came from a verified company account.", profile: null };
+    return { error: await serverText("This offer came from a verified company account.", "جاء هذا العرض من حساب شركة موثّق."), profile: null };
   }
 
   const security = normalizeSecurityCheck(chat.security_check);
   const domain = security?.domain ?? extractDomain(chat.sender_email);
-  if (!domain) return { error: "This sender has no usable domain.", profile: null };
+  if (!domain) return { error: await serverText("This sender has no usable domain.", "لا يوجد للمرسل نطاق صالح للاستخدام."), profile: null };
 
   const limit = await consumeRateLimit("ai_company_intel", profile.id);
   if (!limit.allowed) return { error: limit.message, profile: null };
@@ -406,6 +408,7 @@ export async function analyzeCompany(
   const incoming = await latestIncomingMessage(chatId, profile.id);
 
   const result = await generateCompanyProfile({
+    locale: await getRequestLocale(),
     domain,
     security,
     isFreeEmail: isFreeEmailDomain(domain),

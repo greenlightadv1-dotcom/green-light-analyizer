@@ -5,18 +5,21 @@ import { useFormStatus } from "react-dom";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import { useTranslation } from "@/components/LocaleProvider";
 import { login, type LoginState } from "./actions";
 
 function SubmitButton() {
+  const { t } = useTranslation();
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending}>
-      {pending ? "Signing in…" : "Sign in"}
+      {pending ? t("authPages.login.submitting") : t("authPages.login.submit")}
     </Button>
   );
 }
 
 export function LoginForm({ next }: { next?: string }) {
+  const { t } = useTranslation();
   const [state, formAction] = useActionState<LoginState, FormData>(login, {
     error: null,
   });
@@ -29,7 +32,7 @@ export function LoginForm({ next }: { next?: string }) {
         id="email"
         name="email"
         type="email"
-        label="Email"
+        label={t("authPages.login.email")}
         autoComplete="email"
         placeholder="you@example.com"
         required
@@ -38,7 +41,7 @@ export function LoginForm({ next }: { next?: string }) {
         id="password"
         name="password"
         type="password"
-        label="Password"
+        label={t("authPages.login.password")}
         autoComplete="current-password"
         placeholder="••••••••"
         required
