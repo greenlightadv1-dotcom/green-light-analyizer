@@ -49,7 +49,11 @@ export async function evaluateOffer(
       ...raw,
       reasoning:
         held !== raw.risk
-          ? `${raw.reasoning} Rating held at yellow: no reach figures are on file for this creator yet, so the price has nothing to stand on.`
+          ? `${raw.reasoning} ${
+              input.locale === "ar"
+                ? "التقييم محتجز عند الأصفر: لا توجد أرقام وصول مسجّلة لهذا الصانع بعد، فالسعر بلا أساس."
+                : "Rating held at yellow: no reach figures are on file for this creator yet, so the price has nothing to stand on."
+            }`
           : raw.reasoning,
       risk: capped.risk,
       risk_capped: capped.risk_capped,

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SET_PASSWORD_PATH } from "@/lib/supabase/session";
+import { serverText } from "@/lib/i18n/request-locale";
 
 export type LoginState = { error: string | null };
 
@@ -19,7 +20,7 @@ export async function login(
   const next = String(formData.get("next") ?? "");
 
   if (!email || !password) {
-    return { error: "Enter your email and password." };
+    return { error: await serverText("Enter your email and password.", "أدخل بريدك الإلكتروني وكلمة المرور.") };
   }
 
   const supabase = await createClient();
@@ -30,7 +31,7 @@ export async function login(
 
   if (error) {
     // Deliberately non-specific: do not confirm whether an account exists.
-    return { error: "Those credentials don't match an active account." };
+    return { error: await serverText("Those credentials don't match an active account.", "هذه البيانات لا تطابق أي حساب نشط.") };
   }
 
   if (data.user?.app_metadata?.must_change_password === true) {

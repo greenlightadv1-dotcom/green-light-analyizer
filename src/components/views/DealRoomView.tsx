@@ -117,7 +117,7 @@ export function DealRoomView({
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-xs text-fg-muted">{t("inbox.deliverable")}</dt>
                 <dd className="text-fg capitalize">
-                  {chat.sponsorship_type?.replace(/_/g, " ") ?? "—"}
+                  {chat.sponsorship_type ? t(`authPages.offer.types.${chat.sponsorship_type}`) : "—"}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-3">

@@ -98,7 +98,7 @@ export function VerificationPanel({
   if (availability === "unsupported") {
     return (
       <div className="rounded-2xl border border-line bg-surface-soft p-3.5">
-        <p className="text-xs leading-relaxed text-fg-muted">{support.note}</p>
+        <p className="text-xs leading-relaxed text-fg-muted">{t(`authPages.platformNote.${platform}`)}</p>
       </div>
     );
   }
@@ -117,7 +117,7 @@ export function VerificationPanel({
   // available + not connected
   return (
     <div className="rounded-2xl border border-line bg-surface-soft p-3.5">
-      <p className="text-xs leading-relaxed text-fg-muted">{support.note}</p>
+      <p className="text-xs leading-relaxed text-fg-muted">{t(`authPages.platformNote.${platform}`)}</p>
       {isRealOAuthPlatform(platform) && configured ? (
         demo ? (
           <span aria-disabled="true" className={`${CONNECT_CLASSNAME} mt-2.5 opacity-50`}>

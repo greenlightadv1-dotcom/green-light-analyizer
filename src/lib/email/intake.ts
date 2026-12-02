@@ -40,6 +40,7 @@ import {
   claimDelivery,
 } from "./claim";
 import { fetchDeadline, intakeDeadline } from "./budget";
+import { localeFromLanguage } from "@/lib/i18n/locale-from-language";
 
 /**
  * The §5 intake pipeline, steps 3–5.
@@ -78,39 +79,56 @@ export type IntakeOutcome = {
 export const YOUTUBE_REASONING_NOTE =
   "Priced against your verified YouTube audience. The detailed reasoning is not kept in the deal room, because it can quote your YouTube Analytics figures, which Green Light keeps only in your media kit. Paste the offer into the Manual Analyzer to see it in full.";
 
+export const YOUTUBE_REASONING_NOTE_AR =
+  "تم التسعير بناءً على جمهورك الموثّق على يوتيوب. لا نحتفظ بالتفاصيل الكاملة للتحليل في غرفة الصفقة لأنها قد تقتبس أرقام YouTube Analytics الخاصة بك، والتي تحتفظ بها Green Light في ملفك الإعلامي فقط. الصق العرض في المحلّل اليدوي لرؤيته كاملًا.";
+
+/**
+ * The first line keeps the English brand prefix in every language: the deal
+ * room's stage detection recognises platform messages by it (negotiation.ts,
+ * g/dealroom.ts). Everything after it is in the creator's language.
+ */
 export function summaryMessage(
   evaluation: EvaluationResult,
   offered: number | null,
   attachments: string,
   usedYoutubeData = false,
+  locale: string = "en",
 ): string {
+  const ar = locale === "ar";
+  const money = (n: number) => `$${n.toLocaleString("en-US")}`;
   const lines = [
     `Deal Co-Pilot — ${evaluation.risk.toUpperCase()}`,
     "",
     offered !== null
-      ? `They offered roughly $${offered.toLocaleString("en-US")}.`
-      : "No amount was stated in the message.",
-    `Recommended: $${evaluation.recommended_price_usd.toLocaleString("en-US")} (fair range $${evaluation.price_range_usd.low.toLocaleString("en-US")}–$${evaluation.price_range_usd.high.toLocaleString("en-US")}).`,
+      ? ar ? `عرضوا تقريبًا ${money(offered)}.` : `They offered roughly ${money(offered)}.`
+      : ar ? "لم يُذكر مبلغ في الرسالة." : "No amount was stated in the message.",
+    ar
+      ? `السعر الموصى به: ${money(evaluation.recommended_price_usd)} (النطاق العادل ${money(evaluation.price_range_usd.low)}–${money(evaluation.price_range_usd.high)}).`
+      : `Recommended: ${money(evaluation.recommended_price_usd)} (fair range ${money(evaluation.price_range_usd.low)}–${money(evaluation.price_range_usd.high)}).`,
     "",
-    usedYoutubeData ? YOUTUBE_REASONING_NOTE : evaluation.reasoning,
+    usedYoutubeData ? (ar ? YOUTUBE_REASONING_NOTE_AR : YOUTUBE_REASONING_NOTE) : evaluation.reasoning,
   ];
 
   if (evaluation.risk_capped) {
     lines.push(
       "",
-      "Held at yellow: this is a high-value deal and your audience geography is self-reported. Connect platform analytics to lift the cap.",
+      ar
+        ? "محتجز عند الأصفر: هذه صفقة عالية القيمة وجغرافيا جمهورك مُدخلة ذاتيًا. اربط تحليلات المنصة لرفع هذا السقف."
+        : "Held at yellow: this is a high-value deal and your audience geography is self-reported. Connect platform analytics to lift the cap.",
     );
   }
 
   if (evaluation.engine === "heuristic") {
     lines.push(
       "",
-      "(Rule-based estimate — the AI engine could not be reached, so this is arithmetic on your reach and category rather than an AI reading of the offer.)",
+      ar
+        ? "(تقدير قائم على القواعد — تعذّر الوصول إلى محرك الذكاء الاصطناعي، فهذه حسابات على وصولك وتصنيفك وليست قراءة بالذكاء الاصطناعي للعرض.)"
+        : "(Rule-based estimate — the AI engine could not be reached, so this is arithmetic on your reach and category rather than an AI reading of the offer.)",
     );
   }
 
   if (attachments) {
-    lines.push("", "Attachments on the original email:", attachments);
+    lines.push("", ar ? "المرفقات في البريد الأصلي:" : "Attachments on the original email:", attachments);
   }
 
   return lines.join("\n");
@@ -557,6 +575,8 @@ export async function processInboundEmail(
         audience_verified: audienceVerified,
         sponsorship_type: sponsorshipType,
         offered_amount_usd: offered, // §7.4 high-value test
+        // No browser here: the creator's channel language stands in for the site language.
+        locale: localeFromLanguage(kit?.content_language),
         target_countries: null, // an emailed offer rarely states them
         offer_text: offerText,
       }, { deadlineAt }),
@@ -644,6 +664,7 @@ export async function processInboundEmail(
         offered,
         summarizeAttachments(email.attachments),
         audienceVerified,
+        localeFromLanguage(kit?.content_language),
       ),
       is_masked: false,
     });

@@ -66,30 +66,43 @@ export function heuristicEvaluate(input: EvaluationInput): EvaluationResult {
   const base = (views / 1000) * cpm * typeMult * engagementMult * geoMult;
   const mid = Math.max(Math.round(base / 10) * 10, 25);
 
+  const ar = input.locale === "ar";
   let risk: AiEvaluation = "yellow";
   const reasons: string[] = [];
 
   if (overlap !== null && overlap >= 0.5 && engagement >= 2) {
     risk = "green";
     reasons.push(
-      `${Math.round(overlap * 100)}% of the audience sits in the countries this sponsor is targeting`,
+      ar
+        ? `${Math.round(overlap * 100)}% من الجمهور موجود في الدول التي يستهدفها هذا الراعي`
+        : `${Math.round(overlap * 100)}% of the audience sits in the countries this sponsor is targeting`,
     );
   } else if (overlap !== null && overlap < 0.2) {
     risk = "red";
     reasons.push(
-      `only ${Math.round(overlap * 100)}% of the audience is in the sponsor's target countries`,
+      ar
+        ? `${Math.round(overlap * 100)}% فقط من الجمهور في الدول المستهدفة للراعي`
+        : `only ${Math.round(overlap * 100)}% of the audience is in the sponsor's target countries`,
     );
   }
   if (engagement < 1) {
     risk = "red";
-    reasons.push(`engagement of ${engagement}% is low enough to suggest inflated reach`);
+    reasons.push(
+      ar
+        ? `نسبة التفاعل ${engagement}% منخفضة لدرجة تشير إلى أن الوصول مضخّم`
+        : `engagement of ${engagement}% is low enough to suggest inflated reach`,
+    );
   }
   // Missing reach is a gap in *our* data, not a fact about the offer, so it
   // never makes an offer red by itself (D6). It does hold the rating below
   // green: the price above has nothing to stand on.
   if (!views) {
     if (risk === "green") risk = "yellow";
-    reasons.push("no reach figures are on file for this creator yet, so the price is a floor estimate");
+    reasons.push(
+      ar
+        ? "لا توجد أرقام وصول مسجّلة لهذا الصانع بعد، فالسعر تقدير أدنى"
+        : "no reach figures are on file for this creator yet, so the price is a floor estimate",
+    );
   }
 
   const capped = capRiskByVerification(
@@ -107,8 +120,12 @@ export function heuristicEvaluate(input: EvaluationInput): EvaluationResult {
     risk: capped.risk,
     risk_capped: capped.risk_capped,
     reasoning: reasons.length
-      ? `Rule-based estimate: ${reasons.join("; ")}.`
-      : "Rule-based estimate from reach, category benchmark and deliverable type.",
+      ? ar
+        ? `تقدير قائم على القواعد: ${reasons.join("؛ ")}.`
+        : `Rule-based estimate: ${reasons.join("; ")}.`
+      : ar
+        ? "تقدير قائم على القواعد من الوصول ومعيار التصنيف ونوع المنتج المطلوب."
+        : "Rule-based estimate from reach, category benchmark and deliverable type.",
     geo_basis: input.audience_verified
       ? "verified"
       : geoSource?.length

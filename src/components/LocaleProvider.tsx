@@ -6,6 +6,16 @@ import { DEFAULT_LOCALE, dirFor, isLocaleCode, type LocaleCode } from "@/lib/i18
 import { dictionaries, type Dictionary } from "@/lib/i18n/dictionaries";
 
 const STORAGE_KEY = "greenlight-locale";
+/** The same choice as a cookie, so server actions and AI calls can answer in the site language. */
+const COOKIE_KEY = "gl_locale";
+
+function writeCookie(locale: string) {
+  try {
+    document.cookie = `${COOKIE_KEY}=${locale}; path=/; max-age=31536000; samesite=lax`;
+  } catch {
+    // Best-effort.
+  }
+}
 
 /*
  * A minimal external store (module-level, not React state) rather than
@@ -24,7 +34,10 @@ function ensureHydrated() {
   hydratedFromStorage = true;
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored && isLocaleCode(stored)) currentLocale = stored;
+    if (stored && isLocaleCode(stored)) {
+      currentLocale = stored;
+      writeCookie(stored);
+    }
   } catch {
     // localStorage unavailable (private mode, blocked) — stay on default.
   }
@@ -51,6 +64,7 @@ function commitLocale(next: LocaleCode) {
   } catch {
     // Best-effort persistence only.
   }
+  writeCookie(next);
   document.documentElement.lang = next;
   document.documentElement.dir = dirFor(next);
   listeners.forEach((listener) => listener());

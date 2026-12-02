@@ -60,6 +60,8 @@ function buildPrompt(input: EvaluationInput): string {
     "- If the audience geography above is marked SELF-REPORTED, do not treat it as established fact.",
     "- Unknown creator statistics are missing data, not evidence about the offer: never rate red only because reach, engagement or geography is unknown.",
     "",
+    ...(input.locale === "ar" ? ["- Write the \"reasoning\" value in clear Arabic (Modern Standard, simple wording). Keep brand names, numbers and currency codes as they are."] : []),
+    "",
     "Respond with ONLY a single JSON object, no markdown fences and no prose outside it, matching exactly this shape:",
     '{"recommended_price_usd": number, "price_low_usd": number, "price_high_usd": number, "risk": "green" | "yellow" | "red", "reasoning": string}',
   ].join("\n");

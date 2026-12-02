@@ -77,3 +77,13 @@ test("§7.4: a high stated offer caps an unverified green on the rule-based path
   });
   assert.equal(verified.risk, "green", "verified geography is not capped");
 });
+
+test("locale ar writes the reasoning in Arabic, anything else stays English", () => {
+  const ar = heuristicEvaluate({ ...base, locale: "ar" });
+  assert.match(ar.reasoning, /[؀-ۿ]/);
+  assert.doesNotMatch(ar.reasoning, /Rule-based/);
+  const en = heuristicEvaluate({ ...base });
+  assert.match(en.reasoning, /Rule-based/);
+  const noReach = heuristicEvaluate({ ...base, avg_views: null, locale: "ar" });
+  assert.match(noReach.reasoning, /[؀-ۿ]/);
+});

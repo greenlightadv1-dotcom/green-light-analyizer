@@ -1,4 +1,5 @@
 import { adminPagesEn } from "./admin-pages.ts";
+import { authPagesEn } from "./auth-pages.ts";
 /**
  * English is the structural source of truth: every other dictionary must
  * carry exactly these keys (enforced by TypeScript — dictionaries/{ar,fr,es,de}.ts
@@ -2579,6 +2580,7 @@ const en = {
     unsupported: "Your browser does not support notifications.",
   },
   adminPages: adminPagesEn,
+  authPages: authPagesEn,
 };
 
 export default en;

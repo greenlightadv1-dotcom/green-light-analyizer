@@ -136,7 +136,7 @@ export function InboxView({
                         <span className="truncate" dir="ltr" title={chat.sender_email}>{chat.sender_email}</span>
                       </p>
                       <p className="mt-0.5 truncate text-xs text-fg-muted">
-                        {chat.sponsorship_type?.replace(/_/g, " ") ?? t("inbox.unspecifiedDeliverable")}
+                        {chat.sponsorship_type ? t(`authPages.offer.types.${chat.sponsorship_type}`) : t("inbox.unspecifiedDeliverable")}
                         {chat.target_countries?.length
                           ? ` · ${t("inbox.targeting", { countries: chat.target_countries.join(", ") })}`
                           : ""}
