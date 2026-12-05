@@ -1831,3 +1831,40 @@ in code, only for a Google-sent row. The held panel shows an "Approve in Gmail"
 button (a plain link the creator opens; the server never visits it) and who is
 asking. This relaxes §5's earlier "digits only" rule, on the owner's approval.
 
+
+## 29. The daily content idea is grounded in the creator's channel (branch only, 2026-12-05)
+
+Not deployed. **Migration 0046 is not applied anywhere.** The push used to send
+`generateContentIdea(content_category)`: a free-text category (null for most
+creators, so "social media") and a fixed pool of generic prompts whenever the
+model or the time budget failed. No channel data reached the prompt.
+
+- **Channel profile.** `media_kits.channel_profile` (+ `channel_profile_updated_at`)
+  on the YouTube kit: niche, sub-niches, language and dialect, title style,
+  formats, typical length, audience (`lib/ai/channel-profile.ts`). Built from the
+  channel's title, description (contact details masked first), newest uploads
+  and most-viewed of the last 50, when YouTube is connected (after the OAuth
+  redirect) and weekly by the daily run. It is YouTube-derived, so it is cleared
+  with the rest: 29 days (freshness job), revoke and disconnect
+  (`purgeYouTubeData`), account closure (the kit is deleted). It lives in its own
+  update (`clearedChannelProfile`), never inside `clearedYouTubeStats`, so a
+  database without 0046 cannot fail the compliance cleanup.
+- **Generation.** `lib/ai/content-idea.ts`: profile + last 10 titles + best
+  performers + `recent_daily_ideas` (no repeats). A candidate must pass length,
+  script (Arabic channels get Arabic), not-a-near-repeat and no-contact-detail
+  checks, then a second cheap model call ("does this fit this channel?", temperature 0).
+  At most 2 regenerations. **No generic fallback exists.**
+- **Hard rule** (`api/cron/daily-content-suggestions`): nothing is sent without a
+  push subscription, a YouTube connection, a token Google still accepts and a
+  valid profile. Every skip logs its reason (`no_connection`, `token_invalid`,
+  `no_kit`, `no_profile`, `already_sent`, `ai_unavailable`, `validation_failed`,
+  `budget`) and the run returns the counts. Creators are served oldest-idea first.
+- **Provider.** NVIDIA through `chatJson`, per §9. The model call is injected, so
+  another provider is a one-function change, but it needs a key and a Privacy
+  Policy update, and is the owner's decision.
+- **Consequence.** With the NVIDIA model retired (§9's update) or no key, no idea
+  is sent at all, instead of a generic one. Each run now also sends a creator's
+  own public titles to the model without a click, unlike niche detection; the
+  Privacy Policy wording is the owner's to confirm.
+- **Preview.** `node --experimental-strip-types scripts/check-daily-idea.mjs`
+  (scripted stand-in) or with `--live` and a key (real calls).

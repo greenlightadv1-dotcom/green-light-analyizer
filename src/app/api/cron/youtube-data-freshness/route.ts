@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isAuthorizedCron } from "@/lib/cron-auth";
 import { log } from "@/lib/log";
-import { clearedVerifiedGeo, clearedYouTubeStats, staleCleanupCutoff } from "@/lib/oauth/youtube-freshness";
+import { clearedChannelProfile, clearedVerifiedGeo, clearedYouTubeStats, staleCleanupCutoff } from "@/lib/oauth/youtube-freshness";
 import { getValidAccessToken } from "@/lib/oauth/youtube";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cutoffDay } from "@/lib/media-kit/growth";
@@ -72,6 +72,16 @@ export async function GET(request: NextRequest) {
     .or(`youtube_stats_synced_at.is.null,youtube_stats_synced_at.lt.${cutoff}`)
     .select("id");
   if (statsError) log.error("youtube_freshness.stats_clear_failed", { error: statsError });
+
+  // The channel profile (0046) is derived from the same data and is rebuilt
+  // weekly, so one older than the cutoff means its rebuilds have been failing:
+  // clear it (and the ideas built on it) rather than let it outlive the rule.
+  const { error: profileError } = await service
+    .from("media_kits")
+    .update(clearedChannelProfile())
+    .eq("platform", "youtube")
+    .lt("channel_profile_updated_at", cutoff);
+  if (profileError && profileError.code !== "42703" && profileError.code !== "PGRST204") log.error("youtube_freshness.profile_clear_failed", { error: profileError });
 
   // Growth snapshots (0025) hold the same Non-Authorized YouTube statistics,
   // so they follow the same rule: nothing older than 29 days is kept.

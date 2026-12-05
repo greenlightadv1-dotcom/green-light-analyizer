@@ -3,7 +3,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
 import { deleteOAuthConnection, getOAuthConnection, saveOAuthTokens } from "./tokens";
-import { clearedVerifiedGeo, clearedYouTubeStats, isRevokedGrant } from "./youtube-freshness";
+import { clearedChannelProfile, clearedVerifiedGeo, clearedYouTubeStats, isRevokedGrant } from "./youtube-freshness";
 import {
   REPORTS_ENDPOINT,
   audienceGeoFromReport,
@@ -140,6 +140,17 @@ export async function purgeYouTubeData(creatorId: string): Promise<void> {
     .eq("creator_id", creatorId)
     .eq("platform", "youtube");
   if (error) log.error("youtube_data.purge_kit_failed", { creator_id: creatorId, error });
+
+  // The channel profile and its ideas (0046): their own update, so a database
+  // without that migration cannot make the purge above fail.
+  const { error: profileError } = await service
+    .from("media_kits")
+    .update(clearedChannelProfile())
+    .eq("creator_id", creatorId)
+    .eq("platform", "youtube");
+  if (profileError && profileError.code !== "42703" && profileError.code !== "PGRST204") {
+    log.error("youtube_data.purge_profile_failed", { creator_id: creatorId, error: profileError });
+  }
 
   for (const table of ["media_kit_videos", "media_kit_snapshots"] as const) {
     const { error: deleteError } = await service

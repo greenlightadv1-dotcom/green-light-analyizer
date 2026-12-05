@@ -1,6 +1,7 @@
 import "server-only";
 import { log } from "@/lib/log";
 import { meanEngagementRate, medianViews } from "./engagement";
+import { parseIsoDuration, splitRecentAndTop, type ChannelInputVideo, type ChannelProfileInput } from "./channel-input";
 
 const CHANNELS_ENDPOINT = "https://www.googleapis.com/youtube/v3/channels";
 const PLAYLIST_ITEMS_ENDPOINT = "https://www.googleapis.com/youtube/v3/playlistItems";
@@ -56,6 +57,8 @@ type ChannelLookup = {
     videoCount?: string;
   };
   uploadsPlaylistId: string | null;
+  /** From the same channels.list call (same quota cost): used by the channel profile. */
+  snippet?: { title?: string; description?: string; country?: string; defaultLanguage?: string };
 };
 
 async function resolveChannel(
@@ -84,7 +87,7 @@ async function resolveChannelByChannelId(
 
 async function channelLookup(key: string, selector: string): Promise<ChannelLookup | null> {
   try {
-    const url = `${CHANNELS_ENDPOINT}?part=statistics,contentDetails&${selector}&key=${encodeURIComponent(key)}`;
+    const url = `${CHANNELS_ENDPOINT}?part=statistics,contentDetails,snippet&${selector}&key=${encodeURIComponent(key)}`;
     const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
     if (!response.ok) {
       // e.g. 403 quotaExceeded: without this the sync looked successful (report A3).
@@ -96,6 +99,7 @@ async function channelLookup(key: string, selector: string): Promise<ChannelLook
       items?: {
         id?: string;
         statistics?: ChannelLookup["statistics"];
+        snippet?: ChannelLookup["snippet"];
         contentDetails?: { relatedPlaylists?: { uploads?: string } };
       }[];
     } = await response.json();
@@ -107,6 +111,7 @@ async function channelLookup(key: string, selector: string): Promise<ChannelLook
       channelId: item.id,
       statistics: item.statistics,
       uploadsPlaylistId: item.contentDetails?.relatedPlaylists?.uploads ?? null,
+      snippet: item.snippet,
     };
   } catch {
     return null;
@@ -142,6 +147,8 @@ type VideoDetails = {
   id?: string;
   title?: string;
   description?: string;
+  tags?: string[];
+  durationSec?: number | null;
   viewCount?: number;
   likeCount?: number;
   commentCount?: number;
@@ -155,7 +162,7 @@ async function fetchVideoDetails(
   if (videoIds.length === 0) return [];
 
   try {
-    const url = `${VIDEOS_ENDPOINT}?part=statistics,snippet&id=${videoIds.join(",")}&key=${encodeURIComponent(key)}`;
+    const url = `${VIDEOS_ENDPOINT}?part=statistics,snippet,contentDetails&id=${videoIds.join(",")}&key=${encodeURIComponent(key)}`;
     const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
     if (!response.ok) {
       log.warn("youtube.videos_failed", { status: response.status });
@@ -165,7 +172,8 @@ async function fetchVideoDetails(
     const body: {
       items?: {
         id?: string;
-        snippet?: { title?: string; description?: string };
+        snippet?: { title?: string; description?: string; tags?: string[] };
+        contentDetails?: { duration?: string };
         statistics?: {
           viewCount?: string;
           likeCount?: string;
@@ -178,6 +186,8 @@ async function fetchVideoDetails(
       id: item.id,
       title: item.snippet?.title,
       description: item.snippet?.description,
+      tags: Array.isArray(item.snippet?.tags) ? item.snippet.tags.filter((t) => typeof t === "string") : undefined,
+      durationSec: parseIsoDuration(item.contentDetails?.duration),
       viewCount: item.statistics?.viewCount ? Number(item.statistics.viewCount) : undefined,
       likeCount: item.statistics?.likeCount ? Number(item.statistics.likeCount) : undefined,
       commentCount: item.statistics?.commentCount
@@ -286,4 +296,47 @@ export async function fetchYoutubeRecentVideos(
     title: v.title,
     description: v.description ?? "",
   }));
+}
+
+/**
+ * What the channel-profile builder reads about a channel: title, description,
+ * the newest uploads (titles, tags, views, length) and the most-viewed of the
+ * last 50. "Top" is among those 50, not all-time: an all-time ranking needs
+ * search.list (100 quota units a call), which is not worth it for a summary
+ * rebuilt weekly. Null on any failure, so a caller never builds a profile from
+ * half a channel.
+ */
+export async function fetchYoutubeChannelProfileInput(ref: ChannelRef): Promise<ChannelProfileInput | null> {
+  const key = process.env.YOUTUBE_API_KEY;
+  if (!key) return null;
+
+  const channel = await resolveRef(key, ref);
+  if (!channel?.uploadsPlaylistId) return null;
+
+  const ids = await fetchRecentVideoIds(key, channel.uploadsPlaylistId, ANALYTICS_VIDEO_COUNT);
+  if (!ids?.length) return null;
+  const details = await fetchVideoDetails(key, ids.map((v) => v.id));
+  const byId = new Map(details.map((d) => [d.id, d]));
+
+  const videos: ChannelInputVideo[] = ids
+    .filter((v) => byId.get(v.id)?.title)
+    .map((v) => {
+      const d = byId.get(v.id)!;
+      return {
+        title: d.title!,
+        tags: d.tags ?? [],
+        viewCount: d.viewCount ?? null,
+        publishedAt: v.publishedAt,
+        durationSec: d.durationSec ?? null,
+      };
+    });
+  if (videos.length === 0) return null;
+
+  return {
+    title: channel.snippet?.title ?? "",
+    description: channel.snippet?.description ?? "",
+    country: channel.snippet?.country ?? null,
+    defaultLanguage: channel.snippet?.defaultLanguage ?? null,
+    ...splitRecentAndTop(videos),
+  };
 }
