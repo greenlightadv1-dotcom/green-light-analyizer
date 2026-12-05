@@ -1,5 +1,6 @@
 "use server";
 
+import { representationOf } from "@/lib/company-access-server";
 import { companyDetailsComplete } from "@/lib/onboarding";
 
 import { redirect } from "next/navigation";
@@ -69,6 +70,10 @@ export async function previewOfferToCreator(
   formData: FormData,
 ): Promise<OfferPreviewState> {
   const profile = await requireRole("company", "admin");
+  // 0034: a representative may use Discover only with discovery.view, the same
+  // rule the page and creator_directory() apply; the actions must not be a way around it.
+  const rep = await representationOf(profile);
+  if (rep && !rep.scopes.includes("discovery.view")) return { error: await serverText("Your company has not given you access to Discover.", "لم تمنحك شركتك صلاحية استخدام Discover."), result: null };
 
   const creatorId = String(formData.get("creator_id") ?? "").trim();
   const creatorName = String(formData.get("creator_name") ?? "").trim();
@@ -158,6 +163,10 @@ export async function sendOfferToCreator(
   formData: FormData,
 ): Promise<SendOfferState> {
   const profile = await requireRole("company", "admin");
+  // 0034: a representative may use Discover only with discovery.view, the same
+  // rule the page and creator_directory() apply; the actions must not be a way around it.
+  const rep = await representationOf(profile);
+  if (rep && !rep.scopes.includes("discovery.view")) return { error: await serverText("Your company has not given you access to Discover.", "لم تمنحك شركتك صلاحية استخدام Discover.") };
 
   // Onboarding gate (feature 2): a company sends offers only once it has said
   // who it is, so a creator never receives an offer from a blank account.

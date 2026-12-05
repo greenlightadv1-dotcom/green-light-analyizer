@@ -7,6 +7,9 @@ import { consumeRateLimit } from "@/lib/rate-limit";
 import { log } from "@/lib/log";
 import { EDITABLE, formDetails, kindsForRole, mergeDetails, parseDetails, verificationErrorKey } from "@/lib/verification/rules";
 import { OK, fail, type ActionResult } from "@/lib/ui/action-result";
+import { sendSystemNotification } from "@/lib/resend";
+import { siteUrl } from "@/lib/constants/site";
+import { CODE_TTL_MINUTES, MAX_CODE_ATTEMPTS, RESEND_COOLDOWN_SECONDS, codeEmail, codesMatch, generateCode, hashCode, normalizeCode } from "@/lib/verification/email-code";
 import { prepareIdNumber, writeMatchKeys } from "@/lib/verification/match-keys-server";
 import type { VerificationKind } from "@/lib/types/database";
 
@@ -98,6 +101,79 @@ export async function submitVerification(_prev: ActionResult | null, fd: FormDat
     if (key === "ui.errors.generic") log.error("verification.submit_failed", { error });
     return fail(key);
   }
+  revalidatePath("/verification");
+  revalidatePath("/admin/verification");
+  return OK;
+}
+
+/** The HMAC key for code hashes; never leaves the server. */
+function codeKey(): string | null {
+  return process.env.SUPABASE_SERVICE_ROLE_KEY ?? null;
+}
+
+/**
+ * 0049: email the applicant a 6-digit code to prove they control the address
+ * on the account. The address is always the profile's own primary_email, never
+ * a form value, so the code cannot be aimed at a third party.
+ */
+export async function sendEmailCode(): Promise<ActionResult> {
+  const profile = await requireAnyStatusProfile();
+  if (profile.email_verified_at) return OK;
+  if (!(await consumeRateLimit("email_code_send", profile.id)).allowed) return fail("verification.errors.rate_limited");
+  const key = codeKey();
+  if (!key) return fail("ui.errors.generic");
+  const admin = createAdminClient();
+  const { data: prior } = await admin.from("email_verification_codes").select("sent_at").eq("profile_id", profile.id).maybeSingle();
+  if (prior && Date.now() - new Date(prior.sent_at).getTime() < RESEND_COOLDOWN_SECONDS * 1000) return fail("verification.errors.rate_limited");
+  const code = generateCode();
+  const { error } = await admin.from("email_verification_codes").upsert(
+    {
+      profile_id: profile.id,
+      email: profile.primary_email,
+      code_hash: hashCode(code, profile.id, profile.primary_email, key),
+      expires_at: new Date(Date.now() + CODE_TTL_MINUTES * 60_000).toISOString(),
+      attempts: 0,
+      sent_at: new Date().toISOString(),
+    },
+    { onConflict: "profile_id" },
+  );
+  if (error) {
+    log.error("email_code.store_failed", { error });
+    return fail("ui.errors.generic");
+  }
+  const mail = codeEmail(code);
+  const sent = await sendSystemNotification({ to: profile.primary_email, ...mail, ctaUrl: `${siteUrl().replace(/\/+$/, "")}/verification` });
+  if (!sent.ok) {
+    log.error("email_code.send_failed", { reason: sent.error });
+    return fail("ui.errors.generic");
+  }
+  revalidatePath("/verification");
+  return OK;
+}
+
+/** 0049: check the code; on a match, set profiles.email_verified_at. */
+export async function confirmEmailCode(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const profile = await requireAnyStatusProfile();
+  if (profile.email_verified_at) return OK;
+  if (!(await consumeRateLimit("email_code_check", profile.id)).allowed) return fail("verification.errors.rate_limited");
+  const code = normalizeCode(String(fd.get("code") ?? ""));
+  if (!code) return fail("verification.emailCode.invalid");
+  const key = codeKey();
+  if (!key) return fail("ui.errors.generic");
+  const admin = createAdminClient();
+  const { data: row } = await admin.from("email_verification_codes").select("*").eq("profile_id", profile.id).maybeSingle();
+  if (!row || row.email.toLowerCase() !== profile.primary_email.toLowerCase()) return fail("verification.emailCode.none");
+  if (new Date(row.expires_at).getTime() < Date.now()) return fail("verification.emailCode.expired");
+  if (row.attempts >= MAX_CODE_ATTEMPTS) return fail("verification.emailCode.tooMany");
+  // Count the attempt before comparing, so a crash cannot grant a free guess.
+  await admin.from("email_verification_codes").update({ attempts: row.attempts + 1 }).eq("profile_id", profile.id);
+  if (!codesMatch(row.code_hash, hashCode(code, profile.id, profile.primary_email, key))) return fail("verification.emailCode.invalid");
+  const { error } = await admin.from("profiles").update({ email_verified_at: new Date().toISOString() }).eq("id", profile.id);
+  if (error) {
+    log.error("email_code.confirm_failed", { error });
+    return fail("ui.errors.generic");
+  }
+  await admin.from("email_verification_codes").delete().eq("profile_id", profile.id);
   revalidatePath("/verification");
   revalidatePath("/admin/verification");
   return OK;

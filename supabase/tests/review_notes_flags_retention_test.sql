@@ -14,6 +14,8 @@ INSERT INTO public.profiles (id, full_name, role, primary_email, account_status)
   ('a3000000-0000-0000-0000-000000000003','N Second Reviewer','admin','n-ad3@t.local','active'),
   ('a1000000-0000-0000-0000-000000000001','N Creator','creator','n-cr@t.local','pending_verification'),
   ('a1000000-0000-0000-0000-000000000002','N Creator Two','creator','n-cr2@t.local','active');
+-- 0049: self-opened cases need the profile's email verified before submit.
+UPDATE public.profiles SET email_verified_at = now() WHERE id IN ('a1000000-0000-0000-0000-000000000001','a1000000-0000-0000-0000-000000000002');
 
 CREATE OR REPLACE FUNCTION pg_temp.expect_error(p_sql text, p_like text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN

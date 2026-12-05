@@ -38,5 +38,6 @@ export async function login(
     redirect(SET_PASSWORD_PATH);
   }
 
-  redirect(next && next.startsWith("/") ? next : "/dashboard");
+  // Same-origin path only: "//host" and "/\\host" start with "/" but leave the site.
+  redirect(/^\/(?![/\\])/.test(next) ? next : "/dashboard");
 }

@@ -142,7 +142,15 @@ export async function sendMessage(
   // case real; before it, every room's company_id was always null, and this
   // branch always ran — this is a change in *when* it fires, not the relay
   // logic itself.
-  const shouldRelay = chat.creator_id === profile.id && !chat.company_id;
+  // Audit fix: a Manual Analyzer room's sender_email is whatever the creator
+  // typed, so relaying to it would let a creator have the platform email any
+  // address. Relay only into rooms the email intake opened, where the address
+  // really wrote to the creator's alias (an inbound_emails row points at the room).
+  let shouldRelay = chat.creator_id === profile.id && !chat.company_id;
+  if (shouldRelay) {
+    const { data: inbound } = await admin.from("inbound_emails").select("id").eq("chat_id", chatId).limit(1);
+    shouldRelay = Boolean(inbound?.length);
+  }
 
   let relayFailed = false;
   if (shouldRelay) {

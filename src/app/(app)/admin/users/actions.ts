@@ -1,5 +1,6 @@
 "use server";
 
+import { setAuthBan } from "@/lib/account/auth-ban";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { OK, fail, type ActionResult } from "@/lib/ui/action-result";
@@ -351,6 +352,7 @@ export async function setBan(
       return fail("admin.users.errors.failed");
     }
     if (!data?.length) return fail("ui.errors.notFound");
+    await setAuthBan(service, targetId, true);
 
     const { error: auditError } = await service.from("admin_actions").insert({
       admin_id: admin.id,
@@ -361,6 +363,10 @@ export async function setBan(
     });
     if (auditError) log.error("admin.audit_failed", { action: "ban", profile_id: targetId, error: auditError });
   } else {
+    // A self-closed account stays closed: unbanning would clear banned_at on an
+    // anonymised profile whose auth user is deliberately banned.
+    const { data: current } = await service.from("profiles").select("banned_reason").eq("id", targetId).maybeSingle();
+    if (current?.banned_reason === "account_closed") return fail("admin.users.errors.failed");
     const { data, error } = await service
       .from("profiles")
       .update({ banned_at: null, banned_reason: null })
@@ -371,6 +377,7 @@ export async function setBan(
       return fail("admin.users.errors.failed");
     }
     if (!data?.length) return fail("ui.errors.notFound");
+    await setAuthBan(service, targetId, false);
 
     const { error: auditError } = await service.from("admin_actions").insert({
       admin_id: admin.id,

@@ -1,5 +1,6 @@
 "use server";
 
+import { setAuthBan } from "@/lib/account/auth-ban";
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -55,6 +56,7 @@ export async function banProfile(
     return fail("admin.violations.errors.banFailed");
   }
   if (!banned?.length) return fail("ui.errors.notFound");
+  await setAuthBan(service, profileId, true);
   // The violation row's reviewed_by / reviewed_at (below) is the record of
   // who acted; this line makes the ban itself findable in the server logs.
   log.info("violation.banned", { profile_id: profileId, admin_id: admin.id, log_id: logId || null });

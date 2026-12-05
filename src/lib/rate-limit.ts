@@ -43,6 +43,13 @@ export type RateLimitAction =
   | "portfolio_write"
   | "content_write"
   | "verification_write"
+  | "email_code_send"
+  | "push_subscribe"
+  | "inbound_role_mail"
+  | "inbound_role_mail_global"
+  | "inbound_new_sender"
+  | "inbound_new_sender_global"
+  | "email_code_check"
   | "application_write"
   | "activation"
   | "password_reset"
@@ -158,6 +165,36 @@ const RULES: Record<RateLimitAction, Rule[]> = {
     { limit: 600, windowSeconds: DAY, label: "day" },
   ],
   // Verification drafts and submissions (0032).
+  // 0049: emailing a code costs a Resend send, and the check guards a 6-digit space.
+  // Unauthenticated inbound mail (webhook): per sender, per creator, platform-wide.
+  inbound_role_mail: [
+    { limit: 3, windowSeconds: HOUR, label: "hour" },
+    { limit: 10, windowSeconds: DAY, label: "day" },
+  ],
+  inbound_role_mail_global: [
+    { limit: 60, windowSeconds: HOUR, label: "hour" },
+    { limit: 300, windowSeconds: DAY, label: "day" },
+  ],
+  inbound_new_sender: [
+    { limit: 30, windowSeconds: HOUR, label: "hour" },
+    { limit: 150, windowSeconds: DAY, label: "day" },
+  ],
+  inbound_new_sender_global: [
+    { limit: 600, windowSeconds: HOUR, label: "hour" },
+    { limit: 4000, windowSeconds: DAY, label: "day" },
+  ],
+  push_subscribe: [
+    { limit: 20, windowSeconds: HOUR, label: "hour" },
+    { limit: 60, windowSeconds: DAY, label: "day" },
+  ],
+  email_code_send: [
+    { limit: 5, windowSeconds: HOUR, label: "hour" },
+    { limit: 10, windowSeconds: DAY, label: "day" },
+  ],
+  email_code_check: [
+    { limit: 15, windowSeconds: HOUR, label: "hour" },
+    { limit: 40, windowSeconds: DAY, label: "day" },
+  ],
   verification_write: [
     { limit: 40, windowSeconds: HOUR, label: "hour" },
     { limit: 120, windowSeconds: DAY, label: "day" },

@@ -20,11 +20,14 @@ function patterns() {
     // — and it changes nothing about what is masked: a match starting mid-run
     // ends at the same `@` and domain as the one starting at the run's head,
     // so it was always inside that one.
-    email: /(?<![a-zA-Z0-9._%+-])[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g,
+    email: /(?<![a-zA-Z0-9._%+\-\u200b-\u200d\u2060\ufeff])[a-zA-Z0-9._%+\-\u200b-\u200d\u2060\ufeff]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g,
     // Includes the Egyptian mobile pattern (01[0125]XXXXXXXX) — MENA is a
     // primary market, so keep this even when generalizing (§6.1).
     phone:
-      /(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}|\b01[0125]\d{8}\b/g,
+      /(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}|\b01[0125]\d{8}\b|[+\u002B]?[0-9\u0660-\u0669\u06f0-\u06f9](?:[ .\-()]{0,2}[0-9\u0660-\u0669\u06f0-\u06f9]){8,18}/g,
+    // ^ audit fix: any run of 9+ digits (ASCII, Arabic-Indic or Persian) with
+    // light separators, so "010 1234 5678", "+20 10 1234 5678" and "٠١٠١٢٣٤٥٦٧٨"
+    // are masked as well as the fixed 3-3-4 grouping above.
     social: /(telegram|wa\.me|whatsapp|discord\.gg|t\.me)\/[a-zA-Z0-9_]+/gi,
   };
 }

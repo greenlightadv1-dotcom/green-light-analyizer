@@ -201,3 +201,24 @@ test("an address right after punctuation still masks", () => {
     assert.ok(!maskSensitiveData(text).maskedText.includes("me@x.com"), text);
   }
 });
+
+// Security audit (2026-12): formats the original 3-3-4 / 11-digit rules missed.
+test("masks 3-4-4 and +country-code phone groupings", () => {
+  for (const t of ["010 1234 5678", "+20 10 1234 5678", "+20-10-1234-5678"]) {
+    assert.equal(maskSensitiveData(`call ${t} now`).isMasked, true, t);
+  }
+});
+
+test("masks Arabic-Indic digit phone numbers", () => {
+  assert.equal(maskSensitiveData("رقمي ٠١٠١٢٣٤٥٦٧٨").isMasked, true);
+});
+
+test("masks an email split by a zero-width character", () => {
+  assert.equal(maskSensitiveData("mail user​@example.com").isMasked, true);
+});
+
+test("a long digit run is masked without pathological slowdown", () => {
+  const t0 = Date.now();
+  maskSensitiveData("1".repeat(20000));
+  assert.ok(Date.now() - t0 < 2000);
+});

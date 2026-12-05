@@ -144,6 +144,8 @@ type Profile = {
   previous_inbound_alias: string | null;
   /** Creator PII — must never reach a company's client (§6, §12). */
   primary_email: string;
+  /** 0049: set by the server after the emailed code is confirmed. */
+  email_verified_at?: string | null;
   must_change_password: boolean;
   /** Non-null = permanently banned (§6, §12). Only service_role writes it. */
   banned_at: string | null;
@@ -738,6 +740,11 @@ export type Database = {
       push_subscriptions: Table<
         { id: string; profile_id: string; endpoint: string; p256dh: string; auth: string; user_agent: string | null; created_at: string; last_used_at: string },
         { profile_id: string; endpoint: string; p256dh: string; auth: string; user_agent?: string | null; last_used_at?: string }
+      >;
+      /** 0049: hashed email-confirmation codes; service role only. */
+      email_verification_codes: Table<
+        { profile_id: string; email: string; code_hash: string; expires_at: string; attempts: number; sent_at: string },
+        { profile_id: string; email: string; code_hash: string; expires_at: string; attempts?: number; sent_at?: string }
       >;
       /** 0047: owner-only plan items; writes via service role only. */
       content_plan_items: Table<
