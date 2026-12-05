@@ -218,6 +218,45 @@ export default function PrivacyPage() {
         decides.
       </p>
 
+      <h2>4a. Content Plan</h2>
+      <p>
+        The Content Plan is a private workspace for creators. A plan item (a
+        date, a title, an idea, an opening hook, scenes, a script, a written
+        thumbnail description and a status) is your own working document. We
+        store it for you, it is shown only to you, and it is never shown to
+        companies or other creators.
+      </p>
+      <p>
+        When you press an AI button there (&ldquo;Generate plan with AI&rdquo;,
+        &ldquo;Fill everything with AI&rdquo; or a regenerate button), we send
+        the following to our AI provider, the same provider and settings
+        described in section 4: a profile of your channel that we derived from
+        your connected YouTube channel (its niche, language, title style,
+        formats, typical length, audience and, where we could infer it from
+        titles and statistics, thumbnail style); the titles and view counts of
+        some of your recent and best-performing public videos; the titles and
+        ideas you have already planned or been sent, so they are not repeated;
+        the text of the item you are working on, with phone numbers, email
+        addresses and links hidden first; and a few public news headlines about
+        your niche. We do not send your name, email address, account identifier
+        or any private message. The AI writes text only. It does not look at
+        your thumbnails or videos, and we do not generate images.
+      </p>
+      <p>
+        To find news we send a search for your niche to Google News from our
+        server, with no information about you; it returns headlines and
+        publisher names, which we keep for 12 hours. A plan item that used a
+        headline stores that headline&apos;s title and publisher, not a link.
+      </p>
+      <p>
+        AI suggestions can be wrong, repetitive or similar to what others
+        receive, and are suggestions only. Nothing is published or sent for you.
+        To protect the service we limit AI use to 3 month plans and 30 section
+        generations per creator per day and may pause AI features for everyone
+        when a daily total is reached; saving and editing by hand are not
+        affected.
+      </p>
+
       <h2>5. Google user data and YouTube API Services</h2>
       <p>
         Green Light uses <strong>YouTube API Services</strong>. If you connect
@@ -402,7 +441,9 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Google</strong> — YouTube statistics and analytics you have
-          connected, and the malicious-URL check applied to links in offers.
+          connected, the malicious-URL check applied to links in offers, and
+          Google News, which we query with your niche (and nothing about you)
+          to show headlines in the Content Plan.
         </li>
         <li>
           <strong>Meta</strong> — Instagram insights you have connected, and
@@ -494,6 +535,14 @@ export default function PrivacyPage() {
           30 days of a revocation from your Google account (section 5). It is
           never kept in closed-account deal records. Figures you typed into your
           media kit yourself are not affected.
+        </li>
+        <li>
+          <strong>Content Plan items</strong> — kept until you delete them, or
+          until your account is closed, when they are deleted with it. A plan
+          item is text you and the AI wrote; it is not automatically removed
+          when you disconnect YouTube, so delete any item you do not want to
+          keep. The channel profile we derive from YouTube is YouTube data and
+          follows the YouTube rules above.
         </li>
         <li>
           <strong>Rate-limit counters</strong> — overwritten continuously; they

@@ -1912,3 +1912,15 @@ noun ("post", "short").
   call failed. The classifier, idea, fit-check and profile calls now use generous
   ceilings (500-1600). The classifier fails closed, so a too-small cap would have
   held every emailed offer.
+
+## 31. Content Plan: calendar, idea prep room, AI month plan (branch only, 2026-12-05, owner-requested)
+
+Not deployed until the PR merges. **Migration 0047 (`content_plan_items`) is applied to the live project** (owner-authorised, before the deploy; additive only). It sits beside, not on, §17's `/content` ideas board (`content_items`, 0029), which is renamed "Ideas board" in the nav; the new page is `/content-plan`.
+
+- **Data.** `content_plan_items`: owner-only SELECT under RLS, `authenticated` has no write grant, every write is service role scoped to the session's id. A trigger refuses non-creators and caps 400 items; another deletes a user's items when the account is closed (§24's `close_account`). Plan items store text the creator or the AI wrote, plus a news headline's title and publisher (no link). They hold no raw YouTube API data, so they are NOT purged on YouTube disconnect; the Privacy Policy says so (§4a, §9). The channel profile they are generated from is YouTube data and keeps §12/§29's rules.
+- **AI.** NVIDIA/`AI_ENDPOINT` through `chatJson` only (§9). `lib/content-plan/generate.ts`: ~12 ideas over 30 days in one call, a code-side filter (script, repeats, contact details), then ONE batched fit check; an unverified idea is never saved. Sections (title, hook, scenes, script, thumbnail brief) are generated per section or all at once. Fail closed: no fresh channel profile means "link your channel" and Manual mode only; no generic fallback. Token caps leave reasoning room (§30). Thumbnail style is inferred from titles and stats only, and said so; there is no image generation and no image is sent to a model (`thumbnails.ts` is an unused allow-listed fetcher).
+- **News.** Google News RSS for the niche, no key, cached 12 h, at most 8 items, title and source only, treated as untrusted data (fenced, fence tokens stripped).
+- **Limits.** Per creator: 3 month plans and 30 section generations a day, 2 and 8 a minute, plus a write limit for saves. A global daily breaker, `CONTENT_PLAN_AI_DAILY_LIMIT` (default 200), pauses AI for everyone when spent. Input is length-capped, creator text is masked before storage and before the model, and nothing logs a prompt, script or answer (`content-plan.test.ts` guards this at source level).
+- **Legal.** Privacy §4a/§7/§9 and Terms §10 describe it; both dates moved to 5 December 2026. Arabic wording for legal review is in `docs/RELEASE/CONTENT_PLAN_LEGAL_AR.md` (legal pages stay English-only, per policy).
+- **Known gaps.** The per-creator AI call uses a 50 s deadline inside a 60 s function. Google News and the new YouTube fields have not been exercised live from the sandbox. A creator can have both an Ideas board item and a Content Plan item for one idea; merging the two is an owner decision.
+

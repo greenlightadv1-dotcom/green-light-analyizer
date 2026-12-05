@@ -44,6 +44,7 @@ export const NAV: readonly NavItem[] = [
   { href: "/analyzer", labelKey: "nav.analyzer", roles: ["creator", "admin"], section: "work" },
   { href: "/media-kit", labelKey: "nav.mediaKit", roles: ["creator", "admin"], section: "profile", adminSection: "work" },
   { href: "/portfolio", labelKey: "nav.portfolio", roles: ["creator"], section: "profile" },
+  { href: "/content-plan", labelKey: "nav.contentPlan", roles: ["creator"], section: "profile" },
   { href: "/content", labelKey: "nav.content", roles: ["creator"], section: "profile" },
   { href: "/admin/users", labelKey: "nav.adminUsers", roles: ["admin"], section: "admin" },
   { href: "/admin/requests", labelKey: "nav.adminRequests", roles: ["admin"], section: "admin" },

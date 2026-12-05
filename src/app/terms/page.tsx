@@ -283,6 +283,19 @@ export default function TermsPage() {
         address or your inbound Green Light address.
       </p>
 
+      <p>
+        <strong>Content Plan.</strong> The Content Plan&apos;s AI features write
+        suggestions for titles, ideas, scripts and thumbnail descriptions. They
+        are suggestions only: they may be inaccurate, repetitive or similar to
+        suggestions given to others, and we do not promise that they are
+        original, that they will perform well or that they comply with a
+        platform&apos;s rules or someone else&apos;s rights. You decide what to
+        use and you are responsible for what you publish. We limit AI use per
+        creator and per day and may pause it, without affecting your ability to
+        write and save plan items yourself. See section 4a of the Privacy
+        Policy for what is sent to the AI service.
+      </p>
+
       <h2>11. Availability</h2>
       <p>
         Green Light is provided as it is. We do not promise it will be

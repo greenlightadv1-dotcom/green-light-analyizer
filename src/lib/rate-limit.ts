@@ -48,9 +48,12 @@ export type RateLimitAction =
   | "password_reset"
   | "password_reset_client"
   | "team_write"
-  | "account_close";
+  | "account_close"
+  | "content_plan_month"
+  | "content_plan_section"
+  | "content_plan_write";
 
-type Rule = { limit: number; windowSeconds: number; label: string };
+type Rule = { limit: number; windowSeconds: number; label: "minute" | "hour" | "day" };
 
 const HOUR = 3600;
 const DAY = 86_400;
@@ -200,6 +203,22 @@ const RULES: Record<RateLimitAction, Rule[]> = {
     { limit: 200, windowSeconds: HOUR, label: "hour" },
     { limit: 1000, windowSeconds: DAY, label: "day" },
   ],
+  // Content Plan (0047). The AI calls are bounded per user per day (3 month
+  // plans, 30 section generations) and per minute; saving is autosave, so its
+  // minute window is wide. A global daily circuit breaker sits on top of these
+  // (consumeGlobalBudget).
+  content_plan_month: [
+    { limit: 2, windowSeconds: 60, label: "minute" },
+    { limit: 3, windowSeconds: DAY, label: "day" },
+  ],
+  content_plan_section: [
+    { limit: 8, windowSeconds: 60, label: "minute" },
+    { limit: 30, windowSeconds: DAY, label: "day" },
+  ],
+  content_plan_write: [
+    { limit: 120, windowSeconds: 60, label: "minute" },
+    { limit: 5000, windowSeconds: DAY, label: "day" },
+  ],
   // Portfolio and public-profile visibility (0028).
   portfolio_write: [
     { limit: 60, windowSeconds: HOUR, label: "hour" },
@@ -209,7 +228,13 @@ const RULES: Record<RateLimitAction, Rule[]> = {
 
 export type RateLimitResult =
   | { allowed: true }
-  | { allowed: false; retryAfterSeconds: number; message: string };
+  | {
+      allowed: false;
+      retryAfterSeconds: number;
+      message: string;
+      /** Which window refused, so a caller can word it in the user's language. */
+      window: "minute" | "hour" | "day";
+    };
 
 /** "in about 20 minutes" beats "retry_after_seconds: 1187" for someone reading an error. */
 function humanizeWait(seconds: number): string {
@@ -261,6 +286,7 @@ export async function consumeRateLimit(
         allowed: false,
         retryAfterSeconds: 60,
         message: "We couldn't verify your usage limit just now. Try again in a moment.",
+        window: "minute",
       };
     }
 
@@ -269,9 +295,30 @@ export async function consumeRateLimit(
         allowed: false,
         retryAfterSeconds: row.retry_after_seconds,
         message: `You've used this ${rule.limit} times this ${rule.label}. Try again ${humanizeWait(row.retry_after_seconds)}.`,
+        window: rule.label as "minute" | "hour" | "day",
       };
     }
   }
 
   return { allowed: true };
+}
+
+/**
+ * A circuit breaker shared by EVERY account: at most `limit` units a day across
+ * the whole product, for a feature whose total cost has to be bounded no matter
+ * how many accounts press the button. Same atomic counter and the same
+ * fail-closed rule as consumeRateLimit: if it cannot be read, the answer is no.
+ */
+export async function consumeGlobalBudget(name: string, limit: number): Promise<boolean> {
+  const { data, error } = await createAdminClient().rpc("consume_rate_limit", {
+    p_key: `${name}:${DAY}:global`,
+    p_limit: limit,
+    p_window_seconds: DAY,
+  });
+  const row = data?.[0];
+  if (error || !row) {
+    log.error("rate_limit.global_failed", { name, error: error ?? { message: "no row returned" } });
+    return false;
+  }
+  return row.allowed === true;
 }
