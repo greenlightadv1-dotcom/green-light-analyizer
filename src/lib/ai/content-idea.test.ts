@@ -58,7 +58,7 @@ for (const c of MOCK_CHANNELS) {
   });
 }
 
-test("the fit check is a separate, cheap call (temperature 0, tiny output)", async () => {
+test("the fit check is a separate call at temperature 0, with room for a reasoning model to think", async () => {
   const calls: { temperature: number; maxTokens: number; prompt: string }[] = [];
   const inner = scriptedModel();
   const chat: ModelCall = (req, validate) => {
@@ -70,7 +70,8 @@ test("the fit check is a separate, cheap call (temperature 0, tiny output)", asy
   assert.ok(fit.length >= 1);
   for (const f of fit) {
     assert.equal(f.temperature, 0);
-    assert.ok(f.maxTokens <= 30);
+    // Sized for a reasoning model: a tiny cap returns empty content in production.
+    assert.ok(f.maxTokens >= 300 && f.maxTokens <= 1000);
   }
 });
 

@@ -43,3 +43,13 @@ test("a model failure propagates so the intake can fail closed", async () => {
   }) as ModelCall;
   await assert.rejects(classifyInboundEmail({ from: null, subject: "", bodyText: "x" }, { chat }));
 });
+
+test("the token cap leaves a reasoning model room to think (a small cap returned empty content in production)", async () => {
+  let cap = 0;
+  const chat = (async (req, validate) => {
+    cap = req.maxTokens;
+    return { value: validate({ category: "newsletter", reason: "x", payment_offered: false, deliverable_named: false }) };
+  }) as ModelCall;
+  await classifyInboundEmail({ from: null, subject: "s", bodyText: "b" }, { chat });
+  assert.ok(cap >= 600, `maxTokens ${cap}`);
+});
