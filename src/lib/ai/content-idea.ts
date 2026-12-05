@@ -19,6 +19,13 @@ import { defaultModelCall, type ChannelProfile, type ModelCall } from "./channel
  */
 
 export const MAX_RETRIES = 2;
+/**
+ * Output caps. The production model is a reasoning model that thinks before it
+ * answers, inside max_tokens; a cap sized for the visible answer (30 or 200)
+ * leaves empty content (see ai/email-classify.ts). Ceilings, not targets.
+ */
+const REASONING_SAFE_TOKENS = 900;
+const FIT_TOKENS = 500;
 /** Ideas older than this many entries are forgotten by the no-repeat list. */
 export const RECENT_IDEAS_KEPT = 30;
 /** Below this much time left, another model call is not started. */
@@ -219,7 +226,7 @@ export async function generateDailyIdea(
     let candidate: string;
     try {
       const { value } = await chat(
-        { prompt: buildIdeaPrompt(input, rejected), temperature: 0.8, maxTokens: 200, deadlineAt },
+        { prompt: buildIdeaPrompt(input, rejected), temperature: 0.8, maxTokens: REASONING_SAFE_TOKENS, deadlineAt },
         (parsed) => {
           const p = (parsed ?? {}) as { idea?: unknown };
           if (typeof p.idea !== "string" || !p.idea.trim()) throw new Error("no idea in response");
@@ -251,7 +258,7 @@ export async function generateDailyIdea(
     }
     try {
       const { value: fits } = await chat(
-        { prompt: buildFitPrompt(input, candidate), temperature: 0, maxTokens: 30, deadlineAt },
+        { prompt: buildFitPrompt(input, candidate), temperature: 0, maxTokens: FIT_TOKENS, deadlineAt },
         parseFitVerdict,
       );
       if (fits) return { ok: true, idea: candidate, attempts };

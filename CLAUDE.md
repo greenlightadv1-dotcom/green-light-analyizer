@@ -1905,3 +1905,10 @@ noun ("post", "short").
   refuses `sendMessage`/`generateReply` server-side.
 - `scripts/newsletter-deals-audit.sql` is a read-only list of existing rooms that
   look like newsletters (headers are not stored, so it finds a subset).
+- **Reasoning-model token caps (found in production logs, 2026-12-05).** The
+  configured model (`openai/gpt-oss-120b` at `AI_ENDPOINT`) thinks inside
+  `max_tokens` before it answers. Caps sized for the visible answer (30, 160, 200)
+  produced `400 Failed to validate JSON` and then `200` with empty content, so the
+  call failed. The classifier, idea, fit-check and profile calls now use generous
+  ceilings (500-1600). The classifier fails closed, so a too-small cap would have
+  held every emailed offer.

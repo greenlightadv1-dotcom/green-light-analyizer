@@ -175,7 +175,7 @@ export async function buildChannelProfile(
   const chat = options.chat ?? defaultModelCall;
   try {
     const { value } = await chat(
-      { prompt: buildProfilePrompt(input), temperature: 0.2, maxTokens: 700, deadlineAt: options.deadlineAt },
+      { prompt: buildProfilePrompt(input), temperature: 0.2, maxTokens: 1600, deadlineAt: options.deadlineAt },
       (parsed) => {
         const profile = parseChannelProfile(parsed);
         if (!profile) throw new Error("profile missing niche, language or title style");

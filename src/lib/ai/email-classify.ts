@@ -31,6 +31,15 @@ export type EmailClassification = {
   deliverable_named: boolean;
 };
 
+/**
+ * The production model (AI_ENDPOINT, a gpt-oss reasoning model) spends part of
+ * max_tokens thinking BEFORE it writes the answer. With a small cap the thinking
+ * eats it all: Groq answers 400 "Failed to validate JSON" (truncated output) and
+ * the retry returns 200 with empty content ("no readable content"), seen in the
+ * 2026-12-05 production logs. A cap is only a ceiling for a non-reasoning
+ * model, so it is generous here, and this call fails closed.
+ */
+const REASONING_SAFE_TOKENS = 900;
 const CLASSES: readonly EmailClass[] = ["personal_offer", "newsletter", "other"];
 const MAX_BODY = 4_000;
 
@@ -83,7 +92,7 @@ export async function classifyInboundEmail(
 ): Promise<EmailClassification> {
   const chat = options.chat ?? defaultModelCall;
   const { value } = await chat(
-    { prompt: buildClassifyPrompt(input), temperature: 0, maxTokens: 160, deadlineAt: options.deadlineAt },
+    { prompt: buildClassifyPrompt(input), temperature: 0, maxTokens: REASONING_SAFE_TOKENS, deadlineAt: options.deadlineAt },
     parseClassification,
   );
   return value;
