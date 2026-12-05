@@ -19,6 +19,22 @@ import type { ChannelInputVideo, ChannelProfileInput } from "../youtube/channel-
  * them and again in the stored result.
  */
 
+/**
+ * How the channel's thumbnails usually look. Built from titles, tags and view
+ * counts only, never from the images: the configured model is text-only, so
+ * `basis` is always "titles_only" and the UI says so. Optional: profiles built
+ * before this field existed gain it on their next weekly refresh.
+ */
+export type ThumbnailStyle = {
+  composition: string;
+  colors: string;
+  text_overlay: string;
+  faces: string;
+  recurring_elements: string;
+  winning_traits: string;
+  basis: "titles_only";
+};
+
 export type ChannelProfile = {
   niche: string;
   sub_niches: string[];
@@ -30,6 +46,7 @@ export type ChannelProfile = {
   formats: string[];
   typical_length: string;
   audience: string;
+  thumbnail_style?: ThumbnailStyle;
 };
 
 export type ModelCall = <T>(
@@ -97,7 +114,7 @@ export function parseChannelProfile(value: unknown): ChannelProfile | null {
   const language = cleanString(p.language, 40);
   const title_style = cleanString(p.title_style, LONG);
   if (!niche || !language || !title_style) return null;
-  return {
+  const profile: ChannelProfile = {
     niche,
     sub_niches: cleanList(p.sub_niches, 6, SHORT),
     language,
@@ -106,6 +123,29 @@ export function parseChannelProfile(value: unknown): ChannelProfile | null {
     formats: cleanList(p.formats, 5, SHORT),
     typical_length: cleanString(p.typical_length, 60) ?? "unknown",
     audience: cleanString(p.audience, LONG) ?? "unknown",
+  };
+  const thumbnail = parseThumbnailStyle(p.thumbnail_style);
+  if (thumbnail) profile.thumbnail_style = thumbnail;
+  return profile;
+}
+
+/** Optional: a missing or malformed block is dropped, never a reason to reject the profile. */
+function parseThumbnailStyle(value: unknown): ThumbnailStyle | null {
+  if (!value || typeof value !== "object") return null;
+  const t = value as Record<string, unknown>;
+  const composition = cleanString(t.composition, LONG);
+  const colors = cleanString(t.colors, LONG);
+  const text_overlay = cleanString(t.text_overlay, LONG);
+  if (!composition || !colors || !text_overlay) return null;
+  return {
+    composition,
+    colors,
+    text_overlay,
+    faces: cleanString(t.faces, LONG) ?? "unknown",
+    recurring_elements: cleanString(t.recurring_elements, LONG) ?? "unknown",
+    winning_traits: cleanString(t.winning_traits, LONG) ?? "unknown",
+    // Set here, never taken from the model: no image was analysed.
+    basis: "titles_only",
   };
 }
 
@@ -150,7 +190,7 @@ export function buildProfilePrompt(input: ChannelProfileInput): string {
     "CHANNEL",
     "",
     "Respond with ONLY one JSON object, no markdown and no prose, exactly this shape:",
-    '{"niche": string, "sub_niches": string[], "language": string, "dialect": string|null, "title_style": string, "formats": string[], "typical_length": string, "audience": string}',
+    '{"niche": string, "sub_niches": string[], "language": string, "dialect": string|null, "title_style": string, "formats": string[], "typical_length": string, "audience": string, "thumbnail_style": {"composition": string, "colors": string, "text_overlay": string, "faces": string, "recurring_elements": string, "winning_traits": string}}',
     '- niche: one short phrase for the main niche, e.g. "gaming", "home cooking", "tech reviews".',
     "- sub_niches: up to 6 specific recurring topics (a game, a cuisine, a product type).",
     '- language: the language the videos are made in, e.g. "Arabic" or "English", judged from the titles.',
@@ -159,6 +199,7 @@ export function buildProfilePrompt(input: ChannelProfileInput): string {
     "- formats: up to 5 recurring video formats (e.g. walkthrough, reaction, challenge, Shorts).",
     '- typical_length: a range from the video lengths, e.g. "8-15 min".',
     "- audience: one sentence on who the audience is, inferred from content and language.",
+    "- thumbnail_style: you CANNOT see the thumbnails. From the titles, tags, formats and which uploads got the most views, say what this kind of channel's thumbnails most likely look like. Use hedged wording (\"likely\", \"probably\") and do not invent specifics you cannot infer. composition: typical layout; colors: likely dominant palette; text_overlay: size, language and number of words; faces: use of faces and expressions; recurring_elements: objects or graphics that likely repeat; winning_traits: what the most-viewed uploads' topics suggest works. One short sentence each.",
   ].join("\n");
 }
 
