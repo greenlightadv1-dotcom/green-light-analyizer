@@ -249,6 +249,8 @@ const en = {
     noRoomsBody:
       "Rooms appear automatically when an offer arrives at your inbound alias, or when you open one from the Manual Analyzer.",
     unspecifiedDeliverable: "unspecified deliverable",
+    replyOffTitle: "Replies are turned off for this sender",
+    replyOffBody: "This is a no-reply or newsletter address. A message sent to it would reach nobody, so Green Light offers no AI reply and no send here. If this was a real offer, contact the brand through its own website.",
     targeting: "targeting {countries}",
     backToInbox: "← Deal inbox",
     contactStrippedNote: "Contact details are stripped before a message is stored. Everything stays on-platform.",
@@ -370,6 +372,7 @@ const en = {
     heldReasonNoReply: "No-reply sender",
     heldReasonEmpty: "No readable content",
     heldReasonScreened: "Not a sponsorship offer",
+    heldReasonUnchecked: "Could not be checked (AI unavailable): paste it into the Analyzer",
     heldReasonForwarding: "Gmail forwarding confirmation",
     heldConfirmationCode: "Gmail forwarding confirmation code: {code}. Enter it in Gmail → Settings → Forwarding and POP/IMAP, then click Verify.",
     heldConfirmLinkFrom: "Gmail is waiting for you to approve forwarding from {email}. Open the Google page, confirm, then choose “Forward a copy” in Gmail settings and Save Changes.",
@@ -1463,6 +1466,7 @@ const en = {
   },
   actionErrors: {
     notSaved: "Nothing was saved: the update was not accepted. Check your entries and press Save again; if it keeps failing, contact support.",
+    replyBlocked: "This sender is a no-reply or newsletter address, so replies are turned off.",
     instagramNoResponse: "Instagram did not respond, so nothing was synced and your existing figures are unchanged. Try again in a few minutes.",
     geoFetchedNotSaved: "Your audience data was fetched but could not be saved, so the figures shown are unchanged. Try syncing again.",
     youtubeNotReached: "YouTube returned no channel for this handle, or could not be reached. Nothing was synced. Check the handle above, then try again; if it keeps failing, contact support.",

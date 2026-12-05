@@ -237,6 +237,8 @@ const fr: Dictionary = {
     noRoomsBody:
       "Les salons apparaissent automatiquement quand une offre arrive sur votre alias entrant, ou quand vous en ouvrez un depuis l'Analyseur manuel.",
     unspecifiedDeliverable: "livrable non précisé",
+    replyOffTitle: "Les réponses sont désactivées pour cet expéditeur",
+    replyOffBody: "Cette adresse est une adresse « no-reply » ou de newsletter. Un message envoyé n'atteindrait personne : Green Light ne propose donc ni réponse IA ni envoi ici. S'il s'agissait d'une vraie offre, contactez la marque via son site.",
     targeting: "ciblant {countries}",
     backToInbox: "← Boîte de deals",
     contactStrippedNote: "Les coordonnées sont retirées avant l'enregistrement d'un message. Tout reste sur la plateforme.",
@@ -358,6 +360,7 @@ const fr: Dictionary = {
     heldReasonNoReply: "Expéditeur sans réponse possible",
     heldReasonEmpty: "Aucun contenu lisible",
     heldReasonScreened: "Pas une offre de sponsoring",
+    heldReasonUnchecked: "Non vérifié (IA indisponible) : collez-le dans l'analyseur",
     heldReasonForwarding: "Confirmation de transfert Gmail",
     heldConfirmationCode: "Code de confirmation du transfert Gmail : {code}. Saisissez-le dans Gmail → Paramètres → Transfert et POP/IMAP, puis cliquez sur Valider.",
     heldConfirmLinkFrom: "Gmail attend votre approbation du transfert depuis {email}. Ouvrez la page Google, confirmez, puis choisissez « Transférer une copie » dans les paramètres Gmail et enregistrez.",
@@ -1451,6 +1454,7 @@ const fr: Dictionary = {
   },
   actionErrors: {
     notSaved: "Rien n'a été enregistré : la mise à jour n'a pas été acceptée. Vérifiez vos saisies et cliquez de nouveau sur Enregistrer ; si le problème persiste, contactez le support.",
+    replyBlocked: "Cet expéditeur est une adresse no-reply ou de newsletter : les réponses sont désactivées.",
     instagramNoResponse: "Instagram n'a pas répondu ; rien n'a été synchronisé et vos chiffres actuels sont inchangés. Réessayez dans quelques minutes.",
     geoFetchedNotSaved: "Vos données d'audience ont été récupérées mais n'ont pas pu être enregistrées ; les chiffres affichés sont inchangés. Relancez la synchronisation.",
     youtubeNotReached: "YouTube n'a renvoyé aucune chaîne pour cet identifiant, ou n'a pas pu être joint. Rien n'a été synchronisé. Vérifiez l'identifiant ci-dessus puis réessayez ; si le problème persiste, contactez le support.",

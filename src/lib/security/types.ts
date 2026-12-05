@@ -34,6 +34,8 @@ export type SecurityCheckResult = {
   trustScore: number | null;
   /** Every deduction actually applied, in plain language. */
   reasons: string[];
+  /** Neutral observations that cost no points (e.g. registrant privacy on an old domain). Absent on older rooms. */
+  notes?: string[];
   /** Added at intake; absent on rooms created before the verdict existed. */
   sponsorVerdict?: StoredSponsorVerdict | null;
 };

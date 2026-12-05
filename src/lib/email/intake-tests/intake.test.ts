@@ -403,3 +403,109 @@ test("YouTube review: a room priced on verified YouTube geography does not store
   const withoutYoutube = summaryMessage(evaluation, 500, "", false);
   assert.ok(withoutYoutube.includes("46%"), "reasoning kept when no YouTube data was used");
 });
+
+// --- newsletters never become deals ------------------------------------------
+
+import { CLASSIFIER_UNAVAILABLE_DETAIL } from "../held.ts";
+import { EXPRESSVPN_NO_HEADERS, EXPRESSVPN_STYLE, PERSONAL_AR, PERSONAL_EN, SUNO_STYLE, type MailFixture } from "../fixtures/newsletters.ts";
+
+const asDelivery = (m: MailFixture) => ({
+  meta: meta({ from: m.from, subject: m.subject }),
+  fetch: content({ from: m.from, subject: m.subject, text: m.text, html: null, headers: { from: m.from, ...m.headers } }),
+});
+
+for (const [name, mail] of [["Suno-style newsletter", SUNO_STYLE], ["ExpressVPN-style promo", EXPRESSVPN_STYLE]] as const) {
+  test(`${name}: no deal, and no model call is spent (the pre-filter runs first)`, async () => {
+    const d = asDelivery(mail);
+    const out = await processInboundEmail(d.meta, { fetchContent: d.fetch });
+    assert.equal(out.status, "rejected");
+    assert.equal(db.deal_chats.length, 0);
+    assert.equal(db.messages.length, 0);
+    assert.equal(state.classifications.length, 0, "the classifier was not called");
+    assert.equal(state.evaluations.length, 0, "no evaluation was spent");
+    assert.equal(state.notifications, 0, "no alert was sent");
+    // The audit row carries a score, which is what makes the held panel show it to the creator.
+    assert.equal(inbound().spam_score, 0);
+    assert.match(String(inbound().detail), /screened out/);
+  });
+}
+
+test("a promo that arrives with every header stripped is still not a deal (sender subdomain + the AI check)", async () => {
+  const d = asDelivery(EXPRESSVPN_NO_HEADERS);
+  const out = await processInboundEmail(d.meta, { fetchContent: d.fetch });
+  assert.equal(out.status, "rejected");
+  assert.equal(db.deal_chats.length, 0);
+});
+
+test("a newsletter that slips past every rule is stopped by the AI classification", async () => {
+  state.classify = () => ({ category: "newsletter", reason: "A product announcement sent to a list.", payment_offered: false, deliverable_named: false });
+  const d = asDelivery({ ...PERSONAL_EN, from: "Friendly Team <team@plain-brand.example>", subject: "Our summer product update", text: "Hello creators, here is what is new at Plain Brand this summer, including our new tools and a few tips to get the most from them.", headers: {} });
+  const out = await processInboundEmail(d.meta, { fetchContent: d.fetch });
+  assert.equal(out.status, "rejected");
+  assert.equal(state.classifications.length, 1);
+  assert.equal(state.evaluations.length, 0);
+  assert.equal(db.deal_chats.length, 0);
+  assert.match(String(inbound().detail), /classified as newsletter/);
+});
+
+test("if the AI cannot classify, no deal is created (fail closed) and the creator is told it was unchecked", async () => {
+  state.classify = () => {
+    throw new Error("NVIDIA call failed");
+  };
+  const d = asDelivery(PERSONAL_EN);
+  const out = await processInboundEmail(d.meta, { fetchContent: d.fetch });
+  assert.equal(out.status, "rejected");
+  assert.equal(db.deal_chats.length, 0);
+  assert.equal(state.evaluations.length, 0);
+  assert.equal(inbound().detail, CLASSIFIER_UNAVAILABLE_DETAIL);
+  assert.notEqual(inbound().spam_score, null, "scored, so the held panel lists it");
+  assert.ok(events().includes("inbound.classify_failed"));
+});
+
+test("a genuine English offer becomes a deal with its explicit amount and deliverable", async () => {
+  const d = asDelivery(PERSONAL_EN);
+  const out = await processInboundEmail(d.meta, { fetchContent: d.fetch });
+  assert.equal(out.status, "processed");
+  assert.equal(db.deal_chats.length, 1);
+  assert.equal(db.deal_chats[0].offered_amount, 1200);
+  assert.equal(db.deal_chats[0].sponsorship_type, "video_dedicated");
+  assert.equal(state.classifications.length, 1);
+  assert.equal(state.evaluations.length, 1);
+});
+
+test("a genuine Arabic offer becomes a deal; the Arabic-Indic amount is read", async () => {
+  const d = asDelivery(PERSONAL_AR);
+  const out = await processInboundEmail(d.meta, { fetchContent: d.fetch });
+  assert.equal(out.status, "processed");
+  assert.equal(db.deal_chats.length, 1);
+  assert.equal(db.deal_chats[0].offered_amount, 800);
+});
+
+test("an offer that names no payment and no deliverable gets neither: both stay empty", async () => {
+  state.classify = () => ({ category: "personal_offer", reason: "Asks to talk about a collaboration.", payment_offered: false, deliverable_named: false });
+  const d = asDelivery({ ...PERSONAL_EN, text: "Hi Karim, we love your channel and would like to talk about working together. Our app costs $4.54 per month for subscribers. Are you free for a call?" });
+  const out = await processInboundEmail(d.meta, { fetchContent: d.fetch });
+  assert.equal(out.status, "processed");
+  assert.equal(db.deal_chats[0].offered_amount, null);
+  assert.equal(db.deal_chats[0].sponsorship_type, null);
+});
+
+test("a figure the AI calls payment is still ignored when no payment wording sits next to it", async () => {
+  state.classify = () => ({ category: "personal_offer", reason: "x", payment_offered: true, deliverable_named: true });
+  const d = asDelivery({ ...PERSONAL_EN, text: "Hi Karim, we would like a dedicated video. Our product is on sale from $4.54 per month, save 61% today." });
+  await processInboundEmail(d.meta, { fetchContent: d.fetch });
+  assert.equal(db.deal_chats[0].offered_amount, null);
+});
+
+test("a sponsor with an open thread is not cut off when their follow-up carries a List-Unsubscribe header", async () => {
+  const first = asDelivery(PERSONAL_EN);
+  await processInboundEmail(first.meta, { fetchContent: first.fetch });
+  assert.equal(db.deal_chats.length, 1);
+  const classifiedBefore = state.classifications.length;
+
+  const follow = asDelivery({ ...PERSONAL_EN, subject: "Re: dedicated integration", text: "Following up: can you confirm the date for the video?", headers: { "list-unsubscribe": "<https://brightwave-agency.example/u>" } });
+  const second = await processInboundEmail(normalizeInboundEmail(webhookPayload({ email_id: "e2e00000-0000-4000-8000-000000000002", from: PERSONAL_EN.from, subject: "Re: dedicated integration" })), { fetchContent: follow.fetch });
+  assert.equal(second.status, "processed");
+  assert.equal(db.deal_chats.length, 1, "continued the same thread");
+  assert.equal(state.classifications.length, classifiedBefore, "a continuing thread is not classified again");
+});

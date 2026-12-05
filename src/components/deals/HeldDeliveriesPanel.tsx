@@ -11,6 +11,7 @@ const REASON_KEYS: Record<HeldReason, string> = {
   noReply: "inbox.heldReasonNoReply",
   empty: "inbox.heldReasonEmpty",
   screened: "inbox.heldReasonScreened",
+  unchecked: "inbox.heldReasonUnchecked",
   forwardingConfirmation: "inbox.heldReasonForwarding",
 };
 

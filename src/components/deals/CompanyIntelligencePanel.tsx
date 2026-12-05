@@ -241,6 +241,16 @@ export function CompanyIntelligencePanel({
         </ul>
       ) : null}
 
+      {security?.notes?.length ? (
+        <ul className="mt-3 space-y-1.5">
+          {security.notes.map((note) => (
+            <li key={note} className="rounded-lg border border-line bg-surface-muted px-3 py-1.5 text-xs text-fg-secondary">
+              {note}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
       {security?.whois ? (
         <dl className="mt-4 grid gap-x-4 gap-y-3 sm:grid-cols-2">
           <div>

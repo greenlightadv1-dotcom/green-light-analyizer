@@ -20,6 +20,7 @@ const FAKED = new Set([
   "server-only",
   "@/lib/supabase/admin",
   "@/lib/ai/evaluate",
+  "@/lib/ai/email-classify",
   "@/lib/security/check",
   "@/lib/whatsapp",
   "next/server",

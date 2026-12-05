@@ -65,12 +65,15 @@ const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 export function Composer({
   chatId,
   isCreator = false,
+  replyOff = false,
   demo = false,
   onDemoSend,
 }: {
   chatId: string;
   /** Shows the private-minimum field and the rate breakdown (creator only). */
   isCreator?: boolean;
+  /** A no-reply or newsletter sender: show why replies are off instead of the form. */
+  replyOff?: boolean;
   /**
    * UI preview mode: masks and echoes locally instead of calling the server
    * action, which needs a database the preview deployment has no keys for.
@@ -130,6 +133,18 @@ export function Composer({
   useEffect(() => {
     if (!demo && !state.error) formRef.current?.reset();
   }, [state, demo]);
+
+  if (replyOff) {
+    return (
+      <div className="rounded-xl border border-line bg-surface-muted p-4" role="note">
+        <p className="text-sm font-semibold text-fg">{t("inbox.replyOffTitle")}</p>
+        <p className="mt-1 text-sm leading-relaxed text-fg-secondary">{t("inbox.replyOffBody")}</p>
+        <button type="button" disabled className="mt-3 inline-flex min-h-11 cursor-not-allowed items-center rounded-full border border-line bg-surface px-5 text-sm font-medium text-fg-muted opacity-60">
+          {t("common.send")}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-2.5">
