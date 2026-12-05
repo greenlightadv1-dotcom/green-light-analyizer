@@ -1,5 +1,6 @@
 "use server";
 
+import { verifyTurnstile } from "@/lib/turnstile";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SET_PASSWORD_PATH } from "@/lib/supabase/session";
@@ -21,6 +22,11 @@ export async function login(
 
   if (!email || !password) {
     return { error: await serverText("Enter your email and password.", "أدخل بريدك الإلكتروني وكلمة المرور.") };
+  }
+
+  // Bot gate before any credential check; skipped when Turnstile is not configured.
+  if (!(await verifyTurnstile(formData))) {
+    return { error: await serverText("Please complete the security check and try again.", "أكمل التحقق الأمني ثم حاول مرة أخرى.") };
   }
 
   const supabase = await createClient();

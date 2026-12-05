@@ -1,5 +1,6 @@
 "use server";
 
+import { verifyTurnstile } from "@/lib/turnstile";
 import { createHash } from "node:crypto";
 import { clientKey } from "@/lib/client-key";
 import { log } from "@/lib/log";
@@ -9,7 +10,7 @@ import { siteUrl } from "@/lib/constants/site";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 
-export type ForgotState = { status: "idle" | "sent" | "invalid_email" | "rate_limited" | "unavailable" };
+export type ForgotState = { status: "idle" | "sent" | "invalid_email" | "rate_limited" | "unavailable" | "captcha" };
 
 /**
  * Ask Supabase to email a recovery link. The answer is the same whether or not
@@ -23,6 +24,7 @@ export async function requestPasswordReset(_prev: ForgotState, fd: FormData): Pr
   const email = String(fd.get("email") ?? "").trim().toLowerCase();
   if (!isEmailShape(email)) return { status: "invalid_email" };
   if (!isSupabaseConfigured()) return { status: "unavailable" };
+  if (!(await verifyTurnstile(fd))) return { status: "captcha" };
 
   const emailKey = `email:${createHash("sha256").update(email).digest("hex").slice(0, 32)}`;
   const [byClient, byEmail] = await Promise.all([

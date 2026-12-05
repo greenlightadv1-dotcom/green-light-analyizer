@@ -1,5 +1,6 @@
 "use server";
 
+import { verifyTurnstile } from "@/lib/turnstile";
 import { redirect } from "next/navigation";
 import { HONEYPOT_FIELD, parseAccessRequest, roleForJourney, type ParsedRequest } from "@/lib/access-requests";
 import { generateInboundAlias } from "@/lib/alias";
@@ -25,7 +26,7 @@ type Errors = Extract<ParsedRequest, { ok: false }>["errors"] & { password?: str
 export type ApplyState =
   | { status: "idle" }
   | { status: "invalid"; errors: Errors; values: ApplyValues }
-  | { status: "error"; code: "rate_limited" | "unavailable" | "email_taken"; values: ApplyValues };
+  | { status: "error"; code: "rate_limited" | "unavailable" | "email_taken" | "captcha"; values: ApplyValues };
 
 /**
  * Get Started (owner decision, 2026-11-24): the applicant creates their own
@@ -45,6 +46,8 @@ export type ApplyState =
  */
 export async function submitAccessRequest(_prev: ApplyState, formData: FormData): Promise<ApplyState> {
   if (String(formData.get(HONEYPOT_FIELD) ?? "").trim()) redirect("/");
+
+  if (!(await verifyTurnstile(formData))) return { status: "error", code: "captcha", values: echo(formData) };
 
   const parsed = parseAccessRequest(formData);
   const password = String(formData.get("password") ?? "");

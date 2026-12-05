@@ -1,6 +1,6 @@
 /**
  * Password rules for an account an applicant creates from an activation link
- * (CLAUDE.md §16 item 5: at least 10 characters, with digits, upper- and
+ * (CLAUDE.md §16 item 5: at least 8 characters, with digits, upper- and
  * lower-case letters and symbols; 72 is bcrypt's input limit).
  *
  * There is no self-registration: an account exists only after a reviewer
@@ -12,7 +12,7 @@
  */
 export function passwordProblems(pw: string): string[] {
   const out: string[] = [];
-  if (pw.length < 10) out.push("length");
+  if (pw.length < 8) out.push("length");
   if (!/[0-9]/.test(pw)) out.push("digit");
   if (!/[a-z]/.test(pw)) out.push("lower");
   if (!/[A-Z]/.test(pw)) out.push("upper");

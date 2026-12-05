@@ -47,11 +47,12 @@ function supabaseOrigins(): string[] {
  * base-uri stops a base-tag rewrite of every relative URL on the page.
  */
 function contentSecurityPolicy(): string {
-  const connect = ["'self'", ...supabaseOrigins()].join(" ");
+  const connect = ["'self'", ...supabaseOrigins(), "https://challenges.cloudflare.com"].join(" ");
 
   return [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
+    "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+    "frame-src https://challenges.cloudflare.com",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",

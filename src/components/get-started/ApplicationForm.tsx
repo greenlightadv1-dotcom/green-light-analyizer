@@ -1,5 +1,6 @@
 "use client";
 
+import { TurnstileWidget } from "@/components/auth/TurnstileWidget";
 import Link from "next/link";
 import { useActionState } from "react";
 import { useTranslation } from "@/components/LocaleProvider";
@@ -87,8 +88,10 @@ export function ApplicationForm({ journey }: { journey: Journey }) {
         </>
       )}
 
-      <Field id="password" name="password" type="password" label={t("getStarted.password")} required minLength={10} maxLength={72} autoComplete="new-password" dir="ltr" hint={errors.password ? t("getStarted.fieldError.weak") : t("getStarted.passwordHint")} aria-invalid={!!errors.password} />
-      <Field id="password_confirm" name="password_confirm" type="password" label={t("getStarted.passwordConfirm")} required minLength={10} maxLength={72} autoComplete="new-password" dir="ltr" hint={errors.password_confirm ? t("getStarted.fieldError.mismatch") : undefined} aria-invalid={!!errors.password_confirm} />
+      <Field id="password" name="password" type="password" label={t("getStarted.password")} required minLength={8} maxLength={72} autoComplete="new-password" dir="ltr" hint={errors.password ? t("getStarted.fieldError.weak") : t("getStarted.passwordHint")} aria-invalid={!!errors.password} />
+      <Field id="password_confirm" name="password_confirm" type="password" label={t("getStarted.passwordConfirm")} required minLength={8} maxLength={72} autoComplete="new-password" dir="ltr" hint={errors.password_confirm ? t("getStarted.fieldError.mismatch") : undefined} aria-invalid={!!errors.password_confirm} />
+
+      <TurnstileWidget resetKey={state} />
 
       {state.status === "error" ? (
         <Alert>

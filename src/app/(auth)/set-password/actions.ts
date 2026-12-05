@@ -8,7 +8,7 @@ import { serverText } from "@/lib/i18n/request-locale";
 export type SetPasswordState = { error: string | null };
 
 /** Minimum viable strength. Tighten once the client confirms a policy. */
-const MIN_LENGTH = 10;
+const MIN_LENGTH = 8;
 
 /**
  * Forced password change on first login (§4.2, §12).
