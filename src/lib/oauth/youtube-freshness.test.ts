@@ -6,6 +6,7 @@ import {
   STALE_CLEANUP_AFTER_MS,
   VERIFIED_GEO_MAX_AGE_MS,
   clearedVerifiedGeo,
+  clearedChannelProfile,
   clearedYouTubeStats,
   isYouTubeStatsFresh,
   isRevokedGrant,
@@ -109,6 +110,12 @@ test("public stats clearing touches only the sync-only columns", () => {
   for (const field of ["engagement_rate", "avg_views", "avg_ccv", "content_category", "declared_top_countries", "platform_handle"]) {
     assert.ok(!(field in clearedYouTubeStats()), field);
   }
+});
+
+test("the channel profile clears on its own, never inside the stats object", () => {
+  assert.deepEqual(clearedChannelProfile(), { channel_profile: null, channel_profile_updated_at: null, recent_daily_ideas: null });
+  // A missing 0046 column must never fail the stats/purge UPDATE the compliance jobs depend on.
+  for (const field of Object.keys(clearedChannelProfile())) assert.ok(!(field in clearedYouTubeStats()), field);
 });
 
 test("public stats are fresh only within 30 days of their own sync", () => {

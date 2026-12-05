@@ -91,6 +91,17 @@ export function clearedYouTubeStats() {
   };
 }
 
+/**
+ * The channel profile (0046) and the ideas built from it. Kept apart from
+ * clearedYouTubeStats() on purpose: that object is applied in one UPDATE by the
+ * freshness job and the disconnect purge, and a column that does not exist yet
+ * (0046 not applied) would fail the whole statement and stop the compliance
+ * cleanup. Callers apply this as its own best-effort update.
+ */
+export function clearedChannelProfile() {
+  return { channel_profile: null, channel_profile_updated_at: null, recent_daily_ideas: null };
+}
+
 /** True when a kit's synced public stats are younger than 30 days. */
 export function isYouTubeStatsFresh(
   kit: { youtube_stats_synced_at?: string | null } | null | undefined,

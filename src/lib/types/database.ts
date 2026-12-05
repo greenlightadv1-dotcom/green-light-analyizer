@@ -245,6 +245,11 @@ type MediaKit = {
   /** The last sync returned the whole upload list (0035). */
   recent_videos_complete?: boolean | null;
   recent_views_sample?: number | null;
+  /** 0046: AI summary of the channel, built from YouTube API data; rebuilt weekly, cleared at 29 days. */
+  channel_profile?: unknown | null;
+  channel_profile_updated_at?: string | null;
+  /** 0046: the last daily ideas pushed, newest first ({idea, sent_at}[]). */
+  recent_daily_ideas?: unknown | null;
   /** 0042: when the counts above last came from a connected Twitch/Kick/TikTok account. */
   stats_synced_at?: string | null;
   /** AI-generated, supplementary to content_category (migration 0016). */

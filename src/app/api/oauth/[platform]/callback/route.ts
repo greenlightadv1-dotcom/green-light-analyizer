@@ -1,9 +1,10 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { requireProfile } from "@/lib/auth";
 import { canUseCreatorFeatures } from "@/lib/access";
 import { verificationAvailability } from "@/lib/media-kit/platforms";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { autoSyncYoutubeOnConnect, autoSyncYoutubeGeoOnConnect } from "@/lib/media-kit/youtube-sync";
+import { autoBuildChannelProfileOnConnect } from "@/lib/media-kit/channel-profile-sync";
 import {
   isOAuthPlaceholderPlatform,
   isRealOAuthPlatform,
@@ -149,6 +150,14 @@ export async function GET(
       autoSyncYoutubeOnConnect(profile.id, externalAccountId),
       autoSyncYoutubeGeoOnConnect(profile.id, externalAccountId),
     ]);
+    // The channel profile that grounds the daily content idea (0046): one more
+    // YouTube read and one model call, so it runs after the redirect is sent
+    // rather than holding it. Best-effort; the daily run builds it if this fails.
+    try {
+      after(() => autoBuildChannelProfileOnConnect(profile.id, externalAccountId));
+    } catch {
+      // Outside a request scope (tests, scripts): skipped, the daily run builds it.
+    }
   }
 
   const successUrl = new URL("/media-kit", request.url);
