@@ -9,6 +9,7 @@ import { buildVerificationReply } from "@/lib/deals/verification-reply";
 import { normalizeSecurityCheck } from "@/lib/deals/intel-shape";
 import { planNegotiation } from "@/lib/deals/negotiation-context";
 import { markChatRead } from "@/lib/notifications/badges";
+import { unreplyableReason } from "@/lib/email/newsletter-filter";
 
 export const metadata: Metadata = { title: "Deal room" };
 /**
@@ -64,7 +65,7 @@ export default async function DealRoomPage({
   // reply explores scope and budget instead of naming a rate, and the figure
   // in the summary line is the one the reply itself states, if any.
   let directReplyBody: string | null = null;
-  if (!chat.company_id && chat.creator_id === profile.id) {
+  if (!chat.company_id && chat.creator_id === profile.id && !unreplyableReason(chat.sender_email)) {
     const plan = await planNegotiation({ chat, profile, messages, privateMinimumUsd: null });
     const statesFigure = plan.analysis.stage === "counter" || plan.analysis.stage === "hold";
     // A sender the verdict could not place gets a request for proof instead of

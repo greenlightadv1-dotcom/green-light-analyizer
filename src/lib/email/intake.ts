@@ -3,6 +3,7 @@ import "server-only";
 import { evaluateOffer } from "@/lib/ai/evaluate";
 import type { EvaluationResult } from "@/lib/ai/types";
 import { screenInboundEmail } from "@/lib/ai/spam-filter";
+import { classifyInboundEmail } from "@/lib/ai/email-classify";
 import { domainOf, judgeSponsor } from "@/lib/ai/sponsor-verdict";
 import {
   confirmationLinkPathFromText,
@@ -10,7 +11,7 @@ import {
   encodeConfirmationDetail,
   isGmailForwardingConfirmation,
 } from "./gmail-confirmation";
-import { EMPTY_BODY_DETAIL } from "./held";
+import { CLASSIFIER_UNAVAILABLE_DETAIL, EMPTY_BODY_DETAIL } from "./held";
 import { ACCEPTED_INBOUND_DOMAINS } from "@/lib/alias";
 import { maskSensitiveData } from "@/lib/mask";
 import { runSecurityCheck } from "@/lib/security/check";
@@ -23,9 +24,7 @@ import type { CountryShare, SponsorshipType } from "@/lib/types/database";
 import { isVerifiedGeoFresh } from "@/lib/oauth/youtube-freshness";
 import {
   buildOfferText,
-  extractOfferedAmount,
   findInboundAlias,
-  inferSponsorshipType,
   mergeReceivedEmail,
   summarizeAttachments,
   type NormalizedEmail,
@@ -33,6 +32,8 @@ import {
 import { fetchReceivedEmail } from "./received";
 import { buildForward, forwardTarget, roleMailboxIn, type RoleMailbox } from "./role-mailbox";
 import { fromAddress, isPlatformSender } from "./from";
+import { prefilterEmail, unreplyableReason } from "./newsletter-filter";
+import { explicitDeliverable, extractExplicitPayment } from "./explicit-offer";
 import { isCreatorLocked } from "@/lib/subscription";
 import {
   CONTENT_FETCH_PERMANENT_PREFIX,
@@ -491,6 +492,43 @@ export async function processInboundEmail(
   // `offerText` rather than the raw body so the screener reads what the
   // evaluator would — subject line and any text attachment included, which is
   // where a rate card's sponsorship wording often is.
+  // An existing open thread with this sender is a continuing negotiation, not
+  // a new deal. 'paid' is excluded: a settled deal is closed, and a later mail
+  // from the same sponsor is a fresh offer. Read first because the mailing
+  // filter below must not cut off a negotiation already under way.
+  const { data: existing } = await admin
+    .from("deal_chats")
+    .select("id, deal_status")
+    .eq("creator_id", creator.id)
+    .ilike("sender_email", escapeLikePattern(sender))
+    .neq("deal_status", "paid")
+    .order("created_at", { ascending: false })
+    .limit(1);
+
+  const openChat = existing?.[0] ?? null;
+
+  // Mass mail is refused before anything else is spent or stored: no model
+  // call, no WHOIS, no deal room (newsletter-filter.ts). The one exception is
+  // a sponsor we are already negotiating with, whose CRM may stamp follow-ups
+  // with a List-Unsubscribe header; an address that cannot receive replies is
+  // never excepted, because a negotiation cannot continue with it.
+  const prefilter = prefilterEmail({
+    from: sender,
+    subject: email.subject,
+    bodyText: offerText,
+    headers: email.headers,
+  });
+  if (prefilter.skip && !(openChat && !unreplyableReason(sender))) {
+    log.info("inbound.mailing_skipped", { email_id: key, creator_id: creator.id, reasons: prefilter.reasons });
+    return finish({
+      status: "rejected",
+      detail: `screened out: ${prefilter.reasons.join("; ")}`,
+      creatorId: creator.id,
+      spamScore: 0,
+      spamReasons: prefilter.reasons,
+    });
+  }
+
   const screen = screenInboundEmail({
     subject: email.subject,
     bodyText: offerText,
@@ -512,22 +550,47 @@ export async function processInboundEmail(
     });
   }
 
-  const sponsorshipType: SponsorshipType = inferSponsorshipType(offerText);
-  const offered = extractOfferedAmount(offerText);
+  // A NEW deal room is only opened for a personal offer. A continuing thread
+  // (openChat) or the recovery of a run that already made its room
+  // (priorChatId) is not classified again. Fail closed: if the model cannot
+  // answer, no deal is created; the delivery is held, shown to the creator, and
+  // the Manual Analyzer still works. A guess here would put newsletters back.
+  let classification: Awaited<ReturnType<typeof classifyInboundEmail>> | null = null;
+  if (!priorChatId && !openChat) {
+    try {
+      classification = await classifyInboundEmail(
+        { from: sender, subject: email.subject, bodyText: offerText },
+        { deadlineAt },
+      );
+    } catch (error) {
+      log.error("inbound.classify_failed", { email_id: key, creator_id: creator.id, error });
+      return finish({
+        status: "rejected",
+        detail: CLASSIFIER_UNAVAILABLE_DETAIL,
+        creatorId: creator.id,
+        spamScore: screen.score,
+        spamReasons: [...screen.reasons, "could not be checked: the AI engine was unavailable"],
+      });
+    }
+    if (classification.category !== "personal_offer") {
+      log.info("inbound.not_an_offer", { email_id: key, creator_id: creator.id, category: classification.category });
+      return finish({
+        status: "rejected",
+        detail: `classified as ${classification.category}: ${classification.reason}`,
+        creatorId: creator.id,
+        spamScore: screen.score,
+        spamReasons: [...screen.reasons, `judged ${classification.category}: ${classification.reason}`],
+      });
+    }
+  }
 
-  // An existing open thread with this sender is a continuing negotiation, not
-  // a new deal. 'paid' is excluded: a settled deal is closed, and a later mail
-  // from the same sponsor is a fresh offer.
-  const { data: existing } = await admin
-    .from("deal_chats")
-    .select("id, deal_status")
-    .eq("creator_id", creator.id)
-    .ilike("sender_email", escapeLikePattern(sender))
-    .neq("deal_status", "paid")
-    .order("created_at", { ascending: false })
-    .limit(1);
-
-  const openChat = existing?.[0] ?? null;
+  // Price and deliverable are filled only when the mail EXPLICITLY offers
+  // payment / asks for specific content. Otherwise they stay empty: a figure
+  // taken from marketing text anchors the whole negotiation on nothing.
+  const offered = classification?.payment_offered ? extractExplicitPayment(offerText) : null;
+  const dealType = classification ? explicitDeliverable(offerText, classification.deliverable_named) : null;
+  // The evaluator needs some type; the deal itself stores only an explicit one.
+  const sponsorshipType: SponsorshipType = dealType ?? "other";
 
   // §6: mask before anything is persisted. An inbound offer is exactly where a
   // sponsor's direct WhatsApp arrives, and it must not reach the database raw.
@@ -625,7 +688,7 @@ export async function processInboundEmail(
         // A sender judged "avoid" is never rated better than red (§1: scam-
         // shaped offers reach the creator rated red rather than vanish).
         ai_evaluation: sponsor.verdict === "avoid" ? "red" : evaluation.risk,
-        sponsorship_type: sponsorshipType,
+        sponsorship_type: dealType,
         target_countries: null,
         security_check: securityStored,
         is_likely_sponsorship: screen.verdict === "accept",

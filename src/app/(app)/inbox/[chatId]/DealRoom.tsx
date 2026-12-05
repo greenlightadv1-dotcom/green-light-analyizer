@@ -31,6 +31,7 @@ export function DealRoom({
   initialMessages,
   currentUserId,
   isCreator = false,
+  replyOff = false,
   demo = false,
 }: {
   chatId: string;
@@ -38,6 +39,8 @@ export function DealRoom({
   currentUserId: string;
   /** The creator of this room gets the negotiation co-pilot in the composer. */
   isCreator?: boolean;
+  /** The sender is a no-reply or newsletter address: no composer, no AI reply. */
+  replyOff?: boolean;
   /**
    * UI preview mode. Skips the Realtime subscription, which needs Supabase
    * credentials the preview deployment deliberately does not carry, and lets
@@ -156,6 +159,7 @@ export function DealRoom({
         <Composer
           chatId={chatId}
           isCreator={isCreator}
+          replyOff={replyOff}
           demo={demo}
           onDemoSend={(text) =>
             setMessages((prev) => [

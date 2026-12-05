@@ -31,7 +31,7 @@ import {
  */
 
 /** Why a delivery was held, in a form the UI can translate. */
-export type HeldReason = "bulk" | "noReply" | "empty" | "screened" | "forwardingConfirmation";
+export type HeldReason = "bulk" | "noReply" | "empty" | "screened" | "unchecked" | "forwardingConfirmation";
 
 export type HeldDelivery = {
   id: string;
@@ -85,6 +85,13 @@ export type HeldRow = {
 export const EMPTY_BODY_DETAIL = "delivery had no readable body";
 
 /**
+ * Written by the intake when the AI classifier could not answer, so no deal was
+ * created. Shown to the creator as "could not be checked" rather than "not an
+ * offer": the mail may well be one, and the Manual Analyzer can still read it.
+ */
+export const CLASSIFIER_UNAVAILABLE_DETAIL = "could not be classified: the AI engine was unavailable";
+
+/**
  * Which held deliveries a creator is shown at all. An allowlist, not a
  * denylist: a rejection reason added to intake later stays admin-only until
  * someone decides what a creator should read about it, rather than appearing
@@ -119,6 +126,7 @@ const NO_REPLY = /cannot receive replies/i;
 export function classifyHeldReason(row: HeldRow): HeldReason {
   if (row.detail === EMPTY_BODY_DETAIL) return "empty";
   if (isConfirmationDetail(row.detail)) return "forwardingConfirmation";
+  if (row.detail === CLASSIFIER_UNAVAILABLE_DETAIL) return "unchecked";
 
   const reasons = (row.spam_reasons ?? []).join("\n");
   if (NO_REPLY.test(reasons)) return "noReply";

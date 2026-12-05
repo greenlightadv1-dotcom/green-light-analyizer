@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SectionHeader } from "@/components/dashboard/SectionHeader";
 import { CompanyIntelligencePanel } from "@/components/deals/CompanyIntelligencePanel";
 import { DirectReplyPanel } from "@/components/deals/DirectReplyPanel";
+import { unreplyableReason } from "@/lib/email/newsletter-filter";
 import { RiskBadge } from "@/components/deals/RiskBadge";
 import { SourceBadge } from "@/components/deals/SourceBadge";
 import { StatusBadge } from "@/components/deals/StatusBadge";
@@ -47,6 +48,8 @@ export function DealRoomView({
   basePath?: string;
 }) {
   const { t } = useTranslation();
+  // An emailed offer from a no-reply or newsletter address: nothing can be sent back.
+  const replyOff = !chat.company_id && chat.creator_id === currentUserId ? unreplyableReason(chat.sender_email) : null;
 
   return (
     <>
@@ -81,6 +84,7 @@ export function DealRoomView({
             initialMessages={messages}
             currentUserId={currentUserId}
             isCreator={chat.creator_id === currentUserId}
+            replyOff={replyOff !== null}
             demo={demo}
           />
         </div>
@@ -153,7 +157,7 @@ export function DealRoomView({
             <CompanyIntelligencePanel chat={chat} domainHistory={domainHistory} demo={demo} />
           </PanelBoundary>
 
-          {directReplyBody ? (
+          {directReplyBody && !replyOff ? (
             <DirectReplyPanel
               chatId={chatId}
               senderEmail={chat.sender_email}

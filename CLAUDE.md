@@ -1868,3 +1868,40 @@ model or the time budget failed. No channel data reached the prompt.
   Privacy Policy wording is the owner's to confirm.
 - **Preview.** `node --experimental-strip-types scripts/check-daily-idea.mjs`
   (scripted stand-in) or with `--live` and a key (real calls).
+
+## 30. Newsletters no longer become deals (2026-12-05)
+
+Cause: `ai/spam-filter.ts` refused bulk mail only when it had *no* sponsorship
+wording, and a newsletter is full of it ("creators", "$4.54", "partner"), so
+Suno's and ExpressVPN's mailings opened rooms. The deal then took the largest
+`$` figure anywhere in the text as the offer and guessed a deliverable from any
+noun ("post", "short").
+
+- **Pre-filter before any model call** (`email/newsletter-filter.ts`, pure): skip
+  on `List-Unsubscribe`/`List-Id`, `Precedence: bulk|list|junk`, an
+  `X-Gmail-Labels` category, a no-reply/newsletter/marketing sender, a send
+  subdomain (`news.`, `mail.`, `e.`, `email.` ...) or a mostly-footer / mass
+  promotion body. A skip writes only the `inbound_emails` audit row (score 0), so
+  the creator's held-mail panel lists it. A sponsor with an **open thread** is not
+  cut off by these rules (a CRM stamps follow-ups with List-Unsubscribe), except a
+  no-reply address. **Conflict with §5:** Gmail's category labels need the Gmail
+  API, which §5 forbids, so they are read only if a header carries them; in
+  practice the header, sender and body rules do the work.
+- **AI classification** (`ai/email-classify.ts`, NVIDIA via `chatJson`): only for a
+  *new* room. `personal_offer` creates a deal; `newsletter`/`other` do not.
+  Strict JSON, temperature 0. **Fail closed:** if the model cannot answer, no deal
+  is created and the creator's panel says "could not be checked, paste it into the
+  Analyzer". Consequence: with the AI down, no emailed offer becomes a room.
+- **Price and deliverable only when explicit** (`email/explicit-offer.ts`): the
+  amount needs the model's `payment_offered` AND payment wording beside the figure
+  AND no discount/subscription wording beside it; the deliverable needs
+  `deliverable_named`. Otherwise `offered_amount` and `sponsorship_type` stay NULL
+  (both columns are nullable; the UI shows "—").
+- **Trust:** a hidden WHOIS registrant costs 10 points only on a domain under 2
+  years old; older (or unreadable-age) domains get a neutral note
+  (`security_check.notes`), no deduction, no warning styling.
+- **No reply to a mailing address:** `unreplyableReason()` hides the composer, AI
+  reply and Direct Reply for email rooms from no-reply/newsletter senders and
+  refuses `sendMessage`/`generateReply` server-side.
+- `scripts/newsletter-deals-audit.sql` is a read-only list of existing rooms that
+  look like newsletters (headers are not stored, so it finds a subset).

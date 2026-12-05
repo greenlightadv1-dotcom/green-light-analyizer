@@ -237,6 +237,8 @@ const de: Dictionary = {
     noRoomsBody:
       "Räume erscheinen automatisch, wenn ein Angebot an deinem Eingangs-Alias eintrifft, oder wenn du eines aus dem manuellen Analyzer öffnest.",
     unspecifiedDeliverable: "nicht angegebenes Deliverable",
+    replyOffTitle: "Antworten sind für diesen Absender deaktiviert",
+    replyOffBody: "Dies ist eine No-Reply- oder Newsletter-Adresse. Eine Nachricht dorthin würde niemanden erreichen, deshalb bietet Green Light hier weder KI-Antwort noch Versand an. War es ein echtes Angebot, kontaktieren Sie die Marke über ihre Website.",
     targeting: "Ziel: {countries}",
     backToInbox: "← Deal-Posteingang",
     contactStrippedNote: "Kontaktdaten werden entfernt, bevor eine Nachricht gespeichert wird. Alles bleibt auf der Plattform.",
@@ -358,6 +360,7 @@ const de: Dictionary = {
     heldReasonNoReply: "No-Reply-Absender",
     heldReasonEmpty: "Kein lesbarer Inhalt",
     heldReasonScreened: "Kein Sponsoring-Angebot",
+    heldReasonUnchecked: "Konnte nicht geprüft werden (KI nicht verfügbar): in den Analyzer einfügen",
     heldReasonForwarding: "Gmail-Weiterleitungsbestätigung",
     heldConfirmationCode: "Gmail-Bestätigungscode für die Weiterleitung: {code}. Gib ihn unter Gmail → Einstellungen → Weiterleitung und POP/IMAP ein und klicke auf Bestätigen.",
     heldConfirmLinkFrom: "Gmail wartet auf Ihre Freigabe der Weiterleitung von {email}. Öffnen Sie die Google-Seite, bestätigen Sie, wählen Sie dann in den Gmail-Einstellungen „Kopie weiterleiten“ und speichern Sie.",
@@ -1451,6 +1454,7 @@ const de: Dictionary = {
   },
   actionErrors: {
     notSaved: "Nichts wurde gespeichert: Die Änderung wurde nicht angenommen. Prüfe deine Eingaben und klicke erneut auf Speichern; wenn es weiter fehlschlägt, wende dich an den Support.",
+    replyBlocked: "Dieser Absender ist eine No-Reply- oder Newsletter-Adresse, Antworten sind deaktiviert.",
     instagramNoResponse: "Instagram hat nicht geantwortet; nichts wurde synchronisiert und deine bisherigen Zahlen sind unverändert. Versuch es in ein paar Minuten erneut.",
     geoFetchedNotSaved: "Deine Zielgruppendaten wurden abgerufen, konnten aber nicht gespeichert werden; die angezeigten Zahlen sind unverändert. Synchronisiere erneut.",
     youtubeNotReached: "YouTube hat für dieses Handle keinen Kanal geliefert oder war nicht erreichbar. Nichts wurde synchronisiert. Prüfe das Handle oben und versuch es erneut; wenn es weiter fehlschlägt, wende dich an den Support.",

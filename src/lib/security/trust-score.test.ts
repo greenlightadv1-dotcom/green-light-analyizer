@@ -64,12 +64,35 @@ test("expiring within 90 days deducts 10, not 20", () => {
   assert.equal(result.score, 90);
 });
 
-test("redacted registrant org AND name deducts 10", () => {
+test("a hidden registrant on a domain under 2 years old deducts 10 and warns", () => {
   const result = computeTrustScore(
     clean,
-    whois({ registrantOrganization: "REDACTED FOR PRIVACY", registrantName: "REDACTED FOR PRIVACY" }),
+    whois({ createdAt: agoIso(400 * DAY_MS), registrantOrganization: "REDACTED FOR PRIVACY", registrantName: "REDACTED FOR PRIVACY" }),
   );
   assert.equal(result.score, 90);
+  assert.ok(result.reasons.some((r) => r.includes("less than 2 years")));
+  assert.deepEqual(result.notes, []);
+});
+
+test("a hidden registrant on a domain 2+ years old costs nothing and is only a neutral note", () => {
+  const result = computeTrustScore(
+    clean,
+    whois({ createdAt: agoIso(25 * 365 * DAY_MS), registrantOrganization: "REDACTED FOR PRIVACY", registrantName: "REDACTED FOR PRIVACY" }),
+  );
+  assert.equal(result.score, 100);
+  assert.deepEqual(result.reasons, []);
+  assert.equal(result.notes.length, 1);
+  assert.ok(result.notes[0].includes("privacy-protected"));
+});
+
+test("a hidden registrant with no readable domain age is a note, never a warning", () => {
+  const result = computeTrustScore(
+    clean,
+    whois({ createdAt: null, registrantOrganization: null, registrantName: null }),
+  );
+  assert.equal(result.score, 100);
+  assert.deepEqual(result.reasons, []);
+  assert.equal(result.notes.length, 1);
 });
 
 test("a visible organization name is not penalized even if the personal name is private", () => {

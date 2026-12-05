@@ -25,6 +25,7 @@ import type { DealStatus } from "@/lib/types/database";
 import { OK, fail as failWith, type ActionResult } from "@/lib/ui/action-result";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { serverText } from "@/lib/i18n/request-locale";
+import { unreplyableReason } from "@/lib/email/newsletter-filter";
 
 export type SendMessageState = {
   /** True once a send has actually gone through, so a caller can say so. */
@@ -84,6 +85,12 @@ export async function sendMessage(
   // RLS already scopes this read to rooms the caller is a party to.
   const chat = await getDealChat(chatId);
   if (!chat) return fail("That conversation is not available.");
+
+  // A no-reply or newsletter address can never read the answer, and the relay
+  // would only bounce. Refused here as well as hidden in the UI.
+  if (!chat.company_id && chat.creator_id === profile.id && unreplyableReason(chat.sender_email)) {
+    return fail("actionErrors.replyBlocked");
+  }
 
   // Each message can become a relayed platform email (Resend's free tier is
   // 3,000/month) and lands in the other party's thread, so sending has a
@@ -276,6 +283,14 @@ export async function generateReply(
   const chat = await getDealChat(chatId);
   if (!chat) {
     return { error: await serverText("That conversation is not available.", "هذه المحادثة غير متاحة."), draft: null, source: null };
+  }
+
+  if (!chat.company_id && chat.creator_id === profile.id && unreplyableReason(chat.sender_email)) {
+    return {
+      error: await serverText("This sender is a no-reply or newsletter address, so replies are turned off.", "هذا المرسل عنوان لا يستقبل الردود أو نشرة بريدية، لذلك الردود غير متاحة."),
+      draft: null,
+      source: null,
+    };
   }
 
   // The creator of this room gets the staged negotiation co-pilot: rate from

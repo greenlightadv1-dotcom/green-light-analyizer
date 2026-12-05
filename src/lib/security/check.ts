@@ -46,7 +46,7 @@ export async function runSecurityCheck(
     lookupWhois(domain),
   ]);
 
-  const { score, reasons } = computeTrustScore(safeBrowsing, whois);
+  const { score, reasons, notes } = computeTrustScore(safeBrowsing, whois);
 
-  return { domain, safeBrowsing, whois, trustScore: score, reasons };
+  return { domain, safeBrowsing, whois, trustScore: score, reasons, notes };
 }

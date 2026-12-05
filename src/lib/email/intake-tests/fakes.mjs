@@ -9,6 +9,8 @@
  * @type {{
  *   db: Record<string, Record<string, unknown>[]>,
  *   evaluations: { input: unknown, options: { deadlineAt?: number } | undefined }[],
+ *   classifications: { input: unknown }[],
+ *   classify: null | ((input: unknown) => unknown),
  *   notifications: number,
  *   killWhen: null | ((table: string, op: string, row: Record<string, unknown> | undefined) => boolean),
  *   seq: number,
@@ -17,6 +19,9 @@
 export const state = {
   db: { profiles: [], inbound_emails: [], deal_chats: [], messages: [], media_kits: [], violation_logs: [] },
   evaluations: [],
+  classifications: [],
+  /** null = a personal offer that names payment and a deliverable; a function overrides it, and may throw. */
+  classify: null,
   notifications: 0,
   /** (table, op, row) => boolean. Returning true throws, like a killed function. */
   killWhen: null,
@@ -26,6 +31,8 @@ export const state = {
 export function reset() {
   for (const t of Object.keys(state.db)) state.db[t] = [];
   state.evaluations = [];
+  state.classifications = [];
+  state.classify = null;
   state.notifications = 0;
   state.killWhen = null;
   state.seq = 0;
@@ -117,6 +124,12 @@ export async function evaluateOffer(input, options) {
     geo_basis: "none",
     engine: "nvidia",
   };
+}
+
+export async function classifyInboundEmail(input) {
+  state.classifications.push({ input });
+  if (state.classify) return state.classify(input);
+  return { category: "personal_offer", reason: "fixture", payment_offered: true, deliverable_named: true };
 }
 
 export async function runSecurityCheck() {

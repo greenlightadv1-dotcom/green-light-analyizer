@@ -237,6 +237,8 @@ const es: Dictionary = {
     noRoomsBody:
       "Las salas aparecen automáticamente cuando llega una oferta a tu alias entrante, o cuando abres una desde el Analizador manual.",
     unspecifiedDeliverable: "entregable no especificado",
+    replyOffTitle: "Las respuestas están desactivadas para este remitente",
+    replyOffBody: "Esta es una dirección «no-reply» o de boletín. Un mensaje enviado no llegaría a nadie, así que Green Light no ofrece respuesta con IA ni envío aquí. Si era una oferta real, contacta con la marca desde su web.",
     targeting: "dirigido a {countries}",
     backToInbox: "← Bandeja de deals",
     contactStrippedNote: "Los datos de contacto se eliminan antes de guardar un mensaje. Todo permanece en la plataforma.",
@@ -358,6 +360,7 @@ const es: Dictionary = {
     heldReasonNoReply: "Remitente sin respuesta",
     heldReasonEmpty: "Sin contenido legible",
     heldReasonScreened: "No es una oferta de patrocinio",
+    heldReasonUnchecked: "No se pudo comprobar (IA no disponible): pégalo en el analizador",
     heldReasonForwarding: "Confirmación de reenvío de Gmail",
     heldConfirmationCode: "Código de confirmación de reenvío de Gmail: {code}. Introdúcelo en Gmail → Configuración → Reenvío y correo POP/IMAP y haz clic en Verificar.",
     heldConfirmLinkFrom: "Gmail espera que apruebes el reenvío desde {email}. Abre la página de Google, confirma, y elige «Reenviar una copia» en los ajustes de Gmail y guarda los cambios.",
@@ -1451,6 +1454,7 @@ const es: Dictionary = {
   },
   actionErrors: {
     notSaved: "No se guardó nada: la actualización no se aceptó. Revisa tus datos y vuelve a pulsar Guardar; si sigue fallando, contacta con soporte.",
+    replyBlocked: "Este remitente es una dirección no-reply o de boletín: las respuestas están desactivadas.",
     instagramNoResponse: "Instagram no respondió, así que no se sincronizó nada y tus cifras actuales no cambiaron. Inténtalo de nuevo en unos minutos.",
     geoFetchedNotSaved: "Se obtuvieron tus datos de audiencia pero no se pudieron guardar, así que las cifras mostradas no cambiaron. Vuelve a sincronizar.",
     youtubeNotReached: "YouTube no devolvió ningún canal para este identificador o no se pudo contactar. No se sincronizó nada. Revisa el identificador de arriba e inténtalo de nuevo; si sigue fallando, contacta con soporte.",
