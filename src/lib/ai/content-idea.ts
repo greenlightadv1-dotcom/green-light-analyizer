@@ -115,7 +115,7 @@ function fence(text: string, max: number): string {
   return text.replace(/<<<|>>>/g, "").replace(/\s+/g, " ").trim().slice(0, max);
 }
 
-function profileBlock(profile: ChannelProfile): string[] {
+export function profileBlock(profile: ChannelProfile): string[] {
   return [
     `Niche: ${profile.niche}`,
     `Sub-niches: ${profile.sub_niches.join(", ") || "none listed"}`,

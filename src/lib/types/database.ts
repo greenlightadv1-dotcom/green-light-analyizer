@@ -739,6 +739,26 @@ export type Database = {
         { id: string; profile_id: string; endpoint: string; p256dh: string; auth: string; user_agent: string | null; created_at: string; last_used_at: string },
         { profile_id: string; endpoint: string; p256dh: string; auth: string; user_agent?: string | null; last_used_at?: string }
       >;
+      /** 0047: owner-only plan items; writes via service role only. */
+      content_plan_items: Table<
+        {
+          id: string; user_id: string; media_kit_id: string | null; plan_date: string;
+          status: "idea" | "drafting" | "ready" | "published"; source: "ai" | "manual";
+          title: string; idea: string; hook: string;
+          scenes: { see: string; say: string; seconds: number | null }[];
+          script: string; thumbnail_brief: string;
+          news_refs: { title: string; source: string }[];
+          created_at: string; updated_at: string;
+        },
+        {
+          user_id: string; media_kit_id?: string | null; plan_date: string;
+          status?: "idea" | "drafting" | "ready" | "published"; source?: "ai" | "manual";
+          title?: string; idea?: string; hook?: string;
+          scenes?: { see: string; say: string; seconds: number | null }[];
+          script?: string; thumbnail_brief?: string;
+          news_refs?: { title: string; source: string }[];
+        }
+      >;
     };
     Views: Record<never, never>;
     Functions: {
