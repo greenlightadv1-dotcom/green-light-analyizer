@@ -5,7 +5,7 @@ import { passwordProblems } from "./registration.ts";
 
 test("password policy: length, digit, lower, upper, symbol, bcrypt limit", () => {
   assert.deepEqual(passwordProblems("Str0ng!Passw"), []);
-  assert.deepEqual(passwordProblems("short1!A"), ["length"]);
+  assert.deepEqual(passwordProblems("sh1!A"), ["length"]);
   assert.ok(passwordProblems("alllowercase1!").includes("upper"));
   assert.ok(passwordProblems("NoDigitsHere!!").includes("digit"));
   assert.ok(passwordProblems("NoSymbols1234a").includes("symbol"));

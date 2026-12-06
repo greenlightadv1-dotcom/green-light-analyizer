@@ -189,6 +189,12 @@ export type IntakeDeps = {
   sendForward?: (msg: { to: string; subject: string; text: string; replyTo: string }) => Promise<{ ok: boolean; error?: string }>;
   /** Overrides ROLE_MAILBOX_FORWARD_TO (tests). */
   forwardTo?: string | null;
+  /**
+   * Spend gate for unauthenticated inbound work (role forwards, and the paid
+   * classifier/evaluation for a new sender). The webhook route supplies the
+   * database-backed limiter; absent (tests), nothing is limited.
+   */
+  limit?: (action: "inbound_role_mail" | "inbound_role_mail_global" | "inbound_new_sender" | "inbound_new_sender_global", subject: string) => Promise<boolean>;
 };
 
 /** Send one forwarded role-mailbox message through Resend, from the platform address. */
@@ -348,6 +354,10 @@ export async function processInboundEmail(
         status: "rejected",
         detail: `${role}@ mail received, but ROLE_MAILBOX_FORWARD_TO is not set: nothing was forwarded (the original stays in Resend)`,
       });
+    }
+    if (deps.limit && !((await deps.limit("inbound_role_mail", sender)) && (await deps.limit("inbound_role_mail_global", "all")))) {
+      log.warn("inbound.role_mailbox_rate_limited", { mailbox: role });
+      return finish({ status: "rejected", detail: "role mailbox forward skipped: rate limited" });
     }
     const got = await (deps.fetchContent ?? fetchReceivedEmail)(key, { deadlineAt: fetchDeadline(Date.now(), deadlineAt) });
     if (!got.ok) {
@@ -557,6 +567,17 @@ export async function processInboundEmail(
   // the Manual Analyzer still works. A guess here would put newsletters back.
   let classification: Awaited<ReturnType<typeof classifyInboundEmail>> | null = null;
   if (!priorChatId && !openChat) {
+    // Paid work for a stranger: bound it per creator and for the whole platform.
+    if (deps.limit && !((await deps.limit("inbound_new_sender", creator.id)) && (await deps.limit("inbound_new_sender_global", "all")))) {
+      log.warn("inbound.rate_limited", { email_id: key, creator_id: creator.id });
+      return finish({
+        status: "rejected",
+        detail: "held: too many new senders in a short time",
+        creatorId: creator.id,
+        spamScore: screen.score,
+        spamReasons: [...screen.reasons, "held: too many new senders in a short time"],
+      });
+    }
     try {
       classification = await classifyInboundEmail(
         { from: sender, subject: email.subject, bodyText: offerText },

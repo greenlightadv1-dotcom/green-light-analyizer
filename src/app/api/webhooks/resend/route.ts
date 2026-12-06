@@ -1,3 +1,4 @@
+import { consumeRateLimit } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import { previewWritesBlocked } from "@/lib/preview-guard";
 import { processInboundEmail } from "@/lib/email/intake";
@@ -95,7 +96,7 @@ export async function POST(request: Request) {
     // Inside the guard: normalizeInboundEmail tolerates any shape, and the
     // intake fetches the body from Resend's Received Emails API, which can
     // fail in ways that must not escape as an unhandled error.
-    const outcome = await processInboundEmail(normalizeInboundEmail(payload), { deadlineAt });
+    const outcome = await processInboundEmail(normalizeInboundEmail(payload), { deadlineAt, limit: async (action, subject) => (await consumeRateLimit(action, subject)).allowed });
     const { httpStatus, headers } = webhookResponseFor(outcome.status);
 
     if (outcome.status === "failed") {

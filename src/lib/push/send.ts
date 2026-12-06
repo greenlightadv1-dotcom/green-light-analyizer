@@ -64,6 +64,8 @@ export async function sendPush(sub: PushSubscriptionKeys, payload: string): Prom
       // under TS 5.7 and doesn't match BodyInit directly.
       body: Uint8Array.from(request.body),
       signal: controller.signal,
+      // A push service answers 201 directly; never follow a redirect elsewhere.
+      redirect: "manual",
     });
     if (response.ok) return { ok: true };
     // VapidPkHashMismatch: the subscription belongs to a different VAPID key

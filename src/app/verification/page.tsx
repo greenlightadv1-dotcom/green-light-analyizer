@@ -20,6 +20,8 @@ export default async function VerificationPage() {
       kinds={kinds}
       cases={cases.map((c) => ({ ...c, prefill: prefill(c.kind, c.details ?? {}, profile) }))}
       documents={documents.map((d) => ({ id: d.id, case_id: d.case_id, doc_type: d.doc_type, size_bytes: d.size_bytes, uploaded_at: d.uploaded_at }))}
+      email={profile.primary_email}
+      emailVerified={Boolean(profile.email_verified_at)}
       events={events.map((e) => ({ id: e.id, case_id: e.case_id, event: e.event, created_at: e.created_at }))}
     />
     {/* G for accounts awaiting verification (Phase 1E); active accounts have the full assistant. */}

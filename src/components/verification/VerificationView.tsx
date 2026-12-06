@@ -8,6 +8,7 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 import { saveVerificationDetails, startVerification, submitVerification } from "@/app/verification/actions";
 import type { ActionResult } from "@/lib/ui/action-result";
 import type { AccountStatus, VerificationKind } from "@/lib/types/database";
+import { EmailCodePanel } from "./EmailCodePanel";
 import { CaseEditor, type CaseView, type DocView, type EventView } from "./CaseEditor";
 
 const GHOST = "inline-flex h-10 items-center justify-center rounded-control border border-line bg-surface-muted px-4 text-sm text-fg hover:bg-surface-hover focus-visible:focus-ring";
@@ -19,6 +20,8 @@ export function VerificationView({
   cases,
   documents,
   events,
+  email,
+  emailVerified = true,
   demo = false,
 }: {
   accountStatus: AccountStatus;
@@ -26,6 +29,8 @@ export function VerificationView({
   cases: CaseView[];
   documents: DocView[];
   events: EventView[];
+  email?: string;
+  emailVerified?: boolean;
   demo?: boolean;
 }) {
   const { t } = useTranslation();
@@ -45,6 +50,8 @@ export function VerificationView({
       {accountStatus === "active" ? (
         <p className="mb-4 text-sm text-fg-secondary">{t("verification.activeNote")} <Link href={demo ? "/preview/dashboard" : "/dashboard"} className="underline">{t("verification.goToDashboard")}</Link></p>
       ) : null}
+
+      {accountStatus !== "active" && email && cases.some((c) => !c.access_request_id) ? <EmailCodePanel email={email} verified={emailVerified} demo={demo} /> : null}
 
       {offer.length ? (
         <GlassPanel className="mb-4 flex flex-wrap gap-3 p-5">

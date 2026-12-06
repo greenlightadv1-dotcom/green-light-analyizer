@@ -27,12 +27,12 @@ export function ActivateForm({
         <input type="hidden" name="token" value={token} />
         <label className="block text-xs font-medium text-fg-secondary">
           {t("activation.password")}
-          <input name="password" type="password" required minLength={10} maxLength={72} autoComplete="new-password" className={INPUT} />
+          <input name="password" type="password" required minLength={8} maxLength={72} autoComplete="new-password" className={INPUT} />
         </label>
         <p className="text-xs text-fg-muted">{t("activation.passwordRules")}</p>
         <label className="block text-xs font-medium text-fg-secondary">
           {t("activation.confirm")}
-          <input name="confirm" type="password" required minLength={10} maxLength={72} autoComplete="new-password" className={INPUT} />
+          <input name="confirm" type="password" required minLength={8} maxLength={72} autoComplete="new-password" className={INPUT} />
         </label>
         <label className="flex items-start gap-2 text-sm text-fg">
           <input type="checkbox" name="terms" required className="mt-1" />

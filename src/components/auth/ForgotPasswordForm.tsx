@@ -1,5 +1,6 @@
 "use client";
 
+import { TurnstileWidget } from "@/components/auth/TurnstileWidget";
 import Link from "next/link";
 import { useActionState, useSyncExternalStore } from "react";
 import { useTranslation } from "@/components/LocaleProvider";
@@ -52,7 +53,8 @@ export function ForgotPasswordForm({ action, linkProblem }: { action: (p: Forgot
             {t("passwordReset.email")}
             <input name="email" type="email" required maxLength={254} dir="ltr" autoComplete="email" className={INPUT} />
           </label>
-          {state.status === "invalid_email" || state.status === "rate_limited" || state.status === "unavailable" ? (
+          <TurnstileWidget resetKey={state} />
+          {state.status === "invalid_email" || state.status === "rate_limited" || state.status === "unavailable" || state.status === "captcha" ? (
             <p role="alert" className="text-sm text-danger">{t(`passwordReset.errors.${state.status}`)}</p>
           ) : null}
           <button type="submit" disabled={pending} className="inline-flex h-10 items-center justify-center rounded-control bg-brand-green px-4 text-sm font-semibold text-ink disabled:opacity-50">

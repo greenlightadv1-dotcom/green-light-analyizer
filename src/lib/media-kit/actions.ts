@@ -1,5 +1,6 @@
 "use server";
 
+import { maskSensitiveData } from "@/lib/mask";
 import { revalidatePath } from "next/cache";
 import { requireProfile } from "@/lib/auth";
 import { CREATOR_ONLY_ERROR, canUseCreatorFeatures } from "@/lib/access";
@@ -652,6 +653,15 @@ export async function saveCreatorProfile(
     const value = String(formData.get(`social_${key}`) ?? "").trim();
     const handle = normalizeSocial(key, value);
     if (handle) socialLinks[key] = handle.slice(0, 200);
+  }
+
+  // §6: the public profile is a path companies reach creators by, so it follows
+  // the same no-direct-contact rule as chat. Free text and handles that carry a
+  // phone, email or messaging link are refused rather than published; a social
+  // value must be a plain handle.
+  const publicText = [bio, country, primaryLanguage, ...Object.values(socialLinks)].filter((v): v is string => Boolean(v));
+  if (publicText.some((v) => maskSensitiveData(v).isMasked) || Object.values(socialLinks).some((v) => !/^[\w.\-]{1,100}$/.test(v.replace(/^@/, "")))) {
+    return { error: "Your profile can't include phone numbers, email addresses or messaging links. Use plain social handles only.", saved: false };
   }
 
   const admin = createAdminClient();

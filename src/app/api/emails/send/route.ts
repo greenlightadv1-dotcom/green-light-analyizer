@@ -170,10 +170,13 @@ export async function POST(request: Request) {
 
     const { data: profile } = await supabase
       .from("profiles")
-      .select("role")
+      .select("role, banned_at, account_status, must_change_password")
       .eq("id", userData.user.id)
       .single();
     role = profile?.role ?? null;
+    if (profile?.banned_at || (profile?.account_status && profile.account_status !== "active") || profile?.must_change_password) {
+      return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    }
   } catch (error) {
     // A reachability problem (paused project, DNS, transient outage) is not
     // this caller's fault, but it still must not read as "authenticated" —

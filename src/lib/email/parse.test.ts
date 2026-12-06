@@ -571,3 +571,8 @@ test("amount extraction stays linear on long digit runs", () => {
   extractOfferedAmount("1,".repeat(50_000) + " USD");
   assert.ok(performance.now() - started < 1000);
 });
+
+test("a display name containing an address cannot supply the sender identity", () => {
+  assert.equal(normalizeAddress('"Brand <deals@brand.com>" <attacker@evil.com>'), "attacker@evil.com");
+  assert.equal(normalizeAddress("Brand Team <deals@brand.com>"), "deals@brand.com");
+});

@@ -1,5 +1,6 @@
 "use server";
 
+import { verifyTurnstile } from "@/lib/turnstile";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { SET_PASSWORD_PATH } from "@/lib/supabase/session";
@@ -23,6 +24,11 @@ export async function login(
     return { error: await serverText("Enter your email and password.", "أدخل بريدك الإلكتروني وكلمة المرور.") };
   }
 
+  // Bot gate before any credential check; skipped when Turnstile is not configured.
+  if (!(await verifyTurnstile(formData))) {
+    return { error: await serverText("Please complete the security check and try again.", "أكمل التحقق الأمني ثم حاول مرة أخرى.") };
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
@@ -38,5 +44,6 @@ export async function login(
     redirect(SET_PASSWORD_PATH);
   }
 
-  redirect(next && next.startsWith("/") ? next : "/dashboard");
+  // Same-origin path only: "//host" and "/\\host" start with "/" but leave the site.
+  redirect(/^\/(?![/\\])/.test(next) ? next : "/dashboard");
 }

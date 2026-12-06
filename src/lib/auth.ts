@@ -25,6 +25,10 @@ export async function requireProfile(): Promise<Profile> {
   // page is /verification. A database without 0032 has no account_status,
   // which reads as active, so admin-created accounts are never affected.
   if (profile.account_status && profile.account_status !== "active") redirect("/verification");
+  // Defence in depth: the proxy matcher skips extension-suffixed paths, so the
+  // forced first-login password change is re-enforced here (loadApiSession does
+  // the same for API routes).
+  if (profile.must_change_password) redirect("/set-password");
   // Owner decision (2026-12-02): a creator's platform is locked until an admin
   // activates their subscription. /subscribe sits outside (app) and uses
   // requireAnyStatusProfile, so this cannot loop.

@@ -48,7 +48,7 @@ export default async function AdminVerificationCase({ params }: { params: Promis
   // The subject: an existing account, or an application with no account yet (service role; reviewer-only page).
   const service = createAdminClient();
   const { data: account } = c.profile_id
-    ? await service.from("profiles").select("full_name, role, account_status, primary_email").eq("id", c.profile_id).single()
+    ? await service.from("profiles").select("full_name, role, account_status, primary_email, email_verified_at").eq("id", c.profile_id).single()
     : { data: null };
   const { data: application } = c.access_request_id
     ? await service.from("access_requests").select("full_name, email, journey, company_name, website, primary_platform, channel_handle, status, email_verified_at").eq("id", c.access_request_id).single()
@@ -131,8 +131,10 @@ export default async function AdminVerificationCase({ params }: { params: Promis
               <p className={application.email_verified_at ? "text-success" : "text-warning"}>
                 {application.email_verified_at ? <T k="adminPages.verification.emailVerified" vars={{ date: utcStamp(application.email_verified_at) }} /> : <T k="adminPages.verification.emailNotVerified" />}
               </p>
+            ) : account?.email_verified_at ? (
+              <p className="text-success"><T k="adminPages.verification.emailVerified" vars={{ date: utcStamp(account.email_verified_at) }} /></p>
             ) : (
-              <p className="text-fg-secondary"><T k="adminPages.verification.existingAccount" /></p>
+              <p className="text-warning"><T k="adminPages.verification.emailNotVerified" /></p>
             )}
             <p className="text-fg-secondary"><T k="adminPages.verification.whatsapp" /></p>
             {c.kind === "representative" ? (

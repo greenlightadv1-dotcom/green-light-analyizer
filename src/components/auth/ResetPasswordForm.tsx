@@ -31,12 +31,12 @@ export function ResetPasswordForm({ state, email, action }: { state: "ready" | "
           <form action={formAction} className="space-y-3">
             <label className="block text-xs font-medium text-fg-secondary">
               {t("passwordReset.newPassword")}
-              <input name="password" type="password" required minLength={10} maxLength={72} autoComplete="new-password" className={INPUT} />
+              <input name="password" type="password" required minLength={8} maxLength={72} autoComplete="new-password" className={INPUT} />
             </label>
             <p className="text-xs text-fg-muted">{t("activation.passwordRules")}</p>
             <label className="block text-xs font-medium text-fg-secondary">
               {t("passwordReset.confirm")}
-              <input name="confirm" type="password" required minLength={10} maxLength={72} autoComplete="new-password" className={INPUT} />
+              <input name="confirm" type="password" required minLength={8} maxLength={72} autoComplete="new-password" className={INPUT} />
             </label>
             {result.errorKey ? (
               <div role="alert" className="text-sm text-danger">

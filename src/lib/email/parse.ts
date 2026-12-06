@@ -61,7 +61,11 @@ export type NormalizedEmail = {
 /** "Brand Team <deals@brand.com>" -> "deals@brand.com" (lowercased). */
 export function normalizeAddress(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
-  const angle = raw.match(/<([^>]+)>/);
+  // The addr-spec is the LAST <...> group: a quoted display name may itself
+  // contain "<victim@brand.com>", and the first group would then name the
+  // victim instead of the real sender.
+  const groups = [...raw.matchAll(/<([^<>]+)>/g)];
+  const angle = groups.length ? groups[groups.length - 1] : null;
   const candidate = (angle ? angle[1] : raw).trim().toLowerCase();
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(candidate) ? candidate : null;
 }

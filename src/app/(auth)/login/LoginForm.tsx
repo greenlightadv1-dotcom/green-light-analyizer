@@ -6,6 +6,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { useTranslation } from "@/components/LocaleProvider";
+import { TurnstileWidget } from "@/components/auth/TurnstileWidget";
 import { login, type LoginState } from "./actions";
 
 function SubmitButton() {
@@ -46,6 +47,8 @@ export function LoginForm({ next }: { next?: string }) {
         placeholder="••••••••"
         required
       />
+
+      <TurnstileWidget resetKey={state} />
 
       {state.error ? <Alert>{state.error}</Alert> : null}
 
