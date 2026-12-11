@@ -37,7 +37,7 @@ The logo hexes (`#62E823`, and the navy inside the icon files) are unchanged. Th
 
 ## Type
 
-- **Families:** Manrope for Latin and IBM Plex Sans Arabic for Arabic. Both are free and self-hosted through `next/font` (`src/app/layout.tsx`); `--font-sans` lists Manrope first.
+- **Families:** IBM Plex Sans Arabic for everything, Latin and Arabic (since 2026-12; Manrope is retired). The owner-supplied static weights 400/500/600/700, subset to Latin + Arabic, live in `src/app/fonts/` and load through `next/font/local` (`src/app/layout.tsx`); `--font-sans` lists it first.
 - **Headings:** bold, with tight tracking (−0.02em) in Latin only. RTL resets the tracking, because negative tracking breaks Arabic joining.
 - **Sizes:**
   - page title (`SectionHeader`): 30–36 px bold;

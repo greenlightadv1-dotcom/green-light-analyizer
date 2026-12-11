@@ -50,7 +50,7 @@
   /* Theme-reactive foreground; opacity utilities (text-fg/60 …) derive from it. */
   --color-fg: #0e1210;
 
-  --font-sans: var(--font-manrope), var(--font-arabic), ui-sans-serif, system-ui, -apple-system,
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   /* Text, strongest to weakest. fg-muted is the floor for readable body copy

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "@/components/LocaleProvider";
 import type { Role } from "@/lib/types/database";
+import { NavIcon } from "@/components/ui/NavIcon";
 import { NotificationDot } from "@/components/ui/NotificationDot";
 import type { BadgeHref } from "@/lib/notifications/rules";
 import { isActivePath, navSectionsForRole, sectionLabelKey } from "./nav";
@@ -31,13 +32,25 @@ export function NavLinks({
   const badges = useNavBadges(basePath);
 
   return (
-    <nav className="flex flex-col gap-4">
-      {navSectionsForRole(role).map(({ section, items }) => {
+    <nav className="flex flex-col">
+      {navSectionsForRole(role).map(({ section, items }, index) => {
         const heading = sectionLabelKey(section, role);
         return (
-          <div key={section} role="group" aria-label={heading ? t(heading) : undefined}>
+          <div
+            key={section}
+            role="group"
+            aria-label={heading ? t(heading) : undefined}
+            // A hairline and extra space open every group after the first, so the
+            // list reads as a few labelled blocks rather than one long column.
+            className={index === 0 ? "" : "mt-4 border-t border-line pt-4"}
+          >
             {heading ? (
-              <p className="mb-1 px-4 text-xs font-semibold text-fg-muted">{t(heading)}</p>
+              // The heading is a label, not a link: smaller, bold, spaced and
+              // marked with a lime bar, so it cannot be mistaken for a menu item.
+              <p className="mb-2 flex items-center gap-2 px-4 text-[11px] font-bold uppercase tracking-wider text-fg-muted">
+                <span aria-hidden className="h-3 w-1 rounded-full bg-brand-green" />
+                {t(heading)}
+              </p>
             ) : null}
             <ul className="flex flex-col gap-0.5">
               {items.map((item) => {
@@ -56,7 +69,10 @@ export function NavLinks({
                           : "text-fg-secondary hover:bg-surface-hover hover:text-fg"
                       }`}
                     >
-                      <span>{t(item.labelKey)}</span>
+                      <span className="flex min-w-0 items-center gap-3">
+                        <NavIcon href={item.href} className={`h-[18px] w-[18px] ${active ? "" : "text-fg-muted"}`} />
+                        <span className="truncate">{t(item.labelKey)}</span>
+                      </span>
                       <NotificationDot count={count} label={t("notifications.navUnread", { count })} />
                     </Link>
                   </li>
