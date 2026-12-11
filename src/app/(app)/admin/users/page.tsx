@@ -6,7 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { roleForJourney } from "@/lib/access-requests";
 import { CreateUserForm, type CreateUserPrefill } from "./CreateUserForm";
-import { setBan, updateProfile } from "./actions";
+import { deleteUserAccount, setBan, updateProfile } from "./actions";
+import { ResetPasswordButton } from "./ResetPasswordButton";
 import { ConfirmActionForm } from "@/components/ui/ConfirmActionForm";
 import { T } from "@/components/ui/T";
 import { TInput } from "@/components/ui/TField";
@@ -225,6 +226,22 @@ export default async function AdminUsersPage({
                       <p className="text-xs leading-relaxed text-fg-muted">
                         <T k="adminPages.users.note" />
                       </p>
+
+                      <div className="flex flex-wrap items-start gap-3 border-t border-fg/8 pt-3.5">
+                        <ResetPasswordButton profileId={p.id} className={saveButtonClass} />
+                        <ConfirmActionForm
+                          action={deleteUserAccount}
+                          hidden={{ profile_id: p.id }}
+                          trigger={{ labelKey: "adminAccounts.deleteTrigger" }}
+                          triggerClassName={banButtonClass}
+                          titleKey="adminAccounts.deleteTitle"
+                          bodyKey="adminAccounts.deleteBody"
+                          confirmKey="adminAccounts.deleteConfirm"
+                          successKey="adminAccounts.deleteDone"
+                          tone="danger"
+                          className="flex flex-wrap items-center gap-2"
+                        />
+                      </div>
 
                       <div className="border-t border-fg/8 pt-3.5">
                         {p.banned_at ? (

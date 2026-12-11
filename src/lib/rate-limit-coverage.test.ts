@@ -33,6 +33,8 @@ const GUARDED: [file: string, fn: string, action: string][] = [
   ["lib/media-kit/actions.ts", "syncInstagramStats", "platform_sync"],
   ["app/api/g/route.ts", "POST", "g_chat"],
   ["app/(app)/settings/actions.ts", "closeMyAccount", "account_close"],
+  ["app/(app)/admin/users/actions.ts", "resetUserPassword", "admin_account_write"],
+  ["app/(app)/admin/users/actions.ts", "deleteUserAccount", "admin_account_write"],
   ["app/api/g/applicant/route.ts", "POST", "g_applicant"],
   ["app/api/uploads/avatar/route.ts", "POST", "upload"],
   ["app/api/uploads/documents/route.ts", "POST", "upload"],

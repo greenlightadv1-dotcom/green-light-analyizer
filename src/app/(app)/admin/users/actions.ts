@@ -8,6 +8,8 @@ import { log } from "@/lib/log";
 import { generateInboundAlias } from "@/lib/alias";
 import { extendExpiry } from "@/lib/subscription";
 import { requireRole } from "@/lib/auth";
+import { closeAccount } from "@/lib/account/close";
+import { consumeRateLimit } from "@/lib/rate-limit";
 import type {
   AdminActionType,
   Database,
@@ -389,6 +391,84 @@ export async function setBan(
     if (auditError) log.error("admin.audit_failed", { action: "unban", profile_id: targetId, error: auditError });
   }
 
+  revalidatePath("/admin/users");
+  return OK;
+}
+
+export type ResetPasswordState = {
+  /** Dictionary key, shown translated by the client. */
+  errorKey: string | null;
+  /** Shown once. Never stored, never re-shown. */
+  result: { email: string; tempPassword: string } | null;
+};
+
+/**
+ * Admin: give another account a new temporary password. The person is forced
+ * to choose their own at next sign-in (the same must_change_password gate as
+ * a newly created account), and the old password stops working at once.
+ */
+export async function resetUserPassword(
+  _prev: ResetPasswordState,
+  formData: FormData,
+): Promise<ResetPasswordState> {
+  const admin = await requireRole("admin");
+  const targetId = String(formData.get("profile_id") ?? "");
+  if (!UUID.test(targetId)) return { errorKey: "ui.errors.invalid", result: null };
+  if (targetId === admin.id) return { errorKey: "adminAccounts.errors.self", result: null };
+
+  const limit = await consumeRateLimit("admin_account_write", admin.id);
+  if (!limit.allowed) return { errorKey: "adminAccounts.errors.rateLimited", result: null };
+
+  const service = createAdminClient();
+  const { data: target } = await service
+    .from("profiles")
+    .select("id, primary_email, banned_reason")
+    .eq("id", targetId)
+    .maybeSingle();
+  if (!target) return { errorKey: "ui.errors.notFound", result: null };
+  if (target.banned_reason === "account_closed") return { errorKey: "adminAccounts.errors.closed", result: null };
+
+  const tempPassword = temporaryPassword();
+  const { error } = await service.auth.admin.updateUserById(targetId, {
+    password: tempPassword,
+    app_metadata: { must_change_password: true },
+  });
+  if (error) {
+    log.error("admin.password_reset_failed", { profile_id: targetId, error });
+    return { errorKey: "adminAccounts.errors.failed", result: null };
+  }
+  const { error: profileError } = await service.from("profiles").update({ must_change_password: true }).eq("id", targetId);
+  if (profileError) log.error("admin.password_reset_profile_failed", { profile_id: targetId, error: profileError });
+
+  log.info("admin.password_reset", { admin_id: admin.id, profile_id: targetId });
+  revalidatePath("/admin/users");
+  return { errorKey: null, result: { email: target.primary_email, tempPassword } };
+}
+
+/**
+ * Admin: delete another account. This is the same closure a person gets from
+ * Settings (closeAccount): the profile is anonymised and the sign-in is
+ * disabled, personal data, platform tokens and files are removed, and deal
+ * rooms and messages stay under Privacy §9 so the other party's records are
+ * not broken. It refuses an admin, an account with an agreed or disputed
+ * deal, and an account that still holds wallet money.
+ */
+export async function deleteUserAccount(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const admin = await requireRole("admin");
+  const targetId = String(formData.get("profile_id") ?? "");
+  if (!UUID.test(targetId)) return fail("ui.errors.invalid");
+  if (targetId === admin.id) return fail("adminAccounts.errors.self");
+
+  const limit = await consumeRateLimit("admin_account_write", admin.id);
+  if (!limit.allowed) return fail("adminAccounts.errors.rateLimited");
+
+  const result = await closeAccount(targetId);
+  if (!result.ok) return fail(result.errorKey);
+
+  log.info("admin.account_deleted", { admin_id: admin.id, profile_id: targetId });
   revalidatePath("/admin/users");
   return OK;
 }

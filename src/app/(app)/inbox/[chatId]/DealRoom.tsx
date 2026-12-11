@@ -49,6 +49,8 @@ export function DealRoom({
   demo?: boolean;
 }) {
   const { t, locale } = useTranslation();
+  // Fixed once per mount so the "today / yesterday" labels stay stable between renders.
+  const [now] = useState(() => Date.now());
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -102,8 +104,8 @@ export function DealRoom({
             const day = message.created_at ? new Date(message.created_at).toDateString() : "";
             const prevDay = index > 0 && messages[index - 1].created_at ? new Date(messages[index - 1].created_at as string).toDateString() : "";
             const showDay = !!day && day !== prevDay;
-            const startOfToday = new Date().toDateString();
-            const yesterday = new Date(Date.now() - 86_400_000).toDateString();
+            const startOfToday = new Date(now).toDateString();
+            const yesterday = new Date(now - 86_400_000).toDateString();
             const dayLabel = day === startOfToday ? t("ux.today") : day === yesterday ? t("ux.yesterday") : message.created_at ? new Date(message.created_at).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "long" }) : "";
             // sender_id is null for platform-authored messages: the Co-Pilot
             // summary and offers relayed in from email (§5.5), neither of which
