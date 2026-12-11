@@ -15,8 +15,11 @@
  * Pricing page renders from.
  */
 
-/** The commission on each completed deal, for every creator. */
-export const CREATOR_COMMISSION = "10%";
+/** Fee taken from the creator's payout on each completed deal. */
+export const CREATOR_COMMISSION = "3%";
+
+/** Fee added to what the company pays on each completed deal. */
+export const COMPANY_COMMISSION = "4%";
 
 /**
  * The day the single 10% rate took effect (owner decision, 2026-10-31):

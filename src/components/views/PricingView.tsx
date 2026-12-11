@@ -5,7 +5,7 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 import { IntegrationStatusBadge } from "@/components/media-kit/IntegrationStatusBadge";
 import { useTranslation } from "@/components/LocaleProvider";
 import { DISCORD_INVITE_URL, WHATSAPP_URL } from "@/lib/constants/contact";
-import { CHANGE_NOTICE_DAYS, SUPPORT_EMAIL } from "@/lib/constants/legal";
+import { SUPPORT_EMAIL } from "@/lib/constants/legal";
 import {
   INTEGRATION_LABELS,
   INTEGRATION_PLATFORMS,
@@ -55,21 +55,19 @@ export function PricingView({ profile }: { profile: Profile }) {
           </div>
           <p className="mt-1.5 text-sm text-fg-muted">{t("pricing.creatorSummary")}</p>
 
-          <p className="mt-4 text-2xl font-semibold text-fg">
-            {CREATOR_PLAN.commission}{" "}
-            <span className="text-sm font-normal text-fg-muted">{t("pricing.commissionPerDeal")}</span>
-          </p>
-          <p className="mt-2 text-xs font-medium leading-relaxed text-fg/65">
-            {/*
-              Historical, literal on purpose (W1): the one-time 10% change of
-              22 November 2026 is written into each dictionary, not built from
-              CREATOR_COMMISSION or COMMISSION_EFFECTIVE_DATE, so a later rate
-              or date change cannot rewrite it. Only the notice period for
-              future changes is current policy, so only it is a parameter.
-            */}
-            {t("pricing.commissionEffective", { days: CHANGE_NOTICE_DAYS })}
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-fg-muted">{t("pricing.settlementNote")}</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl bg-brand-green/10 p-4">
+              <p className="text-3xl font-semibold text-fg">3%</p>
+              <p className="mt-1 text-sm text-fg-muted">{t("fees.creatorLabel")}</p>
+            </div>
+            <div className="rounded-xl bg-fg/5 p-4">
+              <p className="text-3xl font-semibold text-fg">4%</p>
+              <p className="mt-1 text-sm text-fg-muted">{t("fees.companyLabel")}</p>
+            </div>
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-fg-muted">{t("fees.summary")}</p>
+          <p className="mt-1 text-sm font-medium text-fg">{t("fees.example")}</p>
+          <p className="mt-2 text-xs leading-relaxed text-fg-muted">{t("fees.settlement")}</p>
 
           <ul className="mt-5 grid gap-2 text-sm leading-relaxed text-fg/65 sm:grid-cols-2">
             {CREATOR_PLAN.featureKeys.map((key) => (

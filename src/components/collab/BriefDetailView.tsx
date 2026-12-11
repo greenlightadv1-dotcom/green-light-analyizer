@@ -156,7 +156,7 @@ export function BriefDetailView({
                 className="flex flex-wrap items-center gap-2"
               />
             ) : null}
-            <p className="text-xs leading-relaxed text-fg-muted">{t("collab.c.commissionNote")}</p>
+            <p className="text-xs leading-relaxed text-fg-muted">{t("fees.collabNote")}</p>
           </GlassPanel>
 
           <GlassPanel className="space-y-3 p-5">

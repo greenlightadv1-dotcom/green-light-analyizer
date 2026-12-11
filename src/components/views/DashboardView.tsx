@@ -8,7 +8,6 @@ import { DealList } from "@/components/dashboard/DealList";
 import { CREATOR_ACTIONS, QuickActions } from "@/components/dashboard/QuickActions";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { GlassPanel } from "@/components/ui/GlassPanel";
-import { CREATOR_COMMISSION } from "@/lib/plans";
 import { useTranslation } from "@/components/LocaleProvider";
 import { NEXT_STEP_HREF, nextStep } from "@/lib/dashboard/next-step";
 import { isProfileIncomplete } from "@/lib/media-kit/profile-completeness";
@@ -88,7 +87,7 @@ export function DashboardView({
             {openDeals}
           </p>
           <p className="mt-auto pt-4 text-xs font-medium text-ink/70">
-            {t("dashboard.pricingNote", { pct: CREATOR_COMMISSION })}
+            {t("fees.dashboardNote")}
           </p>
         </div>
 
