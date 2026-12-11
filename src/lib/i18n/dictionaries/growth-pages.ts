@@ -17,6 +17,7 @@ export const growthPagesEn = {
     settlement: "Deals paid through the wallet are held safely until delivery. Wallet top-ups and withdrawals are handled by our team.",
     dashboardNote: "Creator Plan · 3% fee on each completed deal",
     collabNote: "Green Light takes 3% from the creator and adds 4% for the company on completed deals. Wallet payments are held until delivery.",
+  },
   adminAccounts: {
     resetTrigger: "Reset password",
     resetConfirm: "Create a new temporary password for this account? The old password stops working now.",
@@ -290,6 +291,7 @@ export const growthPagesAr: typeof growthPagesEn = {
     settlement: "الصفقات المدفوعة من المحفظة بتتحجز بأمان لحد التسليم. شحن المحفظة والسحب بيتم عن طريق فريقنا.",
     dashboardNote: "باقة صانع المحتوى · عمولة 3% على كل صفقة مكتملة",
     collabNote: "Green Light بتاخد 3% من صانع المحتوى وبتضيف 4% على الشركة في الصفقات المكتملة. مدفوعات المحفظة بتتحجز لحد التسليم.",
+  },
   adminAccounts: {
     resetTrigger: "إعادة تعيين كلمة المرور",
     resetConfirm: "إنشاء كلمة مرور مؤقتة جديدة لهذا الحساب؟ كلمة المرور القديمة ستتوقف فورًا.",

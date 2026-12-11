@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { SectionHeader } from "@/components/dashboard/SectionHeader";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { useTranslation } from "@/components/LocaleProvider";
@@ -8,6 +8,7 @@ import { BTN_PRIMARY } from "@/components/wallet/classes";
 import { detectDevice, type DeviceKind } from "@/lib/pwa/device";
 
 type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+const noopSubscribe = () => () => {};
 const DEVICES: DeviceKind[] = ["iphone", "android", "windows", "mac", "other"];
 
 /**
@@ -17,14 +18,24 @@ const DEVICES: DeviceKind[] = ["iphone", "android", "windows", "mac", "other"];
  */
 export function DownloadView() {
   const { t } = useTranslation();
-  const [device, setDevice] = useState<DeviceKind>("other");
+  // Read from the browser without an effect: the server renders "other" and
+  // "not installed", and the client reads the real values after hydration.
+  const detected = useSyncExternalStore(
+    noopSubscribe,
+    () => detectDevice(navigator.userAgent, navigator.maxTouchPoints),
+    () => "other" as DeviceKind,
+  );
+  const standalone = useSyncExternalStore(
+    noopSubscribe,
+    () => window.matchMedia("(display-mode: standalone)").matches,
+    () => false,
+  );
+  const [picked, setPicked] = useState<DeviceKind | null>(null);
+  const device = picked ?? detected;
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [installed, setInstalled] = useState(false);
-  const [standalone, setStandalone] = useState(false);
 
   useEffect(() => {
-    setDevice(detectDevice(navigator.userAgent, navigator.maxTouchPoints));
-    setStandalone(window.matchMedia("(display-mode: standalone)").matches);
     const onPrompt = (e: Event) => { e.preventDefault(); setPrompt(e as InstallPrompt); };
     const onInstalled = () => setInstalled(true);
     window.addEventListener("beforeinstallprompt", onPrompt);
@@ -66,7 +77,7 @@ export function DownloadView() {
               role="tab"
               type="button"
               aria-selected={d === device}
-              onClick={() => setDevice(d)}
+              onClick={() => setPicked(d)}
               className={`min-h-11 rounded-full border px-4 text-sm transition ${d === device ? "border-brand-green bg-brand-green/15 font-medium text-fg" : "border-fg/15 text-fg-muted hover:bg-fg/5"}`}
             >
               {t(`download.devices.${d}`)}
