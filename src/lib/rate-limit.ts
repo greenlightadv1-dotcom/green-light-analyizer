@@ -56,6 +56,7 @@ export type RateLimitAction =
   | "password_reset_client"
   | "team_write"
   | "account_close"
+  | "admin_account_write"
   | "content_plan_month"
   | "content_plan_section"
   | "content_plan_write"
@@ -230,6 +231,11 @@ const RULES: Record<RateLimitAction, Rule[]> = {
   account_close: [
     { limit: 5, windowSeconds: HOUR, label: "hour" },
     { limit: 10, windowSeconds: DAY, label: "day" },
+  ],
+  // Admin: reset another account's password / close another account.
+  admin_account_write: [
+    { limit: 30, windowSeconds: HOUR, label: "hour" },
+    { limit: 100, windowSeconds: DAY, label: "day" },
   ],
   // Representative scopes and company edits by a representative (0034).
   team_write: [
