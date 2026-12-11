@@ -26,8 +26,12 @@ export default function PrivacyPage() {
     >
       <h2>1. Who is responsible for your data</h2>
       <p>
-        <strong>{operatorIdentity()}</strong> operates Green Light and is the
-        controller of the personal data described in this policy. Controller
+        <strong>{operatorIdentity()}</strong> (&ldquo;Green Light&rdquo;,
+        &ldquo;we&rdquo;, &ldquo;us&rdquo; and &ldquo;our&rdquo;) operates the
+        Green Light App and the website greenlightadvs.com, and is the
+        controller of the personal data described in this policy. In this
+        policy, &ldquo;we&rdquo;, &ldquo;us&rdquo; and &ldquo;our&rdquo; always
+        mean that company. Controller
         means we decide what personal data is collected, why, and how long it
         is kept, and we are accountable for those decisions.
       </p>

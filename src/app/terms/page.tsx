@@ -30,8 +30,12 @@ export default function TermsPage() {
     >
       <h2>1. Who these terms are between</h2>
       <p>
-        Green Light (&ldquo;Green Light&rdquo;, &ldquo;we&rdquo;,
-        &ldquo;us&rdquo;) is operated by <strong>{operatorIdentity()}</strong>.
+        Green Light (the &ldquo;App&rdquo;) is operated by{" "}
+        <strong>{operatorIdentity()}</strong> (&ldquo;Green Light&rdquo;,
+        &ldquo;we&rdquo;, &ldquo;us&rdquo; and &ldquo;our&rdquo;). In these
+        terms, &ldquo;we&rdquo;, &ldquo;us&rdquo; and &ldquo;our&rdquo; always
+        mean that company, the operator of the Green Light App and of the
+        website greenlightadvs.com.
         These terms form a binding agreement between you and us from the moment
         you first access the service, and apply to everyone who uses it, in
         either of the two roles it supports:

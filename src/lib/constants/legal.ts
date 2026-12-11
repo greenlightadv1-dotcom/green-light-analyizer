@@ -27,7 +27,24 @@
  * `ENTITY_REGISTERED_NAME` below; the documents then name both, which is what
  * both GDPR Art. 13(1)(a) and Egypt's PDPL Art. 2 require of a controller.
  */
-export const ENTITY_NAME = "Greenlight Advs";
+export const ENTITY_NAME = "Green Light Catalyst";
+
+/**
+ * The same name as written in the founding contract's Arabic title
+ * (owner-supplied, 2026-12-11).
+ */
+export const ENTITY_NAME_AR = "جرين لايت كاتاليست لتكنولوجيا المعلومات";
+
+/** The entity's legal form, from the founding contract. */
+export const ENTITY_LEGAL_FORM = "an Egyptian limited liability company";
+
+/**
+ * How the entity came into being, until a commercial register number exists.
+ * The founding contract is dated 6 November 2026 (owner-supplied). Remove this
+ * the day ENTITY_REGISTRATION is filled in; operatorIdentity() then prints the
+ * register number instead.
+ */
+export const ENTITY_FORMATION = "a founding contract dated 6 November 2026";
 
 /**
  * The registered legal name, if it differs from the trading name above.
@@ -41,7 +58,8 @@ export const ENTITY_REGISTERED_NAME = "";
  * Required before submitting to Google OAuth verification or Meta App Review:
  * both check it against the business records behind the domain.
  */
-export const ENTITY_ADDRESS = "";
+export const ENTITY_ADDRESS =
+  "Apartment 5, Office A1, Building No. 4, El Obour Buildings, Salah Salem, next to the Republican Guard House, 7th Floor, Cairo, Arab Republic of Egypt";
 
 /**
  * Commercial register number and tax card number, as issued by the Egyptian
@@ -85,7 +103,7 @@ export const LEGAL_LAST_UPDATED = "22 November 2026";
  * LEGAL_LAST_UPDATED), which did not move. Update on every substantive change
  * to the Terms.
  */
-export const TERMS_LAST_UPDATED = "5 December 2026";
+export const TERMS_LAST_UPDATED = "11 December 2026";
 
 /**
  * The Privacy Policy's own revision date. It moved apart from the Terms on
@@ -94,7 +112,7 @@ export const TERMS_LAST_UPDATED = "5 December 2026";
  * to describe self-opened accounts. Update on every substantive change to
  * the Privacy Policy (5 December 2026: section 4a, the Content Plan).
  */
-export const PRIVACY_LAST_UPDATED = "5 December 2026";
+export const PRIVACY_LAST_UPDATED = "11 December 2026";
 
 /** Notice given before a material change takes effect. */
 export const CHANGE_NOTICE_DAYS = 30;
@@ -121,9 +139,17 @@ export function operatorIdentity(): string {
       ? `${ENTITY_NAME}, trading name of ${ENTITY_REGISTERED_NAME}`
       : ENTITY_NAME;
 
-  const parts = [registered];
-  if (ENTITY_REGISTRATION) parts.push(ENTITY_REGISTRATION);
-  if (ENTITY_ADDRESS) parts.push(`of ${ENTITY_ADDRESS}`);
+  let identity = ENTITY_NAME_AR
+    ? `${registered} (${ENTITY_NAME_AR})`
+    : registered;
 
-  return parts.join(", ");
+  if (ENTITY_LEGAL_FORM) identity += `, ${ENTITY_LEGAL_FORM}`;
+  if (ENTITY_REGISTRATION) {
+    identity += `, ${ENTITY_REGISTRATION}`;
+  } else if (ENTITY_FORMATION) {
+    identity += ` incorporated under ${ENTITY_FORMATION}`;
+  }
+  if (ENTITY_ADDRESS) identity += `, whose address is ${ENTITY_ADDRESS}`;
+
+  return identity;
 }
