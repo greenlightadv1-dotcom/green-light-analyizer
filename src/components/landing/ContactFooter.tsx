@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ThemedLogo } from "@/components/brand/ThemedLogo";
 import { useTranslation } from "@/components/LocaleProvider";
+import { ENTITY_ADDRESS, ENTITY_NAME, SUPPORT_EMAIL } from "@/lib/constants/legal";
 import {
   DISCORD_INVITE_URL,
   WHATSAPP_PHONE,
@@ -77,11 +78,23 @@ export function ContactFooter() {
         >
           Privacy Policy
         </Link>
+        <a
+          href={`mailto:${SUPPORT_EMAIL}`}
+          className="transition-colors hover:text-fg"
+        >
+          Contact
+        </a>
       </div>
 
       <p className="mt-3 text-center text-sm text-fg-muted">
-        © {new Date().getFullYear()} Green Light. {t("landing.footerRights")}
+        © {new Date().getFullYear()} {ENTITY_NAME}. {t("landing.footerRights")}
       </p>
+      <address
+        dir="ltr"
+        className="mt-1 text-center text-xs not-italic text-fg-muted"
+      >
+        {ENTITY_ADDRESS}
+      </address>
     </footer>
   );
 }
