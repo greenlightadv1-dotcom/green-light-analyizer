@@ -7,6 +7,17 @@
  * first and a machine translation of money wording is worse than English.
  */
 export const growthPagesEn = {
+  fees: {
+    creatorLabel: "from the creator's payout",
+    companyLabel: "added for the company",
+    creatorShort: "Creator 3%",
+    companyShort: "Company 4%",
+    summary: "3% is taken from what the creator receives and 4% is added to what the company pays, on each completed deal.",
+    example: "A $500 deal: the company pays $520, the creator receives $485.",
+    settlement: "Deals paid through the wallet are held safely until delivery. Wallet top-ups and withdrawals are handled by our team.",
+    dashboardNote: "Creator Plan · 3% fee on each completed deal",
+    collabNote: "Green Light takes 3% from the creator and adds 4% for the company on completed deals. Wallet payments are held until delivery.",
+  },
   wallet: {
     title: "Wallet",
     descriptionCreator: "Money from your finished deals lands here. Withdraw whenever you like.",
@@ -253,6 +264,17 @@ export const growthPagesEn = {
 };
 
 export const growthPagesAr: typeof growthPagesEn = {
+  fees: {
+    creatorLabel: "من اللي بيستلمه صانع المحتوى",
+    companyLabel: "بتتضاف على اللي بتدفعه الشركة",
+    creatorShort: "صانع المحتوى 3%",
+    companyShort: "الشركة 4%",
+    summary: "3% بتتخصم من اللي بيستلمه صانع المحتوى، و4% بتتضاف على اللي بتدفعه الشركة، على كل صفقة مكتملة.",
+    example: "صفقة بـ$500: الشركة بتدفع $520 وصانع المحتوى بيستلم $485.",
+    settlement: "الصفقات المدفوعة من المحفظة بتتحجز بأمان لحد التسليم. شحن المحفظة والسحب بيتم عن طريق فريقنا.",
+    dashboardNote: "باقة صانع المحتوى · عمولة 3% على كل صفقة مكتملة",
+    collabNote: "Green Light بتاخد 3% من صانع المحتوى وبتضيف 4% على الشركة في الصفقات المكتملة. مدفوعات المحفظة بتتحجز لحد التسليم.",
+  },
   wallet: {
     title: "المحفظة",
     descriptionCreator: "فلوس صفقاتك المكتملة بتوصل هنا. اسحبها وقت ما تحب.",

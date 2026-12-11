@@ -170,12 +170,11 @@ test("the historical date on Pricing matches the localized form of 2026-10-31", 
   }
 });
 
-test("PricingView passes only the notice period, never the live rate or date, to the exception", () => {
+test("PricingView shows the 3% / 4% fee split and no longer renders the retired 10% exception", () => {
   const view = readFileSync(new URL("../components/views/PricingView.tsx", import.meta.url), "utf8");
-  const call = view.slice(view.indexOf('t("pricing.commissionEffective"'));
-  const args = call.slice(0, call.indexOf(")}") + 1);
-  assert.match(args, /\{ days: CHANGE_NOTICE_DAYS \}/);
-  assert.doesNotMatch(args, /COMMISSION_EFFECTIVE_DATE|formatCommissionEffectiveDate|CREATOR_COMMISSION|CREATOR_PLAN/);
+  assert.match(view, /fees\.creatorLabel/);
+  assert.match(view, /fees\.companyLabel/);
+  assert.doesNotMatch(view, /pricing\.commissionEffective/);
 });
 
 test("the pricing exception agrees with Terms §6 and §14", () => {

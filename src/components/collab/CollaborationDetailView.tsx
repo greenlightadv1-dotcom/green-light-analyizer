@@ -311,7 +311,7 @@ export function CollaborationDetailView({
                 </ConfirmActionForm>
               </details>
             ) : null}
-            <p className="text-xs leading-relaxed text-fg-muted">{t("collab.c.commissionNote")}</p>
+            <p className="text-xs leading-relaxed text-fg-muted">{t("fees.collabNote")}</p>
           </GlassPanel>
 
           {brief ? (
