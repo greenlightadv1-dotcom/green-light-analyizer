@@ -34,7 +34,7 @@ export function ContentPerformancePanel({ videos, complete }: { videos: KitVideo
     <section className="space-y-3 rounded-control border border-line bg-surface-muted p-3" data-content-panel>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h4 className="text-sm font-semibold text-fg">{t("mediaKit.content.title")}</h4>
-        <span className="text-[11px] text-fg-muted">{t("mediaKit.content.source", { n: videos.length, date: df.format(new Date(syncedAt)) })}</span>
+        <span className="text-xs text-fg-muted">{t("mediaKit.content.source", { n: videos.length, date: df.format(new Date(syncedAt)) })}</span>
       </div>
       {latest.length ? (
         <div>
@@ -50,7 +50,7 @@ export function ContentPerformancePanel({ videos, complete }: { videos: KitVideo
                     loading="lazy"
                     className="aspect-video w-full rounded-control border border-line object-cover"
                   />
-                  <span dir="auto" className="mt-1 block truncate text-[11px] text-fg group-hover:underline">{v.title ?? v.video_id}</span>
+                  <span dir="auto" className="mt-1 block truncate text-xs text-fg group-hover:underline">{v.title ?? v.video_id}</span>
                 </a>
               </li>
             ))}
@@ -77,7 +77,7 @@ export function ContentPerformancePanel({ videos, complete }: { videos: KitVideo
         <div><dt className="text-fg-muted">{t("mediaKit.content.gap")}</dt><dd className="text-fg">{c.medianGapDays === null ? unknown : t("mediaKit.content.days", { n: c.medianGapDays })}</dd></div>
         <div><dt className="text-fg-muted">{t("mediaKit.content.consistency")}</dt><dd className="text-fg">{c.consistency ? t(`mediaKit.content.consistencyValue.${c.consistency}`) : unknown}</dd></div>
       </dl>
-      <p className="text-[11px] leading-relaxed text-fg-muted">{t("mediaKit.content.note")}</p>
+      <p className="text-xs leading-relaxed text-fg-muted">{t("mediaKit.content.note")}</p>
     </section>
   );
 }

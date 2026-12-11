@@ -56,7 +56,7 @@ export function NotificationBell({ basePath = "", demoCount }: { basePath?: stri
         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
       </svg>
       {badge ? (
-        <span aria-hidden className="absolute -end-1 -top-1 min-w-4 rounded-full bg-brand-green px-1 text-center text-[10px] leading-4 font-semibold text-ink">
+        <span aria-hidden className="absolute -end-1 -top-1 min-w-4 rounded-full bg-brand-green px-1 text-center text-xs leading-4 font-semibold text-ink">
           {badge}
         </span>
       ) : null}

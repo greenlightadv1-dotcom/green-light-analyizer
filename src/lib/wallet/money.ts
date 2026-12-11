@@ -1,0 +1,111 @@
+/**
+ * Wallet money rules: pure, no I/O, no "server-only", so `node --test` can run
+ * them. The database (migration 0050) is the authority on balances; this file
+ * only previews what it will do, parses what a person typed, and maps its
+ * refusals to dictionary keys.
+ *
+ * Money is integer cents everywhere. A dollar string is parsed to cents once,
+ * at the edge, and formatted back only for display.
+ */
+
+/**
+ * The platform's fees on a deal (owner's proposal, 2026-12-11, still to be
+ * confirmed): 4 % is added to what the company pays, 3 % comes off what the
+ * creator receives. In basis points so the maths stays integer.
+ *
+ * The same numbers must be in Terms §6 before money moves for real. That text
+ * is for legal review; this file does not decide it.
+ */
+export const COMPANY_FEE_BPS = 400;
+export const CREATOR_FEE_BPS = 300;
+
+/** Smallest withdrawal, in cents. Mirrored in 0050's wallet_request_withdrawal. */
+export const MIN_WITHDRAWAL_CENTS = 1000;
+/** Smallest and largest amount in one move. Mirrored in 0050. */
+export const MIN_AMOUNT_CENTS = 100;
+export const MAX_AMOUNT_CENTS = 100_000_000;
+
+export const WITHDRAWAL_METHODS = ["instapay", "vodafone_cash", "paypal", "bank_transfer"] as const;
+export type WithdrawalMethod = (typeof WITHDRAWAL_METHODS)[number];
+
+/** Same rounding as public.wallet_fee_cents: half up, integer only. */
+export function feeCents(amountCents: number, bps: number): number {
+  return Math.floor((amountCents * bps + 5000) / 10000);
+}
+
+export type DealSplit = {
+  amountCents: number;
+  /** What leaves the company's available balance. */
+  companyPaysCents: number;
+  companyFeeCents: number;
+  /** What the creator receives once the deal is released. */
+  creatorGetsCents: number;
+  creatorFeeCents: number;
+  platformKeepsCents: number;
+};
+
+export function splitDeal(amountCents: number): DealSplit {
+  const companyFeeCents = feeCents(amountCents, COMPANY_FEE_BPS);
+  const creatorFeeCents = feeCents(amountCents, CREATOR_FEE_BPS);
+  return {
+    amountCents,
+    companyFeeCents,
+    companyPaysCents: amountCents + companyFeeCents,
+    creatorFeeCents,
+    creatorGetsCents: amountCents - creatorFeeCents,
+    platformKeepsCents: companyFeeCents + creatorFeeCents,
+  };
+}
+
+/**
+ * Parse what a person typed into cents. Accepts "500", "500.5", "1,250.75" and
+ * Arabic-Indic digits and separators; refuses anything else (a minus sign,
+ * three decimals, letters). Returns null when it is not a usable amount.
+ */
+export function parseAmountToCents(input: string): number | null {
+  const ascii = input
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/٫/g, ".")
+    .replace(/[٬,\s]/g, "")
+    .trim();
+  if (!/^\d{1,9}(\.\d{1,2})?$/.test(ascii)) return null;
+  const [whole, frac = ""] = ascii.split(".");
+  const cents = Number(whole) * 100 + Number(frac.padEnd(2, "0"));
+  if (!Number.isSafeInteger(cents) || cents < MIN_AMOUNT_CENTS || cents > MAX_AMOUNT_CENTS) return null;
+  return cents;
+}
+
+/** "$1,234.50" — USD, the unit every deal is priced in. */
+export function formatCents(cents: number, locale = "en-US"): string {
+  return new Intl.NumberFormat(locale, { style: "currency", currency: "USD", minimumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);
+}
+
+/** A deal's offered_amount (dollars, numeric(10,2)) as cents, or null. */
+export function dollarsToCents(amount: number | null | undefined): number | null {
+  if (amount === null || amount === undefined || !Number.isFinite(Number(amount))) return null;
+  return Math.round(Number(amount) * 100);
+}
+
+/**
+ * The database raises 'wallet:<code>'. Anything else is an unexpected failure
+ * and must not leak its text to the page.
+ */
+const KNOWN = new Set([
+  "not_allowed", "bad_amount", "bad_fee", "bad_method", "bad_details", "bad_outcome",
+  "deal_not_agreed", "already_funded", "not_funded", "insufficient_funds", "already_resolved", "not_found",
+]);
+export function walletErrorKey(message: string | null | undefined): string {
+  const code = /wallet:([a-z_]+)/.exec(message ?? "")?.[1];
+  return code && KNOWN.has(code) ? `wallet.errors.${code}` : "wallet.errors.failed";
+}
+
+export type EscrowStage = "none" | "funded" | "working" | "released" | "refunded";
+
+/** Where a deal's money is, for the deal room. */
+export function escrowStage(escrow: { status: "held" | "released" | "refunded"; work_started_at: string | null } | null): EscrowStage {
+  if (!escrow) return "none";
+  if (escrow.status === "released") return "released";
+  if (escrow.status === "refunded") return "refunded";
+  return escrow.work_started_at ? "working" : "funded";
+}

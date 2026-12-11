@@ -47,7 +47,7 @@ export function NavLinks({
             {heading ? (
               // The heading is a label, not a link: smaller, bold, spaced and
               // marked with a lime bar, so it cannot be mistaken for a menu item.
-              <p className="mb-2 flex items-center gap-2 px-4 text-[11px] font-bold uppercase tracking-wider text-fg-muted">
+              <p className="mb-2 flex items-center gap-2 px-4 text-xs font-bold uppercase tracking-wider text-fg-muted">
                 <span aria-hidden className="h-3 w-1 rounded-full bg-brand-green" />
                 {t(heading)}
               </p>

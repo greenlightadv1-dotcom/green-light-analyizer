@@ -1,6 +1,7 @@
 import type { Dictionary } from "./en";
 import { adminPagesEn } from "./admin-pages.ts";
 import { authPagesEn } from "./auth-pages.ts";
+import { growthPagesEn } from "./growth-pages.ts";
 
 const fr: Dictionary = {
   nav: {
@@ -20,6 +21,10 @@ const fr: Dictionary = {
     mediaKit: "Kit média",
     pricing: "Tarifs",
     support: "Aide et support",
+    wallet: "Wallet",
+    download: "Get the app",
+    subscription: "Subscription",
+    adminWallet: "Wallets",
     settings: "Paramètres",
     adminUsers: "Comptes",
     adminRequests: "Candidatures",
@@ -2595,6 +2600,7 @@ const fr: Dictionary = {
   },
   adminPages: adminPagesEn,
   authPages: authPagesEn,
+  ...growthPagesEn,
 };
 
 export default fr;

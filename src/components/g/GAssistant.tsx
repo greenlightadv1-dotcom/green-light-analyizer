@@ -391,8 +391,8 @@ export function GAssistant({ userId, role, demo = false, basePath = "" }: { user
               ) : (
                 <>
                   {m.text ? <p className="rounded-[20px] rounded-es-md bg-surface-soft px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap text-fg">{m.text}</p> : null}
-                  {m.engine === "rules" && !demo ? <p className="text-[11px] text-fg-muted">{t("g.rulesNotice")}</p> : null}
-                  {m.engine === "ai" ? <p className="text-[10px] text-fg-muted">{t("g.aiNotice")}</p> : null}
+                  {m.engine === "rules" && !demo ? <p className="text-xs text-fg-muted">{t("g.rulesNotice")}</p> : null}
+                  {m.engine === "ai" ? <p className="text-xs text-fg-muted">{t("g.aiNotice")}</p> : null}
                   {m.cards?.dealRoom ? <DealRoomCard data={m.cards.dealRoom as DealRoomBrief} /> : null}
                   {m.cards?.assessment ? <AssessmentCard a={m.cards.assessment as CreatorAssessment} /> : null}
                   {m.cards?.brief ? <BriefCard {...(m.cards.brief as { value: Brief; missing: string[]; understood?: string[] })} brief={(m.cards.brief as { value: Brief }).value} /> : null}
@@ -458,7 +458,7 @@ export function GAssistant({ userId, role, demo = false, basePath = "" }: { user
         <div className="border-t border-line px-4 py-2">
           {state.compare.length ? (
             <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] text-fg-muted">{t("g.compareTray")}</span>
+              <span className="text-xs text-fg-muted">{t("g.compareTray")}</span>
               {state.compare.map((c) => (
                 <button
                   key={c.id}
@@ -471,13 +471,13 @@ export function GAssistant({ userId, role, demo = false, basePath = "" }: { user
                 </button>
               ))}
               {state.compare.length >= 2 ? (
-                <button type="button" onClick={() => void send(t("g.compareMessage"))} className="text-[11px] font-medium text-accent underline underline-offset-4">
+                <button type="button" onClick={() => void send(t("g.compareMessage"))} className="text-xs font-medium text-accent underline underline-offset-4">
                   {t("g.compareNow")}
                 </button>
               ) : null}
             </div>
           ) : null}
-          <button type="button" onClick={() => setShowBrief((v) => !v)} className="text-[11px] font-medium text-fg/60 underline underline-offset-4 hover:text-fg" aria-expanded={showBrief}>
+          <button type="button" onClick={() => setShowBrief((v) => !v)} className="text-xs font-medium text-fg/60 underline underline-offset-4 hover:text-fg" aria-expanded={showBrief}>
             {showBrief ? t("g.brief.hide") : t("g.brief.edit")}
           </button>
           {showBrief ? (
@@ -549,7 +549,7 @@ export function GAssistant({ userId, role, demo = false, basePath = "" }: { user
                   className="h-9 rounded-control border border-line-strong bg-surface px-3 text-xs text-fg"
                 />
               </div>
-              <button type="button" onClick={() => void send(t("g.brief.findMessage"))} className="text-[11px] font-semibold text-accent underline underline-offset-4">
+              <button type="button" onClick={() => void send(t("g.brief.findMessage"))} className="text-xs font-semibold text-accent underline underline-offset-4">
                 {t("g.brief.find")}
               </button>
             </div>
@@ -565,13 +565,13 @@ export function GAssistant({ userId, role, demo = false, basePath = "" }: { user
         }}
       >
         {wokeAt || listening || speaking || voice.phase === "processing" || voice.error ? (
-          <p className="mb-2 text-[11px] text-fg-muted" role="status">
+          <p className="mb-2 text-xs text-fg-muted" role="status">
             {wokeAt && !voice.error && voice.phase !== "processing" ? `${t("g.wake.greeting")} ` : ""}
             {voice.error ? t(`g.voice.error.${voice.error}`) : t(`g.voice.${voice.phase}`)}
           </p>
         ) : null}
         {voice.canListen && !voiceNoticeSeen ? (
-          <p className="mb-2 text-[10px] leading-relaxed text-fg-muted">{t("g.voice.privacy")}</p>
+          <p className="mb-2 text-xs leading-relaxed text-fg-muted">{t("g.voice.privacy")}</p>
         ) : null}
         <div className="flex items-end gap-2">
           <textarea
@@ -621,7 +621,7 @@ export function GAssistant({ userId, role, demo = false, basePath = "" }: { user
             {t("g.send")}
           </button>
         </div>
-        {!voice.canListen ? <p className="mt-1.5 text-[10px] text-fg-muted">{t("g.voice.unsupported")}</p> : null}
+        {!voice.canListen ? <p className="mt-1.5 text-xs text-fg-muted">{t("g.voice.unsupported")}</p> : null}
       </form>
     </section>
   );
@@ -638,7 +638,7 @@ function WakeIndicator({ status, enabled, onOff, onResume }: { status: WakeStatu
   const { t } = useTranslation();
   if (status === "needs_resume") {
     return (
-      <div className="flex items-center gap-2 rounded-full border border-fg/15 bg-surface px-3 py-1 text-[11px] text-fg/75 shadow" role="status">
+      <div className="flex items-center gap-2 rounded-full border border-fg/15 bg-surface px-3 py-1 text-xs text-fg/75 shadow" role="status">
         <span aria-hidden>🎙</span>
         {t("g.wake.needsResume")}
         <button type="button" onClick={onResume} className="font-semibold text-accent underline underline-offset-2">
@@ -651,7 +651,7 @@ function WakeIndicator({ status, enabled, onOff, onResume }: { status: WakeStatu
   const live = status === "listening";
   return (
     <div
-      className="flex items-center gap-2 rounded-full border border-danger/40 bg-surface px-3 py-1 text-[11px] text-fg/80 shadow"
+      className="flex items-center gap-2 rounded-full border border-danger/40 bg-surface px-3 py-1 text-xs text-fg/80 shadow"
       role="status"
       data-testid="g-wake-indicator"
     >
@@ -678,7 +678,7 @@ function WakeSettings({
   const { t } = useTranslation();
   const phrases = Object.values(WAKE_PHRASES).join(" · ");
   return (
-    <div className="border-b border-line px-4 py-2 text-[11px]">
+    <div className="border-b border-line px-4 py-2 text-xs">
       {wake.enabled || wake.status === "needs_resume" ? (
         <div className="space-y-1">
           <WakeIndicator status={wake.status} enabled={wake.enabled} onOff={wake.disable} onResume={() => void wake.enable()} />

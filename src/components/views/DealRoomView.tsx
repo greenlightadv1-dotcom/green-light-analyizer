@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import type { ComponentProps } from "react";
 import { SectionHeader } from "@/components/dashboard/SectionHeader";
 import { CompanyIntelligencePanel } from "@/components/deals/CompanyIntelligencePanel";
 import { DirectReplyPanel } from "@/components/deals/DirectReplyPanel";
 import { unreplyableReason } from "@/lib/email/newsletter-filter";
+import { OfferGauge } from "@/components/deals/OfferGauge";
 import { RiskBadge } from "@/components/deals/RiskBadge";
 import { SourceBadge } from "@/components/deals/SourceBadge";
 import { StatusBadge } from "@/components/deals/StatusBadge";
 import { GlassPanel } from "@/components/ui/GlassPanel";
+import { EscrowPanel } from "@/components/wallet/EscrowPanel";
 import { PanelBoundary } from "@/components/ui/PanelBoundary";
 import { DealRoom } from "@/app/(app)/inbox/[chatId]/DealRoom";
 import { StatusControl } from "@/app/(app)/inbox/[chatId]/StatusControl";
@@ -27,7 +30,16 @@ export function DealRoomView({
   directReplyBody = null,
   demo = false,
   basePath = "",
+  showEscrow = false,
+  escrow = null,
+  role = "creator",
+  availableCents = 0,
 }: {
+  /** In-app deal: show payment protection (0050). Off for emailed offers and the preview. */
+  showEscrow?: boolean;
+  escrow?: ComponentProps<typeof EscrowPanel>["escrow"];
+  role?: "creator" | "company" | "admin";
+  availableCents?: number;
   chat: DealChat;
   chatId: string;
   messages: Message[];
@@ -143,6 +155,10 @@ export function DealRoomView({
                 </dd>
               </div>
             </dl>
+            <OfferGauge
+              offered={chat.offered_amount === null ? null : Number(chat.offered_amount)}
+              recommended={chat.recommended_price_usd === null ? null : Number(chat.recommended_price_usd)}
+            />
         </GlassPanel>
 
         <div className="order-3 space-y-4 lg:order-none lg:col-start-3">
@@ -152,6 +168,17 @@ export function DealRoomView({
             isAdmin={isAdmin}
             demo={demo}
           />
+
+          {showEscrow && !demo ? (
+            <EscrowPanel
+              chatId={chatId}
+              role={role}
+              dealStatus={chat.deal_status}
+              escrow={escrow}
+              availableCents={role === "company" ? availableCents : null}
+              suggestedAmount={chat.offered_amount === null ? null : Number(chat.offered_amount)}
+            />
+          ) : null}
 
           <PanelBoundary fallback={<GlassPanel className="p-5"><p className="text-xs text-fg-muted">{t("inbox.panelUnavailable")}</p></GlassPanel>}>
             <CompanyIntelligencePanel chat={chat} domainHistory={domainHistory} demo={demo} />

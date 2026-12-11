@@ -164,7 +164,7 @@ export function Composer({
           <div className="flex flex-wrap items-end gap-2">
             <GenerateDraftButton />
             {isCreator && !demo ? (
-              <label className="flex items-center gap-1.5 text-[11px] text-fg-muted">
+              <label className="flex items-center gap-1.5 text-xs text-fg-muted">
                 {t("inbox.privateMinimum")}
                 <input
                   type="text"
@@ -179,7 +179,7 @@ export function Composer({
             ) : null}
           </div>
           {isCreator && !demo ? (
-            <p id={`${chatId}-minimum-note`} className="mt-1 text-[11px] text-fg-muted">
+            <p id={`${chatId}-minimum-note`} className="mt-1 text-xs text-fg-muted">
               {t("inbox.privateMinimumNote")}
             </p>
           ) : null}
@@ -200,10 +200,10 @@ export function Composer({
               applies to audience data.
             */}
             {!demo && draftState.source === "template" ? (
-              <p className="mt-1.5 text-[11px] text-fg-muted">{t("inbox.draftFromTemplate")}</p>
+              <p className="mt-1.5 text-xs text-fg-muted">{t("inbox.draftFromTemplate")}</p>
             ) : null}
             {!demo && draftState.analysis ? (
-              <div className="mt-2 space-y-1.5 border-t border-brand-green/15 pt-2 text-[11px] text-fg-muted">
+              <div className="mt-2 space-y-1.5 border-t border-brand-green/15 pt-2 text-xs text-fg-muted">
                 <p>
                   <span className="font-medium text-fg/75">{t("inbox.negotiationStage")}:</span>{" "}
                   {t(STAGE_KEYS[draftState.analysis.stage])}
@@ -255,7 +255,7 @@ export function Composer({
               <button
                 type="button"
                 onClick={useDraft}
-                className="rounded-lg border border-brand-green/30 bg-brand-green/10 px-2.5 py-1 text-[11px] font-medium text-accent transition hover:bg-brand-green/20"
+                className="rounded-lg border border-brand-green/30 bg-brand-green/10 px-2.5 py-1 text-xs font-medium text-accent transition hover:bg-brand-green/20"
               >
                 {t("inbox.useDraft")}
               </button>
@@ -323,7 +323,7 @@ export function Composer({
         </p>
       ) : null}
 
-      <p className="text-[11px] text-fg-muted">
+      <p className="text-xs text-fg-muted">
         {t("inbox.maskingFooterNote")}
       </p>
       </form>

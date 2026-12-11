@@ -52,7 +52,7 @@ export default async function AdminRelaysPage() {
               <span className="min-w-0">
                 <span className="font-medium text-fg">{r.relay_status ? <T k={`adminPages.relayStatus.${r.relay_status}`} /> : null}</span>
                 <span className="text-xs text-fg-muted"> · <T k="adminPages.relays.attempts" /> {r.relay_attempts ?? 0} · {code(r.relay_error)} · {utcStamp(r.created_at)}{r.relay_next_attempt_at ? <> · <T k="adminPages.relays.next" /> {utcStamp(r.relay_next_attempt_at)}</> : ""}</span>
-                <span className="block text-[11px] text-fg-muted" dir="ltr"><T k="adminPages.relays.message" /> {r.id} · <T k="adminPages.relays.room" /> {r.chat_id}</span>
+                <span className="block text-xs text-fg-muted" dir="ltr"><T k="adminPages.relays.message" /> {r.id} · <T k="adminPages.relays.room" /> {r.chat_id}</span>
               </span>
               {r.relay_status === "failed_permanent" || r.relay_status === "failed_retryable" ? (
                 <ConfirmActionForm action={retryRelay} hidden={{ message_id: r.id }} trigger={{ labelKey: "adminRelays.retry" }} triggerClassName={btn} titleKey="adminRelays.retryTitle" bodyKey="adminRelays.retryBody" confirmKey="adminVerification.confirm" successKey="adminRelays.sent" />

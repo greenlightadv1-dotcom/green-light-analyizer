@@ -142,7 +142,7 @@ export default async function AdminUsersPage({
                         <input type="hidden" name="profile_id" value={p.id} />
 
                         <div className="space-y-1">
-                          <label className="block text-[10px] tracking-wide text-fg-muted uppercase">
+                          <label className="block text-xs tracking-wide text-fg-muted uppercase">
                             <T k="adminPages.users.legacyPlan" />
                           </label>
                           <select
@@ -157,7 +157,7 @@ export default async function AdminUsersPage({
                         </div>
 
                         <div className="space-y-1">
-                          <label className="block text-[10px] tracking-wide text-fg-muted uppercase">
+                          <label className="block text-xs tracking-wide text-fg-muted uppercase">
                             <T k="adminPages.users.region" />
                           </label>
                           <select
@@ -173,7 +173,7 @@ export default async function AdminUsersPage({
                         </div>
 
                         <div className="space-y-1">
-                          <label className="block text-[10px] tracking-wide text-fg-muted uppercase">
+                          <label className="block text-xs tracking-wide text-fg-muted uppercase">
                             <T k="adminPages.users.role" />
                           </label>
                           <select
@@ -188,7 +188,7 @@ export default async function AdminUsersPage({
                         </div>
 
                         <div className="space-y-1">
-                          <label className="block text-[10px] tracking-wide text-fg-muted uppercase">
+                          <label className="block text-xs tracking-wide text-fg-muted uppercase">
                             <T k="adminPages.users.renew" />
                           </label>
                           <select
@@ -205,7 +205,7 @@ export default async function AdminUsersPage({
                         </div>
 
                         <div className="space-y-1">
-                          <label className="block text-[10px] tracking-wide text-fg-muted uppercase">
+                          <label className="block text-xs tracking-wide text-fg-muted uppercase">
                             <T k="adminPages.users.customDays" />
                           </label>
                           <TInput
@@ -222,7 +222,7 @@ export default async function AdminUsersPage({
                         </button>
                       </form>
 
-                      <p className="text-[11px] leading-relaxed text-fg-muted">
+                      <p className="text-xs leading-relaxed text-fg-muted">
                         <T k="adminPages.users.note" />
                       </p>
 
@@ -261,7 +261,7 @@ export default async function AdminUsersPage({
                             <div className="min-w-[220px] flex-1 space-y-1">
                               <label
                                 htmlFor={`ban-reason-${p.id}`}
-                                className="block text-[10px] tracking-wide text-fg-muted uppercase"
+                                className="block text-xs tracking-wide text-fg-muted uppercase"
                               >
                                 <T k="adminPages.users.banReason" />
                               </label>

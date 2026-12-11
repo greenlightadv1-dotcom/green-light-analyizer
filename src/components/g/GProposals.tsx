@@ -88,7 +88,7 @@ export function ProposalCard({ p, basePath = "", demo = false }: { p: GProposal;
   const frame = "space-y-2.5 rounded-2xl border-2 border-brand-green/60 bg-surface p-3.5 text-xs";
   const head = (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="rounded-full bg-lime-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent">{t(`g.proposal.${p.type}`)}</span>
+      <span className="rounded-full bg-lime-soft px-2.5 py-0.5 text-xs font-semibold text-accent">{t(`g.proposal.${p.type}`)}</span>
       <span className="text-fg-muted">{t("g.proposal.notYet")}</span>
     </div>
   );
@@ -244,7 +244,7 @@ export function OpportunitiesCard({
           </li>
         ))}
       </ul>
-      <p className="text-[11px] leading-relaxed text-fg-muted" data-testid="g-opp-how">{t("g.opp.howItWorks")}</p>
+      <p className="text-xs leading-relaxed text-fg-muted" data-testid="g-opp-how">{t("g.opp.howItWorks")}</p>
       <Link href={`${basePath}/opportunities`} className={btn}>{t("g.action.open_opportunities")} →</Link>
     </div>
   );
@@ -271,7 +271,7 @@ export function DealRoomCard({ data }: { data: DealRoomBrief }) {
     <div className="space-y-2.5 rounded-2xl border border-line bg-surface-soft p-3.5 text-xs" data-testid="g-dealroom-card">
       <p className="font-semibold text-fg">{t("g.dealRoom.title")}</p>
       <section className="space-y-1" aria-label={t("g.dealRoom.recorded")}>
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-fg-muted">{t("g.dealRoom.recorded")}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">{t("g.dealRoom.recorded")}</p>
         <p className="text-fg-secondary">
           {t("g.dealRoom.status", { status: t(DEAL_STATUS_KEY[d.deal.status] ?? "badges.statusNew") })} ·{" "}
           {t(d.deal.source === "in_app" ? "g.dealRoom.sourceInApp" : "g.dealRoom.sourceEmail")} · {day(d.deal.created_at)}
@@ -312,8 +312,8 @@ export function DealRoomCard({ data }: { data: DealRoomBrief }) {
         <p className="font-medium text-fg">{t(`g.next.${d.next}`)}</p>
       </section>
       <section className="space-y-1 border-t border-line pt-2" aria-label={t("g.dealRoom.interpretation")}>
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-fg-muted">{t("g.dealRoom.interpretation")}</p>
-        <p className="text-[11px] text-fg-muted">{t("g.dealRoom.interpretationNote")}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">{t("g.dealRoom.interpretation")}</p>
+        <p className="text-xs text-fg-muted">{t("g.dealRoom.interpretationNote")}</p>
         <p className="font-medium text-fg-secondary">{t("g.dealRoom.openQuestions")}</p>
         {d.openQuestions.length ? (
           <ul className="space-y-0.5">
@@ -333,10 +333,10 @@ export function DealRoomCard({ data }: { data: DealRoomBrief }) {
                 </li>
               ))}
             </ul>
-            <p className="text-[11px] text-fg-muted">{t("g.dealRoom.inconsistencyNote")}</p>
+            <p className="text-xs text-fg-muted">{t("g.dealRoom.inconsistencyNote")}</p>
           </>
         ) : null}
-        <p className="text-[10px] text-fg-muted">{t("g.dealRoom.thread", { included: d.thread.included, total: d.thread.total })}</p>
+        <p className="text-xs text-fg-muted">{t("g.dealRoom.thread", { included: d.thread.included, total: d.thread.total })}</p>
       </section>
     </div>
   );

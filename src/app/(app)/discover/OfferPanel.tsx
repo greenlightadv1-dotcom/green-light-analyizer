@@ -202,7 +202,7 @@ export function OfferPanel({
           </p>
 
           {r.engine === "heuristic" ? (
-            <p className="text-[11px] leading-relaxed text-fg-muted">
+            <p className="text-xs leading-relaxed text-fg-muted">
               {t("authPages.offer.heuristic")}
             </p>
           ) : null}

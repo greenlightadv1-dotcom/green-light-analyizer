@@ -10,6 +10,7 @@ import { normalizeSecurityCheck } from "@/lib/deals/intel-shape";
 import { planNegotiation } from "@/lib/deals/negotiation-context";
 import { markChatRead } from "@/lib/notifications/badges";
 import { unreplyableReason } from "@/lib/email/newsletter-filter";
+import { getEscrowForDeal, getWallet } from "@/lib/wallet/queries";
 
 export const metadata: Metadata = { title: "Deal room" };
 /**
@@ -88,8 +89,16 @@ export default async function DealRoomPage({
     })}\n\n${plan.template}`;
   }
 
+  // Payment protection exists only for in-app deals (a company account is party).
+  const escrow = chat.company_id ? await getEscrowForDeal(chatId) : null;
+  const wallet = chat.company_id && profile.role === "company" ? await getWallet(profile.id) : null;
+
   return (
     <DealRoomView
+      showEscrow={!!chat.company_id}
+      escrow={escrow}
+      role={profile.role}
+      availableCents={wallet?.available_cents ?? 0}
       chat={chat}
       chatId={chatId}
       messages={messages}

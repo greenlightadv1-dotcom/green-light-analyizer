@@ -9,16 +9,16 @@ import { MOBILE_TABS, NAV, isActivePath, navItemsForRole, navSectionsForRole, se
 const hrefs = (role: "creator" | "company" | "admin") => navItemsForRole(role).map((i) => i.href);
 
 test("creator sees exactly the creator links, in order", () => {
-  assert.deepEqual(hrefs("creator"), ["/dashboard", "/onboarding", "/inbox", "/opportunities", "/collaborations", "/analyzer", "/media-kit", "/portfolio", "/content-plan", "/content", "/pricing", "/support", "/settings"]);
+  assert.deepEqual(hrefs("creator"), ["/dashboard", "/onboarding", "/inbox", "/opportunities", "/collaborations", "/analyzer", "/media-kit", "/portfolio", "/content-plan", "/content", "/wallet", "/pricing", "/subscription", "/download", "/support", "/settings"]);
 });
 
 test("company sees exactly the company links, in order", () => {
-  assert.deepEqual(hrefs("company"), ["/dashboard", "/onboarding", "/inbox", "/discover", "/briefs", "/shortlists", "/collaborations", "/team", "/pricing", "/settings"]);
+  assert.deepEqual(hrefs("company"), ["/dashboard", "/onboarding", "/inbox", "/discover", "/briefs", "/shortlists", "/collaborations", "/wallet", "/team", "/pricing", "/download", "/settings"]);
 });
 
 test("admin sees every link but the party-only pages, including the admin pages", () => {
-  assert.deepEqual(hrefs("admin"), NAV.map((i) => i.href).filter((h) => !["/onboarding", "/briefs", "/shortlists", "/team", "/opportunities", "/portfolio", "/content-plan", "/content"].includes(h)));
-  for (const href of ["/admin/users", "/admin/requests", "/admin/verification", "/admin/taxonomy", "/admin/relays", "/admin/news", "/admin/broadcast", "/admin/promo-codes", "/admin/violations", "/admin/system"]) {
+  assert.deepEqual(hrefs("admin"), NAV.map((i) => i.href).filter((h) => !["/onboarding", "/briefs", "/shortlists", "/team", "/opportunities", "/portfolio", "/content-plan", "/content", "/wallet", "/subscription"].includes(h)));
+  for (const href of ["/admin/users", "/admin/requests", "/admin/verification", "/admin/taxonomy", "/admin/relays", "/admin/news", "/admin/broadcast", "/admin/promo-codes", "/admin/violations", "/admin/system", "/admin/wallet"]) {
     assert.ok(hrefs("admin").includes(href), href);
   }
 });

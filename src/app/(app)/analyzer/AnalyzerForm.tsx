@@ -237,7 +237,7 @@ export function AnalyzerForm({ demo = false }: { demo?: boolean }) {
             about the one feature the product is sold on.
           */}
           {r.engine === "heuristic" ? (
-            <p className="mt-3 text-[11px] leading-relaxed text-fg-muted">
+            <p className="mt-3 text-xs leading-relaxed text-fg-muted">
               {t("analyzer.ruleBasedEstimate")}
             </p>
           ) : null}
@@ -359,12 +359,12 @@ export function AnalyzerForm({ demo = false }: { demo?: boolean }) {
 
           <div className="mt-4 space-y-1 border-t border-fg/8 pt-3">
             {r.security.whois?.whoisServer ? (
-              <p className="text-[11px] text-fg-muted">
+              <p className="text-xs text-fg-muted">
                 {t("analyzer.whoisSource", { server: r.security.whois.whoisServer })}
               </p>
             ) : null}
             {!r.security.safeBrowsing ? (
-              <p className="text-[11px] text-fg-muted">
+              <p className="text-xs text-fg-muted">
                 {t("analyzer.phishingCheckUnavailable")}
               </p>
             ) : null}

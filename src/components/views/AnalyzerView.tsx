@@ -80,7 +80,7 @@ export function AnalyzerView({
             )}
 
             {!audienceVerified ? (
-              <p className="mt-4 border-t border-fg/8 pt-3 text-[11px] leading-relaxed text-fg-muted">
+              <p className="mt-4 border-t border-fg/8 pt-3 text-xs leading-relaxed text-fg-muted">
                 {t("analyzer.unverifiedCapNote")}
               </p>
             ) : null}

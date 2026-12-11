@@ -766,9 +766,49 @@ export type Database = {
           news_refs?: { title: string; source: string }[];
         }
       >;
+      /** 0050: wallets and escrow; every write is a service_role function. */
+      wallets: Table<
+        { profile_id: string; available_cents: number; held_cents: number; updated_at: string },
+        { profile_id: string }
+      >;
+      deal_escrows: Table<
+        {
+          id: string; deal_chat_id: string; company_id: string; creator_id: string;
+          amount_cents: number; company_fee_cents: number; creator_fee_cents: number;
+          status: "held" | "released" | "refunded"; work_started_at: string | null;
+          created_at: string; resolved_at: string | null; resolved_by: string | null;
+        },
+        never
+      >;
+      withdrawal_requests: Table<
+        {
+          id: string; creator_id: string; amount_cents: number;
+          method: "instapay" | "vodafone_cash" | "paypal" | "bank_transfer"; details: string;
+          status: "pending" | "paid" | "rejected"; admin_note: string | null;
+          created_at: string; resolved_at: string | null; resolved_by: string | null;
+        },
+        never
+      >;
+      wallet_entries: Table<
+        {
+          id: number; profile_id: string | null;
+          kind: "deposit" | "escrow_hold" | "escrow_refund" | "escrow_release" | "platform_fee" | "withdrawal_request" | "withdrawal_paid" | "withdrawal_rejected";
+          available_delta: number; held_delta: number; deal_chat_id: string | null; escrow_id: string | null;
+          withdrawal_id: string | null; note: string | null; actor_id: string | null; created_at: string;
+        },
+        never
+      >;
     };
     Views: Record<never, never>;
     Functions: {
+      /** 0050: wallet functions, service_role only; they raise 'wallet:<code>'. */
+      wallet_admin_credit: { Args: { p_admin: string; p_company: string; p_amount: number; p_note: string }; Returns: number };
+      wallet_fund_deal: { Args: { p_chat: string; p_company: string; p_amount: number; p_company_bps: number; p_creator_bps: number }; Returns: string };
+      wallet_start_work: { Args: { p_chat: string; p_creator: string }; Returns: undefined };
+      wallet_release_deal: { Args: { p_chat: string; p_actor: string }; Returns: undefined };
+      wallet_refund_deal: { Args: { p_chat: string; p_actor: string }; Returns: "refunded" | "disputed" };
+      wallet_request_withdrawal: { Args: { p_creator: string; p_amount: number; p_method: string; p_details: string }; Returns: string };
+      wallet_resolve_withdrawal: { Args: { p_admin: string; p_id: string; p_outcome: "paid" | "rejected"; p_note: string }; Returns: undefined };
       /** 0044: service_role only. Raises 'account:<code>' on refusal. */
       close_account: {
         Args: { p_profile: string };

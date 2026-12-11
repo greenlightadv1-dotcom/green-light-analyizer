@@ -118,7 +118,7 @@ export function StatusControl({
         </p>
       ) : null}
 
-      <p className="mt-3 text-[11px] leading-relaxed text-fg-muted">
+      <p className="mt-3 text-xs leading-relaxed text-fg-muted">
         {t(isAdmin ? "inbox.markPaidAdminNote" : "inbox.markPaidNote")}
       </p>
 

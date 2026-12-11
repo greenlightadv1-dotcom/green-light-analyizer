@@ -87,12 +87,12 @@ export function DiscoverView({
               {cats.length || games.length ? (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {cats.map((k) => (
-                    <span key={k} className="rounded-full bg-fg/6 px-2 py-0.5 text-[11px] text-fg/65">
+                    <span key={k} className="rounded-full bg-fg/6 px-2 py-0.5 text-xs text-fg/65">
                       {label(k)}
                     </span>
                   ))}
                   {games.map((g) => (
-                    <span key={g} className="rounded-full bg-brand-green/10 px-2 py-0.5 text-[11px] text-accent">
+                    <span key={g} className="rounded-full bg-brand-green/10 px-2 py-0.5 text-xs text-accent">
                       {label(g)}
                     </span>
                   ))}
@@ -105,21 +105,21 @@ export function DiscoverView({
 
         <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-fg/8 pt-4 sm:grid-cols-3">
           <div>
-            <dt className="text-[11px] text-fg-muted">{t("g.metric.avg_views")}</dt>
+            <dt className="text-xs text-fg-muted">{t("g.metric.avg_views")}</dt>
             <dd className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-fg">
               {c.avg_views !== null ? compact(c.avg_views, locale) : "—"}
               <ProvenanceBadge provenance={c.avg_views !== null ? "self_reported" : "missing"} />
             </dd>
           </div>
           <div>
-            <dt className="text-[11px] text-fg-muted">{t("g.metric.engagement_rate")}</dt>
+            <dt className="text-xs text-fg-muted">{t("g.metric.engagement_rate")}</dt>
             <dd className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-fg">
               {c.engagement_rate !== null ? `${Number(c.engagement_rate)}%` : "—"}
               <ProvenanceBadge provenance={c.engagement_rate !== null ? "self_reported" : "missing"} />
             </dd>
           </div>
           <div>
-            <dt className="text-[11px] text-fg-muted">{t("g.metric.base_rate_usd")}</dt>
+            <dt className="text-xs text-fg-muted">{t("g.metric.base_rate_usd")}</dt>
             <dd className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-fg">
               {c.base_rate_usd !== null && c.base_rate_usd !== undefined ? `$${Number(c.base_rate_usd)}` : "—"}
               <ProvenanceBadge provenance={c.base_rate_usd !== null && c.base_rate_usd !== undefined ? "self_reported" : "missing"} />
@@ -265,7 +265,7 @@ export function DiscoverView({
             </button>
           </div>
         </form>
-        <p className="mt-3 text-[11px] leading-relaxed text-fg-muted">{t(`discover.sortExplain.${query.sort}`)}</p>
+        <p className="mt-3 text-xs leading-relaxed text-fg-muted">{t(`discover.sortExplain.${query.sort}`)}</p>
       </GlassPanel>
 
       {selected ? <div className="mb-4">{card(selected, true)}</div> : null}

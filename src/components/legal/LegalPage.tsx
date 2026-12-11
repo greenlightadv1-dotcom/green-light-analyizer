@@ -83,7 +83,7 @@ export function LegalPage({
         </p>
       </footer>
 
-      <p className="mt-6 text-[11px] leading-relaxed text-fg-muted">
+      <p className="mt-6 text-xs leading-relaxed text-fg-muted">
         This document is published in English only. Green Light&apos;s interface
         is available in five languages, but the legal documents are not
         translated: a mistranslated term of art changes what the parties agreed

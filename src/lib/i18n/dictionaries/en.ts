@@ -1,5 +1,6 @@
 import { adminPagesEn } from "./admin-pages.ts";
 import { authPagesEn } from "./auth-pages.ts";
+import { growthPagesEn } from "./growth-pages.ts";
 /**
  * English is the structural source of truth: every other dictionary must
  * carry exactly these keys (enforced by TypeScript — dictionaries/{ar,fr,es,de}.ts
@@ -32,6 +33,10 @@ const en = {
     mediaKit: "Media kit",
     pricing: "Pricing",
     support: "Support & Help",
+    wallet: "Wallet",
+    download: "Get the app",
+    subscription: "Subscription",
+    adminWallet: "Wallets",
     settings: "Settings",
     adminUsers: "Accounts",
     adminRequests: "Applications",
@@ -2607,6 +2612,7 @@ const en = {
   },
   adminPages: adminPagesEn,
   authPages: authPagesEn,
+  ...growthPagesEn,
 };
 
 export default en;

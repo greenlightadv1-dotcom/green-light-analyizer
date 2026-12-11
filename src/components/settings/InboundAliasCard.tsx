@@ -60,7 +60,7 @@ export function InboundAliasCard({ alias }: { alias: string | null }) {
         <ol className="mt-3 space-y-2.5">
           {STEP_KEYS.map((key, i) => (
             <li key={key} className="flex gap-3 text-xs leading-relaxed text-fg-muted">
-              <span className="mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-fg/8 text-[10px] font-medium text-fg/60">
+              <span className="mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-fg/8 text-xs font-medium text-fg/60">
                 {i + 1}
               </span>
               {t(key)}
@@ -69,7 +69,7 @@ export function InboundAliasCard({ alias }: { alias: string | null }) {
         </ol>
       </details>
 
-      <p className="mt-5 border-t border-fg/8 pt-4 text-[11px] leading-relaxed text-fg-muted">
+      <p className="mt-5 border-t border-fg/8 pt-4 text-xs leading-relaxed text-fg-muted">
         {t("settings.privacyFooter")}
       </p>
     </GlassPanel>

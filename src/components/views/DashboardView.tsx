@@ -10,6 +10,7 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { CREATOR_COMMISSION } from "@/lib/plans";
 import { useTranslation } from "@/components/LocaleProvider";
+import { NEXT_STEP_HREF, nextStep } from "@/lib/dashboard/next-step";
 import { isProfileIncomplete } from "@/lib/media-kit/profile-completeness";
 import type { DealChatListItem } from "@/lib/deals/queries";
 import type { MediaKit } from "@/lib/media-kit/queries";
@@ -50,20 +51,29 @@ export function DashboardView({
         description={t("dashboard.subtitle")}
       />
 
-      {incompleteProfile ? (
-        <Link
-          href={`${basePath}/onboarding`}
-          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-green/25 bg-brand-green/8 px-5 py-4 transition hover:bg-brand-green/12"
-        >
-          <div>
-            <p className="text-sm font-semibold text-fg">{t("dashboard.completeProfileTitle")}</p>
-            <p className="mt-1 text-xs leading-relaxed text-fg-muted">{t("dashboard.completeProfileBody")}</p>
-          </div>
-          <span className="shrink-0 text-xs font-medium text-accent">
-            {t("dashboard.completeProfileCta")}
-          </span>
-        </Link>
-      ) : null}
+      {(() => {
+        const step = nextStep({
+          profileIncomplete: incompleteProfile,
+          channelConnected: kits.some((k) => k.analytics_oauth_connected),
+          dealCount: chats.length,
+          newDealCount: chats.filter((c) => (c.deal_status ?? "new") === "new").length,
+        });
+        return (
+          <Link
+            href={`${basePath}${NEXT_STEP_HREF[step.kind]}`}
+            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-green/25 bg-brand-green/8 px-5 py-4 transition hover:bg-brand-green/12"
+          >
+            <div>
+              <p className="text-xs font-medium text-accent">{t("ux.next.title")}</p>
+              <p className="mt-1 text-base font-semibold text-fg">
+                {t(`ux.next.${step.kind}Title`, { count: step.kind === "inbox" ? step.count : 0 })}
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-fg-muted">{t(`ux.next.${step.kind}Body`)}</p>
+            </div>
+            <span className="shrink-0 text-sm font-medium text-accent">{t(`ux.next.${step.kind}Cta`)}</span>
+          </Link>
+        );
+      })()}
 
       <QuickActions actions={CREATOR_ACTIONS} basePath={basePath} />
 
