@@ -101,6 +101,11 @@ const en = {
     how2Body: "The co-pilot recommends a price and a green, yellow or red rating.",
     how3Title: "Negotiate on-platform",
     how3Body: "Masked chat keeps contact details private, so the deal stays on the platform.",
+    sceneEmail: "Offer email",
+    sceneRoom: "Deal room",
+    scenePrice: "Recommended price",
+    sceneRisk: "Risk rating",
+    sceneMasked: "Phone hidden",
   },
   common: {
     save: "Save",
