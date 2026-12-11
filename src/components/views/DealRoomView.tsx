@@ -6,6 +6,7 @@ import { SectionHeader } from "@/components/dashboard/SectionHeader";
 import { CompanyIntelligencePanel } from "@/components/deals/CompanyIntelligencePanel";
 import { DirectReplyPanel } from "@/components/deals/DirectReplyPanel";
 import { unreplyableReason } from "@/lib/email/newsletter-filter";
+import { OfferGauge } from "@/components/deals/OfferGauge";
 import { RiskBadge } from "@/components/deals/RiskBadge";
 import { SourceBadge } from "@/components/deals/SourceBadge";
 import { StatusBadge } from "@/components/deals/StatusBadge";
@@ -154,6 +155,10 @@ export function DealRoomView({
                 </dd>
               </div>
             </dl>
+            <OfferGauge
+              offered={chat.offered_amount === null ? null : Number(chat.offered_amount)}
+              recommended={chat.recommended_price_usd === null ? null : Number(chat.recommended_price_usd)}
+            />
         </GlassPanel>
 
         <div className="order-3 space-y-4 lg:order-none lg:col-start-3">

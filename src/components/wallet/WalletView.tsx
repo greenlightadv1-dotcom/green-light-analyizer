@@ -6,7 +6,7 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 import { useTranslation } from "@/components/LocaleProvider";
 import { requestWithdrawal } from "@/app/(app)/wallet/actions";
 import { DISCORD_INVITE_URL, WHATSAPP_URL } from "@/lib/constants/contact";
-import { MIN_WITHDRAWAL_CENTS, WITHDRAWAL_METHODS, formatCents } from "@/lib/wallet/money";
+import { MIN_WITHDRAWAL_CENTS, WITHDRAWAL_METHODS, formatCents, splitDeal } from "@/lib/wallet/money";
 import { BTN_PRIMARY, BTN_QUIET, FIELD } from "./classes";
 
 type Entry = { id: number; kind: string; available_delta: number; held_delta: number; created_at: string };
@@ -57,6 +57,17 @@ export function WalletView({
               </li>
             ))}
           </ol>
+          {(() => {
+            const ex = splitDeal(50_000);
+            return (
+              <div className="mt-4 rounded-xl bg-brand-green/10 p-3">
+                <p className="text-sm font-medium text-fg">{t("wallet.exampleTitle", { amount: formatCents(ex.amountCents) })}</p>
+                <p className="mt-1 text-sm text-fg-muted">
+                  {t("wallet.exampleBody", { company: formatCents(ex.companyPaysCents), creator: formatCents(ex.creatorGetsCents), platform: formatCents(ex.platformKeepsCents) })}
+                </p>
+              </div>
+            );
+          })()}
         </GlassPanel>
 
         {isCreator ? (

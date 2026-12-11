@@ -11,6 +11,7 @@ import { SourceBadge } from "@/components/deals/SourceBadge";
 import { StatusBadge } from "@/components/deals/StatusBadge";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { useTranslation } from "@/components/LocaleProvider";
+import { matchesSearch, senderLabel } from "@/lib/deals/sender-label";
 import type { DealChatListItem } from "@/lib/deals/queries";
 import type { HeldDeliveries } from "@/lib/email/held";
 
@@ -43,6 +44,8 @@ export function InboxView({
   const unread = useMemo(() => new Set(unreadIds), [unreadIds]);
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
   const [hideSpam, setHideSpam] = useState(false);
+  const [status, setStatus] = useState<"all" | "new" | "negotiating" | "agreed" | "paid" | "disputed">("all");
+  const [query, setQuery] = useState("");
 
   const inAppCount = chats.filter((c) => c.company_id !== null).length;
   const forwardedCount = chats.length - inAppCount;
@@ -53,9 +56,10 @@ export function InboxView({
       if (sourceFilter === "in_app" && chat.company_id === null) return false;
       if (sourceFilter === "forwarded" && chat.company_id !== null) return false;
       if (hideSpam && !chat.is_likely_sponsorship) return false;
-      return true;
+      if (status !== "all" && (chat.deal_status ?? "new") !== status) return false;
+      return matchesSearch(chat, query);
     });
-  }, [chats, sourceFilter, hideSpam]);
+  }, [chats, sourceFilter, hideSpam, status, query]);
 
   return (
     <>
@@ -119,6 +123,27 @@ export function InboxView({
             ) : null}
           </div>
 
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("ux.searchPlaceholder")}
+              aria-label={t("ux.searchPlaceholder")}
+              className="min-h-11 min-w-0 flex-1 rounded-xl border border-line-strong bg-surface px-3 text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+            />
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value as typeof status)}
+              aria-label={t("inbox.status")}
+              className="min-h-11 rounded-xl border border-line-strong bg-surface px-3 text-sm text-fg"
+            >
+              {(["all", "new", "negotiating", "agreed", "paid", "disputed"] as const).map((s) => (
+                <option key={s} value={s}>{t(`ux.statusFilter.${s}`)}</option>
+              ))}
+            </select>
+          </div>
+
           <div className="space-y-2.5">
             {visible.map((chat) => (
               <GlassPanel key={chat.id} className="transition-colors hover:border-line-strong hover:bg-surface-soft">
@@ -131,9 +156,9 @@ export function InboxView({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="flex items-center gap-2 text-[15px] font-semibold text-fg">
+                      <p className="flex items-center gap-2 text-base font-semibold text-fg">
                         {unread.has(chat.id) ? <NotificationDot count={1} label={t("notifications.roomUnread")} showCount={false} /> : null}
-                        <span className="truncate" dir="ltr" title={chat.sender_email}>{chat.sender_email}</span>
+                        <span className="truncate" dir="auto" title={chat.sender_email}>{senderLabel(chat.sender_email)}</span>
                       </p>
                       <p className="mt-0.5 truncate text-xs text-fg-muted">
                         {chat.sponsorship_type ? t(`authPages.offer.types.${chat.sponsorship_type}`) : t("inbox.unspecifiedDeliverable")}
