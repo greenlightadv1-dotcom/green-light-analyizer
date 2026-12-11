@@ -12,7 +12,7 @@ import {
   SUPPORT_EMAIL,
   TERMS_LAST_UPDATED,
 } from "@/lib/constants/legal";
-import { CREATOR_COMMISSION } from "@/lib/plans";
+import { COMPANY_COMMISSION, CREATOR_COMMISSION } from "@/lib/plans";
 import { DISCORD_INVITE_URL } from "@/lib/constants/contact";
 
 export const metadata: Metadata = {
@@ -158,44 +158,39 @@ export default function TermsPage() {
         price is a breach of these terms and may result in account closure.
       </p>
 
-      <h2>6. Commission</h2>
+      <h2>6. Fees, wallet and payment protection</h2>
       <p>
-        Green Light charges a commission of {CREATOR_COMMISSION} on each
-        completed deal. Every creator is on the same Creator Plan, so the rate
-        is the same for every creator account and is also shown on the pricing
-        page inside the product. The Starter, Pro and Elite plans no longer
-        exist. The rates previously tied to them (15%, 8–10% and 5%) apply
-        only to a deal agreed before the date below.
+        Green Light charges a fee of <strong>{CREATOR_COMMISSION}</strong> on
+        each completed deal, deducted from the amount the creator receives, and
+        a fee of <strong>{COMPANY_COMMISSION}</strong>, added to the amount the
+        company pays. For example, on a deal of $500 the company pays $520 and
+        the creator receives $485. Every creator is on the same Creator Plan, so
+        the rates are the same for every account and are also shown on the
+        pricing page inside the product. Companies browse and contact creators
+        without a subscription fee.
       </p>
       <p>
-        {/*
-          Historical record, written out literally on purpose (W1): this
-          sentence and §14's exception describe the one-time 22 November 2026
-          change. They must not follow CREATOR_COMMISSION or
-          COMMISSION_EFFECTIVE_DATE, or a future rate change would silently
-          inherit "no notice period". pricing-copy.test.ts enforces this.
-        */}
-        <strong>
-          This rate takes effect on 22 November 2026, with no notice period.
-        </strong>{" "}
-        It applies to every deal agreed on or after that date, including a
-        deal that was opened before that date but had not been agreed by it.
-        It does not change the commission on a deal agreed, or a commission
-        earned, before that date: those keep the rate that applied when the
-        deal was agreed.
+        Deals agreed inside Green Light can be paid through the in-app wallet.
+        A company adds money to its wallet; our team records the top-up once the
+        payment has reached us. When a deal is agreed, the company may place its
+        amount on hold. The held amount is not available to either side until
+        the deal is completed or cancelled. The creator confirms when work has
+        started; until then the company may cancel and the full amount, fees
+        included, returns to the company&apos;s wallet. After work has started a
+        cancellation opens a dispute and the amount stays on hold until our team
+        decides. When the company confirms delivery, the amount is released to
+        the creator&apos;s wallet and the deal is marked paid. A creator may
+        request a withdrawal of their available balance, which our team pays out
+        manually through the payment methods offered in the product.
       </p>
       <p>
-        Commission is charged on the deal, not on company seats: companies
-        browse and contact creators without a subscription fee.
-      </p>
-      <p>
-        Settlement is currently handled manually. Green Light does not operate a
-        live payment processor, does not hold funds in a regulated escrow
-        account, and does not process card payments. When a deal is marked as
-        agreed, payment and commission are reconciled by our team through the
-        support channel, using the payment methods available in your region. A
-        deal is marked as paid by Green Light once that reconciliation completes
-        — not by either party directly.
+        Green Light does not operate a card processor and does not hold funds
+        in a regulated escrow or bank account of its own for this purpose: the
+        wallet is an internal record of balances, and top-ups and withdrawals
+        are processed by our team. Offers that are negotiated outside the
+        in-app wallet are settled manually through the support channel, and a
+        deal is marked as paid by Green Light once that reconciliation
+        completes, not by either party directly.
       </p>
 
       <h2>7. The Creator Plan and promotional codes</h2>
@@ -394,17 +389,14 @@ export default function TermsPage() {
         Green Light after the effective date means you accept the updated terms.
       </p>
       <p>
-        {/* Historical, literal on purpose (W1): see the note in clause 6. */}
-        One change is an exception to that notice period: the single 10%
-        commission in clause 6 took effect on 22 November 2026, the date this
-        revision was published, without advance notice. Every future change that materially affects your rights
-        or obligations, including any later change to the commission, is given
-        the full notice described above.
+        Every change that materially affects your rights or obligations,
+        including any change to the fees in clause 6, is given the full notice
+        described above.
       </p>
       <p>
         A change never applies retroactively to a deal already agreed, or to a
         commission already earned, under the previous version. That includes
-        the commission change in clause 6.
+        a change to the fees in clause 6.
       </p>
 
       <h2>15. Governing law and disputes</h2>

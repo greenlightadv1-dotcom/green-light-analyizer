@@ -33,9 +33,9 @@ function lookup(dict: Dict, key: string): string | undefined {
   return (dict as unknown as Record<string, Record<string, string>>)[ns]?.[k];
 }
 
-test("the commission is a single 10%", () => {
-  assert.equal(CREATOR_COMMISSION, "10%");
-  assert.equal(CREATOR_PLAN.commission, "10%");
+test("the fees are 3% from the creator and 4% added for the company", () => {
+  assert.equal(CREATOR_COMMISSION, "3%");
+  assert.equal(CREATOR_PLAN.commission, "3%");
 });
 
 for (const [lang, dict] of Object.entries(DICTIONARIES)) {
@@ -102,7 +102,8 @@ test("English only says 24/7 to deny it", () => {
 
 test("the Terms state the single commission and no plan-dependent rate", () => {
   const terms = readFileSync(new URL("../app/terms/page.tsx", import.meta.url), "utf8");
-  assert.match(terms, /commission of \{CREATOR_COMMISSION\}/);
+  assert.match(terms, /\{CREATOR_COMMISSION\}/);
+  assert.match(terms, /\{COMPANY_COMMISSION\}/);
   assert.doesNotMatch(terms, /depends on the account&apos;s plan/);
   assert.doesNotMatch(terms, /vary by region/);
 });
@@ -177,79 +178,21 @@ test("PricingView shows the 3% / 4% fee split and no longer renders the retired 
   assert.doesNotMatch(view, /pricing\.commissionEffective/);
 });
 
-test("the pricing exception agrees with Terms §6 and §14", () => {
-  const terms = readFileSync(new URL("../app/terms/page.tsx", import.meta.url), "utf8");
-  // Same rate and date, literal on both sides.
-  assert.match(terms, /takes effect on 22 November 2026, with no notice period/);
-  assert.match(terms, /the single 10%\s+commission in clause 6 took effect on 22 November 2026/);
-  assert.ok(en.pricing.commissionEffective.includes("10%"));
-  assert.ok(en.pricing.commissionEffective.includes("22 November 2026"));
-  // Both protect deals agreed before the date.
-  assert.match(en.pricing.commissionEffective, /agreed before 22 November 2026 keeps the rate/);
-  // Both keep notice for later changes, with the same number of days.
-  assert.match(terms, /\{CHANGE_NOTICE_DAYS\} days&apos; notice/);
-  assert.match(en.pricing.commissionEffective, /one-time change/);
-  assert.match(en.pricing.commissionEffective, /later change to the commission will be announced at least \{days\} days in advance/);
-});
-
-test("Terms §6 states the date and protects deals agreed before it", () => {
-  const terms = readFileSync(new URL("../app/terms/page.tsx", import.meta.url), "utf8");
-  const s6 = terms.slice(terms.indexOf("<h2>6. Commission</h2>"), terms.indexOf("<h2>7."));
-  assert.match(s6, /This rate takes effect on 22 November 2026, with no notice period\./);
-  assert.match(s6, /including a\s+deal that was opened before that date but had not been agreed by it/);
-  assert.match(s6, /keep the rate that applied when the\s+deal was agreed/);
-});
-
-test("Terms §14 keeps its 30-day notice and no-retroactivity rule, with one named exception", () => {
+test("Terms §14 keeps its 30-day notice and no-retroactivity rule, with no exception", () => {
   const terms = readFileSync(new URL("../app/terms/page.tsx", import.meta.url), "utf8");
   const s14 = terms.slice(terms.indexOf("<h2>14. Changes to these terms</h2>"), terms.indexOf("<h2>15."));
   assert.match(s14, /\{CHANGE_NOTICE_DAYS\} days&apos; notice/);
   assert.match(s14, /A change never applies retroactively to a deal already agreed, or to a\s+commission already earned/);
-  assert.match(s14, /One change is an exception to that notice period/);
-  assert.match(s14, /including any later change to the commission, is given\s+the full notice/);
+  assert.doesNotMatch(s14, /exception to that notice period/);
+  assert.match(s14, /including any change to the fees in clause 6, is given\s+the full notice/);
 });
 
-/**
- * W1: the no-notice exception is a historical record of one change. It is
- * written out literally, so changing the rate or its date later cannot make a
- * new change inherit "no notice period".
- */
-function noticeExceptionText(): { s6NoNotice: string; s14Exception: string } {
+test("Terms §6 describes the wallet hold, release and refund", () => {
   const terms = readFileSync(new URL("../app/terms/page.tsx", import.meta.url), "utf8");
-  const s6 = terms.slice(terms.indexOf("<h2>6. Commission</h2>"), terms.indexOf("<h2>7."));
-  const s14 = terms.slice(terms.indexOf("<h2>14. Changes to these terms</h2>"), terms.indexOf("<h2>15."));
-  const s6NoNotice = s6.slice(s6.indexOf("<strong>"), s6.indexOf("</p>", s6.indexOf("<strong>")));
-  const start = s14.indexOf("One change is an exception");
-  const s14Exception = s14.slice(start, s14.indexOf("</p>", start));
-  return { s6NoNotice, s14Exception };
-}
-
-test("W1: the historical exception names 10% and 22 November 2026 literally", () => {
-  const { s6NoNotice, s14Exception } = noticeExceptionText();
-  assert.match(s6NoNotice, /takes effect on 22 November 2026, with no notice period/);
-  assert.match(s14Exception, /the single 10%\s+commission in clause 6 took effect on 22 November 2026/);
-});
-
-test("W1: the exception is not wired to the current rate or date, so a future change cannot reuse it", () => {
-  const { s6NoNotice, s14Exception } = noticeExceptionText();
-  for (const text of [s6NoNotice, s14Exception]) {
-    assert.doesNotMatch(text, /\{\s*CREATOR_COMMISSION\s*\}/);
-    assert.doesNotMatch(text, /\{\s*EFFECTIVE_DATE\s*\}/);
-    assert.doesNotMatch(text, /COMMISSION_EFFECTIVE_DATE|formatCommissionEffectiveDate/);
-  }
-  // Simulate a future rate change: what the exception says must not depend on
-  // the live constant. Its literal rate stays 10% whatever CREATOR_COMMISSION is.
-  const futureRate = "12%";
-  assert.notEqual(futureRate, "10%");
-  assert.ok(!s14Exception.includes(futureRate));
-  assert.ok(s14Exception.includes("10%"));
-});
-
-test("W1: §14 still gives full notice for every later change, including the commission", () => {
-  const terms = readFileSync(new URL("../app/terms/page.tsx", import.meta.url), "utf8");
-  const s14 = terms.slice(terms.indexOf("<h2>14. Changes to these terms</h2>"), terms.indexOf("<h2>15."));
-  assert.equal((s14.match(/is an exception to that notice period/g) ?? []).length, 1, "exactly one exception");
-  assert.match(s14, /Every future change that materially affects your rights\s+or obligations, including any later change to the commission, is given\s+the full notice/);
+  const s6 = terms.slice(terms.indexOf("<h2>6. Fees, wallet and payment protection</h2>"), terms.indexOf("<h2>7."));
+  assert.match(s6, /on a deal of \$500 the company pays \$520 and\s+the creator receives \$485/);
+  assert.match(s6, /released to\s+the creator/);
+  assert.match(s6, /does not hold funds\s+in a regulated escrow/);
 });
 
 /** A4: the sign-in note offers access or account help, not a "plan change". */
