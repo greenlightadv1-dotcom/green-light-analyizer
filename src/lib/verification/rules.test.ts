@@ -117,7 +117,7 @@ test("decision emails state no price and never call the account identity-verifie
       assert.match(m.ctaUrl, /^https:\/\/www\.greenlightadvs\.com\//);
     }
   }
-  assert.match(decisionEmail("creator_kyc", "approved", "https://x.example").message, /10% commission/);
+  assert.match(decisionEmail("creator_kyc", "approved", "https://x.example").message, /3% from your payout/);
 });
 
 test("verification code paths never expose document URLs to anyone but a reviewer", () => {

@@ -28,8 +28,8 @@ export function decisionEmail(
   if (decision === "approved") {
     const next =
       kind === "creator_kyc"
-        ? "Next: connect your channels in the Media Kit and open Opportunities. There is no subscription fee. Green Light takes a 10% commission on each completed deal, settled manually with our team after the deal; nothing is charged automatically."
-        : "Next: complete your company details and open Discover. Company access is free. Settlement of each completed deal is handled manually with our team; nothing is charged automatically.";
+        ? "Next: connect your channels in the Media Kit and open Opportunities. Your first month is free. Green Light takes 3% from your payout on each completed deal, and the company pays an extra 4%. Money for a deal is held in the wallet until delivery; nothing is charged automatically."
+        : "Next: complete your company details and open Discover. Company access is free. A 4% fee is added to each completed deal, and the deal amount is held in your wallet until delivery; nothing is charged automatically.";
     return {
       title: "Your Green Light account is approved",
       message: `We reviewed your ${WHO[kind]} documents and approved the account. ${next}`,
@@ -80,8 +80,8 @@ export function resumeEmail(link: string, ttlDays: number, infoRequest?: string 
 export function activationEmail(kind: VerificationKind, link: string, ttlHours: number): DecisionEmail {
   const next =
     kind === "creator_kyc"
-      ? "There is no subscription fee. Green Light takes a 10% commission on each completed deal, settled manually with our team after the deal; nothing is charged automatically."
-      : "Company access is free. Settlement of each completed deal is handled manually with our team; nothing is charged automatically.";
+      ? "Your first month is free. Green Light takes 3% from your payout on each completed deal, and the company pays an extra 4%. Money for a deal is held in the wallet until delivery; nothing is charged automatically."
+      : "Company access is free. A 4% fee is added to each completed deal, and the deal amount is held in your wallet until delivery; nothing is charged automatically.";
   return {
     title: "Your Green Light application is approved",
     message: `We reviewed your ${WHO[kind]} application and approved it. Create your account with the button below: you will choose your own password. The link works once, for ${ttlHours} hours. ${next}`,
