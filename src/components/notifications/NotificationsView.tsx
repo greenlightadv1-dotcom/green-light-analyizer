@@ -18,18 +18,30 @@ export function NotificationsView({
   names,
   briefTitles,
   muted,
+  headlines = {},
+  roomSenders = {},
   demo = false,
 }: {
   notifications: AppNotification[];
   names: Record<string, string>;
   briefTitles: Record<string, string>;
   muted: NotificationCategory[];
+  /** Notification id → the message's headline (its subject, for an emailed offer). */
+  headlines?: Record<string, string>;
+  /** Deal room id → who the room is with, for rooms where no person is the actor. */
+  roomSenders?: Record<string, string>;
   demo?: boolean;
 }) {
   const { t } = useTranslation();
   const [markState, markAll, marking] = useActionState<ActionResult | null, FormData>(markAllNotificationsRead, null);
   const [prefState, savePrefs, saving] = useActionState<ActionResult | null, FormData>(saveNotificationPreferences, null);
   const unread = notifications.filter((n) => !n.read_at).length;
+  /** What the notification is about: the message's headline, else its brief's title. */
+  const subline = (n: AppNotification) =>
+    headlines[n.id] ?? (n.brief_id && briefTitles[n.brief_id] ? briefTitles[n.brief_id] : "");
+  /** Who it is from: the acting person, else the deal room's sender. */
+  const sender = (n: AppNotification) =>
+    (n.actor_id && names[n.actor_id]) || (n.chat_id && roomSenders[n.chat_id]) || null;
 
   return (
     <>
@@ -70,11 +82,13 @@ export function NotificationsView({
                             {t(`collab.events.${n.kind}`)}
                             {!n.read_at ? <span className="sr-only"> ({t("notifications.unread")})</span> : null}
                           </span>
-                          <span dir="auto" className="block truncate text-xs text-fg-muted">
-                            {n.brief_id && briefTitles[n.brief_id] ? briefTitles[n.brief_id] : ""}
-                          </span>
+                          {subline(n) ? (
+                            <span dir="auto" className={`block truncate text-sm ${n.read_at ? "text-fg-muted" : "font-medium text-fg-secondary"}`}>
+                              {subline(n)}
+                            </span>
+                          ) : null}
                           <span className="block text-xs text-fg-muted">
-                            {n.actor_id && names[n.actor_id] ? `${t("notifications.from", { name: names[n.actor_id] })} · ` : ""}
+                            {sender(n) ? `${t("notifications.from", { name: sender(n)! })} · ` : ""}
                             {day(n.created_at)}
                           </span>
                         </span>
@@ -89,11 +103,13 @@ export function NotificationsView({
                             {t(`collab.events.${n.kind}`)}
                             {!n.read_at ? <span className="sr-only"> ({t("notifications.unread")})</span> : null}
                           </span>
-                          <span dir="auto" className="block truncate text-xs text-fg-muted">
-                            {n.brief_id && briefTitles[n.brief_id] ? briefTitles[n.brief_id] : ""}
-                          </span>
+                          {subline(n) ? (
+                            <span dir="auto" className={`block truncate text-sm ${n.read_at ? "text-fg-muted" : "font-medium text-fg-secondary"}`}>
+                              {subline(n)}
+                            </span>
+                          ) : null}
                           <span className="block text-xs text-fg-muted">
-                            {n.actor_id && names[n.actor_id] ? `${t("notifications.from", { name: names[n.actor_id] })} · ` : ""}
+                            {sender(n) ? `${t("notifications.from", { name: sender(n)! })} · ` : ""}
                             {day(n.created_at)}
                           </span>
                         </span>

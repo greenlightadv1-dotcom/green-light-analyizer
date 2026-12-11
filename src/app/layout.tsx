@@ -1,24 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { LocaleProvider } from "@/components/LocaleProvider";
 import "./globals.css";
 
 /**
- * Typography (2026-11 redesign): Manrope, a geometric sans, for Latin text,
- * and IBM Plex Sans Arabic for Arabic. Both are free Google fonts, served
- * self-hosted by next/font. --font-sans (globals.css) lists Manrope first, so
- * Latin glyphs come from it and Arabic falls through to Plex.
+ * Typography (2026-12): one family for the whole site, IBM Plex Sans Arabic.
+ * It carries Latin and Arabic glyphs in matching weights, so a mixed line no
+ * longer switches typeface mid-sentence. The files are the owner-supplied
+ * static weights (SIL OFL, see ./fonts/OFL.txt), subset to Latin + Arabic and
+ * self-hosted by next/font. --font-sans (globals.css) puts it first.
  */
-const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-manrope",
-  display: "swap",
-});
-const arabic = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-arabic",
+const plex = localFont({
+  src: [
+    { path: "./fonts/IBMPlexSansArabic-Regular.woff", weight: "400", style: "normal" },
+    { path: "./fonts/IBMPlexSansArabic-Medium.woff", weight: "500", style: "normal" },
+    { path: "./fonts/IBMPlexSansArabic-SemiBold.woff", weight: "600", style: "normal" },
+    { path: "./fonts/IBMPlexSansArabic-Bold.woff", weight: "700", style: "normal" },
+  ],
+  variable: "--font-plex",
   display: "swap",
 });
 
@@ -51,7 +51,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${manrope.variable} ${arabic.variable}`} suppressHydrationWarning>
+    <html lang="en" className={plex.variable} suppressHydrationWarning>
       {/* No bg-/text- utility classes here on purpose: globals.css's `body`
           selector owns background + color now (theme-reactive), and a
           class utility here would out-specificity it in light mode. */}

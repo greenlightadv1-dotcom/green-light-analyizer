@@ -89,7 +89,7 @@ An advanced glassmorphism style. Every panel/card follows this recipe:
 > `#62E823` (unchanged — the logo's own green) for primary actions, and deep
 > forest `#0F3B2C` for secondary surfaces. Glow orbs and mesh gradients are
 > removed. Lime is never text on a light surface; green text uses the
-> `accent` token. Fonts are Manrope + IBM Plex Sans Arabic (answers §13's
+> `accent` token. Fonts: IBM Plex Sans Arabic alone for the whole site since 2026-12 (owner-supplied files in `src/app/fonts/`, loaded with `next/font/local`; Manrope is retired) (answers §13's
 > typography question). The `navy`/`glass-panel` names survive as aliases.
 > Full spec: `docs/DESIGN/GREEN_LIGHT_DESIGN_SYSTEM.md`.
 
