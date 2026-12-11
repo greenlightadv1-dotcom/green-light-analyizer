@@ -89,6 +89,11 @@ const de: Dictionary = {
     how2Body: "Der Co-Pilot empfiehlt einen Preis und eine grüne, gelbe oder rote Bewertung.",
     how3Title: "Auf der Plattform verhandeln",
     how3Body: "Der maskierte Chat schützt Kontaktdaten, damit der Deal auf der Plattform bleibt.",
+    sceneEmail: "Angebots-E-Mail",
+    sceneRoom: "Deal-Raum",
+    scenePrice: "Empfohlener Preis",
+    sceneRisk: "Risikobewertung",
+    sceneMasked: "Telefon verborgen",
   },
   common: {
     save: "Speichern",

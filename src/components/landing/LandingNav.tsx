@@ -22,16 +22,20 @@ export function LandingNav() {
           {/* The product name in text, next to the mark: Google's OAuth
               branding review checks that the consent screen's app name
               appears on the home page. */}
-          <span className="text-base font-semibold tracking-tight text-fg" dir="ltr">Green Light</span>
+          <span className="whitespace-nowrap text-base font-semibold tracking-tight text-fg" dir="ltr">Green Light</span>
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageMenu />
           <ThemeMenu />
-          <CtaLink href="/login" variant="ghost" className="hidden sm:inline-flex">
-            {t("landing.ctaSignIn")}
-          </CtaLink>
-          <CtaLink href="/get-started" variant="primary">
+          {/* A wrapper hides it: the button's own inline-flex beat `hidden`, so
+              on a phone "Sign in" wrapped onto two lines. The hero has the same link. */}
+          <span className="hidden sm:block">
+            <CtaLink href="/login" variant="ghost" className="whitespace-nowrap">
+              {t("landing.ctaSignIn")}
+            </CtaLink>
+          </span>
+          <CtaLink href="/get-started" variant="primary" className="whitespace-nowrap">
             {t("landing.ctaRequestAccess")}
           </CtaLink>
         </div>

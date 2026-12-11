@@ -89,6 +89,11 @@ const es: Dictionary = {
     how2Body: "El copiloto recomienda un precio y una calificación verde, amarilla o roja.",
     how3Title: "Negocia en la plataforma",
     how3Body: "El chat enmascarado protege los datos de contacto, así el acuerdo sigue en la plataforma.",
+    sceneEmail: "Correo de la oferta",
+    sceneRoom: "Sala del acuerdo",
+    scenePrice: "Precio recomendado",
+    sceneRisk: "Nivel de riesgo",
+    sceneMasked: "Teléfono oculto",
   },
   common: {
     save: "Guardar",
