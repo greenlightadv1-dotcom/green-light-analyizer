@@ -2,7 +2,7 @@ import { PageTransition } from "@/components/ui/PageTransition";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { Hero } from "@/components/landing/Hero";
 import { ProductStory } from "@/components/landing/ProductStory";
-import { ValueProps } from "@/components/landing/ValueProps";
+import { Benefits } from "@/components/landing/Benefits";
 import { ContactFooter } from "@/components/landing/ContactFooter";
 
 /**
@@ -18,7 +18,7 @@ export function LandingView() {
         <main>
           <Hero />
           <ProductStory />
-          <ValueProps />
+          <Benefits />
         </main>
         <ContactFooter />
       </PageTransition>
