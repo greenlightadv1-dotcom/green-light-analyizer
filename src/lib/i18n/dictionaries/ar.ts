@@ -1,6 +1,7 @@
 import type { Dictionary } from "./en";
 import { adminPagesAr } from "./admin-pages.ts";
 import { authPagesAr } from "./auth-pages.ts";
+import { growthPagesAr } from "./growth-pages.ts";
 
 const ar: Dictionary = {
   nav: {
@@ -20,6 +21,10 @@ const ar: Dictionary = {
     mediaKit: "الملف الإعلامي",
     pricing: "الأسعار",
     support: "الدعم والمساعدة",
+    wallet: "المحفظة",
+    download: "حمّل التطبيق",
+    subscription: "الاشتراك",
+    adminWallet: "المحافظ",
     settings: "الإعدادات",
     adminUsers: "الحسابات",
     adminRequests: "طلبات الانضمام",
@@ -2582,6 +2587,7 @@ const ar: Dictionary = {
   },
   adminPages: adminPagesAr,
   authPages: authPagesAr,
+  ...growthPagesAr,
 };
 
 export default ar;

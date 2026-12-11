@@ -129,7 +129,7 @@ function CompanyBrief({ profile }: { profile: CompanyProfile }) {
         </div>
       ) : null}
 
-      <p className="text-[11px] text-fg-muted">
+      <p className="text-xs text-fg-muted">
         {t("inbox.aiConfidence", { level: confidenceLabel })} ·{" "}
         {t("inbox.aiGeneratedAt", {
           date: new Date(profile.generatedAt).toLocaleDateString(),
@@ -205,7 +205,7 @@ export function CompanyIntelligencePanel({
                 : t("inbox.verdictVerify")}
           </p>
           {security.sponsorVerdict.reasons.length ? (
-            <ul className="mt-1 space-y-0.5 text-[11px] leading-relaxed">
+            <ul className="mt-1 space-y-0.5 text-xs leading-relaxed">
               {security.sponsorVerdict.reasons.map((r) => (
                 <li key={r.code}>• {r.detail}</li>
               ))}
@@ -303,7 +303,7 @@ export function CompanyIntelligencePanel({
           <h3 className="text-sm font-medium text-fg-muted">
             {t("inbox.aiCompanyBrief")}
           </h3>
-          <span className="rounded-full border border-fg/12 px-2 py-0.5 text-[10px] tracking-wide text-fg-muted uppercase">
+          <span className="rounded-full border border-fg/12 px-2 py-0.5 text-xs tracking-wide text-fg-muted uppercase">
             {t("inbox.aiGeneratedTag")}
           </span>
         </div>

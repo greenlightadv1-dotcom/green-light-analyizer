@@ -82,7 +82,7 @@ export function GApplicantHelp() {
                 <li key={i} className="me-4 space-y-2">
                   {m.error ? <p className="text-danger" role="alert">{t(`g.applicant.error.${m.error}`)}</p> : null}
                   {m.text ? <p dir="auto" className="whitespace-pre-wrap text-fg-secondary">{m.text}</p> : null}
-                  {m.engine === "rules" && !m.error ? <p className="text-[11px] text-fg-muted">{t("g.rulesNotice")}</p> : null}
+                  {m.engine === "rules" && !m.error ? <p className="text-xs text-fg-muted">{t("g.rulesNotice")}</p> : null}
                   {m.card ? <ApplicantCard data={m.card} /> : null}
                 </li>
               ),
@@ -102,7 +102,7 @@ export function GApplicantHelp() {
               {t("g.applicant.send")}
             </button>
           </form>
-          <p className="text-[11px] leading-relaxed text-fg-muted">{t("g.applicant.limits")}</p>
+          <p className="text-xs leading-relaxed text-fg-muted">{t("g.applicant.limits")}</p>
         </div>
       ) : null}
     </section>

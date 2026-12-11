@@ -20,7 +20,7 @@ export function ProvenanceBadge({ provenance }: { provenance: Provenance }) {
   const { t } = useTranslation();
   return (
     <span
-      className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-medium tracking-wide uppercase ${TONE[provenance]}`}
+      className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-xs font-medium tracking-wide uppercase ${TONE[provenance]}`}
     >
       {t(`g.provenance.${provenance}`)}
     </span>

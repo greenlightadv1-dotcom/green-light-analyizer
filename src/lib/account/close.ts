@@ -55,6 +55,17 @@ async function removeOwnedFiles(bucket: string, profileId: string): Promise<void
  */
 export async function closeAccount(profileId: string): Promise<{ ok: true } | { ok: false; errorKey: string }> {
   const admin = createAdminClient();
+  // Money in a wallet or an unpaid withdrawal must be settled first: closing
+  // would strand it. A database without migration 0050 errors on these reads,
+  // which simply means there is nothing to protect.
+  const [{ data: wallet }, { data: pending }] = await Promise.all([
+    admin.from("wallets").select("available_cents, held_cents").eq("profile_id", profileId).maybeSingle(),
+    admin.from("withdrawal_requests").select("id").eq("creator_id", profileId).eq("status", "pending").limit(1),
+  ]);
+  if ((wallet && (wallet.available_cents !== 0 || wallet.held_cents !== 0)) || (pending && pending.length > 0)) {
+    return { ok: false, errorKey: "wallet.errors.closeBlocked" };
+  }
+
   const { error } = await admin.rpc("close_account", { p_profile: profileId });
   if (error) {
     const errorKey = closeAccountErrorKey(error.message);

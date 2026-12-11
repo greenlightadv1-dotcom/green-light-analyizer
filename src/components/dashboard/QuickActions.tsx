@@ -28,7 +28,7 @@ export function QuickActions({ actions, basePath = "" }: { actions: readonly Qui
                 <NavIcon href={a.href} className="h-5 w-5" />
               </span>
               <span className="text-sm font-semibold leading-tight text-fg">{t(a.labelKey)}</span>
-              <span className="line-clamp-2 text-[11px] leading-snug text-fg-muted">{t(a.descKey)}</span>
+              <span className="line-clamp-2 text-xs leading-snug text-fg-muted">{t(a.descKey)}</span>
             </Link>
           </li>
         ))}

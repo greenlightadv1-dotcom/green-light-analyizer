@@ -76,7 +76,7 @@ export default function Error({
             </Link>
           </div>
 
-          <p className="mt-6 border-t border-fg/8 pt-4 text-[11px] leading-relaxed text-fg-muted">
+          <p className="mt-6 border-t border-fg/8 pt-4 text-xs leading-relaxed text-fg-muted">
             {t("errors.stillStuck")}{" "}
             <a
               href={DISCORD_INVITE_URL}

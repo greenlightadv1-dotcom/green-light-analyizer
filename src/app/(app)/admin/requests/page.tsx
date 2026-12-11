@@ -71,7 +71,7 @@ export default async function AdminRequestsPage() {
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span className="font-medium text-fg">{r.full_name}</span>
                     <span className="text-xs text-fg-muted" dir="ltr">{r.email}</span>
-                    <span className="rounded-full border border-fg/15 px-2 py-0.5 text-[11px] text-fg/60"><T k={`adminPages.journey.${r.journey}`} /></span>
+                    <span className="rounded-full border border-fg/15 px-2 py-0.5 text-xs text-fg/60"><T k={`adminPages.journey.${r.journey}`} /></span>
                     <span className="text-xs text-fg-muted">{new Date(r.created_at).toISOString().slice(0, 10)}</span>
                   </div>
                   <dl className="grid gap-x-4 gap-y-0.5 text-xs text-fg/60 sm:grid-cols-2">

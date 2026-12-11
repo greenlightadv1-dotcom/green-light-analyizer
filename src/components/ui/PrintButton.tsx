@@ -18,7 +18,7 @@ export function PrintButton() {
       >
         {t("printing.button")}
       </button>
-      <p className="text-[11px] text-fg-muted">{t("printing.hint")}</p>
+      <p className="text-xs text-fg-muted">{t("printing.hint")}</p>
     </div>
   );
 }

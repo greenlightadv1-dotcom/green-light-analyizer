@@ -43,7 +43,7 @@ function TabLink({ href, label, active, icon, dot = false }: { href: string; lab
       <Link
         href={href}
         aria-current={active ? "page" : undefined}
-        className={`flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] focus-visible:focus-ring ${
+        className={`flex h-16 w-full flex-col items-center justify-center gap-1 text-xs focus-visible:focus-ring ${
           active ? "font-semibold text-fg" : "font-medium text-fg-muted hover:text-fg"
         }`}
       >
@@ -157,7 +157,7 @@ export function MobileNav({ role, basePath = "" }: { role: Role; basePath?: stri
             <button
               type="button"
               onClick={() => emitG({ type: "open" })}
-              className="flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold text-fg focus-visible:focus-ring"
+              className="flex h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold text-fg focus-visible:focus-ring"
             >
               <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-green text-sm font-extrabold text-ink">G</span>
               {t("nav.tabG")}
@@ -174,7 +174,7 @@ export function MobileNav({ role, basePath = "" }: { role: Role; basePath?: stri
               aria-haspopup="dialog"
               aria-expanded={open}
               aria-controls={open ? panelId : undefined}
-              className="flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium text-fg-muted focus-visible:focus-ring"
+              className="flex h-16 w-full flex-col items-center justify-center gap-1 text-xs font-medium text-fg-muted focus-visible:focus-ring"
             >
               <span className="relative">
                 <TabIcon name="more" />

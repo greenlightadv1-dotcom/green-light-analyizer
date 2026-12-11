@@ -58,7 +58,8 @@ export type RateLimitAction =
   | "account_close"
   | "content_plan_month"
   | "content_plan_section"
-  | "content_plan_write";
+  | "content_plan_write"
+  | "wallet_write";
 
 type Rule = { limit: number; windowSeconds: number; label: "minute" | "hour" | "day" };
 
@@ -255,6 +256,13 @@ const RULES: Record<RateLimitAction, Rule[]> = {
   content_plan_write: [
     { limit: 120, windowSeconds: 60, label: "minute" },
     { limit: 5000, windowSeconds: DAY, label: "day" },
+  ],
+  // Money moves (0050): funding, releasing, refunding, withdrawing. The ceiling
+  // is far above a real person's pace; it exists to stop a script, since each
+  // call takes row locks on the wallets involved.
+  wallet_write: [
+    { limit: 30, windowSeconds: HOUR, label: "hour" },
+    { limit: 120, windowSeconds: DAY, label: "day" },
   ],
   // Portfolio and public-profile visibility (0028).
   portfolio_write: [

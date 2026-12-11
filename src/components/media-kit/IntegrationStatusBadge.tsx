@@ -26,7 +26,7 @@ export function IntegrationStatusBadge({ status }: { status: IntegrationStatus }
   const { t } = useTranslation();
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-medium ${TONE[status]}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${TONE[status]}`}
     >
       {t(LABEL_KEY[status])}
     </span>

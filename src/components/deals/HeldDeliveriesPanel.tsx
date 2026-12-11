@@ -125,12 +125,12 @@ export function HeldDeliveriesPanel({ held }: { held: HeldDeliveries | null }) {
                     {item.sender} · {formatDate(item.receivedAt)}
                   </p>
                   {item.subjectRedacted ? (
-                    <p className="mt-1 text-[11px] text-warning/80">
+                    <p className="mt-1 text-xs text-warning/80">
                       {t("inbox.heldRedacted")}
                     </p>
                   ) : null}
                 </div>
-                <span className="shrink-0 rounded-full border border-fg/12 px-2.5 py-0.5 text-[11px] text-fg-muted">
+                <span className="shrink-0 rounded-full border border-fg/12 px-2.5 py-0.5 text-xs text-fg-muted">
                   {t(REASON_KEYS[item.reason])}
                 </span>
               </li>
@@ -138,7 +138,7 @@ export function HeldDeliveriesPanel({ held }: { held: HeldDeliveries | null }) {
           </ul>
 
           {held.truncated ? (
-            <p className="mt-3 text-[11px] text-fg-muted">
+            <p className="mt-3 text-xs text-fg-muted">
               {t("inbox.heldTruncated", { count })}
             </p>
           ) : null}

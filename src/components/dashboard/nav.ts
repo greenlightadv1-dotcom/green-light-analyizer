@@ -50,16 +50,21 @@ export const NAV: readonly NavItem[] = [
   { href: "/admin/requests", labelKey: "nav.adminRequests", roles: ["admin"], section: "admin" },
   { href: "/admin/verification", labelKey: "nav.adminVerification", roles: ["admin"], section: "admin" },
   { href: "/admin/violations", labelKey: "nav.adminViolations", roles: ["admin"], section: "admin" },
+  { href: "/admin/wallet", labelKey: "nav.adminWallet", roles: ["admin"], section: "admin" },
   { href: "/admin/relays", labelKey: "nav.adminRelays", roles: ["admin"], section: "admin" },
   { href: "/admin/taxonomy", labelKey: "nav.adminTaxonomy", roles: ["admin"], section: "admin" },
   { href: "/admin/news", labelKey: "nav.adminNews", roles: ["admin"], section: "admin" },
   { href: "/admin/broadcast", labelKey: "nav.adminBroadcast", roles: ["admin"], section: "admin" },
   { href: "/admin/promo-codes", labelKey: "nav.adminPromoCodes", roles: ["admin"], section: "admin" },
   { href: "/admin/system", labelKey: "nav.adminSystem", roles: ["admin"], section: "admin" },
+  // Wallet: escrow for in-app deals (0050). Admins use /admin/wallet instead.
+  { href: "/wallet", labelKey: "nav.wallet", roles: ["creator", "company"], section: "account" },
   { href: "/team", labelKey: "nav.team", roles: ["company"], section: "account" },
   { href: "/pricing", labelKey: "nav.pricing", roles: ["creator", "company", "admin"], section: "account" },
   // Creator-side, like the Media Kit: the page itself enforces the same rule
   // (requireCreatorFeatures), so this list only decides what is shown.
+  { href: "/subscription", labelKey: "nav.subscription", roles: ["creator"], section: "account" },
+  { href: "/download", labelKey: "nav.download", roles: ["creator", "company", "admin"], section: "account" },
   { href: "/support", labelKey: "nav.support", roles: ["creator", "admin"], section: "account" },
   { href: "/settings", labelKey: "nav.settings", roles: ["creator", "company", "admin"], section: "account" },
 ];

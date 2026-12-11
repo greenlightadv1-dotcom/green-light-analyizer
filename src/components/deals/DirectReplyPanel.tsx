@@ -123,7 +123,7 @@ export function DirectReplyPanel({
           </p>
         ) : null}
 
-        <p className="text-[11px] leading-relaxed text-fg-muted">
+        <p className="text-xs leading-relaxed text-fg-muted">
           {t("inbox.directReplyFrom")}
         </p>
       </form>

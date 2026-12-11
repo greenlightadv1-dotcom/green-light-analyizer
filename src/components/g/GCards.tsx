@@ -78,7 +78,7 @@ export function AssessmentCard({ a }: { a: CreatorAssessment }) {
         <div key={p.platform} className="rounded-lg border border-fg/8 p-2">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-medium text-fg">{PLATFORM_LABELS[p.platform]}</p>
-            <span className="text-[10px] text-fg-muted">{t(`integrations.${p.integration === "in_development" ? "inDevelopment" : p.integration}`)}</span>
+            <span className="text-xs text-fg-muted">{t(`integrations.${p.integration === "in_development" ? "inDevelopment" : p.integration}`)}</span>
           </div>
           <div className="mt-1">
             {p.metrics.map((m) => (
@@ -97,7 +97,7 @@ export function AssessmentCard({ a }: { a: CreatorAssessment }) {
       <FindingList title={t("g.card.strengths")} items={a.strengths} />
       <FindingList title={t("g.card.improve")} items={a.improvements} />
       <FindingList title={t("g.card.missing")} items={a.missing} />
-      <p className="text-[10px] leading-relaxed text-fg-muted">{t("g.card.thresholdNote")}</p>
+      <p className="text-xs leading-relaxed text-fg-muted">{t("g.card.thresholdNote")}</p>
     </div>
   );
 }
@@ -150,9 +150,9 @@ export function BriefCard({ brief, missing, understood = [] }: { brief: Brief; m
     <div className={`${BOX} space-y-1.5`}>
       <p className="text-xs font-semibold text-fg">{t("g.card.brief")}</p>
       <p className="text-xs text-fg/70">{parts.length ? parts.join(" · ") : t("g.card.briefEmpty")}</p>
-      {understood.length ? <p className="text-[11px] text-fg-muted">{t("g.card.fromYourWords")}</p> : null}
+      {understood.length ? <p className="text-xs text-fg-muted">{t("g.card.fromYourWords")}</p> : null}
       {missing.length ? (
-        <p className="text-[11px] text-warning">
+        <p className="text-xs text-warning">
           {t("g.card.briefMissing")}: {missing.map((m) => t(`g.briefField.${m}`)).join(", ")}
         </p>
       ) : null}
@@ -172,22 +172,22 @@ export function RecommendationsCard({
   return (
     <div className={`${BOX} space-y-2`}>
       <p className="text-xs font-semibold text-fg">{t("g.card.recommendations")}</p>
-      <p className="text-[11px] text-fg-muted">{t("g.card.recommendationsBasis", { count: rec.directorySize })}</p>
+      <p className="text-xs text-fg-muted">{t("g.card.recommendationsBasis", { count: rec.directorySize })}</p>
       {rec.items.length === 0 ? <p className="text-xs text-fg-muted">{t("g.card.noRecommendations")}</p> : null}
       {rec.items.map((r) => (
         <div key={r.creator_id} className="rounded-lg border border-fg/8 p-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-semibold text-fg">{r.full_name}</p>
-            <span className="text-[11px] text-fg-muted">
+            <span className="text-xs text-fg-muted">
               {r.stated ? t("g.card.meets", { met: r.met, stated: r.stated }) : t("g.card.noRequirements")}
             </span>
           </div>
           {r.invitedTo?.length ? (
-            <p className="mt-1 text-[11px] font-medium text-accent">{t("g.card.alreadyInvited", { briefs: r.invitedTo.join(", ") })}</p>
+            <p className="mt-1 text-xs font-medium text-accent">{t("g.card.alreadyInvited", { briefs: r.invitedTo.join(", ") })}</p>
           ) : null}
           <ul className="mt-1 space-y-0.5">
             {r.requirements.map((q) => (
-              <li key={q.requirement} className="flex items-center justify-between gap-2 text-[11px]">
+              <li key={q.requirement} className="flex items-center justify-between gap-2 text-xs">
                 <span className="text-fg/65">
                   {q.status === "met" ? "✓" : q.status === "unmet" ? "✗" : "?"} {t(`g.requirement.${q.requirement}`)}
                   {q.detail !== null && q.detail !== undefined && q.detail !== "" ? ` (${q.requirement === "geography" ? `${q.detail}%` : fmt(q.detail as number | string)})` : ""}
@@ -199,7 +199,7 @@ export function RecommendationsCard({
               </li>
             ))}
           </ul>
-          <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
+          <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs">
             <Link href={actionHref({ action: "open_creator", param: r.creator_id })} className="text-accent underline underline-offset-4">
               {t("g.action.open_creator")}
             </Link>
@@ -225,7 +225,7 @@ export function ComparisonCard({
     <div className={`${BOX} space-y-2`}>
       <p className="text-xs font-semibold text-fg">{t("g.card.comparison")}</p>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[320px] text-start text-[11px]">
+        <table className="w-full min-w-[320px] text-start text-xs">
           <thead>
             <tr>
               <th className="py-1 pe-2 text-start font-medium text-fg-muted">{t("g.card.criterion")}</th>
@@ -251,7 +251,7 @@ export function ComparisonCard({
           </tbody>
         </table>
       </div>
-      <p className="text-[10px] text-fg-muted">{t("g.card.comparisonNote")}</p>
+      <p className="text-xs text-fg-muted">{t("g.card.comparisonNote")}</p>
     </div>
   );
 }

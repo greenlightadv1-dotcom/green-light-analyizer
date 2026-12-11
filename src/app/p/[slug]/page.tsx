@@ -169,7 +169,7 @@ export default async function PublicProfilePage({
         <PrintButton />
       </div>
 
-      <p className="mt-6 text-center text-[11px] leading-relaxed text-fg-muted">
+      <p className="mt-6 text-center text-xs leading-relaxed text-fg-muted">
         <T k="authPages.publicProfile.footer" vars={{ name: profile.full_name }} />
       </p>
     </div>

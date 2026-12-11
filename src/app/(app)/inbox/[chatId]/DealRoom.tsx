@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { useTranslation } from "@/components/LocaleProvider";
@@ -48,7 +48,7 @@ export function DealRoom({
    */
   demo?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -96,7 +96,15 @@ export function DealRoom({
             {t("inbox.noMessagesYet")}
           </p>
         ) : (
-          messages.map((message) => {
+          messages.map((message, index) => {
+            // A date heading whenever the day changes, so a thread that spans
+            // days is not a column of bare times.
+            const day = message.created_at ? new Date(message.created_at).toDateString() : "";
+            const prevDay = index > 0 && messages[index - 1].created_at ? new Date(messages[index - 1].created_at as string).toDateString() : "";
+            const showDay = !!day && day !== prevDay;
+            const startOfToday = new Date().toDateString();
+            const yesterday = new Date(Date.now() - 86_400_000).toDateString();
+            const dayLabel = day === startOfToday ? t("ux.today") : day === yesterday ? t("ux.yesterday") : message.created_at ? new Date(message.created_at).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "long" }) : "";
             // sender_id is null for platform-authored messages: the Co-Pilot
             // summary and offers relayed in from email (§5.5), neither of which
             // has a Green Light account behind it.
@@ -104,8 +112,9 @@ export function DealRoom({
             const mine = !system && message.sender_id === currentUserId;
 
             return (
+              <Fragment key={message.id}>
+              {showDay ? <p className="py-1 text-center text-xs text-fg-muted">{dayLabel}</p> : null}
               <div
-                key={message.id}
                 className={`flex ${
                   system ? "justify-center" : mine ? "justify-end" : "justify-start"
                 }`}
@@ -129,18 +138,18 @@ export function DealRoom({
                   </p>
                   <div className="mt-1 flex items-center gap-2">
                     <span
-                      className={`text-[10px] ${system ? "text-white/35" : "text-fg-muted"}`}
+                      className={`text-xs ${system ? "text-white/35" : "text-fg-muted"}`}
                     >
                       {formatTime(message.created_at)}
                     </span>
                     {system ? (
-                      <span className="text-[10px] text-white/35">
+                      <span className="text-xs text-white/35">
                         {t("inbox.viaGreenLight")}
                       </span>
                     ) : null}
                     {message.is_masked ? (
                       <span
-                        className="text-[10px] text-warning/70"
+                        className="text-xs text-warning/70"
                         title={t("inbox.filteredTitle")}
                       >
                         {t("inbox.filtered")}
@@ -149,6 +158,7 @@ export function DealRoom({
                   </div>
                 </div>
               </div>
+              </Fragment>
             );
           })
         )}

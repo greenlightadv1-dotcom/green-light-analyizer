@@ -48,7 +48,7 @@ export function PricingView({ profile }: { profile: Profile }) {
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-fg">{t(CREATOR_PLAN.nameKey)}</h2>
             {profile.role === "creator" ? (
-              <span className="rounded-full border border-brand-green/30 bg-brand-green/10 px-2.5 py-1 text-[11px] font-medium text-accent">
+              <span className="rounded-full border border-brand-green/30 bg-brand-green/10 px-2.5 py-1 text-xs font-medium text-accent">
                 {t("pricing.yourPlan")}
               </span>
             ) : null}
@@ -89,7 +89,7 @@ export function PricingView({ profile }: { profile: Profile }) {
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-fg">{t("pricing.companyName")}</h2>
             {profile.role === "company" ? (
-              <span className="rounded-full border border-brand-green/30 bg-brand-green/10 px-2.5 py-1 text-[11px] font-medium text-accent">
+              <span className="rounded-full border border-brand-green/30 bg-brand-green/10 px-2.5 py-1 text-xs font-medium text-accent">
                 {t("pricing.yourPlan")}
               </span>
             ) : null}

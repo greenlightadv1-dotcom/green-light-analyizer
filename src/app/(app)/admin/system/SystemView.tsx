@@ -53,7 +53,7 @@ export function SystemView({ items, missingRequired }: { items: SystemItem[]; mi
                 <span className="flex flex-wrap items-center gap-2">
                   <span dir="ltr" className="font-mono text-xs text-fg">{item.name}</span>
                   {item.required ? (
-                    <span className="text-[10px] font-medium text-fg-muted">{t("admin.system.required")}</span>
+                    <span className="text-xs font-medium text-fg-muted">{t("admin.system.required")}</span>
                   ) : null}
                 </span>
               ),

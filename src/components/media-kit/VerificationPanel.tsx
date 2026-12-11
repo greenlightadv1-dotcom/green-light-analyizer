@@ -88,9 +88,9 @@ export function VerificationPanel({
             </button>
           </form>
         </div>
-        {syncState.error ? <p className="mt-2 text-[11px] text-danger">{t(syncState.error)}</p> : null}
-        {syncState.synced ? <p className="mt-2 text-[11px] text-accent">{t("common.synced")}</p> : null}
-        <p className="mt-2 text-[11px] leading-relaxed text-fg-muted">{t("mediaKit.disconnectClearsNote")}</p>
+        {syncState.error ? <p className="mt-2 text-xs text-danger">{t(syncState.error)}</p> : null}
+        {syncState.synced ? <p className="mt-2 text-xs text-accent">{t("common.synced")}</p> : null}
+        <p className="mt-2 text-xs leading-relaxed text-fg-muted">{t("mediaKit.disconnectClearsNote")}</p>
       </div>
     );
   }
@@ -129,7 +129,7 @@ export function VerificationPanel({
           </a>
         )
       ) : isRealOAuthPlatform(platform) ? (
-        <p className="mt-2.5 text-[11px] leading-relaxed text-warning/60">{t("mediaKit.pendingReview")}</p>
+        <p className="mt-2.5 text-xs leading-relaxed text-warning/60">{t("mediaKit.pendingReview")}</p>
       ) : null}
     </div>
   );

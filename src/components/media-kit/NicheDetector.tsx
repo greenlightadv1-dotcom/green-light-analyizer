@@ -54,7 +54,7 @@ export function NicheDetector({
               {currentTags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-md border border-fg/10 bg-fg/5 px-1.5 py-0.5 text-[10px] text-fg-muted"
+                  className="rounded-md border border-fg/10 bg-fg/5 px-1.5 py-0.5 text-xs text-fg-muted"
                 >
                   {tag}
                 </span>
@@ -82,7 +82,7 @@ export function NicheDetector({
         </p>
       ) : null}
 
-      <p className="mt-2.5 text-[11px] leading-relaxed text-fg-muted">
+      <p className="mt-2.5 text-xs leading-relaxed text-fg-muted">
         {t("mediaKit.nicheFooterNote")}
       </p>
     </div>
