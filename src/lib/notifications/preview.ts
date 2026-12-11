@@ -10,7 +10,7 @@
  * Pure: no I/O, so it is unit-tested directly (preview.test.ts).
  */
 
-export const HEADLINE_MAX = 90;
+export const HEADLINE_MAX = 60;
 
 /** What the headline helper needs from a stored message. */
 export type HeadlineMessage = {

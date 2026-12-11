@@ -62,8 +62,8 @@ export function NotificationsView({
         </p>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
           {notifications.length === 0 ? (
             <EmptyState title={t("notifications.empty")} body={t("notifications.emptyBody")} />
           ) : (
@@ -75,19 +75,19 @@ export function NotificationsView({
                       // A message opens its room directly; the room marks itself
                       // read. No server action in between, so it cannot silently
                       // stay on this page.
-                      <Link href={`/inbox/${n.chat_id}`} className="flex w-full items-start gap-3 px-5 py-3.5 text-start hover:bg-surface-hover focus-visible:focus-ring">
+                      <Link href={`/inbox/${n.chat_id}`} className="flex w-full min-w-0 items-start gap-3 px-4 py-3 text-start hover:bg-surface-hover focus-visible:focus-ring">
                         <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-brand-green"}`} />
                         <span className="min-w-0 flex-1">
-                          <span className={`block text-sm ${n.read_at ? "text-fg-secondary" : "font-semibold text-fg"}`}>
+                          <span className={`block text-xs ${n.read_at ? "text-fg-muted" : "font-semibold text-accent"}`}>
                             {t(`collab.events.${n.kind}`)}
                             {!n.read_at ? <span className="sr-only"> ({t("notifications.unread")})</span> : null}
                           </span>
                           {subline(n) ? (
-                            <span dir="auto" className={`block truncate text-sm ${n.read_at ? "text-fg-muted" : "font-medium text-fg-secondary"}`}>
+                            <span dir="auto" className={`mt-0.5 block truncate text-[15px] font-bold leading-snug ${n.read_at ? "text-fg-secondary" : "text-fg"}`}>
                               {subline(n)}
                             </span>
                           ) : null}
-                          <span className="block text-xs text-fg-muted">
+                          <span className="mt-0.5 block truncate text-xs text-fg-muted">
                             {sender(n) ? `${t("notifications.from", { name: sender(n)! })} · ` : ""}
                             {day(n.created_at)}
                           </span>
@@ -96,19 +96,19 @@ export function NotificationsView({
                     ) : (
                       <form action={demo ? undefined : openNotification}>
                         <input type="hidden" name="notification_id" value={n.id} />
-                        <button type={demo ? "button" : "submit"} className="flex w-full items-start gap-3 px-5 py-3.5 text-start hover:bg-surface-hover focus-visible:focus-ring">
+                        <button type={demo ? "button" : "submit"} className="flex w-full min-w-0 items-start gap-3 px-4 py-3 text-start hover:bg-surface-hover focus-visible:focus-ring">
                         <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-brand-green"}`} />
                         <span className="min-w-0 flex-1">
-                          <span className={`block text-sm ${n.read_at ? "text-fg-secondary" : "font-semibold text-fg"}`}>
+                          <span className={`block text-xs ${n.read_at ? "text-fg-muted" : "font-semibold text-accent"}`}>
                             {t(`collab.events.${n.kind}`)}
                             {!n.read_at ? <span className="sr-only"> ({t("notifications.unread")})</span> : null}
                           </span>
                           {subline(n) ? (
-                            <span dir="auto" className={`block truncate text-sm ${n.read_at ? "text-fg-muted" : "font-medium text-fg-secondary"}`}>
+                            <span dir="auto" className={`mt-0.5 block truncate text-[15px] font-bold leading-snug ${n.read_at ? "text-fg-secondary" : "text-fg"}`}>
                               {subline(n)}
                             </span>
                           ) : null}
-                          <span className="block text-xs text-fg-muted">
+                          <span className="mt-0.5 block truncate text-xs text-fg-muted">
                             {sender(n) ? `${t("notifications.from", { name: sender(n)! })} · ` : ""}
                             {day(n.created_at)}
                           </span>
