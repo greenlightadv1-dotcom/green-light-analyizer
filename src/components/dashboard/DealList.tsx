@@ -45,8 +45,9 @@ export function DealList({
                   {tile.letter}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-[15px] font-semibold text-fg" dir={label.ltr ? "ltr" : undefined}>
-                    {label.text}
+                  <span className="block truncate text-[15px] font-semibold text-fg">
+                    {/* An address stays left-to-right but sits on the reading side in Arabic. */}
+                    <span dir={label.ltr ? "ltr" : undefined}>{label.text}</span>
                   </span>
                   {label.sub ? <span className="mt-0.5 block truncate text-[13px] text-fg-muted">{label.sub}</span> : null}
                 </span>
