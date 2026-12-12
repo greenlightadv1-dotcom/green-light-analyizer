@@ -42,6 +42,7 @@ export function MediaKitView({
   accountConnected = null,
   connectError = null,
   oauthConfigured,
+  accountConnectConfigured = {},
   demo = false,
 }: {
   profile: Profile;
@@ -60,10 +61,36 @@ export function MediaKitView({
   connectError?: string | null;
   /** Whether each OAuth platform's app is registered on this environment. */
   oauthConfigured?: Partial<Record<OAuthPlatform, boolean>>;
+  /** Twitch, Kick and TikTok: this environment holds the platform's app keys. */
+  accountConnectConfigured?: Partial<Record<"twitch" | "kick" | "tiktok", boolean>>;
 }) {
   const { t } = useTranslation();
   const byPlatform = kitByPlatform(kits);
   const limit = MAX_CONNECTIONS;
+  /**
+   * A platform whose connection works here gets Connect instead of Add: the
+   * callback creates the card and fills it from the platform's own API, so
+   * typing it in by hand first is never needed. YouTube and Instagram use
+   * /api/oauth, Twitch, Kick and TikTok /api/connect (0042). The preview
+   * shows the button for every platform with connection code, inert.
+   */
+  const connectFor = (platform: Platform): { href: string | null } | null => {
+    if (isRealOAuthPlatform(platform)) {
+      if (verificationAvailability(platform) !== "available") return null;
+      if (demo) return { href: null };
+      return oauthConfigured?.[platform as OAuthPlatform] === true
+        ? { href: `/api/oauth/${platform}/start` }
+        : null;
+    }
+    if (platform === "twitch" || platform === "kick" || platform === "tiktok") {
+      if (demo) return { href: null };
+      return accountConnectAvailable(platform) && accountConnectConfigured[platform] === true
+        ? { href: `/api/connect/${platform}/start` }
+        : null;
+    }
+    return null;
+  };
+
   const verifiedCount = kits.filter((k) => isVerifiedGeoFresh(k)).length;
 
   return (
@@ -188,6 +215,7 @@ export function MediaKitView({
           const kit = byPlatform.get(platform) ?? null;
           const isNew = !kit;
           const blocked = isNew && !canAddConnection(kits.length);
+          const connect = isNew && !blocked ? connectFor(platform) : null;
 
           return (
             <div key={platform} className="space-y-3">
@@ -202,28 +230,11 @@ export function MediaKitView({
                 verifiedGeoConnected={
                   isRealOAuthPlatform(platform) && isVerifiedGeoFresh(kit)
                 }
+                connect={connect}
               />
 
-              {accountConnectAvailable(platform) && !blocked && !demo ? (
+              {kit && accountConnectAvailable(platform) && !demo ? (
                 <ConnectAccountPanel platform={platform} kit={kit} />
-              ) : null}
-
-              {/*
-                YouTube (and Instagram once it is switched on) connect straight
-                away: the callback creates the card and pulls the data, so the
-                Connect button must not wait for the creator to add the
-                platform by hand first. Without this, a creator with no YouTube
-                card only ever saw "Add".
-              */}
-              {!kit && !blocked && isRealOAuthPlatform(platform) && verificationAvailability(platform) === "available" ? (
-                <GlassPanel className="p-5">
-                  <VerificationPanel
-                    platform={platform}
-                    connected={false}
-                    configured={oauthConfigured?.[platform as OAuthPlatform] === true}
-                    demo={demo}
-                  />
-                </GlassPanel>
               ) : null}
 
               {kit ? (

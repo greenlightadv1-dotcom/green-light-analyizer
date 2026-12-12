@@ -3,6 +3,7 @@ import { MediaKitView } from "@/components/views/MediaKitView";
 import { requireCreatorFeatures } from "@/lib/auth";
 import { listKitVideos, listMediaKits, listSnapshots } from "@/lib/media-kit/queries";
 import { oauthConfigured } from "@/lib/oauth/config";
+import { credentials } from "@/lib/connect/server";
 
 export const metadata: Metadata = { title: "Media kit" };
 /**
@@ -43,6 +44,11 @@ export default async function MediaKitPage({
       accountConnected={account_connected ?? null}
       connectError={connect_error ?? null}
       oauthConfigured={oauthConfigured()}
+      accountConnectConfigured={{
+        twitch: credentials("twitch") !== null,
+        kick: credentials("kick") !== null,
+        tiktok: credentials("tiktok") !== null,
+      }}
     />
   );
 }
