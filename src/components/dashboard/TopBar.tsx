@@ -1,15 +1,22 @@
 "use client";
 
+import { useEffect } from "react";
 import { ThemedLogo } from "@/components/brand/ThemedLogo";
 import { SendInviteModal } from "@/components/outreach/SendInviteModal";
 import { ThemeMenu } from "@/components/ui/ThemeMenu";
 import { LanguageMenu } from "@/components/ui/LanguageMenu";
 import { useTranslation } from "@/components/LocaleProvider";
-import { signOutG } from "@/components/g/events";
+import { emitG, signOutG } from "@/components/g/events";
+import { GLamp } from "@/components/g/GLamp";
 import type { Profile } from "@/lib/auth";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { MobileNav } from "./MobileNav";
 
+/**
+ * The app's top bar, as in the approved demo: search, Ask G (Ctrl/Cmd K),
+ * language, theme, notifications and the account. Search hands its words to
+ * the deal inbox, which filters by them.
+ */
 export function TopBar({
   profile,
   basePath = "",
@@ -22,46 +29,63 @@ export function TopBar({
   demo?: boolean;
 }) {
   const { t } = useTranslation();
+  const initial = profile.full_name?.trim().charAt(0).toUpperCase() || "G";
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        emitG({ type: "open" });
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
-    <header className="glass-panel-solid mb-6 flex items-center justify-between gap-4 rounded-full px-3 py-2 sm:px-4">
+    <header className="app-top mb-6">
       <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
         <MobileNav role={profile.role} basePath={basePath} />
         <ThemedLogo size={30} />
       </div>
 
-      <div className="hidden min-w-0 ps-2 lg:block">
-        {/* The greeting follows the visitor's own clock, which the server
-            cannot know, so the first paint may differ by a word. */}
-        <p className="truncate text-sm font-medium text-fg" suppressHydrationWarning>
-          {greeting(t)}{t("appShell.greetSep")}<span className="font-semibold">{profile.full_name?.split(" ")[0]}</span>
-        </p>
-        <p className="text-xs text-fg-muted capitalize">
-          {profile.role}
-        </p>
-      </div>
+      <form action={`${basePath}/inbox`} role="search" className="app-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" className="h-[18px] w-[18px] shrink-0" aria-hidden>
+          <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" />
+        </svg>
+        <label htmlFor="app-search" className="sr-only">{t("appShell.searchLabel")}</label>
+        <input id="app-search" type="search" name="q" maxLength={200} placeholder={t("appShell.searchPlaceholder")} />
+      </form>
 
-      <div className="flex items-center gap-2">
+      <div className="ms-auto flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => emitG({ type: "open" })}
+          className="app-askbtn focus-visible:focus-ring"
+        >
+          <GLamp size={30} />
+          <span>{t("appShell.askG")}</span>
+          <kbd className="hidden xl:inline">Ctrl K</kbd>
+        </button>
         {profile.role === "admin" ? <SendInviteModal /> : null}
         {profile.role !== "admin" ? <NotificationBell basePath={basePath} demoCount={demo ? 2 : undefined} /> : null}
         <LanguageMenu />
         <ThemeMenu />
-
+        <span className="app-avatar is-top" title={profile.full_name ?? undefined} aria-hidden>{initial}</span>
         <form action={demo ? undefined : "/auth/signout"} method="post" onSubmit={signOutG}>
           <button
             type={demo ? "button" : "submit"}
             onClick={demo ? signOutG : undefined}
-            className="h-9 rounded-full border border-line px-4 text-xs font-semibold text-fg-secondary transition-colors hover:bg-surface-hover hover:text-fg focus-visible:focus-ring"
+            aria-label={t("topbar.signOut")}
+            title={t("topbar.signOut")}
+            className="app-iconbtn focus-visible:focus-ring"
           >
-            {t("topbar.signOut")}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px] rtl:-scale-x-100" aria-hidden>
+              <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" />
+            </svg>
           </button>
         </form>
       </div>
     </header>
   );
-}
-
-function greeting(t: (k: string) => string): string {
-  const h = new Date().getHours();
-  return t(h < 12 ? "appShell.morning" : h < 18 ? "appShell.afternoon" : "appShell.evening");
 }

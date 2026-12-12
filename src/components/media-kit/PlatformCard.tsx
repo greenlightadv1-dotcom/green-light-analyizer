@@ -11,8 +11,19 @@ import { saveMediaKit, type MediaKitState } from "@/lib/media-kit/actions";
 import { formatCountryShares } from "@/lib/media-kit/countries";
 import { PLATFORM_LABELS } from "@/lib/media-kit/platforms";
 import { isRealOAuthPlatform } from "@/lib/oauth/platforms";
+import { PLATFORM_TILE } from "@/lib/ui/logo-tile";
 import type { MediaKit } from "@/lib/media-kit/queries";
 import type { CountryShare, Platform } from "@/lib/types/database";
+
+/** The platform's own colour as a tile, matching the deal rows' company tiles. */
+function PlatformTile({ platform }: { platform: Platform }) {
+  const tile = PLATFORM_TILE[platform];
+  return (
+    <span className="app-logo-tile" style={{ background: tile.bg, color: tile.fg }} aria-hidden="true">
+      {tile.letter}
+    </span>
+  );
+}
 
 function SaveButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
@@ -71,9 +82,10 @@ export function PlatformCard({
   if (locked) {
     return (
       <GlassPanel className="p-5 opacity-60">
-        <h2 className="text-base font-semibold text-fg">
-          {PLATFORM_LABELS[platform]}
-        </h2>
+        <div className="flex items-center gap-3">
+          <PlatformTile platform={platform} />
+          <h2 className="text-lg font-semibold text-fg">{PLATFORM_LABELS[platform]}</h2>
+        </div>
         <p className="mt-2 text-xs leading-relaxed text-fg-muted">
           {lockReason}
         </p>
@@ -82,11 +94,23 @@ export function PlatformCard({
   }
 
   return (
-    <GlassPanel className="p-5">
+    <GlassPanel className="p-5 sm:p-[22px]">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-fg">
-          {PLATFORM_LABELS[platform]}
-        </h2>
+        <div className="flex min-w-0 items-center gap-3">
+          <PlatformTile platform={platform} />
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold text-fg">{PLATFORM_LABELS[platform]}</h2>
+            {kit ? (
+              <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
+                {kit.platform_handle ? <span className="truncate" dir="ltr">{kit.platform_handle}</span> : null}
+                <span className={`app-sig !h-6 !text-xs ${kit.analytics_oauth_connected ? "g" : "y"}`}>
+                  <span className="dot" aria-hidden="true" />
+                  {t(kit.analytics_oauth_connected ? "badges.verified" : "badges.selfReported")}
+                </span>
+              </p>
+            ) : null}
+          </div>
+        </div>
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}

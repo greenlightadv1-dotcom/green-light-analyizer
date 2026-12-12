@@ -1,15 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import type { ComponentProps } from "react";
-import { SectionHeader } from "@/components/dashboard/SectionHeader";
+import { useEffect, useState, type ComponentProps } from "react";
 import { CompanyIntelligencePanel } from "@/components/deals/CompanyIntelligencePanel";
+import { CounterDraft, DealSummaryCard, WhySignalCard } from "@/components/deals/DealSummaryCard";
 import { DirectReplyPanel } from "@/components/deals/DirectReplyPanel";
 import { unreplyableReason } from "@/lib/email/newsletter-filter";
-import { OfferGauge } from "@/components/deals/OfferGauge";
-import { RiskBadge } from "@/components/deals/RiskBadge";
 import { SourceBadge } from "@/components/deals/SourceBadge";
-import { StatusBadge } from "@/components/deals/StatusBadge";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { EscrowPanel } from "@/components/wallet/EscrowPanel";
 import { PanelBoundary } from "@/components/ui/PanelBoundary";
@@ -19,7 +16,22 @@ import { useTranslation } from "@/components/LocaleProvider";
 import type { OwnDomainHistory } from "@/lib/deals/company-intelligence";
 import type { DealChat, Message } from "@/lib/deals/queries";
 
-/** Deal Chat Room (§6), presentation only. Shared with /preview. */
+type Tab = "summary" | "chat" | "company";
+const TABS: Tab[] = ["summary", "chat", "company"];
+const TAB_KEY: Record<Tab, string> = {
+  summary: "appShell.room.tabSummary",
+  chat: "appShell.room.tabChat",
+  company: "appShell.room.tabCompany",
+};
+
+/**
+ * Deal Chat Room (§6), presentation only. Shared with /preview.
+ *
+ * Laid out as in the approved demo: from lg the Co-Pilot summary, the
+ * counter and the deal's controls sit on the left and the masked chat on the
+ * right. On a phone the same parts sit behind Summary / Chat / Company tabs
+ * with a sticky button into the chat, so nothing is a long scroll away.
+ */
 export function DealRoomView({
   chat,
   chatId,
@@ -60,149 +72,127 @@ export function DealRoomView({
   basePath?: string;
 }) {
   const { t } = useTranslation();
+  const [tab, setTab] = useState<Tab>("summary");
+  const isCreator = chat.creator_id === currentUserId;
   // An emailed offer from a no-reply or newsletter address: nothing can be sent back.
-  const replyOff = !chat.company_id && chat.creator_id === currentUserId ? unreplyableReason(chat.sender_email) : null;
+  const replyOff = !chat.company_id && isCreator ? unreplyableReason(chat.sender_email) : null;
+  const recommended = chat.recommended_price_usd === null ? null : Number(chat.recommended_price_usd);
+
+  // The counter puts its price in the reply box, so on a phone show the chat.
+  useEffect(() => {
+    function onCompose(event: Event) {
+      if ((event as CustomEvent<{ chatId?: string }>).detail?.chatId === chatId) setTab("chat");
+    }
+    window.addEventListener("gl:compose", onCompose);
+    return () => window.removeEventListener("gl:compose", onCompose);
+  }, [chatId]);
+
+  /** Hidden on a phone unless its tab is chosen; always shown from lg. */
+  const pane = (which: Tab) => (tab === which ? "" : "max-lg:hidden");
 
   return (
     <>
-      <div className="mb-1">
-        <Link
-          href={`${basePath}/inbox`}
-          className="text-xs text-fg-muted transition hover:text-fg/70"
-        >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <Link href={`${basePath}/inbox`} className="text-sm font-medium text-fg-muted transition hover:text-fg">
           {t("inbox.backToInbox")}
         </Link>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <SectionHeader
-          title={chat.sender_email}
-          compact
-          description={t("inbox.contactStrippedNote")}
-        />
-      </div>
-      <div className="-mt-4 mb-4">
         <SourceBadge companyId={chat.company_id} />
       </div>
 
-      {/* On phones the deal summary comes first, so the offer, the Co-Pilot
-          rating and the status are visible without scrolling past the chat.
-          From lg the chat spans the left two columns and the panels stack on
-          the right, as before. */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="order-2 min-w-0 lg:order-none lg:col-span-2 lg:row-span-2">
+      <div className="app-seg mb-4" role="tablist" aria-label={t("inbox.deal")}>
+        {TABS.map((which) => (
+          <button
+            key={which}
+            type="button"
+            role="tab"
+            aria-selected={tab === which}
+            aria-controls={`deal-pane-${which}`}
+            onClick={() => setTab(which)}
+          >
+            {t(TAB_KEY[which])}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr] lg:items-start">
+        <div className="min-w-0 space-y-4">
+          <div id="deal-pane-summary" className={`space-y-4 ${pane("summary")}`}>
+            <DealSummaryCard chat={chat} />
+
+            <WhySignalCard chat={chat} />
+
+            <StatusControl
+              chatId={chatId}
+              current={chat.deal_status ?? "new"}
+              isAdmin={isAdmin}
+              demo={demo}
+            />
+
+            {showEscrow && !demo ? (
+              <EscrowPanel
+                chatId={chatId}
+                role={role}
+                dealStatus={chat.deal_status}
+                escrow={escrow}
+                availableCents={role === "company" ? availableCents : null}
+                suggestedAmount={chat.offered_amount === null ? null : Number(chat.offered_amount)}
+              />
+            ) : null}
+
+            {directReplyBody && !replyOff ? (
+              <DirectReplyPanel
+                chatId={chatId}
+                senderEmail={chat.sender_email}
+                initialBody={directReplyBody}
+                demo={demo}
+              />
+            ) : null}
+          </div>
+
+          <div id="deal-pane-company" className={`space-y-4 ${pane("company")}`}>
+            <PanelBoundary fallback={<GlassPanel className="p-5"><p className="text-xs text-fg-muted">{t("inbox.panelUnavailable")}</p></GlassPanel>}>
+              <CompanyIntelligencePanel chat={chat} domainHistory={domainHistory} demo={demo} />
+            </PanelBoundary>
+
+            <GlassPanel className="p-5">
+              <h2 className="text-base font-semibold text-fg">{t("inbox.whyCantShare")}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-fg-muted">{t("inbox.whyCantShareBody")}</p>
+            </GlassPanel>
+          </div>
+        </div>
+
+        <div id="deal-pane-chat" className={`min-w-0 lg:sticky lg:top-4 ${pane("chat")}`}>
           <DealRoom
             chatId={chatId}
             initialMessages={messages}
             currentUserId={currentUserId}
-            isCreator={chat.creator_id === currentUserId}
+            isCreator={isCreator}
             replyOff={replyOff !== null}
             demo={demo}
+            sender={chat.sender_email}
+            footer={
+              isCreator && recommended !== null && recommended > 0 && !replyOff ? (
+                <CounterDraft chatId={chatId} recommended={recommended} />
+              ) : null
+            }
           />
-        </div>
-
-        <GlassPanel className="order-1 h-fit p-5 lg:order-none lg:col-start-3">
-            <h2 className="text-base font-semibold text-fg">{t("inbox.deal")}</h2>
-            <dl className="mt-4 space-y-3.5 text-sm">
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-xs text-fg-muted">{t("inbox.offer")}</dt>
-                <dd className="font-semibold text-fg tabular-nums">
-                  {chat.offered_amount === null
-                    ? "—"
-                    : `$${Number(chat.offered_amount).toLocaleString("en-US")}`}
-                </dd>
-              </div>
-              {/*
-                The Co-Pilot's own number, sitting directly under the sponsor's
-                so the two are read together — the comparison is the single most
-                actionable fact in the room. Deliberately styled identically to
-                the offer rather than in the accent green: the risk badge below
-                already carries that signal, and DESIGN.md's One Voice Rule
-                keeps green meaning one thing per screen. Null on deals created
-                before migration 0018, which render without this row rather than
-                showing a fabricated figure.
-              */}
-              {chat.recommended_price_usd !== null ? (
-                <div className="flex items-center justify-between gap-3">
-                  <dt className="text-xs text-fg-muted">{t("inbox.recommended")}</dt>
-                  <dd className="font-semibold text-fg tabular-nums">
-                    ${Number(chat.recommended_price_usd).toLocaleString("en-US")}
-                  </dd>
-                </div>
-              ) : null}
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-xs text-fg-muted">{t("inbox.deliverable")}</dt>
-                <dd className="text-fg capitalize">
-                  {chat.sponsorship_type ? t(`authPages.offer.types.${chat.sponsorship_type}`) : "—"}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-xs text-fg-muted">{t("inbox.targetingLabel")}</dt>
-                <dd className="text-fg">
-                  {chat.target_countries?.join(", ") || "—"}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-xs text-fg-muted">{t("inbox.coPilot")}</dt>
-                <dd>
-                  <RiskBadge risk={chat.ai_evaluation} />
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-xs text-fg-muted">{t("inbox.status")}</dt>
-                <dd>
-                  <StatusBadge status={chat.deal_status} />
-                </dd>
-              </div>
-            </dl>
-            <OfferGauge
-              offered={chat.offered_amount === null ? null : Number(chat.offered_amount)}
-              recommended={chat.recommended_price_usd === null ? null : Number(chat.recommended_price_usd)}
-            />
-        </GlassPanel>
-
-        <div className="order-3 space-y-4 lg:order-none lg:col-start-3">
-          <StatusControl
-            chatId={chatId}
-            current={chat.deal_status ?? "new"}
-            isAdmin={isAdmin}
-            demo={demo}
-          />
-
-          {showEscrow && !demo ? (
-            <EscrowPanel
-              chatId={chatId}
-              role={role}
-              dealStatus={chat.deal_status}
-              escrow={escrow}
-              availableCents={role === "company" ? availableCents : null}
-              suggestedAmount={chat.offered_amount === null ? null : Number(chat.offered_amount)}
-            />
-          ) : null}
-
-          <PanelBoundary fallback={<GlassPanel className="p-5"><p className="text-xs text-fg-muted">{t("inbox.panelUnavailable")}</p></GlassPanel>}>
-            <CompanyIntelligencePanel chat={chat} domainHistory={domainHistory} demo={demo} />
-          </PanelBoundary>
-
-          {directReplyBody && !replyOff ? (
-            <DirectReplyPanel
-              chatId={chatId}
-              senderEmail={chat.sender_email}
-              initialBody={directReplyBody}
-              demo={demo}
-            />
-          ) : null}
-
-          <GlassPanel className="p-5">
-            <h2 className="text-base font-semibold text-fg">
-              {t("inbox.whyCantShare")}
-            </h2>
-            <p className="mt-2 text-xs leading-relaxed text-fg-muted">
-              {t("inbox.whyCantShareBody")}
-            </p>
-          </GlassPanel>
         </div>
       </div>
+
+      {tab !== "chat" ? (
+        <div className="app-stick lg:hidden">
+          <button
+            type="button"
+            onClick={() => {
+              setTab("chat");
+              window.scrollTo({ top: 0 });
+            }}
+            className="inline-flex h-12 w-full items-center justify-center rounded-full bg-forest text-[15px] font-semibold text-white shadow-lg dark:bg-brand-green dark:text-ink"
+          >
+            {t("appShell.room.openChat")}
+          </button>
+        </div>
+      ) : null}
     </>
   );
 }

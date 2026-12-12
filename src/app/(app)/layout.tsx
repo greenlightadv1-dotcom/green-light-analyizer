@@ -31,7 +31,7 @@ export default async function AppLayout({
         <T k="topbar.skipToContent" />
       </a>
       <AppBackdrop />
-      <Sidebar role={profile.role} />
+      <Sidebar role={profile.role} name={profile.full_name} />
       {/* pb-24: the last content can always scroll clear of the fixed G launcher. */}
       <div className="min-w-0 flex-1 pb-24">
         <TopBar profile={profile} />
