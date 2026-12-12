@@ -19,7 +19,7 @@ export function WeekPlan({ today, items, basePath = "" }: { today: string; items
   const planned = new Set(inWeek.map((i) => i.plan_date));
   const shown = inWeek.slice(0, 3);
   return (
-    <GlassPanel className="p-[22px]">
+    <GlassPanel className="p-[22px]" data-g-say="appShell.say.week">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-bold text-fg">{t("appShell.week.title")}</h2>
         <Link href={`${basePath}/content-plan`} className="text-sm font-semibold text-accent hover:underline">

@@ -358,6 +358,12 @@ body {
 }
 .g-tip { animation: g-tip-in 0.4s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: bottom right; }
 [dir="rtl"] .g-tip { transform-origin: bottom left; }
+/* G flies out of its nest (the Ask G pill, the phone tab bar) and back. */
+.g-nest { transition: opacity 0.2s ease; }
+html[data-g-out] .g-nest { opacity: 0; }
+.g-flyer { will-change: transform; transition: opacity 0.18s ease; }
+@keyframes g-say-in { from { opacity: 0; } }
+.g-say { will-change: transform; animation: g-say-in 0.3s ease-out; }
 .g-launch { box-shadow: 0 18px 40px -16px rgba(15, 59, 44, 0.55), 0 0 0 1px rgba(98, 232, 35, 0.18); }
 
 /* ---- In-app pages as in the approved demo (2026-12-12, round 4) ----

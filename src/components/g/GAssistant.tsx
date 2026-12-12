@@ -22,6 +22,7 @@ import { useTaxonomy } from "@/components/TaxonomyProvider";
 import type { Role } from "@/lib/types/database";
 import { GLamp } from "@/components/g/GLamp";
 import { pageTipKey } from "@/lib/g/page-tips";
+import { GFlyer, TIPS_OFF_KEY, TIPS_SEEN_KEY, TypedLine, useReducedMotion } from "@/components/g/GFlyer";
 
 export type GMarkState = "idle" | "wake" | "listening" | "thinking" | "speaking";
 
@@ -93,6 +94,7 @@ export function GAssistant({ userId, role, demo = false, basePath = "" }: { user
   const pathname = usePathname() ?? "/";
   const page = basePath && pathname.startsWith(basePath) ? pathname.slice(basePath.length) || "/" : pathname;
   const [state, update] = useGState(`gl:g:v1:${userId}:${role}`);
+  const reduceMotion = useReducedMotion();
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [showBrief, setShowBrief] = useState(false);
@@ -275,14 +277,22 @@ export function GAssistant({ userId, role, demo = false, basePath = "" }: { user
     return (
       <div className="fixed end-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-2 lg:end-6 lg:bottom-6" data-testid="g-launcher">
         <WakeIndicator status={wake.status} enabled={wake.enabled} onOff={wake.disable} onResume={() => void wake.enable()} />
-        <GPageTip pathname={pathname} onAsk={() => update((s) => ({ ...s, open: true }))} />
+        {/* G flies out of its nest to talk about the page, as in the demo;
+            with reduced motion it stays put and the tip shows here instead. */}
+        {reduceMotion ? (
+          <GPageTip pathname={pathname} onAsk={() => update((s) => ({ ...s, open: true }))} />
+        ) : (
+          <GFlyer onOpen={() => update((s) => ({ ...s, open: true }))} />
+        )}
         <button
           type="button"
           onClick={() => update((s) => ({ ...s, open: true }))}
           aria-label={t("g.open")}
           className="hidden items-center gap-2.5 rounded-full g-launch bg-forest p-1.5 pe-5 text-sm font-semibold text-white shadow-overlay transition hover:-translate-y-0.5 hover:bg-forest-strong focus-visible:focus-ring lg:flex dark:bg-forest-strong dark:ring-1 dark:ring-line-strong"
         >
-          <GMark size={38} state={markState} />
+          <span data-g-nest className="g-nest inline-flex">
+            <GMark size={38} state={markState} />
+          </span>
           {/* Below lg, G opens from the tab bar's "Ask G" instead, so no
               floating button covers the page on phones and tablets. */}
           <span aria-hidden>{t("g.askG")}</span>
@@ -719,8 +729,6 @@ function WakeSettings({
   );
 }
 
-const TIPS_OFF_KEY = "gl.g.pageTips.off";
-const TIPS_SEEN_KEY = "gl.g.pageTips.seen";
 
 /**
  * G's one line for the page the user just opened (desktop only, above the
@@ -784,24 +792,4 @@ function GPageTip({ pathname, onAsk }: { pathname: string; onAsk: () => void }) 
       </div>
     </div>
   );
-}
-
-/** G "types" its line, like on the landing; reduced motion shows it whole. */
-function TypedLine({ line }: { line: string }) {
-  const [n, setN] = useState(() =>
-    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? line.length : 0,
-  );
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setN((v) => {
-        if (v >= line.length) {
-          window.clearInterval(id);
-          return v;
-        }
-        return v + 2;
-      });
-    }, 24);
-    return () => window.clearInterval(id);
-  }, [line]);
-  return <p className="mt-0.5 min-h-[1.5em]">{line.slice(0, n)}</p>;
 }

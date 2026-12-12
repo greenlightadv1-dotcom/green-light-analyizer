@@ -161,7 +161,7 @@ export function WhySignalCard({ chat }: { chat: DealChat }) {
   const facts = signalFacts(chat, security, Number.isFinite(at) ? at : 0);
   if (!facts.length) return null;
   return (
-    <GlassPanel className="p-5 sm:p-[22px]">
+    <GlassPanel className="p-5 sm:p-[22px]" data-g-say="appShell.say.why">
       <h2 className="text-xl font-bold text-fg">{t("appShell.why.title")}</h2>
       <ul className="mt-3 space-y-2.5">
         {facts.map((f) => (
@@ -201,7 +201,7 @@ export function CounterDraft({ chatId, recommended }: { chatId: string; recommen
   const [before, after = ""] = t("appShell.room.counterText", { price: "\u0000" }).split("\u0000");
 
   return (
-    <div className="app-draft">
+    <div className="app-draft" data-g-say="appShell.say.draft">
       <p className="text-[13px] font-semibold text-accent">{t("appShell.draft.title")}</p>
       <p className="text-[15px] leading-relaxed text-fg">
         {before}

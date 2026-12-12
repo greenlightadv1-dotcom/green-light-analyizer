@@ -64,6 +64,12 @@ export const appRedesignEn = {
       more: "+{count} more this week",
       days: { d0: "Sat", d1: "Sun", d2: "Mon", d3: "Tue", d4: "Wed", d5: "Thu", d6: "Fri" },
     },
+    say: {
+      week: "Your week at a glance, straight from your Content Plan.",
+      why: "These are the checks behind this deal's signal.",
+      draft: "I drafted a reply for you. Move the price, then use it if it looks right.",
+      platforms: "Verified platforms are priced with full confidence.",
+    },
     why: {
       title: "Why this signal",
       company: "Sent from a registered company account",
@@ -182,6 +188,12 @@ export const appRedesignAr: typeof appRedesignEn = {
       open: "افتح خطة المحتوى",
       more: "+{count} كمان الأسبوع ده",
       days: { d0: "سبت", d1: "أحد", d2: "إثنين", d3: "ثلاثاء", d4: "أربعاء", d5: "خميس", d6: "جمعة" },
+    },
+    say: {
+      week: "ده أسبوعك من خطة المحتوى بتاعتك، يوم بيوم.",
+      why: "دي الفحوصات اللي طلّعت إشارة الصفقة دي.",
+      draft: "جهزتلك رد. حرّك السعر، ولو عجبك استخدمه.",
+      platforms: "المنصات الموثّقة بتتسعّر بثقة كاملة.",
     },
     why: {
       title: "ليه الإشارة دي",

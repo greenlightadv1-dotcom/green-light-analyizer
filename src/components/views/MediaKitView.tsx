@@ -182,7 +182,7 @@ export function MediaKitView({
         </GlassPanel>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2" data-g-say="appShell.say.platforms">
         {PLATFORMS.map((platform) => {
           const kit = byPlatform.get(platform) ?? null;
           const isNew = !kit;

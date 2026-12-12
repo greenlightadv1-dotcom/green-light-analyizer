@@ -161,7 +161,10 @@ export function MobileNav({ role, basePath = "" }: { role: Role; basePath?: stri
               onClick={() => emitG({ type: "open" })}
               className="flex h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold text-fg focus-visible:focus-ring"
             >
-              <GLamp size={30} />
+              {/* G's nest on phones: G flies out of here and comes back. */}
+              <span data-g-nest className="g-nest inline-flex">
+                <GLamp size={30} />
+              </span>
               {t("nav.tabG")}
             </button>
           </li>
