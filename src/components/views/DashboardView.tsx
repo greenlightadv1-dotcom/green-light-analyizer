@@ -150,6 +150,8 @@ export function DashboardView({
             </span>
           </Link>
 
+          {week ? <WeekPlan today={week.today} items={week.items} basePath={basePath} /> : null}
+
           {/*
             §7.2/§7.4 made concrete: the reason to connect analytics is that
             unverified geography caps a high-value deal at yellow. Saying that
@@ -174,8 +176,6 @@ export function DashboardView({
               {t("dashboard.openMediaKit")}
             </Link>
           </GlassPanel>
-
-          {week ? <WeekPlan today={week.today} items={week.items} basePath={basePath} /> : null}
         </div>
       </div>
     </>
