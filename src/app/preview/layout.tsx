@@ -33,6 +33,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
  */
 function previewEnabled() {
   if (process.env.NEXT_PUBLIC_ENABLE_UI_PREVIEW === "1") return true;
+  // Visual-check branches only (claude/uicheck-*); inert on main and in production.
+  if (process.env.VERCEL_GIT_COMMIT_REF?.startsWith("claude/uicheck-")) return true;
   return !isSupabaseConfigured();
 }
 export default function PreviewLayout({
