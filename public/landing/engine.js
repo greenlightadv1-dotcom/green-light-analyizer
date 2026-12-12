@@ -135,8 +135,8 @@ function arm(view){for(const el of $$('.rv:not(.in), .light:not(.in)',view))reve
 
 /* count up */
 function countUp(el){const to=+el.dataset.to,pre=el.dataset.pre||'',suf=el.dataset.suf||'';if(reduce){el.textContent=pre+to.toLocaleString('en-US')+suf;return}
-  const t0=performance.now(),d=900;const step=t=>{const p=Math.min(1,(t-t0)/d),e=1-(1-p)**3;el.textContent=pre+Math.round(to*e).toLocaleString('en-US')+suf;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
-function tween(el,to,pre,d){if(reduce){el.textContent=pre+to.toLocaleString('en-US');return}const t0=performance.now();const s=t=>{const p=Math.min(1,(t-t0)/d),e=1-(1-p)**3;el.textContent=pre+Math.round(to*e).toLocaleString('en-US');if(p<1)requestAnimationFrame(s)};requestAnimationFrame(s)}
+  const t0=performance.now(),d=900;const step=t=>{const p=Math.min(1,Math.max(0,(t-t0)/d)),e=1-(1-p)**3;el.textContent=pre+Math.round(to*e).toLocaleString('en-US')+suf;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function tween(el,to,pre,d){if(reduce){el.textContent=pre+to.toLocaleString('en-US');return}const t0=performance.now();const s=t=>{const p=Math.min(1,Math.max(0,(t-t0)/d)),e=1-(1-p)**3;el.textContent=pre+Math.round(to*e).toLocaleString('en-US');if(p<1)requestAnimationFrame(s)};requestAnimationFrame(s)}
 function needle(g){const v=+g.dataset.v;const a=-90+v*1.8;$('.needle',g).style.transform='rotate('+a+'deg)';tween($('.js-score',g),v,'',1100)}
 
 /* nav shadow */
