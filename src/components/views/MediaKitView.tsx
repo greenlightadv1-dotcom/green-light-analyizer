@@ -25,6 +25,7 @@ import {
   PLATFORM_LABELS,
   accountConnectAvailable,
   canAddConnection,
+  verificationAvailability,
 } from "@/lib/media-kit/platforms";
 import type { Profile } from "@/lib/auth";
 import type { CountryShare, OAuthPlatform, Platform } from "@/lib/types/database";
@@ -205,6 +206,24 @@ export function MediaKitView({
 
               {accountConnectAvailable(platform) && !blocked && !demo ? (
                 <ConnectAccountPanel platform={platform} kit={kit} />
+              ) : null}
+
+              {/*
+                YouTube (and Instagram once it is switched on) connect straight
+                away: the callback creates the card and pulls the data, so the
+                Connect button must not wait for the creator to add the
+                platform by hand first. Without this, a creator with no YouTube
+                card only ever saw "Add".
+              */}
+              {!kit && !blocked && isRealOAuthPlatform(platform) && verificationAvailability(platform) === "available" ? (
+                <GlassPanel className="p-5">
+                  <VerificationPanel
+                    platform={platform}
+                    connected={false}
+                    configured={oauthConfigured?.[platform as OAuthPlatform] === true}
+                    demo={demo}
+                  />
+                </GlassPanel>
               ) : null}
 
               {kit ? (
