@@ -190,8 +190,11 @@ export function GFlyer({ onOpen }: { onOpen: () => void }) {
         let by = s.y - bh / 2;
         if (bx < 12 || bx + bw > W - 12) {
           bx = s.x - bw / 2;
-          by = s.y - gap - bh;
-          if (by < 72) by = s.y + gap;
+          // Phones keep the header's buttons clear: below G first, then above.
+          const below = s.y + gap;
+          const above = s.y - gap - bh;
+          if (W < 1024) by = below + bh <= H - 96 ? below : above;
+          else by = above >= 72 ? above : below;
         }
         bx = Math.min(Math.max(bx, 12), W - bw - 12);
         by = Math.min(Math.max(by, 12), H - bh - (W >= 1024 ? 12 : 96));
@@ -272,11 +275,12 @@ export function GFlyer({ onOpen }: { onOpen: () => void }) {
       timer = window.setTimeout(look, 650);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    const first = window.setTimeout(look, 4200);
+    // Also look now and then without scrolling, once G is back home.
+    const every = window.setInterval(look, 3000);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.clearTimeout(timer);
-      window.clearTimeout(first);
+      window.clearInterval(every);
     };
   }, [pathname]);
 
