@@ -10,6 +10,7 @@ export const appRedesignEn = {
     morning: "Good morning",
     afternoon: "Good afternoon",
     evening: "Good evening",
+    greetSep: ", ",
     tipsOn: "Page tips from G are on",
     tipsOff: "Page tips from G are off",
     hideTip: "Hide this tip",
@@ -44,7 +45,7 @@ export const appRedesignEn = {
     },
   },
   authPanel: {
-    gLine: "Hi, I'm G. Sign in and I'll show you what changed since your last visit.",
+    gLine: "Hi, I'm G. Sign in and I'll walk you through your offers.",
     points: {
       price: "A fair price on every offer",
       signal: "A green, yellow or red signal with the reasons",
@@ -58,6 +59,7 @@ export const appRedesignAr: typeof appRedesignEn = {
     morning: "صباح الخير",
     afternoon: "مساء الخير",
     evening: "مساء الخير",
+    greetSep: "، ",
     tipsOn: "نصائح G للصفحات شغالة",
     tipsOff: "نصائح G للصفحات متوقفة",
     hideTip: "إخفاء النصيحة",
@@ -92,7 +94,7 @@ export const appRedesignAr: typeof appRedesignEn = {
     },
   },
   authPanel: {
-    gLine: "أهلًا، أنا G. سجّل دخولك وسأريك ما تغيّر منذ آخر زيارة.",
+    gLine: "أهلًا، أنا G. سجّل دخولك وأنا أمشي معك في عروضك.",
     points: {
       price: "سعر عادل لكل عرض",
       signal: "إشارة خضراء أو صفراء أو حمراء مع الأسباب",

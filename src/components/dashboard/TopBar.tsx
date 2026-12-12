@@ -34,7 +34,7 @@ export function TopBar({
         {/* The greeting follows the visitor's own clock, which the server
             cannot know, so the first paint may differ by a word. */}
         <p className="truncate text-sm font-medium text-fg" suppressHydrationWarning>
-          {greeting(t)}, <span className="font-semibold">{profile.full_name?.split(" ")[0]}</span>
+          {greeting(t)}{t("appShell.greetSep")}<span className="font-semibold">{profile.full_name?.split(" ")[0]}</span>
         </p>
         <p className="text-xs text-fg-muted capitalize">
           {profile.role}

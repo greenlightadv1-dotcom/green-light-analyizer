@@ -1,5 +1,6 @@
 "use client";
 
+import { GLamp } from "@/components/g/GLamp";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
@@ -159,7 +160,7 @@ export function MobileNav({ role, basePath = "" }: { role: Role; basePath?: stri
               onClick={() => emitG({ type: "open" })}
               className="flex h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold text-fg focus-visible:focus-ring"
             >
-              <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-green text-sm font-extrabold text-ink">G</span>
+              <GLamp size={30} />
               {t("nav.tabG")}
             </button>
           </li>
