@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
  * view (the 2026-12-12 redesign). Never shows a negative or a value above the
  * real one; reduced motion and server rendering show the real value at once.
  */
-export function CountUp({ value, duration = 900 }: { value: number; duration?: number }) {
+export function CountUp({ value, duration = 900, grouped = false }: { value: number; duration?: number; /** Thousands separators, for money. */ grouped?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [shown, setShown] = useState(value);
   useEffect(() => {
@@ -34,5 +34,5 @@ export function CountUp({ value, duration = 900 }: { value: number; duration?: n
       cancelAnimationFrame(raf);
     };
   }, [value, duration]);
-  return <span ref={ref}>{shown}</span>;
+  return <span ref={ref}>{grouped ? shown.toLocaleString("en-US") : shown}</span>;
 }

@@ -21,4 +21,10 @@ test("dashboard figures come from real rows and are null without data", () => {
   assert.equal(k.waiting, 1);
   assert.equal(k.value, 1500);
   assert.equal(k.roomPct, 20);
+  // A $90 offer against a $1,000 fair price doesn't swamp a fair big deal.
+  const w = dealKpis([
+    { deal_status: "new", offered_amount: 90, recommended_price_usd: 1000 },
+    { deal_status: "new", offered_amount: 2000, recommended_price_usd: 2000 },
+  ]);
+  assert.equal(w.roomPct, 44);
 });

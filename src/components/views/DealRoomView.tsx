@@ -99,7 +99,7 @@ export function DealRoomView({
         <SourceBadge companyId={chat.company_id} />
       </div>
 
-      <div className="app-seg mb-4 lg:hidden" role="tablist" aria-label={t("inbox.deal")}>
+      <div className="app-seg mb-4" role="tablist" aria-label={t("inbox.deal")}>
         {TABS.map((which) => (
           <button
             key={which}

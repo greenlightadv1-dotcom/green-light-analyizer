@@ -82,7 +82,7 @@ export function DashboardView({
         <div className="glass-panel app-kpi">
           <small>{t("appShell.kpi.value")}</small>
           <b className="text-fg" dir="ltr">
-            {kpi.value === null ? "—" : <>$<CountUp value={kpi.value} /></>}
+            {kpi.value === null ? "—" : <>$<CountUp value={kpi.value} grouped /></>}
           </b>
           <span className="delta">{kpi.value === null ? t("appShell.kpi.none") : t("appShell.kpi.valueDelta")}</span>
         </div>

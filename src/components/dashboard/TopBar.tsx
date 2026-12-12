@@ -49,7 +49,7 @@ export function TopBar({
         <ThemedLogo size={30} />
       </div>
 
-      <form action={`${basePath}/inbox`} role="search" className="app-search hidden lg:flex">
+      <form action={`${basePath}/inbox`} role="search" className="app-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" className="h-[18px] w-[18px] shrink-0" aria-hidden>
           <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" />
         </svg>
@@ -61,7 +61,7 @@ export function TopBar({
         <button
           type="button"
           onClick={() => emitG({ type: "open" })}
-          className="app-askbtn hidden sm:inline-flex focus-visible:focus-ring"
+          className="app-askbtn focus-visible:focus-ring"
         >
           <GLamp size={30} />
           <span>{t("appShell.askG")}</span>
@@ -71,7 +71,7 @@ export function TopBar({
         {profile.role !== "admin" ? <NotificationBell basePath={basePath} demoCount={demo ? 2 : undefined} /> : null}
         <LanguageMenu />
         <ThemeMenu />
-        <span className="app-avatar hidden sm:grid" title={profile.full_name ?? undefined} aria-hidden>{initial}</span>
+        <span className="app-avatar is-top" title={profile.full_name ?? undefined} aria-hidden>{initial}</span>
         <form action={demo ? undefined : "/auth/signout"} method="post" onSubmit={signOutG}>
           <button
             type={demo ? "button" : "submit"}

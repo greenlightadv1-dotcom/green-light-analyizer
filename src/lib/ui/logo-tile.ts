@@ -35,11 +35,13 @@ export function dealKpis(
   const waiting = open.filter((d) => (d.deal_status ?? "new") === "new").length;
   const offers = open.map((d) => Number(d.offered_amount)).filter((n) => Number.isFinite(n) && n > 0);
   const value = offers.length ? offers.reduce((a, b) => a + b, 0) : null;
-  const gaps = open
+  // Weighted by money, so one tiny offer against a big fair price can't swing the figure.
+  const pairs = open
     .map((d) => [Number(d.offered_amount), Number(d.recommended_price_usd)] as const)
-    .filter(([o, r]) => Number.isFinite(o) && Number.isFinite(r) && o > 0 && r > 0)
-    .map(([o, r]) => (r - o) / o);
-  const roomPct = gaps.length ? Math.round((gaps.reduce((a, b) => a + b, 0) / gaps.length) * 100) : null;
+    .filter(([o, r]) => Number.isFinite(o) && Number.isFinite(r) && o > 0 && r > 0);
+  const offeredSum = pairs.reduce((a, [o]) => a + o, 0);
+  const fairSum = pairs.reduce((a, [, r]) => a + r, 0);
+  const roomPct = pairs.length ? Math.round(((fairSum - offeredSum) / offeredSum) * 100) : null;
   return { open: open.length, waiting, value, roomPct };
 }
 
