@@ -372,7 +372,7 @@ function showPl(i,anim){plCur=i;const p=PL[i],T=PLT[lang],panel=$('#plPanel');
   $('#plNote').textContent=p.st==='v'?T.nv:T.ns;
   const sec=$('#connect');sec.dataset.tone=plTone(p);queueTone();
   const sp=$('#plSpot');if(sp){sp.dataset.gSay='gPl'+p.k;sp.dataset.gMood=p.st==='v'?'happy':'think';sp.dataset.gColor='#62E823'}
-  const setW=()=>{sec.dataset.pl=p.k;$$('#plWorld .w').forEach(w=>w.classList.toggle('on',w.classList.contains('w-'+p.k)));for(const c of $$('#plWorld .w-'+p.k+' .js-tick'))countUp(c)};
+  const setW=()=>{sec.dataset.pl=p.k;$$('#plWorld .pw').forEach(w=>w.classList.toggle('on',w.classList.contains('w-'+p.k)));for(const c of $$('#plWorld .w-'+p.k+' .js-tick'))countUp(c)};
   if(anim&&!reduce&&sec.dataset.pl!==p.k){const wp=$('#plWipe'),tb=$$('#plTabs .pl-tab')[i];const sr=sec.getBoundingClientRect(),br=tb.getBoundingClientRect();
     wp.style.setProperty('--wx',(br.left+br.width/2-sr.left)+'px');wp.style.setProperty('--wy',(br.top+br.height/2-sr.top)+'px');wp.style.setProperty('--wipe',PLBG[p.k][0]);
     wp.classList.remove('go');void wp.offsetWidth;wp.classList.add('go');clearTimeout(showPl.t);showPl.t=setTimeout(()=>{setW();wp.classList.remove('go')},620)}

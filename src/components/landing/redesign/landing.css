@@ -996,12 +996,12 @@
 .lr .st-radar .f-b{top:46%}
 .lr .st-radar .f-a{top:8%}
 .lr .st-radar .f-c{top:27%}}
-.lr .pl-world{min-height:430px}
+.lr .pl-world{min-height:500px}
 .lr .pw{display:flex;align-items:center;justify-content:center;gap:22px;padding:18px}
 .lr .pw svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lr .phone{position:relative;width:232px;height:400px;border-radius:30px;overflow:hidden;flex:none;box-shadow:0 0 0 6px #111,0 0 0 7px #333,0 24px 50px rgba(0,0,0,.35)}
 @media(max-width:520px){.lr .phone{width:214px;height:380px}}
-.lr .y2{width:100%;max-width:560px;color:#F1F1F1;font-family:Roboto,Arial,system-ui,sans-serif}
+.lr .y2{width:100%;max-width:520px;color:#F1F1F1;font-family:Roboto,Arial,system-ui,sans-serif}
 .lr .y2-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .lr .y2-menu{display:grid;gap:3px}
 .lr .y2-menu i{display:block;width:16px;height:2px;background:#F1F1F1;border-radius:2px}
