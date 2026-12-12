@@ -1,27 +1,24 @@
-import { PageTransition } from "@/components/ui/PageTransition";
 import { LandingNav } from "@/components/landing/LandingNav";
-import { Hero } from "@/components/landing/Hero";
-import { ProductStory } from "@/components/landing/ProductStory";
-import { ValueProps } from "@/components/landing/ValueProps";
 import { ContactFooter } from "@/components/landing/ContactFooter";
+import { LandingRedesign } from "@/components/landing/redesign/LandingRedesign";
 
 /**
- * Public marketing landing page (src/app/page.tsx). No bg/text classes of
- * its own — `body` in globals.css is theme-aware now (mesh gradient +
- * --color-fg), same as the rest of the app, so this just needs the layout.
+ * Public marketing landing page (src/app/page.tsx), redesigned 2026-12-12
+ * (owner-approved). The page body is LandingRedesign; the nav and the footer
+ * stay the existing React components, so sign-in, the language and theme
+ * menus and the legal links work exactly as before.
+ *
+ * No PageTransition wrapper here: its transform would turn G's fixed canvas
+ * into one that scrolls with the page.
  */
 export function LandingView() {
   return (
     <div className="min-h-screen">
-      <PageTransition>
-        <LandingNav />
-        <main>
-          <Hero />
-          <ProductStory />
-          <ValueProps />
-        </main>
-        <ContactFooter />
-      </PageTransition>
+      <LandingNav />
+      <main>
+        <LandingRedesign />
+      </main>
+      <ContactFooter />
     </div>
   );
 }

@@ -1924,3 +1924,14 @@ Not deployed until the PR merges. **Migration 0047 (`content_plan_items`) is app
 - **Legal.** Privacy §4a/§7/§9 and Terms §10 describe it; both dates moved to 5 December 2026. Arabic wording for legal review is in `docs/RELEASE/CONTENT_PLAN_LEGAL_AR.md` (legal pages stay English-only, per policy).
 - **Known gaps.** The per-creator AI call uses a 50 s deadline inside a 60 s function. Google News and the new YouTube fields have not been exercised live from the sandbox. A creator can have both an Ideas board item and a Content Plan item for one idea; merging the two is an owner decision.
 
+
+## 32. Landing redesign with G (branch only, 2026-12-12, owner-approved)
+
+Not deployed until the PR merges. The owner approved the redesign demo with his head and asked for it in the real site.
+
+- **What changed:** `/` now renders `src/components/landing/redesign/LandingRedesign.tsx` between the existing `LandingNav` and `ContactFooter`. It holds G (a canvas guide that follows the visitor, speaks per section, has a ready-answers chat and a mute button), the offer playground, the one-offer story with its timeline and skip link, and the platform worlds (YouTube, Instagram, TikTok, Twitch, Kick drawn after each app's current look; marks from Simple Icons, one colour, unaltered).
+- **How it is built:** the markup (`markup.ts`), the CSS (`landing.css`, every selector scoped under `.lr`, keyframes prefixed `lr-`, theme from the site's `.dark` class) and `public/landing/engine.js` are generated from the approved demo. The engine is plain JavaScript served statically (ignored by ESLint, outside the TypeScript build), binds only to the element it is given and returns a cleanup function; the component remounts it on a locale change.
+- **Copy:** Arabic is written out in the engine's dictionary; fr/es/de show English, the arrangement the newer pages already use. The playground runs a client-side sample check and says so; the real evaluation stays behind sign-in (§5.1).
+- **Statuses:** YouTube "Connected through the official API"; the other four "Self-reported, official link on the way" (§7). No invented stats or testimonials.
+- **Removed:** `Hero.tsx`, `ProductStory.tsx`, `ValueProps.tsx` (unused after the switch).
+- **Not changed:** the app shell, auth, data, Supabase and env. The app pages already use the 2026-11 identity this redesign follows.
