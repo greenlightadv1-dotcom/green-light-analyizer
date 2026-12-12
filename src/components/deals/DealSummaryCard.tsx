@@ -196,11 +196,13 @@ export function CounterDraft({ chatId, recommended }: { chatId: string; recommen
   const zone = counterZone(price, recommended);
   const pos = (v: number) => `${((v - min) / (max - min)) * 100}%`;
   const text = t("appShell.room.counterText", { price: usd(price) });
+  // Isolate the amount so "$2,200" keeps its order inside Arabic text; the plain text goes to the composer.
+  const shown = t("appShell.room.counterText", { price: `\u2066${usd(price)}\u2069` });
 
   return (
     <div className="app-draft">
       <p className="text-[13px] font-semibold text-accent">{t("appShell.draft.title")}</p>
-      <p className="text-[15px] leading-relaxed text-fg">{text}</p>
+      <p className="text-[15px] leading-relaxed text-fg">{shown}</p>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <label htmlFor={id} className="text-sm font-semibold text-fg">{t("appShell.room.counterTitle")}</label>
         <span className="text-lg font-bold text-fg tabular-nums" dir="ltr">{usd(price)}</span>

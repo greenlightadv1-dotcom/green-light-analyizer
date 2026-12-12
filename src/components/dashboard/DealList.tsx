@@ -61,7 +61,8 @@ export function DealList({
                   </span>
                   {chat.recommended_price_usd !== null ? (
                     <span className="text-[12.5px] text-fg-muted tabular-nums">
-                      {t("appShell.room.fair")} ${Number(chat.recommended_price_usd).toLocaleString("en-US")}
+                      {t("appShell.room.fair")}{" "}
+                      <bdi dir="ltr">${Number(chat.recommended_price_usd).toLocaleString("en-US")}</bdi>
                     </span>
                   ) : null}
                 </span>

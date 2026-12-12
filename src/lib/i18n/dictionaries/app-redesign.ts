@@ -186,7 +186,7 @@ export const appRedesignAr: typeof appRedesignEn = {
     why: {
       title: "ليه الإشارة دي",
       company: "العرض جاي من حساب شركة مسجّل",
-      domainOld: "دومين الشركة عمره {years} سنة",
+      domainOld: "عمر دومين الشركة: {years} سنة",
       domainNew: "دومين الشركة عمره أقل من سنة",
       safe: "فحص الأمان ملقاش أي مشكلة في الدومين",
       flagged: "فحص الأمان علّم على الدومين",
