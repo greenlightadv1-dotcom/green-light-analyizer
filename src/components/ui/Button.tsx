@@ -8,7 +8,7 @@ type Variant = "primary" | "secondary" | "outline" | "ghost" | "danger";
  * and `ghost` are the quiet options; `danger` is for destructive actions.
  */
 export const BUTTON_VARIANTS: Record<Variant, string> = {
-  primary: "bg-brand-green text-ink hover:bg-[#57d61d] active:bg-[#4fc419]",
+  primary: "bg-brand-green text-ink shadow-[0_10px_24px_-14px_rgba(98,232,35,0.9)] hover:bg-[#57d61d] hover:shadow-[0_14px_30px_-12px_rgba(98,232,35,0.95)] active:bg-[#4fc419]",
   secondary: "bg-forest text-white hover:bg-forest-strong dark:bg-brand-green dark:text-ink dark:hover:bg-[#57d61d]",
   outline: "border border-line-strong bg-surface text-fg hover:bg-surface-hover",
   ghost: "bg-transparent text-fg hover:bg-surface-hover",
@@ -16,7 +16,7 @@ export const BUTTON_VARIANTS: Record<Variant, string> = {
 };
 
 export const BUTTON_BASE =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-[background-color,box-shadow,transform] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green disabled:cursor-not-allowed disabled:opacity-50";
 
 export function Button({
   variant = "primary",

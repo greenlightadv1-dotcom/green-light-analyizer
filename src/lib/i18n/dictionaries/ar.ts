@@ -2,6 +2,7 @@ import type { Dictionary } from "./en";
 import { adminPagesAr } from "./admin-pages.ts";
 import { authPagesAr } from "./auth-pages.ts";
 import { growthPagesAr } from "./growth-pages.ts";
+import { appRedesignAr } from "./app-redesign.ts";
 
 const ar: Dictionary = {
   nav: {
@@ -2593,6 +2594,7 @@ const ar: Dictionary = {
   adminPages: adminPagesAr,
   authPages: authPagesAr,
   ...growthPagesAr,
+  ...appRedesignAr,
 };
 
 export default ar;

@@ -1,4 +1,5 @@
 import { T } from "@/components/ui/T";
+import { AppBackdrop } from "@/components/ui/AppBackdrop";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { TopBar } from "@/components/dashboard/TopBar";
 import { PageTransition } from "@/components/ui/PageTransition";
@@ -28,6 +29,7 @@ export default async function AppLayout({
       >
         <T k="topbar.skipToContent" />
       </a>
+      <AppBackdrop />
       <Sidebar role={profile.role} />
       {/* pb-24: the last content can always scroll clear of the fixed G launcher. */}
       <div className="min-w-0 flex-1 pb-24">

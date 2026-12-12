@@ -20,41 +20,19 @@ import { PLATFORMS, PLATFORM_LABELS } from "@/lib/media-kit/platforms";
 import { termsOf } from "@/lib/taxonomy";
 import { useTaxonomy } from "@/components/TaxonomyProvider";
 import type { Role } from "@/lib/types/database";
+import { GLamp } from "@/components/g/GLamp";
+import { pageTipKey } from "@/lib/g/page-tips";
 
 export type GMarkState = "idle" | "wake" | "listening" | "thinking" | "speaking";
 
 /**
- * G's mark: the brand "G" in a green disc, the same everywhere G appears. Its
- * state is shown by motion around the disc (a wake burst, listening rings, a
- * thinking arc, speaking bars), never by changing the mark itself, so G stays
- * recognisable. Reduced-motion users get the static mark (globals.css).
+ * G's mark: the glass lamp from the landing, the same everywhere G appears.
+ * Its state shows in its eyes and orbit (a happy squash on wake, the orbit
+ * while listening, narrowed searching eyes while thinking, a voice line while
+ * speaking), so G stays recognisable. Reduced-motion users get one still frame.
  */
 export function GMark({ size = 36, state = "idle" }: { size?: number; state?: GMarkState }) {
-  return (
-    <span aria-hidden className="relative inline-flex shrink-0" style={{ width: size, height: size }} data-g-state={state}>
-      {state === "listening" ? (
-        <>
-          <span className="g-ring absolute inset-0 rounded-full border-2 border-brand-green" />
-          <span className="g-ring absolute inset-0 rounded-full border-2 border-brand-green" style={{ animationDelay: "0.7s" }} />
-        </>
-      ) : null}
-      {state === "thinking" ? (
-        <span className="g-spin absolute -inset-1 rounded-full border-2 border-transparent border-t-brand-green border-e-brand-green/50" />
-      ) : null}
-      <span
-        className={`relative flex h-full w-full items-center justify-center rounded-full bg-brand-green font-extrabold text-ink ring-2 ring-white/80 dark:ring-ink ${state === "wake" ? "g-wake" : ""}`}
-      >
-        <span style={{ fontSize: size * 0.5 }}>G</span>
-      </span>
-      {state === "speaking" ? (
-        <span className="absolute -bottom-0.5 -end-1 flex h-3 items-end gap-[2px] rounded-full bg-surface px-0.5">
-          {[0, 0.15, 0.3].map((d) => (
-            <span key={d} className="g-bar block h-full w-[2px] rounded bg-brand-green" style={{ animationDelay: `${d}s` }} />
-          ))}
-        </span>
-      ) : null}
-    </span>
-  );
+  return <GLamp size={size} state={state} />;
 }
 
 /** A short two-note chime: G's audible "yes?". WebAudio, no asset, ~0.25s. */
@@ -297,13 +275,14 @@ export function GAssistant({ userId, role, demo = false, basePath = "" }: { user
     return (
       <div className="fixed end-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-2 lg:end-6 lg:bottom-6" data-testid="g-launcher">
         <WakeIndicator status={wake.status} enabled={wake.enabled} onOff={wake.disable} onResume={() => void wake.enable()} />
+        <GPageTip pathname={pathname} onAsk={() => update((s) => ({ ...s, open: true }))} />
         <button
           type="button"
           onClick={() => update((s) => ({ ...s, open: true }))}
           aria-label={t("g.open")}
-          className="hidden items-center gap-2 rounded-full bg-forest p-1.5 pe-5 text-sm font-semibold text-white shadow-overlay transition hover:-translate-y-0.5 hover:bg-forest-strong focus-visible:focus-ring lg:flex dark:bg-forest-strong dark:ring-1 dark:ring-line-strong"
+          className="hidden items-center gap-2.5 rounded-full g-launch bg-forest p-1.5 pe-5 text-sm font-semibold text-white shadow-overlay transition hover:-translate-y-0.5 hover:bg-forest-strong focus-visible:focus-ring lg:flex dark:bg-forest-strong dark:ring-1 dark:ring-line-strong"
         >
-          <GMark size={34} state={markState} />
+          <GMark size={38} state={markState} />
           {/* Below lg, G opens from the tab bar's "Ask G" instead, so no
               floating button covers the page on phones and tablets. */}
           <span aria-hidden>{t("g.askG")}</span>
@@ -738,4 +717,87 @@ function WakeSettings({
       )}
     </div>
   );
+}
+
+const TIPS_OFF_KEY = "gl.g.pageTips.off";
+const TIPS_SEEN_KEY = "gl.g.pageTips.seen";
+
+/**
+ * G's one line for the page the user just opened (desktop only, above the
+ * launcher). It shows once per page per session for a few seconds; the user
+ * can hide it, or turn page tips off for good (kept on this device).
+ */
+function GPageTip({ pathname, onAsk }: { pathname: string; onAsk: () => void }) {
+  const { t } = useTranslation();
+  const key = pageTipKey(pathname);
+  const [shown, setShown] = useState<string | null>(null);
+
+  useEffect(() => {
+    let off = false;
+    let seen: string[] = [];
+    try {
+      off = window.localStorage.getItem(TIPS_OFF_KEY) === "1";
+      seen = JSON.parse(window.sessionStorage.getItem(TIPS_SEEN_KEY) ?? "[]") as string[];
+    } catch {
+      /* storage blocked: show the tip anyway */
+    }
+    if (off || seen.includes(key)) return;
+    const start = window.setTimeout(() => setShown(key), 900);
+    const hide = window.setTimeout(() => setShown(null), 9000);
+    try {
+      window.sessionStorage.setItem(TIPS_SEEN_KEY, JSON.stringify([...seen, key].slice(-40)));
+    } catch {
+      /* ignore */
+    }
+    return () => {
+      window.clearTimeout(start);
+      window.clearTimeout(hide);
+    };
+  }, [key]);
+
+  if (!shown) return null;
+  return (
+    <div role="status" className="g-tip hidden max-w-[300px] rounded-[20px] border border-line bg-surface/90 p-3 ps-4 text-sm leading-relaxed text-fg shadow-overlay backdrop-blur-xl lg:block">
+      <p className="text-[11px] font-semibold tracking-wide text-accent">G</p>
+      <TypedLine key={shown} line={t(shown)} />
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <button type="button" onClick={() => { setShown(null); onAsk(); }} className="rounded-full bg-brand-green px-3 py-1 text-xs font-semibold text-ink hover:bg-[#57d61d] focus-visible:focus-ring">
+          {t("appShell.askAbout")}
+        </button>
+        <button type="button" onClick={() => setShown(null)} className="rounded-full px-2.5 py-1 text-xs font-medium text-fg-muted hover:bg-surface-hover hover:text-fg focus-visible:focus-ring">
+          {t("appShell.hideTip")}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            try { window.localStorage.setItem(TIPS_OFF_KEY, "1"); } catch { /* ignore */ }
+            setShown(null);
+          }}
+          className="rounded-full px-2.5 py-1 text-xs font-medium text-fg-muted hover:bg-surface-hover hover:text-fg focus-visible:focus-ring"
+        >
+          {t("appShell.muteTips")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** G "types" its line, like on the landing; reduced motion shows it whole. */
+function TypedLine({ line }: { line: string }) {
+  const [n, setN] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? line.length : 0,
+  );
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setN((v) => {
+        if (v >= line.length) {
+          window.clearInterval(id);
+          return v;
+        }
+        return v + 2;
+      });
+    }, 24);
+    return () => window.clearInterval(id);
+  }, [line]);
+  return <p className="mt-0.5 min-h-[1.5em]">{line.slice(0, n)}</p>;
 }

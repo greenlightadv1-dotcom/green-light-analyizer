@@ -1,6 +1,7 @@
 import { adminPagesEn } from "./admin-pages.ts";
 import { authPagesEn } from "./auth-pages.ts";
 import { growthPagesEn } from "./growth-pages.ts";
+import { appRedesignEn } from "./app-redesign.ts";
 /**
  * English is the structural source of truth: every other dictionary must
  * carry exactly these keys (enforced by TypeScript — dictionaries/{ar,fr,es,de}.ts
@@ -2613,6 +2614,7 @@ const en = {
   adminPages: adminPagesEn,
   authPages: authPagesEn,
   ...growthPagesEn,
+  ...appRedesignEn,
 };
 
 export default en;

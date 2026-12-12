@@ -165,7 +165,7 @@ export const growthPagesEn = {
       balancesTitle: "Company balances",
       noCompanies: "No companies yet.",
       platformEarned: "Platform fees so far",
-      notReady: "Wallets are not on this database yet. Ask the developer to apply migration 0050.",
+      notReady: "Wallets are not on this database yet. Ask the developer to apply the latest database update.",
     },
   },
 
@@ -439,7 +439,7 @@ export const growthPagesAr: typeof growthPagesEn = {
       balancesTitle: "أرصدة الشركات",
       noCompanies: "مفيش شركات لسه.",
       platformEarned: "عمولات المنصة لحد دلوقتي",
-      notReady: "المحافظ مش موجودة على قاعدة البيانات دي لسه. اطلب من المطوّر يطبّق migration 0050.",
+      notReady: "المحافظ مش موجودة على قاعدة البيانات دي لسه. اطلب من المطوّر يطبّق آخر تحديث لها.",
     },
   },
 

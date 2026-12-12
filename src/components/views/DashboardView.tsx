@@ -1,5 +1,7 @@
 "use client";
 
+import { GLamp } from "@/components/g/GLamp";
+import { CountUp } from "@/components/ui/CountUp";
 import Link from "next/link";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { EnableNotifications } from "@/components/push/EnableNotifications";
@@ -60,10 +62,12 @@ export function DashboardView({
         return (
           <Link
             href={`${basePath}${NEXT_STEP_HREF[step.kind]}`}
-            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-green/25 bg-brand-green/8 px-5 py-4 transition hover:bg-brand-green/12"
+            className="g-next mb-4 flex flex-wrap items-center justify-between gap-4 rounded-[22px] border border-brand-green/25 bg-brand-green/8 px-5 py-4 transition hover:bg-brand-green/12"
           >
-            <div>
-              <p className="text-xs font-medium text-accent">{t("ux.next.title")}</p>
+            {/* G suggests the next step, the same guide as on the landing. */}
+            <GLamp size={46} state="happy" />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium text-accent">G · {t("ux.next.title")}</p>
               <p className="mt-1 text-base font-semibold text-fg">
                 {t(`ux.next.${step.kind}Title`, { count: step.kind === "inbox" ? step.count : 0 })}
               </p>
@@ -84,7 +88,7 @@ export function DashboardView({
             {t("dashboard.openDeals")}
           </p>
           <p className="mt-2 text-4xl font-bold text-ink tabular-nums sm:text-5xl">
-            {openDeals}
+            <CountUp value={openDeals} />
           </p>
           <p className="mt-auto pt-4 text-xs font-medium text-ink/70">
             {t("fees.dashboardNote")}
