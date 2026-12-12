@@ -6,6 +6,8 @@ import { drawG, hexRgb, mix, type GMood, type Rgb } from "@/lib/g/draw";
 
 export type GLampState = "idle" | "wake" | "listening" | "thinking" | "speaking" | "happy" | "alert";
 
+/** Canvas size as a multiple of the lamp: room for the bloom (3.2 radii). */
+const BOX = 3.3;
 const LIME = hexRgb("#62E823");
 const AMBER = hexRgb("#EAB308");
 
@@ -59,9 +61,9 @@ export function GLamp({
     const ctx = el.getContext("2d");
     if (!ctx) return;
 
-    // The bloom and orbit draw outside the body, so the canvas is larger than
-    // the lamp: the body radius is a third of the canvas.
-    const box = size * 1.9;
+    // The bloom and orbit draw well outside the body, so the canvas is larger
+    // than the lamp and the bloom fades out before the canvas edge.
+    const box = size * BOX;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     el.width = Math.round(box * dpr);
     el.height = Math.round(box * dpr);
@@ -100,7 +102,7 @@ export function GLamp({
         if (p >= 1) blinkAt = now + 2600 + Math.random() * 3200;
       }
       const thinking = s === "thinking";
-      const r = box / 3.4;
+      const r = box / 6.8;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, box, box);
       drawG(ctx, box / 2, box / 2 + (reduce ? 0 : Math.sin(t * 1.6) * r * 0.04), r, {
@@ -136,7 +138,7 @@ export function GLamp({
     };
   }, [size]);
 
-  const box = size * 1.9;
+  const box = size * BOX;
   return (
     <span
       aria-hidden
