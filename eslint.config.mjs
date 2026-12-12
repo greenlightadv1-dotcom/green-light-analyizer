@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated landing engine, served as a static script (see
+    // src/components/landing/redesign/LandingRedesign.tsx).
+    "public/landing/**",
   ]),
   {
     rules: {
