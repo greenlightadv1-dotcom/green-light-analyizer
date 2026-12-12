@@ -115,7 +115,7 @@ export function DealSummaryCard({ chat }: { chat: DealChat }) {
             <p>
               {t(`ux.gauge.${g.verdict}`, { pct: g.pct })}
               {g.verdict === "below" ? (
-                <span className="block font-semibold text-fg" dir="ltr">{t("ux.gauge.counter", { price: usd(recommended) })}</span>
+                <span className="block font-semibold text-fg">{t("ux.gauge.counter", { price: usd(recommended) })}</span>
               ) : null}
             </p>
           </div>
