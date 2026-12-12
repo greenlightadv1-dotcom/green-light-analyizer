@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ComponentProps } from "react";
 import { CompanyIntelligencePanel } from "@/components/deals/CompanyIntelligencePanel";
-import { CounterCard, DealSummaryCard } from "@/components/deals/DealSummaryCard";
+import { CounterDraft, DealSummaryCard, WhySignalCard } from "@/components/deals/DealSummaryCard";
 import { DirectReplyPanel } from "@/components/deals/DirectReplyPanel";
 import { unreplyableReason } from "@/lib/email/newsletter-filter";
 import { SourceBadge } from "@/components/deals/SourceBadge";
@@ -119,9 +119,7 @@ export function DealRoomView({
           <div id="deal-pane-summary" className={`space-y-4 ${pane("summary")}`}>
             <DealSummaryCard chat={chat} />
 
-            {isCreator && recommended !== null && recommended > 0 && !replyOff ? (
-              <CounterCard chatId={chatId} recommended={recommended} />
-            ) : null}
+            <WhySignalCard chat={chat} />
 
             <StatusControl
               chatId={chatId}
@@ -172,6 +170,11 @@ export function DealRoomView({
             replyOff={replyOff !== null}
             demo={demo}
             sender={chat.sender_email}
+            footer={
+              isCreator && recommended !== null && recommended > 0 && !replyOff ? (
+                <CounterDraft chatId={chatId} recommended={recommended} />
+              ) : null
+            }
           />
         </div>
       </div>

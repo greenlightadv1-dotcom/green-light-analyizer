@@ -7,6 +7,10 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 import { useTranslation } from "@/components/LocaleProvider";
 import type { DealChatListItem } from "@/lib/deals/queries";
 import { logoTile } from "@/lib/ui/logo-tile";
+import type { AiEvaluation } from "@/lib/types/database";
+
+const SIG: Record<AiEvaluation, string> = { green: "g", yellow: "y", red: "r" };
+const SIG_LABEL: Record<AiEvaluation, string> = { green: "badges.greenLight", yellow: "badges.proceedWithCare", red: "badges.highRisk" };
 
 /**
  * Recent deals on a dashboard, laid out as in the approved demo: a coloured
@@ -51,14 +55,26 @@ export function DealList({
                   </span>
                   {label.sub ? <span className="mt-0.5 block truncate text-[13px] text-fg-muted">{label.sub}</span> : null}
                 </span>
-                <span className="flex flex-col items-end gap-1.5">
+                <span className="flex flex-col items-end text-end">
                   <span className="text-[15px] font-bold text-fg tabular-nums">
                     {chat.offered_amount === null ? "—" : `$${Number(chat.offered_amount).toLocaleString("en-US")}`}
                   </span>
-                  <span className="flex flex-wrap justify-end gap-1">
-                    <StatusBadge status={chat.deal_status} />
-                    <RiskBadge risk={chat.ai_evaluation} />
-                  </span>
+                  {chat.recommended_price_usd !== null ? (
+                    <span className="text-[12.5px] text-fg-muted tabular-nums">
+                      {t("appShell.room.fair")} ${Number(chat.recommended_price_usd).toLocaleString("en-US")}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="app-deal-tags flex flex-col items-end gap-1">
+                  {chat.ai_evaluation ? (
+                    <span className={`app-sig ${SIG[chat.ai_evaluation]}`}>
+                      <span className="dot" aria-hidden="true" />
+                      {t(SIG_LABEL[chat.ai_evaluation])}
+                    </span>
+                  ) : (
+                    <RiskBadge risk={null} />
+                  )}
+                  <StatusBadge status={chat.deal_status} />
                 </span>
               </Link>
             </li>

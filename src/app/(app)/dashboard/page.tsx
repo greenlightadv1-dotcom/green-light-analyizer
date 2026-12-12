@@ -5,6 +5,8 @@ import { DashboardView } from "@/components/views/DashboardView";
 import { requireProfile } from "@/lib/auth";
 import { listDealChats } from "@/lib/deals/queries";
 import { listMediaKits } from "@/lib/media-kit/queries";
+import { createClient } from "@/lib/supabase/server";
+import { weekDays } from "@/lib/ui/week-plan";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -24,10 +26,22 @@ export default async function DashboardPage() {
   // links to the pages where admin work happens instead.
   if (profile.role === "admin") return <AdminDashboardView />;
 
-  const [chats, kits] = await Promise.all([
+  // This week's Content Plan items, Saturday to Friday, read under RLS
+  // (owner-only), for the "This week's plan" card.
+  const today = new Date().toISOString().slice(0, 10);
+  const days = weekDays(today);
+  const supabase = await createClient();
+  const [chats, kits, plan] = await Promise.all([
     listDealChats(),
     listMediaKits(profile.id),
+    supabase
+      .from("content_plan_items")
+      .select("plan_date, title, status")
+      .eq("user_id", profile.id)
+      .gte("plan_date", days[0])
+      .lte("plan_date", days[6])
+      .order("plan_date"),
   ]);
 
-  return <DashboardView profile={profile} chats={chats} kits={kits} />;
+  return <DashboardView profile={profile} chats={chats} kits={kits} week={{ today, items: plan.data ?? [] }} />;
 }

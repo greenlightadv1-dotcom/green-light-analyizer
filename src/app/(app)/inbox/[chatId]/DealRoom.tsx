@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { useTranslation } from "@/components/LocaleProvider";
@@ -35,7 +35,10 @@ export function DealRoom({
   replyOff = false,
   demo = false,
   sender,
+  footer = null,
 }: {
+  /** Shown at the end of the thread, as the demo's suggested reply. */
+  footer?: ReactNode;
   /** Who the other side is, for the chat's header as on the demo. Left out, no header. */
   sender?: string;
   chatId: string;
@@ -187,6 +190,7 @@ export function DealRoom({
             );
           })
         )}
+        {footer}
         <div ref={bottomRef} />
       </div>
 

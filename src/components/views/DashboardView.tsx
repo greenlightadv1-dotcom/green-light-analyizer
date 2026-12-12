@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/dashboard/EmptyState";
 import { EnableNotifications } from "@/components/push/EnableNotifications";
 import { SectionHeader } from "@/components/dashboard/SectionHeader";
 import { DealList } from "@/components/dashboard/DealList";
+import { WeekPlan, type WeekPlanItem } from "@/components/dashboard/WeekPlan";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { useTranslation } from "@/components/LocaleProvider";
@@ -32,11 +33,14 @@ export function DashboardView({
   profile,
   chats,
   kits,
+  week = null,
   basePath = "",
 }: {
   profile: Profile;
   chats: DealChatListItem[];
   kits: MediaKit[];
+  /** This week's Content Plan items and today's date (YYYY-MM-DD), read on the server. */
+  week?: { today: string; items: WeekPlanItem[] } | null;
   /** Link prefix; the UI preview passes "/preview" to stay inside itself. */
   basePath?: string;
 }) {
@@ -170,6 +174,8 @@ export function DashboardView({
               {t("dashboard.openMediaKit")}
             </Link>
           </GlassPanel>
+
+          {week ? <WeekPlan today={week.today} items={week.items} basePath={basePath} /> : null}
         </div>
       </div>
     </>

@@ -5,6 +5,8 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 import { StatusBadge } from "@/components/deals/StatusBadge";
 import { useTranslation } from "@/components/LocaleProvider";
 import { counterZone, needleAngle, offerGauge } from "@/lib/deals/gauge";
+import { normalizeSecurityCheck } from "@/lib/deals/intel-shape";
+import { signalFacts } from "@/lib/ui/week-plan";
 import type { DealChat } from "@/lib/deals/queries";
 import type { AiEvaluation } from "@/lib/types/database";
 
@@ -148,11 +150,43 @@ export function DealSummaryCard({ chat }: { chat: DealChat }) {
 }
 
 /**
- * The suggested counter from the demo: a slider over the fair range that puts
- * the chosen price into the reply box. It writes nothing and sends nothing;
- * the creator still reads and sends the reply themselves.
+ * "Why this signal" from the demo: the facts behind the Co-Pilot's colour,
+ * each one taken from a check that ran or something the sponsor stated.
  */
-export function CounterCard({ chatId, recommended }: { chatId: string; recommended: number }) {
+export function WhySignalCard({ chat }: { chat: DealChat }) {
+  const { t } = useTranslation();
+  const security = normalizeSecurityCheck(chat.security_check);
+  // Domain age at the time the offer arrived, so it never shifts between renders.
+  const at = chat.created_at ? Date.parse(chat.created_at) : NaN;
+  const facts = signalFacts(chat, security, Number.isFinite(at) ? at : 0);
+  if (!facts.length) return null;
+  return (
+    <GlassPanel className="p-5 sm:p-[22px]">
+      <h2 className="text-xl font-bold text-fg">{t("appShell.why.title")}</h2>
+      <ul className="mt-3 space-y-2.5">
+        {facts.map((f) => (
+          <li key={f.key} className="flex items-center gap-3 text-[15px] text-fg">
+            <span
+              className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-bold ${f.ok ? "bg-lime-soft text-accent dark:bg-brand-green/15" : "bg-warning/15 text-warning"}`}
+              aria-hidden="true"
+            >
+              {f.ok ? "✓" : "!"}
+            </span>
+            <span className="min-w-0 flex-1">{t(`appShell.why.${f.key}`, f.vars)}</span>
+            {f.checked && f.ok ? <span className="app-sig g !h-6 !text-xs">{t("appShell.why.checked")}</span> : null}
+          </li>
+        ))}
+      </ul>
+    </GlassPanel>
+  );
+}
+
+/**
+ * The suggested reply from the demo, at the end of the chat: a counter at the
+ * fair price, a slider to change it, and a button that puts it in the reply
+ * box. It writes nothing and sends nothing; the creator still sends it.
+ */
+export function CounterDraft({ chatId, recommended }: { chatId: string; recommended: number }) {
   const { t } = useTranslation();
   const id = useId();
   const step = recommended >= 5000 ? 50 : 10;
@@ -161,45 +195,41 @@ export function CounterCard({ chatId, recommended }: { chatId: string; recommend
   const [price, setPrice] = useState(() => Math.round(recommended / step) * step);
   const zone = counterZone(price, recommended);
   const pos = (v: number) => `${((v - min) / (max - min)) * 100}%`;
+  const text = t("appShell.room.counterText", { price: usd(price) });
 
   return (
-    <GlassPanel className="p-5 sm:p-[22px]">
-      <div className="app-draft">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <label htmlFor={id} className="text-base font-bold text-fg">{t("appShell.room.counterTitle")}</label>
-          <span className="text-2xl font-bold text-fg tabular-nums" dir="ltr">{usd(price)}</span>
-        </div>
-        <p className="text-[13px] text-fg-muted">{t("appShell.room.counterHint")}</p>
-        <div dir="ltr">
-          <input
-            id={id}
-            type="range"
-            min={min}
-            max={max}
-            step={step}
-            value={price}
-            onChange={(e) => setPrice(Number(e.target.value))}
-            className="w-full accent-[var(--color-forest)] dark:accent-[var(--color-brand-green)]"
-          />
-          <div className="app-range mt-1" aria-hidden="true">
-            <span className="fair" style={{ left: pos(recommended * 0.9), width: `calc(${pos(recommended * 1.1)} - ${pos(recommended * 0.9)})` }} />
-          </div>
-        </div>
-        <p className={`text-sm font-semibold ${zone === "below" ? "text-warning" : "text-success"}`}>
-          {t(zone === "below" ? "appShell.room.zoneBelow" : zone === "fair" ? "appShell.room.zoneFair" : "appShell.room.zoneAbove")}
-        </p>
-        <button
-          type="button"
-          onClick={() =>
-            window.dispatchEvent(
-              new CustomEvent("gl:compose", { detail: { chatId, text: t("appShell.room.counterText", { price: usd(price) }) } }),
-            )
-          }
-          className="inline-flex h-11 items-center justify-center rounded-full bg-forest px-5 text-[15px] font-semibold text-white transition hover:brightness-110 focus-visible:focus-ring dark:bg-brand-green dark:text-ink"
-        >
-          {t("appShell.room.useCounter")}
-        </button>
+    <div className="app-draft">
+      <p className="text-[13px] font-semibold text-accent">{t("appShell.draft.title")}</p>
+      <p className="text-[15px] leading-relaxed text-fg">{text}</p>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <label htmlFor={id} className="text-sm font-semibold text-fg">{t("appShell.room.counterTitle")}</label>
+        <span className="text-lg font-bold text-fg tabular-nums" dir="ltr">{usd(price)}</span>
       </div>
-    </GlassPanel>
+      <div dir="ltr">
+        <input
+          id={id}
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={price}
+          onChange={(e) => setPrice(Number(e.target.value))}
+          className="w-full accent-[var(--color-forest)] dark:accent-[var(--color-brand-green)]"
+        />
+        <div className="app-range mt-1" aria-hidden="true">
+          <span className="fair" style={{ left: pos(recommended * 0.9), width: `calc(${pos(recommended * 1.1)} - ${pos(recommended * 0.9)})` }} />
+        </div>
+      </div>
+      <p className={`text-sm font-semibold ${zone === "below" ? "text-warning" : "text-success"}`}>
+        {t(zone === "below" ? "appShell.room.zoneBelow" : zone === "fair" ? "appShell.room.zoneFair" : "appShell.room.zoneAbove")}
+      </p>
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new CustomEvent("gl:compose", { detail: { chatId, text } }))}
+        className="inline-flex h-11 items-center justify-center rounded-full bg-forest px-5 text-[15px] font-semibold text-white transition hover:brightness-110 focus-visible:focus-ring dark:bg-brand-green dark:text-ink"
+      >
+        {t("appShell.draft.use")}
+      </button>
+    </div>
   );
 }
