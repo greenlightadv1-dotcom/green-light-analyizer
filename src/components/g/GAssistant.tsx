@@ -742,13 +742,17 @@ function GPageTip({ pathname, onAsk }: { pathname: string; onAsk: () => void }) 
       /* storage blocked: show the tip anyway */
     }
     if (off || seen.includes(key)) return;
-    const start = window.setTimeout(() => setShown(key), 900);
+    // Marked as seen only once it really shows, so a remount before then
+    // (the launcher re-renders while G's saved state loads) does not lose it.
+    const start = window.setTimeout(() => {
+      setShown(key);
+      try {
+        window.sessionStorage.setItem(TIPS_SEEN_KEY, JSON.stringify([...seen, key].slice(-40)));
+      } catch {
+        /* ignore */
+      }
+    }, 900);
     const hide = window.setTimeout(() => setShown(null), 9000);
-    try {
-      window.sessionStorage.setItem(TIPS_SEEN_KEY, JSON.stringify([...seen, key].slice(-40)));
-    } catch {
-      /* ignore */
-    }
     return () => {
       window.clearTimeout(start);
       window.clearTimeout(hide);
