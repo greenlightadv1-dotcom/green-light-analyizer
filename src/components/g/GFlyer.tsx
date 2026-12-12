@@ -132,8 +132,20 @@ export function GFlyer({ onOpen }: { onOpen: () => void }) {
           if (cur.el.tagName === "H1") {
             const range = document.createRange();
             range.selectNodeContents(cur.el);
-            const lines = range.getClientRects();
-            const lastLine = lines.length ? lines[lines.length - 1] : null;
+            // A heading that mixes Arabic and English splits each line into
+            // runs, so take the whole last line: every run on its row.
+            const runs = [...range.getClientRects()].filter((q) => q.width > 0);
+            let lastLine: { left: number; right: number; top: number; bottom: number } | null = null;
+            if (runs.length) {
+              const bottom = Math.max(...runs.map((q) => q.bottom));
+              const row = runs.filter((q) => q.bottom > bottom - 8);
+              lastLine = {
+                left: Math.min(...row.map((q) => q.left)),
+                right: Math.max(...row.map((q) => q.right)),
+                top: Math.min(...row.map((q) => q.top)),
+                bottom,
+              };
+            }
             target = perch("heading", b, lastLine, v);
           } else target = perch("card", b, null, v);
           if (p === "landed") target = { x: target.x, y: target.y + Math.sin(now / 380) * 2.2 };
@@ -239,7 +251,7 @@ export function GFlyer({ onOpen }: { onOpen: () => void }) {
       if (b.top < 40 || b.top > window.innerHeight * 0.7) return;
       const seen = readList(window.sessionStorage, TIPS_SEEN_KEY).includes(key);
       if (!seen) addToList(window.sessionStorage, TIPS_SEEN_KEY, key);
-      fly({ el: heading, say: seen ? "" : key, tip: !seen, stay: seen ? 1800 : 8000 });
+      fly({ el: heading, say: seen ? "" : key, tip: !seen, stay: seen ? 1800 : window.innerWidth >= 1024 ? 8000 : 5500 });
     }, 900);
     return () => {
       window.clearTimeout(start);
