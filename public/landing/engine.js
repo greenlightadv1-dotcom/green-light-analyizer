@@ -359,7 +359,7 @@ const ICONS={"yt": {"path": "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 
 let plCur=0;
 const PLBG={yt:['#0F0F0F','#FF0000'],ig:['#FFF6FA','#FF0069'],tt:['#000000','#F43F5E'],tw:['#0E0E10','#9146FF'],kk:['#0B0E0F','#53FC19']};
 function plTone(p){return p.tone==='tt'?(curTheme()==='dark'?'#E8E8E8':'#111111'):p.tone}
-function buildPlTabs(){const w=$('#plTabs');w.innerHTML=PL.map((p,i)=>'<button type="button" role="tab" class="pl-tab" aria-selected="'+(i===plCur)+'" data-i="'+i+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="'+(p.dark?'#0E1210':p.fill)+'" d="'+ICONS[p.k].path+'"/></svg>'+p.name+'</button>').join('');
+function buildPlTabs(){const w=$('#plTabs');w.innerHTML=PL.map((p,i)=>'<button type="button" role="tab" class="pl-tab" aria-selected="'+(i===plCur)+'" data-i="'+i+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="'+(p.dark?'currentColor':p.fill)+'" d="'+ICONS[p.k].path+'"/></svg>'+p.name+'</button>').join('');
   for(const b of $$('.pl-tab',w))b.addEventListener('click',()=>showPl(+b.dataset.i,true));
   w.onkeydown=e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const d=(e.key==='ArrowRight')===(root.dir!=='rtl')?1:-1;const n=(plCur+d+PL.length)%PL.length;showPl(n,true);$$('.pl-tab',w)[n].focus()}}
 function showPl(i,anim){plCur=i;const p=PL[i],T=PLT[lang],panel=$('#plPanel');
