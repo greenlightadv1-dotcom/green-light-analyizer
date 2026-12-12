@@ -482,6 +482,119 @@ body {
   .page-head-mark { animation: none; }
 }
 
+/* ---- In-app redesign, round 3 (2026-12-12): page bodies ----
+   The rail and the page heading were new, but the bodies were still the
+   old plain cards, inputs and tables. These rules give every signed-in page
+   body the landing page's language in one place: cards with a soft lit top
+   and a lime-dot title, filled inputs with a lime focus ring, tables with a
+   tinted head, and lime checkboxes. Scoped to the app's main area so the
+   landing, auth and G panel keep their own styles. */
+#main-content .glass-panel:not([class*="bg-"], [class*="surface-"], [data-lit]) {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-brand-green) 6%, var(--color-surface)), var(--color-surface) 96px);
+}
+:root.dark #main-content .glass-panel:not([class*="bg-"], [class*="surface-"], [data-lit]) {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-brand-green) 5%, var(--color-surface)), var(--color-surface) 96px);
+}
+#main-content .glass-panel { box-shadow: 0 1px 2px rgba(14, 18, 16, 0.05), 0 18px 40px -26px rgba(14, 18, 16, 0.3); }
+:root.dark #main-content .glass-panel { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 18px 40px -26px rgba(0, 0, 0, 0.7); }
+
+/* Card titles carry the landing's lime dot. */
+#main-content .glass-panel h2:not(.sr-only),
+.gl-dialog-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+[dir="rtl"] #main-content .glass-panel h2 { letter-spacing: 0; }
+#main-content .glass-panel h2:not(.sr-only)::before,
+.gl-dialog-panel h2::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-brand-green);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-green) 22%, transparent);
+}
+#main-content .glass-panel h2.text-danger::before {
+  background: var(--color-danger);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-danger) 18%, transparent);
+}
+/* A card whose title sits in its own header strip gets a tinted strip. */
+#main-content .glass-panel h2.border-b {
+  background: color-mix(in srgb, var(--color-forest-soft) 45%, transparent);
+}
+
+/* Inputs: a soft filled field that lights up lime on focus. */
+#main-content :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="submit"], [type="button"]), select, textarea) {
+  background-color: var(--color-surface-soft);
+  border-color: transparent;
+  border-radius: 14px;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+#main-content :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="submit"], [type="button"]), select, textarea):hover {
+  border-color: var(--color-line-strong);
+}
+#main-content :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="submit"], [type="button"]), select, textarea):focus {
+  background-color: var(--color-surface);
+  border-color: var(--color-forest);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-green) 28%, transparent);
+  outline: none;
+}
+:root.dark #main-content :is(input, select, textarea):focus { border-color: var(--color-brand-green); }
+#main-content :is(input, select, textarea):disabled { opacity: 0.6; }
+#main-content :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--color-brand-green); }
+
+/* Tables: a tinted head with small capitals, rows that light up on hover. */
+#main-content table thead {
+  background: color-mix(in srgb, var(--color-forest-soft) 45%, transparent);
+}
+#main-content table thead th {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+[dir="rtl"] #main-content table thead th { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+#main-content table tbody tr { transition: background-color 0.15s; }
+#main-content table tbody tr:hover { background: var(--color-surface-hover); }
+
+/* Empty lists: G in a lit tile, on a dashed card. */
+#main-content .glass-panel.empty-state.empty-state {
+  background: color-mix(in srgb, var(--color-forest-soft) 30%, var(--color-surface));
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--color-forest) 22%, transparent);
+  box-shadow: none;
+}
+.empty-state-g {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #154a37, var(--color-forest-strong));
+}
+#main-content .glass-panel.empty-state h2::before { display: none; }
+
+/* Grey boxes inside a card become the landing's soft green note panels. */
+#main-content .glass-panel :is(div, section, p, dl, ul, li, aside, article).bg-surface-soft,
+#main-content .glass-panel :is(div, section, p, dl, ul, li, aside, article).bg-surface-muted {
+  background-color: color-mix(in srgb, var(--color-forest-soft) 42%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-forest) 7%, transparent);
+}
+:root.dark #main-content .glass-panel :is(div, section, p, dl, ul, li, aside, article):is(.bg-surface-soft, .bg-surface-muted) {
+  background-color: color-mix(in srgb, var(--color-forest-soft) 55%, var(--color-surface));
+}
+
+.gl-dialog-panel { box-shadow: 0 2px 4px rgba(14, 18, 16, 0.05), 0 40px 80px -40px rgba(10, 42, 31, 0.55); }
+
 /* Print (Media Kit PDF v1 via the browser's "Save as PDF"): plain white page,
    dark text, no glass blur or shadows, which print engines render poorly. */
 @media print {
@@ -496,5 +609,7 @@ body {
   .app-ambient, .app-grain { display: none !important; }
   .page-head, :root.dark .page-head { background: none !important; box-shadow: none !important; padding: 0 !important; }
   .page-head::before, .page-head-g { display: none !important; }
+  #main-content .glass-panel { background-image: none !important; }
+  #main-content .glass-panel h2::before, .empty-state-g { display: none !important; }
   .glass-panel-solid { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }

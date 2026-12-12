@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { GlassPanel } from "./GlassPanel";
+import { GLamp } from "@/components/g/GLamp";
 
 /**
  * A screen or list with nothing to show yet: what will appear here and, when
@@ -17,11 +18,13 @@ export function EmptyState({
   action?: { href: string; label: string };
 }) {
   return (
-    <GlassPanel className="flex flex-col items-start gap-2 p-8">
-      <div className="flex items-center gap-2">
-        <span aria-hidden className="h-2 w-2 rounded-full bg-brand-green" />
-        <h2 className="text-base font-semibold text-fg">{title}</h2>
-      </div>
+    // G waits beside an empty list, as on the landing page (2026-12-12 redesign).
+    <GlassPanel className="empty-state flex flex-col items-start gap-4 p-8 sm:flex-row sm:items-center">
+      <span className="empty-state-g" aria-hidden>
+        <GLamp size={40} />
+      </span>
+      <div className="flex min-w-0 flex-col items-start gap-2">
+      <h2 className="text-base font-semibold text-fg">{title}</h2>
       <p className="max-w-xl text-sm leading-relaxed text-fg-muted">{body}</p>
       {action ? (
         <Link
@@ -31,6 +34,7 @@ export function EmptyState({
           {action.label}
         </Link>
       ) : null}
+      </div>
     </GlassPanel>
   );
 }
