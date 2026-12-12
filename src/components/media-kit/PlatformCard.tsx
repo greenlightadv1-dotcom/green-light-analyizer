@@ -141,12 +141,12 @@ export function PlatformCard({
 
       {connectOnly ? (
         <div className="mt-4 space-y-3">
+          {/* Kick's API has no follower count, so its line says what connecting does prove. */}
           <p className="text-[13px] leading-relaxed text-fg-muted">
-            {t("mediaKit.connect.intro", { platform: PLATFORM_LABELS[platform] })}
+            {platform === "kick"
+              ? t("mediaKit.connect.kickNote")
+              : t("mediaKit.connect.intro", { platform: PLATFORM_LABELS[platform] })}
           </p>
-          {platform === "kick" ? (
-            <p className="text-xs leading-relaxed text-fg-muted">{t("mediaKit.connect.kickNote")}</p>
-          ) : null}
           {connect?.href ? (
             <a href={connect.href} className={CONNECT_BUTTON}>
               {t("mediaKit.connect.connectButton", { platform: PLATFORM_LABELS[platform] })}
