@@ -32,8 +32,6 @@ import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
  */
 function previewEnabled() {
   if (process.env.NEXT_PUBLIC_ENABLE_UI_PREVIEW === "1") return true;
-  // TEMPORARY, throwaway check branch only: mock UI on a protected Vercel preview.
-  if (process.env.VERCEL_ENV === "preview") return true;
   return !isSupabaseConfigured();
 }
 export default function PreviewLayout({
