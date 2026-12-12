@@ -463,7 +463,6 @@ body {
 /* KPI cards and deal rows. */
 .app-kpis { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 639.98px) {
-  .app-kpis > .is-lime { grid-column: span 2; }
   .app-kpi { padding: 16px !important; }
   .app-kpi b { font-size: 26px !important; }
   .app-kpi small { font-size: 13px !important; }
