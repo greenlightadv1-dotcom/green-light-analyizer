@@ -8,6 +8,7 @@ import type { Message } from "@/lib/deals/queries";
 import { Composer } from "./Composer";
 import { markRoomRead } from "./actions";
 import { refreshNavBadges } from "@/components/dashboard/useNavBadges";
+import { logoTile } from "@/lib/ui/logo-tile";
 
 function formatTime(iso: string | null) {
   if (!iso) return "";
@@ -33,7 +34,10 @@ export function DealRoom({
   isCreator = false,
   replyOff = false,
   demo = false,
+  sender,
 }: {
+  /** Who the other side is, for the chat's header as on the demo. Left out, no header. */
+  sender?: string;
   chatId: string;
   initialMessages: Message[];
   currentUserId: string;
@@ -91,7 +95,23 @@ export function DealRoom({
   }, [messages.length]);
 
   return (
-    <GlassPanel className="flex h-[70dvh] min-h-80 flex-col overflow-hidden lg:h-[calc(100vh-16rem)] lg:min-h-96">
+    <GlassPanel className="flex h-[72dvh] min-h-80 flex-col overflow-hidden lg:h-[calc(100vh-9rem)] lg:min-h-96">
+      {sender ? (
+        <div className="flex items-center gap-3 border-b border-line px-5 py-3.5">
+          {(() => {
+            const tile = logoTile(sender);
+            return (
+              <span className="app-logo-tile !h-10 !w-10 !rounded-xl" style={{ background: tile.bg, color: tile.fg }} aria-hidden="true">
+                {tile.letter}
+              </span>
+            );
+          })()}
+          <span className="min-w-0">
+            <span className="block truncate text-[15px] font-semibold text-fg" dir="ltr">{sender}</span>
+            <span className="block truncate text-[13px] text-fg-muted">{t("appShell.room.masked")}</span>
+          </span>
+        </div>
+      ) : null}
       <div className="flex-1 space-y-3 overflow-y-auto p-5">
         {messages.length === 0 ? (
           <p className="py-10 text-center text-sm text-fg-muted">
@@ -122,17 +142,17 @@ export function DealRoom({
                 }`}
               >
                 <div
-                  className={`max-w-[78%] rounded-2xl px-3.5 py-2.5 ${
+                  className={`max-w-[80%] rounded-[18px] px-4 py-2.5 ${
                     system
                       ? // Always a navy chip regardless of theme (the AI
                         // Co-Pilot's own accent surface, not app chrome), so
                         // its text stays literal white rather than the
                         // theme-reactive fg token — ink-on-navy in light
                         // mode would be close to unreadable.
-                        "w-full max-w-full border border-white/8 bg-forest-strong text-white/80"
+                        "w-full max-w-full border border-white/8 bg-forest-strong text-white/85"
                       : mine
-                        ? "bg-brand-green/15 text-fg"
-                        : "bg-fg/6 text-fg/90"
+                        ? "rounded-ee-md bg-forest text-white dark:bg-brand-green dark:text-ink"
+                        : "rounded-es-md border border-line bg-surface text-fg"
                   }`}
                 >
                   <p className="text-sm whitespace-pre-wrap">
@@ -140,7 +160,7 @@ export function DealRoom({
                   </p>
                   <div className="mt-1 flex items-center gap-2">
                     <span
-                      className={`text-xs ${system ? "text-white/35" : "text-fg-muted"}`}
+                      className={`text-xs ${system ? "text-white/40" : mine ? "text-white/60 dark:text-ink/60" : "text-fg-muted"}`}
                     >
                       {formatTime(message.created_at)}
                     </span>
@@ -151,7 +171,7 @@ export function DealRoom({
                     ) : null}
                     {message.is_masked ? (
                       <span
-                        className="text-xs text-warning/70"
+                        className={`text-xs ${mine ? "text-white/70 dark:text-ink/70" : "text-warning/70"}`}
                         title={t("inbox.filteredTitle")}
                       >
                         {t("inbox.filtered")}

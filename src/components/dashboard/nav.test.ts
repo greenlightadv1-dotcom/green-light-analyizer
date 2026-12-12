@@ -69,10 +69,10 @@ test("each layout gives the desktop Sidebar and the mobile menu the same role an
   // TopBar renders MobileNav from the same profile.role and basePath it is given.
   assert.match(read("./TopBar.tsx"), /<MobileNav role=\{profile\.role\} basePath=\{basePath\} \/>/);
   const app = read("../../app/(app)/layout.tsx");
-  assert.match(app, /<Sidebar role=\{profile\.role\} \/>/);
+  assert.match(app, /<Sidebar role=\{profile\.role\} name=\{profile\.full_name\} \/>/);
   assert.match(app, /<TopBar profile=\{profile\} \/>/);
   const preview = read("../../app/preview/layout.tsx");
-  assert.match(preview, /<Sidebar role=\{mockProfile\.role\} basePath="\/preview" \/>/);
+  assert.match(preview, /<Sidebar role=\{mockProfile\.role\} name=\{mockProfile\.full_name\} basePath="\/preview" \/>/);
   assert.match(preview, /<TopBar profile=\{mockProfile\} basePath="\/preview" demo \/>/);
 });
 

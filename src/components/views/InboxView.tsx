@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { NotificationDot } from "@/components/ui/NotificationDot";
 import { EmptyState } from "@/components/dashboard/EmptyState";
@@ -10,6 +10,7 @@ import { HeldDeliveriesPanel } from "@/components/deals/HeldDeliveriesPanel";
 import { SourceBadge } from "@/components/deals/SourceBadge";
 import { StatusBadge } from "@/components/deals/StatusBadge";
 import { GlassPanel } from "@/components/ui/GlassPanel";
+import { logoTile } from "@/lib/ui/logo-tile";
 import { useTranslation } from "@/components/LocaleProvider";
 import { matchesSearch, senderLabel } from "@/lib/deals/sender-label";
 import type { DealChatListItem } from "@/lib/deals/queries";
@@ -46,6 +47,12 @@ export function InboxView({
   const [hideSpam, setHideSpam] = useState(false);
   const [status, setStatus] = useState<"all" | "new" | "negotiating" | "agreed" | "paid" | "disputed">("all");
   const [query, setQuery] = useState("");
+  // The top bar's search box lands here with ?q=; start the list filtered by it.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of the URL on arrival
+    if (q) setQuery(q.slice(0, 200));
+  }, []);
 
   const inAppCount = chats.filter((c) => c.company_id !== null).length;
   const forwardedCount = chats.length - inAppCount;
@@ -130,13 +137,13 @@ export function InboxView({
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("ux.searchPlaceholder")}
               aria-label={t("ux.searchPlaceholder")}
-              className="min-h-11 min-w-0 flex-1 rounded-xl border border-line-strong bg-surface px-3 text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+              className="min-h-11 min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-4 text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
             />
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as typeof status)}
               aria-label={t("inbox.status")}
-              className="min-h-11 rounded-xl border border-line-strong bg-surface px-3 text-sm text-fg"
+              className="min-h-11 rounded-full border border-line-strong bg-surface px-4 text-sm text-fg"
             >
               {(["all", "new", "negotiating", "agreed", "paid", "disputed"] as const).map((s) => (
                 <option key={s} value={s}>{t(`ux.statusFilter.${s}`)}</option>
@@ -152,8 +159,17 @@ export function InboxView({
                     the sender into a few characters on phones. */}
                 <Link
                   href={`${basePath}/inbox/${chat.id}`}
-                  className="block rounded-card p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green sm:px-5"
+                  className="flex gap-3.5 rounded-card p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green sm:px-5"
                 >
+                  {(() => {
+                    const tile = logoTile(chat.sender_email);
+                    return (
+                      <span className="app-logo-tile" style={{ background: tile.bg, color: tile.fg }} aria-hidden="true">
+                        {tile.letter}
+                      </span>
+                    );
+                  })()}
+                  <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="flex items-center gap-2 text-base font-semibold text-fg">
@@ -183,6 +199,7 @@ export function InboxView({
                         {t("inbox.possibleSpam")}
                       </span>
                     ) : null}
+                  </div>
                   </div>
                 </Link>
               </GlassPanel>

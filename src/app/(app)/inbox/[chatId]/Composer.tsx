@@ -102,6 +102,19 @@ export function Composer({
 
   const draft = demo ? demoDraft : draftState.draft;
 
+  // The counter slider in the deal summary puts its price in here. It only
+  // fills the box; sending stays the creator's own press of Send.
+  useEffect(() => {
+    function onCompose(event: Event) {
+      const detail = (event as CustomEvent<{ chatId?: string; text?: string }>).detail;
+      if (!detail || detail.chatId !== chatId || typeof detail.text !== "string" || !textareaRef.current) return;
+      textareaRef.current.value = detail.text.slice(0, 4000);
+      textareaRef.current.focus();
+    }
+    window.addEventListener("gl:compose", onCompose);
+    return () => window.removeEventListener("gl:compose", onCompose);
+  }, [chatId]);
+
   function useDraft() {
     if (!draft || !textareaRef.current) return;
     textareaRef.current.value = draft;
