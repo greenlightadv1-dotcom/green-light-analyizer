@@ -17,6 +17,11 @@ export const appRedesignEn = {
     muteTips: "Stop page tips",
     unmuteTips: "Show page tips",
     askAbout: "Ask G about this page",
+    rail: {
+      title: "G is here",
+      line: "Stuck on a page? Ask me and I'll explain it.",
+      cta: "Ask G",
+    },
     tips: {
       dashboard: "This is your overview. Anything that needs you today is at the top.",
       onboarding: "Finish these steps once and your offers get checked against real numbers.",
@@ -66,6 +71,11 @@ export const appRedesignAr: typeof appRedesignEn = {
     muteTips: "إيقاف نصائح الصفحات",
     unmuteTips: "إظهار نصائح الصفحات",
     askAbout: "اسأل G عن هذه الصفحة",
+    rail: {
+      title: "G معاك",
+      line: "محتار في صفحة؟ اسألني وأنا أشرحها لك.",
+      cta: "اسأل G",
+    },
     tips: {
       dashboard: "هذه نظرتك العامة. أي شيء يحتاجك اليوم تجده في الأعلى.",
       onboarding: "أكمل هذه الخطوات مرة واحدة، وتُفحص عروضك على أرقام حقيقية.",

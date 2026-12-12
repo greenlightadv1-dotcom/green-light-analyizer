@@ -1,6 +1,7 @@
 import { T } from "@/components/ui/T";
 import { notFound } from "next/navigation";
 import { AppBackdrop } from "@/components/ui/AppBackdrop";
+import { ShellRole } from "@/components/dashboard/ShellRole";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { TopBar } from "@/components/dashboard/TopBar";
 import { PageTransition } from "@/components/ui/PageTransition";
@@ -61,7 +62,7 @@ export default function PreviewLayout({
 
         <TopBar profile={mockProfile} basePath="/preview" demo />
         <main id="main-content" tabIndex={-1} className="outline-none">
-          <PageTransition>{children}</PageTransition>
+          <ShellRole role={mockProfile.role}><PageTransition>{children}</PageTransition></ShellRole>
         </main>
       </div>
       {/* Preview has no session: G renders, but answers with a preview notice. */}

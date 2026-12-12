@@ -115,3 +115,20 @@ export function navItemsForRole(role: Role): NavItem[] {
 export function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+/**
+ * The page's place in the app, shown over its title the way the landing page
+ * labels its sections: the sidebar group it belongs to, or the page's own
+ * name for the overview pages. Pages outside the menu show nothing.
+ */
+export function pageEyebrowKey(pathname: string, role: Role | null): string | null {
+  const path = pathname.replace(/^\/preview(?=\/|$)/, "") || "/";
+  const item = [...NAV]
+    .filter((i) => isActivePath(path, i.href))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  if (!item) return null;
+  if (!role) return item.labelKey;
+  const section = role === "admin" && item.adminSection ? item.adminSection : item.section;
+  if (section === "overview") return item.labelKey;
+  return sectionLabelKey(section, role) ?? item.labelKey;
+}

@@ -1,5 +1,6 @@
 import { T } from "@/components/ui/T";
 import { AppBackdrop } from "@/components/ui/AppBackdrop";
+import { ShellRole } from "@/components/dashboard/ShellRole";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { TopBar } from "@/components/dashboard/TopBar";
 import { PageTransition } from "@/components/ui/PageTransition";
@@ -35,7 +36,7 @@ export default async function AppLayout({
       <div className="min-w-0 flex-1 pb-24">
         <TopBar profile={profile} />
         <main id="main-content" tabIndex={-1} className="outline-none">
-          <PageTransition>{children}</PageTransition>
+          <ShellRole role={profile.role}><PageTransition>{children}</PageTransition></ShellRole>
         </main>
       </div>
       {/* G is mounted once in the shell, so its conversation survives navigation. */}
