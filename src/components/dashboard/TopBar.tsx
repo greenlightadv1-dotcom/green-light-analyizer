@@ -31,8 +31,10 @@ export function TopBar({
       </div>
 
       <div className="hidden min-w-0 ps-2 lg:block">
-        <p className="truncate text-sm font-medium text-fg">
-          {profile.full_name}
+        {/* The greeting follows the visitor's own clock, which the server
+            cannot know, so the first paint may differ by a word. */}
+        <p className="truncate text-sm font-medium text-fg" suppressHydrationWarning>
+          {greeting(t)}, <span className="font-semibold">{profile.full_name?.split(" ")[0]}</span>
         </p>
         <p className="text-xs text-fg-muted capitalize">
           {profile.role}
@@ -57,4 +59,9 @@ export function TopBar({
       </div>
     </header>
   );
+}
+
+function greeting(t: (k: string) => string): string {
+  const h = new Date().getHours();
+  return t(h < 12 ? "appShell.morning" : h < 18 ? "appShell.afternoon" : "appShell.evening");
 }

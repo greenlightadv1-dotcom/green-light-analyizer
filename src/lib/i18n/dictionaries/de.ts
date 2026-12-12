@@ -2,6 +2,7 @@ import type { Dictionary } from "./en";
 import { adminPagesEn } from "./admin-pages.ts";
 import { authPagesEn } from "./auth-pages.ts";
 import { growthPagesEn } from "./growth-pages.ts";
+import { appRedesignEn } from "./app-redesign.ts";
 
 const de: Dictionary = {
   nav: {
@@ -2601,6 +2602,7 @@ const de: Dictionary = {
   adminPages: adminPagesEn,
   authPages: authPagesEn,
   ...growthPagesEn,
+  ...appRedesignEn,
 };
 
 export default de;

@@ -1,5 +1,6 @@
 "use client";
 
+import { CountUp } from "@/components/ui/CountUp";
 import Link from "next/link";
 import { CtaLink } from "@/components/landing/CtaLink";
 import { EmptyState } from "@/components/dashboard/EmptyState";
@@ -64,7 +65,7 @@ export function CompanyDashboardView({
             {t("dashboard.openDeals")}
           </p>
           <p className="mt-2 text-4xl font-bold text-ink tabular-nums sm:text-5xl">
-            {openDeals}
+            <CountUp value={openDeals} />
           </p>
           <p className="mt-auto pt-4 text-xs font-medium text-ink/70">
             {t("companyDashboard.openDealsTotal", { count: chats.length })}

@@ -158,10 +158,15 @@ body {
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
+  transition: box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Nav rails and sticky headers: translucent glass so the redesign's light
+   shows through (2026-12-12); print turns the blur off. */
 @utility glass-panel-solid {
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
@@ -249,6 +254,112 @@ body {
 .g-panel-in { animation: g-panel-in 0.22s ease-out; }
 .g-blink { animation: g-blink 1.6s ease-in-out infinite; }
 
+/* ---------------------------------------------------------------------------
+ * The in-app redesign (owner-approved, 2026-12-12): the landing's atmosphere
+ * and motion brought inside. A soft light behind the page, a fine grain, a
+ * spotlight on card borders that follows the pointer, translucent nav rails,
+ * and page content that rises in. All decorative; the reduced-motion block
+ * above flattens the motion, and print hides the light.
+ */
+.app-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.app-ambient > span {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  will-change: transform;
+}
+.app-ambient-a {
+  width: 62vw;
+  height: 52vh;
+  inset-inline-end: -14vw;
+  top: -22vh;
+  background: radial-gradient(closest-side, rgba(98, 232, 35, 0.22), transparent);
+  animation: app-drift-a 26s ease-in-out infinite alternate;
+}
+.app-ambient-b {
+  width: 54vw;
+  height: 48vh;
+  inset-inline-start: -16vw;
+  bottom: -24vh;
+  background: radial-gradient(closest-side, rgba(15, 59, 44, 0.16), transparent);
+  animation: app-drift-b 32s ease-in-out infinite alternate;
+}
+:root.dark .app-ambient-a { background: radial-gradient(closest-side, rgba(98, 232, 35, 0.14), transparent); }
+:root.dark .app-ambient-b { background: radial-gradient(closest-side, rgba(98, 232, 35, 0.07), transparent); }
+@keyframes app-drift-a { to { transform: translate3d(-8vw, 10vh, 0) scale(1.1); } }
+@keyframes app-drift-b { to { transform: translate3d(10vw, -8vh, 0) scale(1.08); } }
+
+.app-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.04;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root.dark .app-grain { mix-blend-mode: screen; opacity: 0.03; }
+
+/* Card spotlight: the border lights up in lime around the pointer
+   (AppBackdrop sets --mx/--my and data-lit). Cards painted with their own
+   bg-* colour keep it untouched. */
+.glass-panel[data-lit]:not([class*="bg-"]) {
+  border-color: transparent;
+  background:
+    radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(98, 232, 35, 0.07), transparent 60%) padding-box,
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(98, 232, 35, 0.85), transparent 65%) border-box,
+    linear-gradient(var(--color-line), var(--color-line)) border-box;
+  box-shadow: 0 1px 2px rgba(14, 18, 16, 0.04), 0 22px 44px -26px rgba(14, 18, 16, 0.28);
+}
+:where(a, button).glass-panel:hover { transform: translateY(-2px); }
+
+/* Page content rises in, one block after another. */
+@keyframes app-rise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+}
+.app-page > :only-child > *,
+.app-page > :not(:only-child) {
+  animation: app-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.app-page > :only-child > :nth-child(2), .app-page > :nth-child(2) { animation-delay: 60ms; }
+.app-page > :only-child > :nth-child(3), .app-page > :nth-child(3) { animation-delay: 120ms; }
+.app-page > :only-child > :nth-child(4), .app-page > :nth-child(4) { animation-delay: 180ms; }
+.app-page > :only-child > :nth-child(5), .app-page > :nth-child(5) { animation-delay: 240ms; }
+.app-page > :only-child > :nth-child(n + 6), .app-page > :nth-child(n + 6) { animation-delay: 300ms; }
+
+/* Sign-in brand panel: a slow lime light moving under the forest. */
+.auth-panel-light {
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  inset-inline-end: -180px;
+  top: -160px;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgba(98, 232, 35, 0.32), transparent);
+  filter: blur(30px);
+  pointer-events: none;
+  animation: app-drift-a 18s ease-in-out infinite alternate;
+}
+
+/* The active nav pill carries a little of the lime light. */
+.nav-pill { box-shadow: 0 10px 24px -12px rgba(15, 59, 44, 0.7), inset 0 0 0 1px rgba(98, 232, 35, 0.25); }
+:root.dark .nav-pill { box-shadow: 0 10px 28px -10px rgba(98, 232, 35, 0.55); }
+
+/* G's page tip and launcher. */
+@keyframes g-tip-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
+}
+.g-tip { animation: g-tip-in 0.4s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: bottom right; }
+[dir="rtl"] .g-tip { transform-origin: bottom left; }
+.g-launch { box-shadow: 0 18px 40px -16px rgba(15, 59, 44, 0.55), 0 0 0 1px rgba(98, 232, 35, 0.18); }
+
 /* Print (Media Kit PDF v1 via the browser's "Save as PDF"): plain white page,
    dark text, no glass blur or shadows, which print engines render poorly. */
 @media print {
@@ -260,4 +371,6 @@ body {
     border-color: #d4d4d8 !important;
   }
   .gl-skeleton { animation: none; }
+  .app-ambient, .app-grain { display: none !important; }
+  .glass-panel-solid { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }

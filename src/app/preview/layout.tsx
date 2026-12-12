@@ -1,5 +1,6 @@
 import { T } from "@/components/ui/T";
 import { notFound } from "next/navigation";
+import { AppBackdrop } from "@/components/ui/AppBackdrop";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { TopBar } from "@/components/dashboard/TopBar";
 import { PageTransition } from "@/components/ui/PageTransition";
@@ -48,6 +49,7 @@ export default function PreviewLayout({
       >
         <T k="topbar.skipToContent" />
       </a>
+      <AppBackdrop />
       <Sidebar role={mockProfile.role} basePath="/preview" />
       {/* pb-24: the last content can always scroll clear of the fixed G launcher. */}
       <div className="min-w-0 flex-1 pb-24">
