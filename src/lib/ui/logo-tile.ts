@@ -6,7 +6,7 @@
 const PALETTE: readonly { bg: string; fg: string }[] = [
   { bg: "#F7B733", fg: "#3A2600" },
   { bg: "#7C5CFF", fg: "#FFFFFF" },
-  { bg: "#0F3B2C", fg: "#FFFFFF" },
+  { bg: "#38BDF8", fg: "#06283D" },
   { bg: "#E5484D", fg: "#FFFFFF" },
   { bg: "#0E7490", fg: "#FFFFFF" },
   { bg: "#276F0A", fg: "#FFFFFF" },

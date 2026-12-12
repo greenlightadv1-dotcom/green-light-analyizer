@@ -130,8 +130,11 @@ export function DealRoom({
             // sender_id is null for platform-authored messages: the Co-Pilot
             // summary and offers relayed in from email (§5.5), neither of which
             // has a Green Light account behind it.
-            const system = message.sender_id === null;
-            const mine = !system && message.sender_id === currentUserId;
+            const relayed = message.sender_id === null;
+            // The Co-Pilot's own summary (intake.ts summaryMessage) keeps the
+            // dark system card; a sponsor's emailed words read as theirs.
+            const system = relayed && message.message_text.startsWith("Deal Co-Pilot");
+            const mine = !relayed && message.sender_id === currentUserId;
 
             return (
               <Fragment key={message.id}>
@@ -164,8 +167,8 @@ export function DealRoom({
                     >
                       {formatTime(message.created_at)}
                     </span>
-                    {system ? (
-                      <span className="text-xs text-white/35">
+                    {relayed ? (
+                      <span className={`text-xs ${system ? "text-white/35" : "text-fg-muted"}`}>
                         {t("inbox.viaGreenLight")}
                       </span>
                     ) : null}

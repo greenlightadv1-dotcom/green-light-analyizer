@@ -461,8 +461,14 @@ body {
 .page-head { padding: 12px 6px 4px; }
 
 /* KPI cards and deal rows. */
-.app-kpis { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 640px) { .app-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.app-kpis { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 639.98px) {
+  .app-kpis > .is-lime { grid-column: span 2; }
+  .app-kpi { padding: 16px !important; }
+  .app-kpi b { font-size: 26px !important; }
+  .app-kpi small { font-size: 13px !important; }
+}
+@media (min-width: 640px) { .app-kpis { gap: 16px; } }
 @media (min-width: 1100px) { .app-kpis { grid-template-columns: 1.25fr repeat(3, minmax(0, 1fr)); } }
 .app-kpi { padding: 22px; display: flex; flex-direction: column; gap: 6px; }
 .app-kpi small { color: var(--color-fg-muted); font-size: 14px; font-weight: 500; }
