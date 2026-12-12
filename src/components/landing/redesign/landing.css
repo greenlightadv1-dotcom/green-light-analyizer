@@ -1170,3 +1170,4 @@
 .lr .s2-kk .s2-in span{background:#24272C}
 .lr .s2-kk .s2-in b{background:#53FC18;color:#000}
 @media(prefers-reduced-motion:reduce){.lr .pw *{animation:none!important}}
+[dir=rtl] .lr .conn h2,[dir=rtl] .lr .conn[data-pl=kk] .pl-stats b{font-family:inherit}

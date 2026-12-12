@@ -39,9 +39,10 @@ test("Get Started creates only a PENDING account that a reviewer must approve (o
 });
 
 test("landing CTAs open Get Started instead of an external request link", () => {
-  for (const f of ["components/landing/Hero.tsx", "components/landing/LandingNav.tsx"]) {
+  for (const f of ["components/landing/redesign/markup.ts", "components/landing/LandingNav.tsx"]) {
     const src = read(f);
-    assert.match(src, /href="\/get-started"/, f);
+    // markup.ts holds the landing HTML as an escaped string, so allow \" there.
+    assert.match(src, /href=\\?"\/get-started\\?"/, f);
     assert.ok(!src.includes("DISCORD_INVITE_URL"), `${f} still links Discord as the access path`);
   }
 });
