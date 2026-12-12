@@ -38,7 +38,8 @@ export function Tabs({
 
   return (
     <div>
-      <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto border-b border-line">
+      {/* The landing page's segmented control: a soft track, the chosen tab in forest. */}
+      <div role="tablist" aria-label={label} className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-surface-soft p-1">
         {items.map((item, i) => {
           const selected = i === activeIndex;
           return (
@@ -63,10 +64,10 @@ export function Tabs({
                 select(items[next].id);
                 refs.current[next]?.focus();
               }}
-              className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm transition focus-visible:focus-ring disabled:opacity-40 ${
+              className={`h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors focus-visible:focus-ring disabled:opacity-40 ${
                 selected
-                  ? "border-brand-green font-semibold text-fg"
-                  : "border-transparent text-fg-muted hover:text-fg"
+                  ? "bg-forest font-semibold text-white shadow-[0_8px_18px_-12px_rgba(10,42,31,0.8)] dark:bg-brand-green dark:text-ink"
+                  : "text-fg-muted hover:bg-surface-hover hover:text-fg"
               }`}
             >
               {item.label}

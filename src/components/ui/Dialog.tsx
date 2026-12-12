@@ -69,11 +69,11 @@ export function Dialog({
         // never stays true for a dialog that is no longer showing.
         if (open) onClose();
       }}
-      className={`gl-dialog m-auto w-[calc(100%-2rem)] ${width} rounded-card border border-line bg-surface p-0 text-fg shadow-overlay backdrop:bg-transparent`}
+      className={`gl-dialog m-auto w-[calc(100%-2rem)] ${width} gl-dialog-panel rounded-[28px] border border-line bg-surface p-0 text-fg shadow-overlay backdrop:bg-transparent`}
     >
       <div className="max-h-[85dvh] overflow-y-auto p-6">
         <div className="flex items-start justify-between gap-4">
-          <h2 id={titleId} className="text-base font-semibold text-fg">
+          <h2 id={titleId} className="text-lg font-bold tracking-tight text-fg">
             {title}
           </h2>
           {dismissible ? (
