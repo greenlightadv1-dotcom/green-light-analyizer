@@ -25,6 +25,9 @@ function PlatformTile({ platform }: { platform: Platform }) {
   );
 }
 
+const CONNECT_BUTTON =
+  "inline-flex h-10 items-center justify-center rounded-full bg-forest px-5 text-sm font-semibold text-white transition hover:brightness-110 focus-visible:focus-ring dark:bg-brand-green dark:text-ink";
+
 function SaveButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
   const { t } = useTranslation();
@@ -46,6 +49,7 @@ export function PlatformCard({
   locked,
   lockReason,
   verifiedGeoConnected = false,
+  connect = null,
 }: {
   platform: Platform;
   kit: MediaKit | null;
@@ -60,6 +64,12 @@ export function PlatformCard({
    * editable, since no OAuth connection provides any of that.
    */
   verifiedGeoConnected?: boolean;
+  /**
+   * A platform with a working connection and no card yet is connected, not
+   * typed in: the card shows its Connect button in place of Add, and no
+   * manual form. `href` null draws the button inert (preview).
+   */
+  connect?: { href: string | null } | null;
 }) {
   const { t } = useTranslation();
   const [state, formAction] = useActionState<MediaKitState, FormData>(
@@ -78,6 +88,8 @@ export function PlatformCard({
   // A connected YouTube channel's average views is the synced median of its
   // recent uploads, never typed. Without a connection the field stays manual.
   const viewsAuto = platform === "youtube" && oauthManaged;
+  // No card yet and a working connection: Connect is the only way in.
+  const connectOnly = !kit && connect !== null;
 
   if (locked) {
     return (
@@ -111,6 +123,7 @@ export function PlatformCard({
             ) : null}
           </div>
         </div>
+        {connectOnly ? null : (
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
@@ -123,9 +136,30 @@ export function PlatformCard({
         >
           {open ? t("common.close") : kit ? t("common.edit") : t("common.add")}
         </button>
+        )}
       </div>
 
-      {!open ? null : (
+      {connectOnly ? (
+        <div className="mt-4 space-y-3">
+          <p className="text-[13px] leading-relaxed text-fg-muted">
+            {t("mediaKit.connect.intro", { platform: PLATFORM_LABELS[platform] })}
+          </p>
+          {platform === "kick" ? (
+            <p className="text-xs leading-relaxed text-fg-muted">{t("mediaKit.connect.kickNote")}</p>
+          ) : null}
+          {connect?.href ? (
+            <a href={connect.href} className={CONNECT_BUTTON}>
+              {t("mediaKit.connect.connectButton", { platform: PLATFORM_LABELS[platform] })}
+            </a>
+          ) : (
+            <span className={`${CONNECT_BUTTON} cursor-not-allowed opacity-60`} aria-disabled="true">
+              {t("mediaKit.connect.connectButton", { platform: PLATFORM_LABELS[platform] })}
+            </span>
+          )}
+        </div>
+      ) : null}
+
+      {!open || connectOnly ? null : (
         <form action={formAction} className="mt-4 space-y-4">
           <input type="hidden" name="platform" value={platform} />
 
