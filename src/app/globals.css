@@ -583,6 +583,16 @@ body {
 }
 #main-content .glass-panel.empty-state h2::before { display: none; }
 
+/* Grey boxes inside a card become the landing's soft green note panels. */
+#main-content .glass-panel :is(div, section, p, dl, ul, li, aside, article).bg-surface-soft,
+#main-content .glass-panel :is(div, section, p, dl, ul, li, aside, article).bg-surface-muted {
+  background-color: color-mix(in srgb, var(--color-forest-soft) 42%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-forest) 7%, transparent);
+}
+:root.dark #main-content .glass-panel :is(div, section, p, dl, ul, li, aside, article):is(.bg-surface-soft, .bg-surface-muted) {
+  background-color: color-mix(in srgb, var(--color-forest-soft) 55%, var(--color-surface));
+}
+
 .gl-dialog-panel { box-shadow: 0 2px 4px rgba(14, 18, 16, 0.05), 0 40px 80px -40px rgba(10, 42, 31, 0.55); }
 
 /* Print (Media Kit PDF v1 via the browser's "Save as PDF"): plain white page,
