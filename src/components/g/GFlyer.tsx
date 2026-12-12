@@ -184,10 +184,17 @@ export function GFlyer({ onOpen }: { onOpen: () => void }) {
         const bw = bb.offsetWidth;
         const bh = bb.offsetHeight;
         const gap = size / 2 + 12;
-        let by = s.y - gap - bh;
-        if (by < 72) by = s.y + gap;
-        const bx = Math.min(Math.max(s.x - bw / 2, 12), W - bw - 12);
-        by = Math.min(Math.max(by, 12), H - bh - 12);
+        const rtl = document.documentElement.dir === "rtl";
+        // Beside G on the reading side first, then above, then below.
+        let bx = rtl ? s.x - gap - bw : s.x + gap;
+        let by = s.y - bh / 2;
+        if (bx < 12 || bx + bw > W - 12) {
+          bx = s.x - bw / 2;
+          by = s.y - gap - bh;
+          if (by < 72) by = s.y + gap;
+        }
+        bx = Math.min(Math.max(bx, 12), W - bw - 12);
+        by = Math.min(Math.max(by, 12), H - bh - (W >= 1024 ? 12 : 96));
         bb.style.transform = `translate(${bx}px, ${by}px)`;
       }
       raf.current = requestAnimationFrame((n) => tick.current(n));
@@ -286,7 +293,7 @@ export function GFlyer({ onOpen }: { onOpen: () => void }) {
     <>
       <div
         ref={wrap}
-        className="g-flyer pointer-events-none fixed start-0 top-0 z-40"
+        className="g-flyer pointer-events-none fixed left-0 top-0 z-40 flex"
         style={{ width: size, height: size, opacity: out ? 1 : 0, visibility: out ? "visible" : "hidden" }}
         aria-hidden={!out}
       >
@@ -307,7 +314,7 @@ export function GFlyer({ onOpen }: { onOpen: () => void }) {
         <div
           ref={bubbleRef}
           role="status"
-          className={`g-say fixed start-0 top-0 z-40 max-w-[min(300px,calc(100vw-24px))] rounded-[20px] border border-line bg-surface/95 p-3 ps-4 text-sm leading-relaxed text-fg shadow-overlay backdrop-blur-xl ${
+          className={`g-say fixed left-0 top-0 z-40 max-w-[min(300px,calc(100vw-24px))] rounded-[20px] border border-line bg-surface/95 p-3 ps-4 text-sm leading-relaxed text-fg shadow-overlay backdrop-blur-xl ${
             wide && bubble.tip ? "" : "pointer-events-none"
           }`}
         >
