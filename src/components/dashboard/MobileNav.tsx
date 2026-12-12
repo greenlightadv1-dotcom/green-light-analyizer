@@ -4,7 +4,7 @@ import { GLamp } from "@/components/g/GLamp";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
-import { ThemedLogo } from "@/components/brand/ThemedLogo";
+import { Logo } from "@/components/brand/Logo";
 import { useTranslation } from "@/components/LocaleProvider";
 import type { Role } from "@/lib/types/database";
 import { emitG } from "@/components/g/events";
@@ -35,7 +35,7 @@ function TabIcon({ name }: { name: string }) {
 
 /** A small green light on a tab icon when its page has something new. */
 function TabDot({ on }: { on: boolean }) {
-  return on ? <span aria-hidden className="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-surface bg-brand-green" /> : null;
+  return on ? <span aria-hidden className="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-forest bg-brand-green" /> : null;
 }
 
 function TabLink({ href, label, active, icon, dot = false }: { href: string; label: string; active: boolean; icon: string; dot?: boolean }) {
@@ -45,10 +45,10 @@ function TabLink({ href, label, active, icon, dot = false }: { href: string; lab
         href={href}
         aria-current={active ? "page" : undefined}
         className={`flex h-16 w-full flex-col items-center justify-center gap-1 text-xs focus-visible:focus-ring ${
-          active ? "font-semibold text-fg" : "font-medium text-fg-muted hover:text-fg"
+          active ? "font-semibold text-white" : "font-medium text-white/75 hover:text-white"
         }`}
       >
-        <span className={`relative flex h-8 w-12 items-center justify-center rounded-full ${active ? "bg-lime-soft text-accent" : ""}`}>
+        <span className={`relative flex h-8 w-12 items-center justify-center rounded-full ${active ? "bg-brand-green text-ink" : ""}`}>
           <TabIcon name={icon} />
           <TabDot on={dot} />
         </span>
@@ -147,10 +147,11 @@ export function MobileNav({ role, basePath = "" }: { role: Role; basePath?: stri
           full list). Hidden from lg up, where the Sidebar shows everything. */}
       <nav
         aria-label={t("topbar.navigation")}
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+        // A floating forest bar, like the rail on desktop (2026-12-12 redesign).
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[env(safe-area-inset-bottom)] lg:hidden"
         data-testid="mobile-tabbar"
       >
-        <ul className="mx-auto grid max-w-lg grid-cols-5">
+        <ul className="app-tabbar pointer-events-auto mx-auto mb-2 grid max-w-lg grid-cols-5">
           {MOBILE_TABS[role].slice(0, 2).map((tab) => (
             <TabLink key={tab.href} href={`${basePath}${tab.href}`} label={t(tab.labelKey)} active={isActivePath(pathname, `${basePath}${tab.href}`)} icon={tab.href} dot={hasDot(tab.href)} />
           ))}
@@ -158,7 +159,7 @@ export function MobileNav({ role, basePath = "" }: { role: Role; basePath?: stri
             <button
               type="button"
               onClick={() => emitG({ type: "open" })}
-              className="flex h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold text-fg focus-visible:focus-ring"
+              className="flex h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold text-white focus-visible:focus-ring"
             >
               <GLamp size={30} />
               {t("nav.tabG")}
@@ -175,7 +176,7 @@ export function MobileNav({ role, basePath = "" }: { role: Role; basePath?: stri
               aria-haspopup="dialog"
               aria-expanded={open}
               aria-controls={open ? panelId : undefined}
-              className="flex h-16 w-full flex-col items-center justify-center gap-1 text-xs font-medium text-fg-muted focus-visible:focus-ring"
+              className="flex h-16 w-full flex-col items-center justify-center gap-1 text-xs font-medium text-white/75 focus-visible:focus-ring"
             >
               <span className="relative">
                 <TabIcon name="more" />
@@ -204,25 +205,25 @@ export function MobileNav({ role, basePath = "" }: { role: Role; basePath?: stri
                 aria-labelledby={titleId}
                 // Opaque, unlike the translucent glass panels: page text bleeding
                 // through behind the links made them hard to read.
-                className="absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-e border-fg/10 bg-surface p-4 shadow-2xl"
+                className="app-rail absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto !rounded-none p-4 shadow-2xl"
               >
                 <div className="mb-5 flex items-center justify-between gap-3 px-1 pt-1">
                   <h2 id={titleId} className="sr-only">
                     {t("topbar.navigation")}
                   </h2>
-                  <ThemedLogo size={30} />
+                  <Logo variant="dark" size={30} />
                   <button
                     type="button"
                     onClick={close}
                     aria-label={t("topbar.closeMenu")}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-fg transition-colors hover:bg-surface-hover focus-visible:focus-ring"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white/10 focus-visible:focus-ring"
                   >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="h-4 w-4" aria-hidden>
                       <path d="M6 6l12 12M18 6L6 18" />
                     </svg>
                   </button>
                 </div>
-                <NavLinks role={role} basePath={basePath} onNavigate={close} />
+                <NavLinks role={role} basePath={basePath} onNavigate={close} tone="forest" />
               </div>
             </div>,
             document.body,

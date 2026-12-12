@@ -360,6 +360,128 @@ body {
 [dir="rtl"] .g-tip { transform-origin: bottom left; }
 .g-launch { box-shadow: 0 18px 40px -16px rgba(15, 59, 44, 0.55), 0 0 0 1px rgba(98, 232, 35, 0.18); }
 
+/* ---- In-app redesign, round 2 (2026-12-12): the parts you see first ----
+   The first pass changed light and motion; the pages still read as the old
+   app. These give every signed-in page the landing page's look: a forest
+   rail, a floating forest tab bar on phones, and a page heading band with
+   G beside the title. */
+.app-rail {
+  --rail-glow: color-mix(in srgb, var(--color-brand-green) 16%, transparent);
+  background:
+    radial-gradient(120% 50% at 0% 0%, var(--rail-glow), transparent 62%),
+    radial-gradient(100% 35% at 100% 100%, color-mix(in srgb, var(--color-brand-green) 9%, transparent), transparent 70%),
+    var(--color-forest);
+  color: #ffffff;
+  border-radius: 28px;
+  box-shadow: 0 24px 60px -32px rgba(10, 42, 31, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+:root.dark .app-rail {
+  background:
+    radial-gradient(120% 50% at 0% 0%, var(--rail-glow), transparent 62%),
+    var(--color-forest-strong);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 24px 60px -32px rgba(0, 0, 0, 0.8);
+}
+.app-rail-g {
+  padding: 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.app-tabbar {
+  background: var(--color-forest);
+  border-radius: 26px;
+  box-shadow: 0 18px 40px -18px rgba(10, 42, 31, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+:root.dark .app-tabbar {
+  background: var(--color-forest-strong);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+}
+
+.page-head {
+  --ph-x: 100%;
+  --ph-origin: left;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(20px, 3vw, 34px);
+  border-radius: 28px;
+  background:
+    radial-gradient(55% 140% at var(--ph-x) 0%, color-mix(in srgb, var(--color-brand-green) 24%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--color-forest-soft), color-mix(in srgb, var(--color-forest-soft) 35%, var(--color-surface)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-forest) 9%, transparent);
+}
+[dir="rtl"] .page-head { --ph-x: 0%; --ph-origin: right; }
+:root.dark .page-head {
+  background:
+    radial-gradient(55% 140% at var(--ph-x) 0%, color-mix(in srgb, var(--color-brand-green) 16%, transparent), transparent 62%),
+    linear-gradient(160deg, #14322a, var(--color-surface));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+/* A dot grid that fades out toward the title, like the landing hero. */
+.page-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(color-mix(in srgb, var(--color-forest) 22%, transparent) 1px, transparent 1.4px);
+  background-size: 18px 18px;
+  -webkit-mask-image: radial-gradient(60% 130% at var(--ph-x) 0%, #000, transparent 75%);
+  mask-image: radial-gradient(60% 130% at var(--ph-x) 0%, #000, transparent 75%);
+}
+:root.dark .page-head::before {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1.4px);
+}
+.page-head-compact { padding: clamp(16px, 2.4vw, 24px); }
+
+.page-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.page-eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-brand-green);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-green) 25%, transparent);
+}
+
+/* G's tile beside the title: a small lit screen. */
+.page-head-g {
+  position: relative;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #154a37, var(--color-forest-strong));
+  box-shadow: 0 14px 30px -16px rgba(10, 42, 31, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.page-head-compact .page-head-g { width: 48px; height: 48px; border-radius: 16px; }
+
+.page-head-mark {
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin-top: 12px;
+  border-radius: 99px;
+  background: var(--color-brand-green);
+  transform-origin: var(--ph-origin);
+  animation: ph-mark 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+@keyframes ph-mark { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .page-head-mark { animation: none; }
+}
+
 /* Print (Media Kit PDF v1 via the browser's "Save as PDF"): plain white page,
    dark text, no glass blur or shadows, which print engines render poorly. */
 @media print {
@@ -372,5 +494,7 @@ body {
   }
   .gl-skeleton { animation: none; }
   .app-ambient, .app-grain { display: none !important; }
+  .page-head, :root.dark .page-head { background: none !important; box-shadow: none !important; padding: 0 !important; }
+  .page-head::before, .page-head-g { display: none !important; }
   .glass-panel-solid { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }

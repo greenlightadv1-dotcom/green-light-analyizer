@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { MOBILE_TABS, NAV, isActivePath, navItemsForRole, navSectionsForRole, sectionLabelKey } from "./nav.ts";
+import { MOBILE_TABS, NAV, isActivePath, navItemsForRole, navSectionsForRole, pageEyebrowKey, sectionLabelKey } from "./nav.ts";
 
 /** Mobile navigation: one link list, filtered by role, shared by Sidebar and drawer. */
 
@@ -118,4 +118,16 @@ test("admins see the admin pages under one Administration heading", () => {
   const admin = navSectionsForRole("admin").find((g) => g.section === "admin");
   assert.ok(admin && admin.items.every((i) => i.href.startsWith("/admin/")));
   assert.equal(navSectionsForRole("creator").some((g) => g.section === "admin"), false);
+});
+
+test("the page heading names the page's sidebar group, per role", () => {
+  assert.equal(pageEyebrowKey("/dashboard", "creator"), "nav.dashboard");
+  assert.equal(pageEyebrowKey("/preview/inbox/abc", "creator"), "nav.sectionDeals");
+  assert.equal(pageEyebrowKey("/briefs/new", "company"), "nav.sectionCampaigns");
+  assert.equal(pageEyebrowKey("/settings", "company"), "nav.sectionAccount");
+  assert.equal(pageEyebrowKey("/media-kit", "admin"), "nav.sectionMarketplace");
+  assert.equal(pageEyebrowKey("/admin/users", "admin"), "nav.sectionAdmin");
+  // No role yet: the page's own name. Pages outside the menu: nothing.
+  assert.equal(pageEyebrowKey("/settings", null), "nav.settings");
+  assert.equal(pageEyebrowKey("/notifications", "creator"), null);
 });
