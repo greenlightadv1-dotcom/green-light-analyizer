@@ -1,7 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "@/components/LocaleProvider";
 import { LANDING_HTML } from "./markup";
 import "./landing.css";
@@ -32,17 +32,33 @@ export function LandingRedesign() {
 
 function LandingBody({ lang }: { lang: string }) {
   const host = useRef<HTMLDivElement>(null);
-  const [engineReady, setEngineReady] = useState(false);
 
+  // Start the engine once its script has run. The body remounts when the
+  // saved locale is read on first load, often while the script is still
+  // downloading, and next/script's onReady does not fire for that second
+  // mount, so wait for window.GLLanding directly instead.
   useEffect(() => {
-    const engine = window.GLLanding;
-    if (!engineReady || !engine || !host.current) return;
-    return engine.start(host.current, { lang });
-  }, [engineReady, lang]);
+    let stop: (() => void) | undefined;
+    let tries = 0;
+    let timer: number | undefined;
+    const tryStart = () => {
+      const engine = window.GLLanding;
+      if (engine && host.current) {
+        stop = engine.start(host.current, { lang });
+        return;
+      }
+      if (++tries < 200) timer = window.setTimeout(tryStart, 50);
+    };
+    tryStart();
+    return () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      stop?.();
+    };
+  }, [lang]);
 
   return (
     <>
-      <Script src="/landing/engine.js" strategy="afterInteractive" onReady={() => setEngineReady(true)} />
+      <Script src="/landing/engine.js" strategy="afterInteractive" />
       <div ref={host} className="lr v-landing" dangerouslySetInnerHTML={{ __html: LANDING_HTML }} />
     </>
   );
