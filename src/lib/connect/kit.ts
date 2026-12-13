@@ -78,6 +78,8 @@ export async function writeAccountStats(
     return false;
   }
 
+  if (platform === "kick") await writeKickExtras(kit.id, stats, now);
+
   // Growth history (0025): one snapshot per kit per UTC day, only when there
   // is a count to record. A failure here never fails the connection.
   if (stats.followers !== null || stats.mediaCount !== null) {
@@ -101,6 +103,39 @@ export async function writeAccountStats(
   return true;
 }
 
+/**
+ * Kick's subscribers and live state (official API) and its public-page
+ * follower count (0051), in their own write so that a database without 0051
+ * yet, or any other failure here, never fails the connection or the sync.
+ * A follower read that failed this time keeps the last good count and date.
+ */
+async function writeKickExtras(kitId: string, stats: AccountStats, now: string): Promise<void> {
+  const k = stats.kick;
+  const row: {
+    paid_subscriber_count: number | null;
+    gifted_subscriber_count: number | null;
+    live_now: boolean | null;
+    live_viewer_count: number | null;
+    live_title: string | null;
+    live_category: string | null;
+    public_follower_count?: number;
+    public_follower_count_at?: string;
+  } = {
+    paid_subscriber_count: k?.subscribers ?? null,
+    gifted_subscriber_count: k?.giftedSubscribers ?? null,
+    live_now: k?.live ?? null,
+    live_viewer_count: k?.liveViewers ?? null,
+    live_title: k?.liveTitle ?? null,
+    live_category: k?.category ?? null,
+  };
+  if (stats.publicFollowers !== null && stats.publicFollowers !== undefined) {
+    row.public_follower_count = stats.publicFollowers;
+    row.public_follower_count_at = now;
+  }
+  const { error } = await createAdminClient().from("media_kits").update(row).eq("id", kitId);
+  if (error) log.warn("connect.kick_extras_write_failed", { error });
+}
+
 /** Disconnecting removes the synced counts too: they were only true while connected. */
 export async function clearAccountStats(creatorId: string, platform: ConnectPlatform): Promise<void> {
   const service = createAdminClient();
@@ -116,4 +151,22 @@ export async function clearAccountStats(creatorId: string, platform: ConnectPlat
     .eq("creator_id", creatorId)
     .eq("platform", platform);
   if (error) log.error("connect.kit_clear_failed", { platform, error });
+
+  if (platform === "kick") {
+    const { error: extrasError } = await service
+      .from("media_kits")
+      .update({
+        paid_subscriber_count: null,
+        gifted_subscriber_count: null,
+        live_now: null,
+        live_viewer_count: null,
+        live_title: null,
+        live_category: null,
+        public_follower_count: null,
+        public_follower_count_at: null,
+      })
+      .eq("creator_id", creatorId)
+      .eq("platform", platform);
+    if (extrasError) log.warn("connect.kick_extras_clear_failed", { error: extrasError });
+  }
 }

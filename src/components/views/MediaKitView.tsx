@@ -233,8 +233,8 @@ export function MediaKitView({
                 connect={connect}
               />
 
-              {kit && accountConnectAvailable(platform) && !demo ? (
-                <ConnectAccountPanel platform={platform} kit={kit} />
+              {kit && (accountConnectAvailable(platform) || (demo && kit.stats_synced_at)) ? (
+                <ConnectAccountPanel platform={platform} kit={kit} demo={demo} />
               ) : null}
 
               {kit ? (

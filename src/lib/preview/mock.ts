@@ -319,6 +319,42 @@ export const mockKits: MediaKit[] = [
     media_count: null,
     content_tags: null,
   },
+  {
+    // A connected Kick channel (0042/0051): subscribers and live state from
+    // Kick's official API, followers from its public page. Invented numbers.
+    id: "00000000-0000-4000-8000-00000000cc03",
+    creator_id: mockProfile.id,
+    platform: "kick",
+    platform_handle: "amirlive",
+    avg_views: null,
+    avg_ccv: 410,
+    engagement_rate: null,
+    content_category: "gaming",
+    content_language: "Arabic",
+    declared_top_countries: [
+      { country: "EG", pct: 52 },
+      { country: "SA", pct: 18 },
+    ],
+    verified_top_countries: null,
+    audience_verified: false,
+    analytics_oauth_connected: false,
+    last_synced_at: ago(45),
+    verified_geo_synced_at: null,
+    youtube_stats_synced_at: null,
+    stats_synced_at: ago(45),
+    subscriber_count: null,
+    channel_view_count: null,
+    media_count: null,
+    paid_subscriber_count: 186,
+    gifted_subscriber_count: 34,
+    live_now: true,
+    live_viewer_count: 412,
+    live_title: "Ranked tonight",
+    live_category: "Free Fire",
+    public_follower_count: 12_480,
+    public_follower_count_at: ago(45),
+    content_tags: null,
+  },
 ];
 
 /**

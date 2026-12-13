@@ -202,6 +202,24 @@ export type AccountStats = {
   mediaCount: number | null;
   /** Median views of the recent videos, and how many were sampled. */
   recentViews: { median: number; sample: number } | null;
+  /** Kick only: what its official channels endpoint adds beyond the handle. */
+  kick?: KickChannelExtras | null;
+  /** Kick only: followers from its public channel page, not its API; null when unreadable. */
+  publicFollowers?: number | null;
+};
+
+/**
+ * Kick's GET /public/v1/channels, beyond the handle (0051). Subscribers count
+ * paid and gifted together, as Kick itself shows them (changelog 2026-08-11);
+ * the live fields describe the moment of the sync.
+ */
+export type KickChannelExtras = {
+  subscribers: number | null;
+  giftedSubscribers: number | null;
+  live: boolean | null;
+  liveViewers: number | null;
+  liveTitle: string | null;
+  category: string | null;
 };
 
 export function median(values: readonly number[]): number | null {
@@ -262,16 +280,47 @@ export function parseKickChannel(body: unknown): AccountStats | null {
   const id = count(channel?.broadcaster_user_id);
   const slug = str(channel?.slug);
   if (id === null || !slug) return null;
+  const stream =
+    channel?.stream && typeof channel.stream === "object" ? (channel.stream as Record<string, unknown>) : null;
+  const category =
+    channel?.category && typeof channel.category === "object"
+      ? str((channel.category as Record<string, unknown>).name)
+      : null;
+  const live = typeof stream?.is_live === "boolean" ? stream.is_live : null;
   return {
     externalId: String(id),
     handle: slug,
-    // Kick's public API exposes no follower count. active_subscribers_count is
-    // paid subscribers, a different number, so it is deliberately not stored
-    // as followers.
+    // Kick's official API exposes no follower count. active_subscribers_count
+    // is subscribers, a different number, so it is kept apart (kick.subscribers)
+    // and never stored as followers; followers come from the public page (0051).
     followers: null,
     mediaCount: null,
     recentViews: null,
+    kick: {
+      subscribers: count(channel?.active_subscribers_count),
+      giftedSubscribers: count(channel?.active_gifted_subscribers_count),
+      live,
+      liveViewers: live ? count(stream?.viewer_count) : null,
+      liveTitle: live ? str(channel?.stream_title) : null,
+      category,
+    },
   };
+}
+
+/** Kick's public channel page for a slug (not the official API; see 0051). */
+export function kickPublicChannelUrl(slug: string): string {
+  return `https://kick.com/api/v2/channels/${encodeURIComponent(slug)}`;
+}
+
+/**
+ * The follower count from Kick's public channel page JSON. Kick has used both
+ * spellings; anything that is not a plain non-negative number is null, never a
+ * guess.
+ */
+export function parseKickPublicFollowers(body: unknown): number | null {
+  if (!body || typeof body !== "object") return null;
+  const root = body as Record<string, unknown>;
+  return count(root.followers_count) ?? count(root.followersCount) ?? null;
 }
 
 /** GET /v2/user/info/: TikTok answers 200 with error.code "ok" on success. */
