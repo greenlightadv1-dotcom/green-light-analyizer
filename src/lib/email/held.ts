@@ -89,6 +89,13 @@ export const EMPTY_BODY_DETAIL = "delivery had no readable body";
  * created. Shown to the creator as "could not be checked" rather than "not an
  * offer": the mail may well be one, and the Manual Analyzer can still read it.
  */
+/**
+ * Written by the intake for a sign-in code, password reset or security alert
+ * (account-mail.ts). Never shown to the creator: such a row carries no score,
+ * so isShownToCreator leaves it out, and its subject is cleared.
+ */
+export const ACCOUNT_MAIL_DETAIL = "account security mail (sign-in or verification code): not stored";
+
 export const CLASSIFIER_UNAVAILABLE_DETAIL = "could not be classified: the AI engine was unavailable";
 
 /**
