@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { GSays } from "@/components/g/GSays";
+import { connectStepDone, type ConnectStepData } from "@/lib/verification/connect-step";
+import { ConnectStep } from "./ConnectStep";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "@/components/LocaleProvider";
 import { ConfirmActionForm } from "@/components/ui/ConfirmActionForm";
@@ -24,6 +28,15 @@ type Action = (prev: ActionResult | null, fd: FormData) => Promise<ActionResult>
 
 const BTN = "inline-flex h-10 items-center justify-center rounded-control bg-brand-green px-4 text-sm font-semibold text-ink hover:brightness-110 focus-visible:focus-ring disabled:opacity-50";
 const GHOST = "inline-flex h-10 items-center justify-center rounded-control border border-line bg-surface-muted px-4 text-sm text-fg hover:bg-surface-hover focus-visible:focus-ring disabled:opacity-50";
+function isRtl(): boolean {
+  return typeof document !== "undefined" && document.documentElement.dir === "rtl";
+}
+
+/** The connect step's copy lives with the rest of the 2026-12-13 flow (auth-flow.ts). */
+function stepKey(id: string): string {
+  return id === "connect" ? "authFlow.connect.title" : `verification.wizard.step.${id}`;
+}
+
 const INPUT = "w-full rounded-control border border-line bg-surface-muted px-3 text-sm text-fg focus:border-brand-green/50 focus:outline-none";
 
 function RemoveDoc({ id, endpoint, demo }: { id: string; endpoint: string; demo: boolean }) {
@@ -185,6 +198,8 @@ export function CaseEditor({
   docEndpoint,
   application = false,
   emailVerified = true,
+  connect,
+  initialStep,
   demo = false,
 }: {
   c: CaseView;
@@ -196,28 +211,65 @@ export function CaseEditor({
   /** A pre-account application (the public photo is required, and the email must be verified). */
   application?: boolean;
   emailVerified?: boolean;
+  /** The platform-connect step (a creator account applying); absent elsewhere, which hides the step. */
+  connect?: ConnectStepData;
+  /** The step named in the address (?step=), read by the page. */
+  initialStep?: string;
   demo?: boolean;
 }) {
   const { t } = useTranslation();
   const router = useRouter();
   const editable = EDITABLE.includes(c.status);
-  const steps = STEPS[c.kind];
+  const steps = STEPS[c.kind].filter((s) => s.id !== "connect" || connect);
+  const connectDone = connect ? connectStepDone(connect) : true;
   const values = c.prefill.values;
   const present = docs.map((d) => d.doc_type);
   const missingDocs = missingDocuments(c.kind, present, { application });
   const missingFieldKeys = FIELDS[c.kind].filter((f) => f.required && !c.details?.[f.key]?.trim()).map((f) => f.key);
   const stepIncomplete = (s: StepDef) =>
+    (s.id === "connect" && !connectDone) ||
     s.fields.some((k) => missingFieldKeys.includes(k)) || missingDocs.some((set) => set.some((d) => s.docs.includes(d)));
   // Resume where the person left off: the first incomplete step, else the review.
   const firstOpen = steps.findIndex((s) => s.id !== "review" && stepIncomplete(s));
-  const [index, setIndex] = useState(firstOpen === -1 ? steps.length - 1 : firstOpen);
+  const resumeAt = firstOpen === -1 ? steps.length - 1 : firstOpen;
+  // Each step is its own page (2026-12-13) with its own address (?step=<id>):
+  // the browser's Back button returns to the previous step, and a reload (or
+  // the return from a platform's sign-in) lands on the same one.
+  const fromUrl = steps.findIndex((s) => s.id === initialStep);
+  const [index, setIndex] = useState(fromUrl !== -1 ? fromUrl : resumeAt);
+  // Which way the last move went, so the next page slides in from that side.
+  const [dir, setDir] = useState(1);
   const heading = useRef<HTMLHeadingElement>(null);
+  const clamp = (i: number) => Math.min(Math.max(i, 0), steps.length - 1);
+  useEffect(() => {
+    if (!editable) return;
+    const onPop = () => {
+      const id = new URLSearchParams(window.location.search).get("step");
+      const i = steps.findIndex((s) => s.id === id);
+      const target = i === -1 ? resumeAt : i;
+      setIndex((prev) => {
+        setDir(target >= prev ? 1 : -1);
+        return target;
+      });
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [editable, steps, resumeAt]);
   const go = (i: number) => {
-    setIndex(Math.min(Math.max(i, 0), steps.length - 1));
+    const target = clamp(i);
+    setDir(target >= index ? 1 : -1);
+    setIndex(target);
+    if (typeof window !== "undefined") {
+      const u = new URL(window.location.href);
+      u.searchParams.set("step", steps[target].id);
+      for (const k of ["oauth_connected", "oauth_error", "account_connected", "connect_error"]) u.searchParams.delete(k);
+      window.history.pushState(null, "", u);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     requestAnimationFrame(() => heading.current?.focus());
   };
   const step = steps[index];
-  const ready = !missingFieldKeys.length && !missingDocs.length && emailVerified;
+  const ready = !missingFieldKeys.length && !missingDocs.length && emailVerified && connectDone;
 
   return (
     <GlassPanel className="space-y-5 p-5 sm:p-6">
@@ -259,7 +311,7 @@ export function CaseEditor({
                       className={`inline-flex h-8 items-center gap-1.5 rounded-chip border px-3 text-xs focus-visible:focus-ring ${i === index ? "border-brand-green bg-brand-green/15 font-semibold text-fg" : "border-line bg-surface-muted text-fg-secondary hover:bg-surface-hover"}`}
                     >
                       <span aria-hidden="true">{done ? "✓" : i + 1}</span>
-                      {t(`verification.wizard.step.${s.id}`)}
+                      {t(stepKey(s.id))}
                       {done ? <span className="sr-only">({t("verification.wizard.complete")})</span> : null}
                     </button>
                   </li>
@@ -268,11 +320,37 @@ export function CaseEditor({
             </ol>
           </nav>
 
-          <section aria-labelledby={`step-${c.id}`} className="space-y-4">
+          <AnimatePresence mode="wait" initial={false} custom={dir}>
+          <motion.section
+            key={step.id}
+            custom={dir}
+            variants={{
+              enter: (d: number) => ({ opacity: 0, x: (isRtl() ? -1 : 1) * d * 48 }),
+              center: { opacity: 1, x: 0 },
+              exit: (d: number) => ({ opacity: 0, x: (isRtl() ? -1 : 1) * d * -48 }),
+            }}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            aria-labelledby={`step-${c.id}`}
+            className="space-y-4"
+          >
+            <GSays line={t(`authFlow.gStep.${step.id}`)} size={44} />
             <div>
-              <h3 id={`step-${c.id}`} ref={heading} tabIndex={-1} className="text-lg font-semibold text-fg focus:outline-none">{t(`verification.wizard.step.${step.id}`)}</h3>
-              <p className="mt-1 text-sm text-fg-secondary">{t(`verification.wizard.intro.${c.kind}.${step.id}`)}</p>
+              <h3 id={`step-${c.id}`} ref={heading} tabIndex={-1} className="text-xl font-bold text-fg focus:outline-none sm:text-2xl">{t(stepKey(step.id))}</h3>
+              <p className="mt-1 text-sm text-fg-secondary">{step.id === "connect" ? t("authFlow.connect.intro") : t(`verification.wizard.intro.${c.kind}.${step.id}`)}</p>
             </div>
+
+            {step.id === "connect" && connect ? (
+              <ConnectStep data={connect} demo={demo}>
+                <StepNav onBack={index ? () => go(index - 1) : null}>
+                  <button type="button" onClick={() => go(index + 1)} className={connectDone ? BTN : GHOST}>
+                    {connectDone ? t("verification.wizard.continue") : t("verification.wizard.continueLater")}
+                  </button>
+                </StepNav>
+              </ConnectStep>
+            ) : null}
 
             {step.docs.length ? (
               <>
@@ -331,10 +409,18 @@ export function CaseEditor({
 
             {step.id === "review" ? (
               <div className="space-y-4">
-                {steps.filter((s) => s.id !== "review").map((s) => (
+                {connect ? (
+                  <div className="flex items-center justify-between gap-2 rounded-control border border-line p-4 text-sm">
+                    <span className="font-semibold text-fg">{t("authFlow.connect.title")}</span>
+                    <span className={connectDone ? "text-success" : "text-warning"}>
+                      {connect.options.filter((o) => o.connected).map((o) => t(`authFlow.connect.platform.${o.platform}`)).join(" · ") || (connectDone ? "—" : t("verification.wizard.missing"))}
+                    </span>
+                  </div>
+                ) : null}
+                {steps.filter((s) => s.id !== "review" && s.id !== "connect").map((s) => (
                   <div key={s.id} className="rounded-control border border-line p-4">
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <h4 className="text-sm font-semibold text-fg">{t(`verification.wizard.step.${s.id}`)}</h4>
+                      <h4 className="text-sm font-semibold text-fg">{t(stepKey(s.id))}</h4>
                       <button type="button" onClick={() => go(steps.indexOf(s))} className="text-xs text-accent underline focus-visible:focus-ring">{t("verification.wizard.edit")}</button>
                     </div>
                     <dl className="grid gap-2 text-sm sm:grid-cols-2">
@@ -382,12 +468,13 @@ export function CaseEditor({
                     </label>
                   </ConfirmActionForm>
                 ) : (
-                  <p role="status" className="rounded-control border border-warning/40 bg-warning/10 p-3 text-sm text-fg">{t("verification.wizard.notReady")}</p>
+                  <p role="status" className="rounded-control border border-warning/40 bg-warning/10 p-3 text-sm text-fg">{t(connectDone ? "verification.wizard.notReady" : "authFlow.connect.required")}</p>
                 )}
                 <StepNav onBack={() => go(index - 1)}>{null}</StepNav>
               </div>
             ) : null}
-          </section>
+          </motion.section>
+          </AnimatePresence>
         </>
       ) : (
         <StatusPanel c={c} application={application} />

@@ -32,10 +32,11 @@ export function recoveryProblem(error: { code?: string | null; message?: string 
 
 /**
  * A session opened by a recovery link authenticates with a one-time code
- * (`amr` method "otp"), never with a password. This product has no other
- * passwordless sign-in (self sign-up is off, there is no magic-link login), so
- * a session with no "password" method is confined to /reset-password until a
- * password is set. A missing or unreadable `amr` is NOT treated as recovery:
+ * (`amr` method "otp"), never with a password. The one other passwordless
+ * sign-in, Google or Apple (2026-12-13), opens its session the same way, so
+ * the proxy exempts a session that carries its server-made marker
+ * (session-guards.ts); every other session with no "password" method is
+ * confined to /reset-password until a password is set. A missing or unreadable `amr` is NOT treated as recovery:
  * the confinement must never lock out an ordinary signed-in user.
  */
 export function isRecoveryOnlySession(amr: unknown): boolean {

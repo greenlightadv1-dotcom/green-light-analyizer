@@ -5,15 +5,22 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 import { AccessNote } from "./AccessNote";
 import { LoginForm } from "./LoginForm";
 import { T } from "@/components/ui/T";
+import { Alert } from "@/components/ui/Alert";
+import { OrDivider, ProviderButtons } from "@/components/auth/ProviderButtons";
+import { federatedProviders } from "@/lib/auth/federated";
+import { isFederatedError } from "@/lib/auth/federated-core";
 
 export const metadata: Metadata = { title: "Sign in" };
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; reset?: string; closed?: string }>;
+  searchParams: Promise<{ next?: string; reset?: string; closed?: string; error?: string }>;
 }) {
-  const { next, reset, closed } = await searchParams;
+  const { next, reset, closed, error } = await searchParams;
+  // Google / Apple first (2026-12-13); the email form stays for every account
+  // that already has a password.
+  const providers = federatedProviders();
 
   return (
     <GlassPanel className="p-7 sm:p-8">
@@ -24,6 +31,25 @@ export default async function LoginPage({
 
       {reset === "done" ? <ResetDoneNotice /> : null}
       {closed === "1" ? <AccountClosedNotice /> : null}
+      {isFederatedError(error) ? (
+        <div className="mt-4">
+          <Alert>
+            <T k={`authFlow.errors.${error}`} />{" "}
+            {error === "no_account" ? (
+              <Link href="/get-started" className="font-semibold underline underline-offset-2">
+                <T k="authFlow.createAccount" />
+              </Link>
+            ) : null}
+          </Alert>
+        </div>
+      ) : null}
+
+      {providers.length ? (
+        <div className="mt-6">
+          <ProviderButtons providers={providers} intent="signin" next={next} />
+          <OrDivider label={<T k="authFlow.orEmail" />} />
+        </div>
+      ) : null}
 
       <LoginForm next={next} />
       <ForgotPasswordLink />

@@ -31,7 +31,7 @@ export function ApplicationForm({ journey }: { journey: Journey }) {
   const company = journey !== "creator";
 
   return (
-    <form action={action} className="glass-panel space-y-4 p-6 sm:p-8" key={state.status === "idle" ? "idle" : JSON.stringify(v)}>
+    <form action={action} className="space-y-4" key={state.status === "idle" ? "idle" : JSON.stringify(v)}>
       <input type="hidden" name="journey" value={journey} />
       {/* Honeypot: hidden from people and assistive tech. */}
       <div aria-hidden className="absolute -start-[10000px] h-px w-px overflow-hidden">

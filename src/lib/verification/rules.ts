@@ -111,7 +111,7 @@ export const DOCUMENTS: Record<
 /** Document types that must be images (never PDF). */
 export const IMAGE_ONLY: VerificationDocType[] = ["profile_photo"];
 
-export type StepId = "personal" | "public" | "identity" | "company" | "presence" | "authorized" | "documents" | "represented" | "authorization" | "review";
+export type StepId = "connect" | "personal" | "public" | "identity" | "company" | "presence" | "authorized" | "documents" | "represented" | "authorization" | "review";
 export type StepDef = { id: StepId; fields: string[]; docs: VerificationDocType[] };
 
 /**
@@ -120,6 +120,10 @@ export type StepDef = { id: StepId; fields: string[]; docs: VerificationDocType[
  */
 export const STEPS: Record<VerificationKind, StepDef[]> = {
   creator_kyc: [
+    // 2026-12-13: first, the creator connects a platform through its own
+    // sign-in (proof the channel is theirs). Shown only where the page passes
+    // the connection options (an account applying, not a pre-account /apply).
+    { id: "connect", fields: [], docs: [] },
     { id: "personal", fields: ["legal_name", "date_of_birth", "nationality", "id_number", "phone"], docs: [] },
     { id: "public", fields: ["main_platform", "handle", "profile_links", "categories"], docs: ["profile_photo"] },
     { id: "identity", fields: [], docs: ["selfie", "id_front", "id_back"] },

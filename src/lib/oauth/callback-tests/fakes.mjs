@@ -47,6 +47,12 @@ export function reset() {
 export async function requireProfile() {
   return state.profile;
 }
+export async function requireConnectingProfile() {
+  return state.profile;
+}
+export function connectionHome(profile) {
+  return profile.account_status === "pending_verification" ? "/verification" : "/media-kit";
+}
 
 // @/lib/oauth/state
 export function verifyOAuthState() {
