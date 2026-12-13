@@ -34,6 +34,7 @@ import { buildForward, forwardTarget, roleMailboxIn, type RoleMailbox } from "./
 import { fromAddress, isPlatformSender } from "./from";
 import { prefilterEmail, unreplyableReason } from "./newsletter-filter";
 import { explicitDeliverable, extractExplicitPayment } from "./explicit-offer";
+import { detectServicePitch } from "./service-pitch";
 import { isCreatorLocked } from "@/lib/subscription";
 import {
   CONTENT_FETCH_PERMANENT_PREFIX,
@@ -567,6 +568,22 @@ export async function processInboundEmail(
   // the Manual Analyzer still works. A guess here would put newsletters back.
   let classification: Awaited<ReturnType<typeof classifyInboundEmail>> | null = null;
   if (!priorChatId && !openChat) {
+    // Someone selling TO the creator (an editor, a thumbnail designer, a growth
+    // service) is not a deal, however often it says "collaboration". Held
+    // here, before the paid call, only when nothing in it says the creator
+    // would be paid (service-pitch.ts). Listed in the held panel, never lost.
+    const pitch = detectServicePitch({ subject: email.subject, bodyText: offerText });
+    if (pitch.pitch) {
+      const why = `sells a service to the creator (${pitch.reasons.join(", ")})`;
+      log.info("inbound.not_an_offer", { email_id: key, creator_id: creator.id, category: "service_pitch" });
+      return finish({
+        status: "rejected",
+        detail: `classified as service_pitch: ${why}`,
+        creatorId: creator.id,
+        spamScore: screen.score,
+        spamReasons: [...screen.reasons, `judged service_pitch: ${why}`],
+      });
+    }
     // Paid work for a stranger: bound it per creator and for the whole platform.
     if (deps.limit && !((await deps.limit("inbound_new_sender", creator.id)) && (await deps.limit("inbound_new_sender_global", "all")))) {
       log.warn("inbound.rate_limited", { email_id: key, creator_id: creator.id });

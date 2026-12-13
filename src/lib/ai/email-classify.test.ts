@@ -53,3 +53,12 @@ test("the token cap leaves a reasoning model room to think (a small cap returned
   await classifyInboundEmail({ from: null, subject: "s", bodyText: "b" }, { chat });
   assert.ok(cap >= 600, `maxTokens ${cap}`);
 });
+
+test("a service pitch is its own class, and the prompt says money must flow to the creator", () => {
+  const r = parseClassification({ ...good, category: "service_pitch", payment_offered: false, deliverable_named: false });
+  assert.equal(r.category, "service_pitch");
+  const prompt = buildClassifyPrompt({ from: "a@b.example", subject: "Collaboration", bodyText: "I edit videos" });
+  assert.match(prompt, /service_pitch/);
+  assert.match(prompt, /Money flows TO the creator/);
+  assert.match(prompt, /video editor/);
+});

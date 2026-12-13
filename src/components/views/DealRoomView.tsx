@@ -5,6 +5,8 @@ import { useEffect, useState, type ComponentProps } from "react";
 import { CompanyIntelligencePanel } from "@/components/deals/CompanyIntelligencePanel";
 import { CounterDraft, DealSummaryCard, WhySignalCard } from "@/components/deals/DealSummaryCard";
 import { DirectReplyPanel } from "@/components/deals/DirectReplyPanel";
+import { HarmWarning } from "@/components/deals/HarmWarning";
+import { dealHarm } from "@/lib/deals/harm";
 import { unreplyableReason } from "@/lib/email/newsletter-filter";
 import { SourceBadge } from "@/components/deals/SourceBadge";
 import { GlassPanel } from "@/components/ui/GlassPanel";
@@ -77,6 +79,9 @@ export function DealRoomView({
   // An emailed offer from a no-reply or newsletter address: nothing can be sent back.
   const replyOff = !chat.company_id && isCreator ? unreplyableReason(chat.sender_email) : null;
   const recommended = chat.recommended_price_usd === null ? null : Number(chat.recommended_price_usd);
+  // A harmful sender gets a warning on every tab, and no price to negotiate with.
+  const harm = dealHarm(chat);
+  const harmful = harm?.level === "harmful";
 
   // The counter puts its price in the reply box, so on a phone show the chat.
   useEffect(() => {
@@ -98,6 +103,8 @@ export function DealRoomView({
         </Link>
         <SourceBadge companyId={chat.company_id} />
       </div>
+
+      <HarmWarning harm={harm} />
 
       <div className="app-seg mb-4" role="tablist" aria-label={t("inbox.deal")}>
         {TABS.map((which) => (
@@ -139,7 +146,7 @@ export function DealRoomView({
               />
             ) : null}
 
-            {directReplyBody && !replyOff ? (
+            {directReplyBody && !replyOff && !harmful ? (
               <DirectReplyPanel
                 chatId={chatId}
                 senderEmail={chat.sender_email}
@@ -171,8 +178,10 @@ export function DealRoomView({
             demo={demo}
             sender={chat.sender_email}
             footer={
-              isCreator && recommended !== null && recommended > 0 && !replyOff ? (
+              isCreator && recommended !== null && recommended > 0 && !replyOff && !harmful ? (
                 <CounterDraft chatId={chatId} recommended={recommended} />
+              ) : isCreator && harmful ? (
+                <p className="text-[13px] leading-relaxed text-fg-muted">{t("appShell.harm.negotiationOff")}</p>
               ) : null
             }
           />

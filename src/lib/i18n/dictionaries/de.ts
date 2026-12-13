@@ -372,6 +372,7 @@ const de: Dictionary = {
     heldReasonNoReply: "No-Reply-Absender",
     heldReasonEmpty: "Kein lesbarer Inhalt",
     heldReasonScreened: "Kein Sponsoring-Angebot",
+    heldReasonSelling: "Jemand verkauft dir eine Dienstleistung",
     heldReasonUnchecked: "Konnte nicht geprüft werden (KI nicht verfügbar): in den Analyzer einfügen",
     heldReasonForwarding: "Gmail-Weiterleitungsbestätigung",
     heldConfirmationCode: "Gmail-Bestätigungscode für die Weiterleitung: {code}. Gib ihn unter Gmail → Einstellungen → Weiterleitung und POP/IMAP ein und klicke auf Bestätigen.",

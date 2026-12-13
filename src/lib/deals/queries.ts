@@ -28,18 +28,31 @@ export type Message = Database["public"]["Tables"]["messages"]["Row"];
  * either one down a list query would put kilobytes per deal on the wire for
  * a screen that renders none of it.
  */
-export type DealChatListItem = Omit<DealChat, "security_check" | "company_profile">;
+export type DealChatListItem = Omit<DealChat, "security_check" | "company_profile"> & {
+  /**
+   * True when the intake's checks judged the sender harmful (lib/deals/harm.ts).
+   * Read from two small JSON fields, not the whole security_check column.
+   */
+  harmful?: boolean;
+};
 
 const LIST_COLUMNS =
   "id, creator_id, company_id, sender_email, deal_status, offered_amount, recommended_price_usd, ai_evaluation, sponsorship_type, target_countries, created_at, is_likely_sponsorship";
+
+/** Just the two fields the harmful flag needs, read as text out of security_check. */
+const HARM_COLUMNS = "harm_verdict:security_check->sponsorVerdict->>verdict, harm_flagged:security_check->safeBrowsing->>flagged";
 
 export async function listDealChats(): Promise<DealChatListItem[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("deal_chats")
-    .select(LIST_COLUMNS)
+    .select(`${LIST_COLUMNS}, ${HARM_COLUMNS}`)
     .order("created_at", { ascending: false });
-  return data ?? [];
+  const rows = (data ?? []) as unknown as (DealChatListItem & { harm_verdict?: string | null; harm_flagged?: string | null })[];
+  return rows.map(({ harm_verdict, harm_flagged, ...chat }) => ({
+    ...chat,
+    harmful: harm_verdict === "avoid" || harm_flagged === "true",
+  }));
 }
 
 export async function getDealChat(chatId: string): Promise<DealChat | null> {

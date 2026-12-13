@@ -31,7 +31,7 @@ import {
  */
 
 /** Why a delivery was held, in a form the UI can translate. */
-export type HeldReason = "bulk" | "noReply" | "empty" | "screened" | "unchecked" | "forwardingConfirmation";
+export type HeldReason = "bulk" | "noReply" | "empty" | "selling" | "screened" | "unchecked" | "forwardingConfirmation";
 
 export type HeldDelivery = {
   id: string;
@@ -116,6 +116,7 @@ export function isShownToCreator(row: HeldRow): boolean {
 
 const BULK = /mailing-list|precedence|auto-submitted|auto-responder/i;
 const NO_REPLY = /cannot receive replies/i;
+const SELLING = /judged service_pitch/i;
 
 /**
  * The screener's rules, folded into four categories a creator can act on.
@@ -131,6 +132,7 @@ export function classifyHeldReason(row: HeldRow): HeldReason {
   const reasons = (row.spam_reasons ?? []).join("\n");
   if (NO_REPLY.test(reasons)) return "noReply";
   if (BULK.test(reasons)) return "bulk";
+  if (SELLING.test(reasons)) return "selling";
   return "screened";
 }
 

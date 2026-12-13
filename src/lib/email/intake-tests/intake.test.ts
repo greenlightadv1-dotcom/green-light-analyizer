@@ -448,6 +448,17 @@ test("a newsletter that slips past every rule is stopped by the AI classificatio
   assert.match(String(inbound().detail), /classified as newsletter/);
 });
 
+test("an editor selling their service to the creator opens no deal and costs no AI call", async () => {
+  const d = asDelivery({ ...PERSONAL_EN, from: "Editor <editor.freelance@gmail.com>", subject: "تعاون مونتاج شورتس", text: "أهلاً، أنا مونتير وبتابع قناتك. دي نماذج من شغلي، وأقدر أعمل تجربة مجانية على فيديو من عندك.", headers: {} });
+  const out = await processInboundEmail(d.meta, { fetchContent: d.fetch });
+  assert.equal(out.status, "rejected");
+  assert.equal(state.classifications.length, 0, "held before the paid classifier");
+  assert.equal(state.evaluations.length, 0);
+  assert.equal(db.deal_chats.length, 0);
+  assert.match(String(inbound().detail), /classified as service_pitch/);
+  assert.notEqual(inbound().spam_score, null, "scored, so the held panel lists it");
+});
+
 test("if the AI cannot classify, no deal is created (fail closed) and the creator is told it was unchecked", async () => {
   state.classify = () => {
     throw new Error("NVIDIA call failed");

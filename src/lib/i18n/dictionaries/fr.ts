@@ -372,6 +372,7 @@ const fr: Dictionary = {
     heldReasonNoReply: "Expéditeur sans réponse possible",
     heldReasonEmpty: "Aucun contenu lisible",
     heldReasonScreened: "Pas une offre de sponsoring",
+    heldReasonSelling: "Quelqu’un vous vend un service",
     heldReasonUnchecked: "Non vérifié (IA indisponible) : collez-le dans l'analyseur",
     heldReasonForwarding: "Confirmation de transfert Gmail",
     heldConfirmationCode: "Code de confirmation du transfert Gmail : {code}. Saisissez-le dans Gmail → Paramètres → Transfert et POP/IMAP, puis cliquez sur Valider.",

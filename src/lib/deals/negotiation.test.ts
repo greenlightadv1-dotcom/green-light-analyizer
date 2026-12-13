@@ -226,7 +226,7 @@ test("discovery only asks for what the sponsor has not already said", () => {
 });
 
 test("proposal quotes the range and asks for the budget; counter states a figure; accept never commits", () => {
-  assert.match(buildNegotiationReply(reply({ stage: "proposal" })), /\$1,280–\$1,880[\s\S]*What budget/);
+  assert.match(buildNegotiationReply(reply({ stage: "proposal" })), /\$1,500–\$1,880[\s\S]*What budget/, "the range starts at the rate, never below it");
   const counter = buildNegotiationReply(reply({ stage: "counter", sponsorOfferUsd: 900 }));
   assert.match(counter, /\$1,500 rather than \$900/);
   const accept = buildNegotiationReply(reply({ stage: "accept_ready", sponsorOfferUsd: 1600 }));
@@ -235,10 +235,10 @@ test("proposal quotes the range and asks for the budget; counter states a figure
   assert.ok(!/\b(I accept|deal is confirmed|agreed)\b/i.test(accept));
 });
 
-test("counter figure: target first; halfway after the creator has quoted; never below the minimum or the offer", () => {
+test("counter figure: target first; a one-third step after the creator has quoted; never below the minimum or the offer", () => {
   assert.equal(counterFigure(reply({ stage: "counter", sponsorOfferUsd: 900 })), 1500);
-  assert.equal(counterFigure(reply({ stage: "counter", sponsorOfferUsd: 1100, creatorQuotedUsd: 1500 })), 1300);
-  // Halfway (1,300) would undercut the minimum: back to the target, not to the minimum itself.
+  assert.equal(counterFigure(reply({ stage: "counter", sponsorOfferUsd: 1100, creatorQuotedUsd: 1500 })), 1370);
+  // The step (1,370) would undercut the minimum: back to the target, not to the minimum itself.
   assert.equal(counterFigure(reply({ stage: "counter", sponsorOfferUsd: 1100, creatorQuotedUsd: 1500, privateMinimumUsd: 1400 })), 1500);
   // A minimum above the target: 10% above it, rounded — never the minimum itself.
   assert.equal(counterFigure(reply({ stage: "counter", sponsorOfferUsd: 900, privateMinimumUsd: 1800 })), 2000);
@@ -292,7 +292,7 @@ test("quoted ranges and held rates never sit at or under the private minimum", (
       assert.equal(revealsPrivateMinimum(text, minimum, [100]), false, `${s} ${minimum}: ${text}`);
     }
   }
-  assert.deepEqual(quotedRange(reply({ stage: "proposal" })), { low: 1280, high: 1880 }, "unchanged without a minimum");
+  assert.deepEqual(quotedRange(reply({ stage: "proposal" })), { low: 1500, high: 1880 }, "starts at the rate without a minimum");
 });
 
 // --- model drafts ---------------------------------------------------------------------

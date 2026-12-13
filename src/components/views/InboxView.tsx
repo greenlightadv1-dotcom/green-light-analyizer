@@ -6,6 +6,7 @@ import { NotificationDot } from "@/components/ui/NotificationDot";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { SectionHeader } from "@/components/dashboard/SectionHeader";
 import { RiskBadge } from "@/components/deals/RiskBadge";
+import { isHarmfulListItem } from "@/lib/deals/harm";
 import { HeldDeliveriesPanel } from "@/components/deals/HeldDeliveriesPanel";
 import { SourceBadge } from "@/components/deals/SourceBadge";
 import { StatusBadge } from "@/components/deals/StatusBadge";
@@ -190,6 +191,11 @@ export function InboxView({
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
                     <StatusBadge status={chat.deal_status} />
                     <RiskBadge risk={chat.ai_evaluation} />
+                    {isHarmfulListItem(chat) ? (
+                      <span className="rounded-full bg-danger px-2.5 py-0.5 text-xs font-semibold text-white">
+                        {t("appShell.harm.chip")}
+                      </span>
+                    ) : null}
                     <SourceBadge companyId={chat.company_id} />
                     {!chat.is_likely_sponsorship ? (
                       <span
