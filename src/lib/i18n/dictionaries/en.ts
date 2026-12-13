@@ -385,6 +385,7 @@ const en = {
     heldReasonNoReply: "No-reply sender",
     heldReasonEmpty: "No readable content",
     heldReasonScreened: "Not a sponsorship offer",
+    heldReasonSelling: "Someone selling you a service, not paying you",
     heldReasonUnchecked: "Could not be checked (AI unavailable): paste it into the Analyzer",
     heldReasonForwarding: "Gmail forwarding confirmation",
     heldConfirmationCode: "Gmail forwarding confirmation code: {code}. Enter it in Gmail → Settings → Forwarding and POP/IMAP, then click Verify.",

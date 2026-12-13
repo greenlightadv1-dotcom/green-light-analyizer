@@ -54,7 +54,7 @@ function Dial({ offered, recommended }: { offered: number; recommended: number }
  * prices side by side, and one sentence of advice. Only the deal's own
  * figures; with no recommended price the dial is left out rather than faked.
  */
-export function DealSummaryCard({ chat }: { chat: DealChat }) {
+export function DealSummaryCard({ chat, harmful = false }: { chat: DealChat; harmful?: boolean }) {
   const { t } = useTranslation();
   const offered = chat.offered_amount === null ? null : Number(chat.offered_amount);
   const recommended = chat.recommended_price_usd === null ? null : Number(chat.recommended_price_usd);
@@ -112,15 +112,22 @@ export function DealSummaryCard({ chat }: { chat: DealChat }) {
               </div>
             </div>
           </div>
-          <div className="app-advice mt-4">
-            <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-forest dark:bg-brand-green" aria-hidden="true" />
-            <p>
-              {t(`ux.gauge.${g.verdict}`, { pct: g.pct })}
-              {g.verdict === "below" ? (
-                <span className="block font-semibold text-fg">{t("ux.gauge.counter", { price: usd(recommended) })}</span>
-              ) : null}
+          {harmful ? (
+            // A harmful sender gets no "counter at…" advice: the warning above says not to deal.
+            <p className="mt-4 rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
+              {t("appShell.harm.negotiationOff")}
             </p>
-          </div>
+          ) : (
+            <div className="app-advice mt-4">
+              <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-forest dark:bg-brand-green" aria-hidden="true" />
+              <p>
+                {t(`ux.gauge.${g.verdict}`, { pct: g.pct })}
+                {g.verdict === "below" ? (
+                  <span className="block font-semibold text-fg">{t("ux.gauge.counter", { price: usd(recommended) })}</span>
+                ) : null}
+              </p>
+            </div>
+          )}
         </>
       ) : (
         <p className="mt-4 rounded-2xl bg-surface-soft px-4 py-3 text-sm text-fg-muted">

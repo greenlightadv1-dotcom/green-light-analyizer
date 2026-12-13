@@ -20,7 +20,7 @@ import { defaultModelCall, type ModelCall } from "./channel-profile.ts";
  * other call here; contact details are masked before it leaves.
  */
 
-export type EmailClass = "personal_offer" | "newsletter" | "other";
+export type EmailClass = "personal_offer" | "service_pitch" | "newsletter" | "other";
 
 export type EmailClassification = {
   category: EmailClass;
@@ -40,7 +40,7 @@ export type EmailClassification = {
  * model, so it is generous here, and this call fails closed.
  */
 const REASONING_SAFE_TOKENS = 900;
-const CLASSES: readonly EmailClass[] = ["personal_offer", "newsletter", "other"];
+const CLASSES: readonly EmailClass[] = ["personal_offer", "service_pitch", "newsletter", "other"];
 const MAX_BODY = 4_000;
 
 /** Strict: wrong shape, unknown category or an empty reason is a failed call, never a default. */
@@ -66,10 +66,13 @@ export function buildClassifyPrompt(input: { from: string | null; subject: strin
   const body = fenceSafe(maskSensitiveData(input.bodyText).maskedText, MAX_BODY);
   return [
     "You triage email for a content creator who earns money from sponsorships. Classify ONE email.",
+    "The one question that matters: does the SENDER want to give THIS creator something of value (money, a commission or affiliate share, or a free product) in return for promoting or featuring the SENDER'S OWN brand, product, app, game or service to the creator's audience? Money flows TO the creator.",
     "",
-    "personal_offer: a person or company writes to THIS creator to propose a paid sponsorship, collaboration, ad, affiliate or product-for-content deal, including cold outreach that proposes such a deal.",
+    "personal_offer: yes to that question. A brand, company, agency or app writes to THIS creator to propose a paid sponsorship, ad, integration, brand deal, affiliate or commission deal, or product-for-content deal, including cold outreach that proposes such a deal.",
+    "service_pitch: the sender wants to SELL something TO the creator or be paid BY the creator: a video editor, montage, thumbnail or design freelancer, a channel growth, SEO, views or subscribers service, management or agency services, coaching, a course, software or a tool for the creator's own use, a 'free trial' or 'sample' of their work, a paid listing, page, membership or community, or an offer to buy or list the creator's channel for sale. Money flows FROM the creator, or no money flows to them. Words like 'collaboration' or 'partnership' do not change this.",
     "newsletter: a mass mailing sent to many people: product news, announcements, promotions, discounts, digests, marketing campaigns, even if it mentions creators.",
-    "other: anything else (receipts, security or account notices, support replies, personal mail, spam with no offer).",
+    "other: anything else, such as receipts, security or account notices, platform notifications, support replies, personal or fan mail, requests for gifts or in-game items, another creator proposing an unpaid collaboration or shout-out swap, job applications, and spam with no offer.",
+    "When unsure between personal_offer and another class, choose personal_offer ONLY if the email clearly says who would pay the creator and for promoting what. Otherwise choose the other class.",
     "",
     "payment_offered: true ONLY if the email explicitly offers to pay THIS creator (a fee, budget or compensation for their work). Discounts, subscription prices, product prices and promo codes are NOT payment.",
     "deliverable_named: true ONLY if the email asks THIS creator to produce specific content (a video, post, integration, story, stream mention).",
@@ -82,7 +85,7 @@ export function buildClassifyPrompt(input: { from: string | null; subject: strin
     body,
     "EMAIL",
     "",
-    'Respond with ONLY JSON: {"category": "personal_offer"|"newsletter"|"other", "reason": "one short sentence", "payment_offered": boolean, "deliverable_named": boolean}',
+    'Respond with ONLY JSON: {"category": "personal_offer"|"service_pitch"|"newsletter"|"other", "reason": "one short sentence", "payment_offered": boolean, "deliverable_named": boolean}',
   ].join("\n");
 }
 

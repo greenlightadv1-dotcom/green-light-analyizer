@@ -373,6 +373,7 @@ const es: Dictionary = {
     heldReasonNoReply: "Remitente sin respuesta",
     heldReasonEmpty: "Sin contenido legible",
     heldReasonScreened: "No es una oferta de patrocinio",
+    heldReasonSelling: "Alguien te vende un servicio",
     heldReasonUnchecked: "No se pudo comprobar (IA no disponible): pégalo en el analizador",
     heldReasonForwarding: "Confirmación de reenvío de Gmail",
     heldConfirmationCode: "Código de confirmación de reenvío de Gmail: {code}. Introdúcelo en Gmail → Configuración → Reenvío y correo POP/IMAP y haz clic en Verificar.",

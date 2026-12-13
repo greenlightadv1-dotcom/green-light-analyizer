@@ -11,7 +11,7 @@ import {
   encodeConfirmationDetail,
   isGmailForwardingConfirmation,
 } from "./gmail-confirmation";
-import { CLASSIFIER_UNAVAILABLE_DETAIL, EMPTY_BODY_DETAIL } from "./held";
+import { ACCOUNT_MAIL_DETAIL, CLASSIFIER_UNAVAILABLE_DETAIL, EMPTY_BODY_DETAIL } from "./held";
 import { ACCEPTED_INBOUND_DOMAINS } from "@/lib/alias";
 import { maskSensitiveData } from "@/lib/mask";
 import { runSecurityCheck } from "@/lib/security/check";
@@ -34,6 +34,8 @@ import { buildForward, forwardTarget, roleMailboxIn, type RoleMailbox } from "./
 import { fromAddress, isPlatformSender } from "./from";
 import { prefilterEmail, unreplyableReason } from "./newsletter-filter";
 import { explicitDeliverable, extractExplicitPayment } from "./explicit-offer";
+import { detectServicePitch } from "./service-pitch";
+import { isAccountSecurityMail } from "./account-mail";
 import { isCreatorLocked } from "@/lib/subscription";
 import {
   CONTENT_FETCH_PERMANENT_PREFIX,
@@ -484,6 +486,20 @@ export async function processInboundEmail(
     });
   }
 
+  // A sign-in code, password reset or security alert is never an offer, and
+  // its subject is often the code itself. Refused before anything is stored:
+  // no room, no message, no notification, no held-panel entry (no score), and
+  // the subject the claim row recorded is cleared (account-mail.ts).
+  if (isAccountSecurityMail({ from: sender, subject: email.subject, bodyText: email.text })) {
+    log.info("inbound.account_mail_skipped", { email_id: key, creator_id: creator.id });
+    await admin.from("inbound_emails").update({ subject: null }).eq("provider_message_id", key);
+    return finish({
+      status: "rejected",
+      detail: ACCOUNT_MAIL_DETAIL,
+      creatorId: creator.id,
+    });
+  }
+
   const offerText = buildOfferText(email);
   if (!offerText) {
     return finish({
@@ -517,6 +533,29 @@ export async function processInboundEmail(
 
   const openChat = existing?.[0] ?? null;
 
+  // An open room only exempts a mail from the filters below when it is a real
+  // negotiation: the creator has written in it, or moved its status on. A room
+  // nobody answered (often one opened for a newsletter before the filters
+  // existed) would otherwise wave every later mailing from that sender through
+  // as a "continuing" deal, with a notification each time.
+  let engagedChat: { id: string; deal_status: string | null } | null = null;
+  if (openChat) {
+    if (openChat.deal_status && openChat.deal_status !== "new") engagedChat = openChat;
+    else {
+      const { data: mine } = await admin
+        .from("messages")
+        .select("id")
+        .eq("chat_id", openChat.id)
+        .eq("sender_id", creator.id)
+        .limit(1);
+      if (mine?.length) engagedChat = openChat;
+    }
+  }
+  // A reply inside a room nobody answered yet (a sponsor following up) still
+  // continues it; a fresh, unrelated mail from the same sender does not.
+  const isThreadReply = /^\s*(?:re|aw|sv|رد)\s*:/i.test(email.subject ?? "") || !!email.headers?.["in-reply-to"];
+  const continuing = engagedChat ?? (openChat && isThreadReply ? openChat : null);
+
   // Mass mail is refused before anything else is spent or stored: no model
   // call, no WHOIS, no deal room (newsletter-filter.ts). The one exception is
   // a sponsor we are already negotiating with, whose CRM may stamp follow-ups
@@ -528,7 +567,7 @@ export async function processInboundEmail(
     bodyText: offerText,
     headers: email.headers,
   });
-  if (prefilter.skip && !(openChat && !unreplyableReason(sender))) {
+  if (prefilter.skip && !(continuing && !unreplyableReason(sender))) {
     log.info("inbound.mailing_skipped", { email_id: key, creator_id: creator.id, reasons: prefilter.reasons });
     return finish({
       status: "rejected",
@@ -561,12 +600,31 @@ export async function processInboundEmail(
   }
 
   // A NEW deal room is only opened for a personal offer. A continuing thread
-  // (openChat) or the recovery of a run that already made its room
-  // (priorChatId) is not classified again. Fail closed: if the model cannot
+  // (one the creator engaged in, or a reply inside an open room) or the
+  // recovery of a run that already made its room (priorChatId) is not
+  // classified again. Fail closed: if the model cannot
   // answer, no deal is created; the delivery is held, shown to the creator, and
   // the Manual Analyzer still works. A guess here would put newsletters back.
   let classification: Awaited<ReturnType<typeof classifyInboundEmail>> | null = null;
-  if (!priorChatId && !openChat) {
+  if (!priorChatId && !engagedChat) {
+    // Someone selling TO the creator (an editor, a thumbnail designer, a growth
+    // service) is not a deal, however often it says "collaboration". Held
+    // here, before the paid call, only when nothing in it says the creator
+    // would be paid (service-pitch.ts). Listed in the held panel, never lost.
+    const pitch = detectServicePitch({ subject: email.subject, bodyText: offerText });
+    if (pitch.pitch) {
+      const why = `sells a service to the creator (${pitch.reasons.join(", ")})`;
+      log.info("inbound.not_an_offer", { email_id: key, creator_id: creator.id, category: "service_pitch" });
+      return finish({
+        status: "rejected",
+        detail: `classified as service_pitch: ${why}`,
+        creatorId: creator.id,
+        spamScore: screen.score,
+        spamReasons: [...screen.reasons, `judged service_pitch: ${why}`],
+      });
+    }
+  }
+  if (!priorChatId && !continuing) {
     // Paid work for a stranger: bound it per creator and for the whole platform.
     if (deps.limit && !((await deps.limit("inbound_new_sender", creator.id)) && (await deps.limit("inbound_new_sender_global", "all")))) {
       log.warn("inbound.rate_limited", { email_id: key, creator_id: creator.id });

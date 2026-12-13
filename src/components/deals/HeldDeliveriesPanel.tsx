@@ -10,6 +10,7 @@ const REASON_KEYS: Record<HeldReason, string> = {
   bulk: "inbox.heldReasonBulk",
   noReply: "inbox.heldReasonNoReply",
   empty: "inbox.heldReasonEmpty",
+  selling: "inbox.heldReasonSelling",
   screened: "inbox.heldReasonScreened",
   unchecked: "inbox.heldReasonUnchecked",
   forwardingConfirmation: "inbox.heldReasonForwarding",

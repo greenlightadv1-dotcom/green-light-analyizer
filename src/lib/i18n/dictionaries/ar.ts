@@ -369,6 +369,7 @@ const ar: Dictionary = {
     heldReasonNoReply: "مرسِل لا يستقبل ردوداً",
     heldReasonEmpty: "بلا محتوى مقروء",
     heldReasonScreened: "ليست عرض رعاية",
+    heldReasonSelling: "يبيع لك خدمة ولا يدفع لك",
     heldReasonUnchecked: "تعذّر فحصها (الذكاء الاصطناعي غير متاح): الصقها في المحلّل",
     heldReasonForwarding: "تأكيد إعادة التوجيه في Gmail",
     heldConfirmationCode: "رمز تأكيد إعادة التوجيه في Gmail: {code}. أدخله في Gmail ← الإعدادات ← إعادة التوجيه وPOP/IMAP، ثم انقر «تحقق».",

@@ -398,9 +398,17 @@ function aboveMinimum(minimum: number): number {
   return Math.ceil((minimum * 1.1) / 50) * 50;
 }
 
-/** The range to quote, lifted so its low end never invites an offer at or below the minimum. */
+/**
+ * The range to quote. It starts at the target, never below it: the low end of
+ * a quoted range is where the sponsor will aim, so quoting under the rate
+ * would hand away the first concession before the talk starts. It is lifted
+ * further so its low end never invites an offer at or below the minimum.
+ */
 export function quotedRange(input: NegotiationReplyInput): { low: number; high: number } | null {
-  const range = input.rangeUsd;
+  const raw = input.rangeUsd;
+  const range = raw && input.targetUsd !== null && input.targetUsd > raw.low
+    ? { low: input.targetUsd, high: Math.max(raw.high, input.targetUsd) }
+    : raw;
   if (!range || input.privateMinimumUsd === null || range.low > input.privateMinimumUsd) return range;
   const low = aboveMinimum(input.privateMinimumUsd);
   return { low, high: Math.max(range.high, roundRate(low * 1.25)) };
@@ -416,10 +424,11 @@ export function holdFigure(input: NegotiationReplyInput): number | null {
 }
 
 /**
- * The counter figure: the target, or halfway once the creator has already
- * quoted. Never below the private minimum — and never *exactly* the minimum
+ * The counter figure: the target, or — once the creator has already quoted —
+ * a step of one third from that quote towards the sponsor's offer, so each
+ * round gives away less than the sponsor asks for. Never below the private minimum — and never *exactly* the minimum
  * either, since countering at the floor would tell the sponsor where it is.
- * When halfway would undercut it, the counter goes back to the higher of the
+ * When that step would undercut it, the counter goes back to the higher of the
  * target and the creator's last quote, or failing that to a figure 10% above
  * the minimum, rounded.
  */
@@ -427,7 +436,8 @@ export function counterFigure(input: NegotiationReplyInput): number | null {
   if (input.targetUsd === null || input.sponsorOfferUsd === null) return input.targetUsd;
   let figure = input.targetUsd;
   if (input.creatorQuotedUsd !== null && input.sponsorOfferUsd < input.creatorQuotedUsd) {
-    figure = roundRate((input.sponsorOfferUsd + Math.min(input.creatorQuotedUsd, input.targetUsd)) / 2);
+    const anchor = Math.min(input.creatorQuotedUsd, input.targetUsd);
+    figure = roundRate(anchor - (anchor - input.sponsorOfferUsd) / 3);
   }
   const minimum = input.privateMinimumUsd;
   if (minimum !== null && Math.round(figure) <= Math.round(minimum)) {
@@ -461,9 +471,9 @@ export function buildNegotiationReply(input: NegotiationReplyInput): string {
     case "discovery": {
       const asks = [...questions, "the budget range you have allocated"];
       return [
-        "Hi, thank you for reaching out and for thinking of me for this.",
-        `I'd love to explore it. Before we settle on pricing, could you share a little more about the campaign: ${list(asks)}?`,
-        "Depending on the scope, I can put together a package that works well for both sides.",
+        "Hi, thanks for reaching out.",
+        `Before we talk numbers I need the full picture, so I can see whether this is a real fit for my audience: ${list(asks)}?`,
+        "Once I have that, I'll come back with a package that makes sense for the scope.",
       ].join(" ");
     }
     case "proposal": {
@@ -472,38 +482,38 @@ export function buildNegotiationReply(input: NegotiationReplyInput): string {
       return [
         "Thanks for the details.",
         range
-          ? `For ${deliverable} with the scope you described, my rate would be in the ${range} range, depending on final usage rights and timing.`
-          : `For ${deliverable} with the scope you described, I'd be glad to put a rate together.`,
-        "What budget did you have in mind? Happy to shape the package around it.",
+          ? `For ${deliverable} with the scope you described, my rate is ${range}, depending on usage rights, exclusivity and timing.`
+          : `For ${deliverable} with the scope you described, I'll put a rate together once I know what you need.`,
+        "What budget have you set aside for this? I'll shape the package around the scope, so tell me what matters most to you.",
       ].join(" ");
     }
     case "counter": {
       const figure = counterFigure(input);
       const offer = input.sponsorOfferUsd;
       return [
-        "Thank you for the offer.",
+        "Thanks for the offer.",
         figure !== null && offer !== null
-          ? `For ${deliverable} with this scope I'd be looking at ${usd(figure)} rather than ${usd(offer)}, which reflects my reach and engagement on this kind of placement.`
-          : `I'd like to find a figure that reflects the scope of ${deliverable}.`,
-        "If the budget is fixed, I'm open to adjusting the scope (for example, fewer deliverables or shorter usage rights) to make it work.",
+          ? `For ${deliverable} with this scope I'd be looking at ${usd(figure)} rather than ${usd(offer)}, which is what my reach and engagement on this kind of placement are worth.`
+          : `The figure needs to reflect the full scope of ${deliverable}.`,
+        "If your budget is fixed, tell me what you can move on your side, such as usage rights, exclusivity or the number of deliverables, and I'll see what I can build within it.",
       ].join(" ");
     }
     case "hold": {
       return [
-        "Thank you for the offer, I appreciate it.",
-        `Unfortunately I can't take on ${deliverable} at that level.`,
+        "Thanks for the offer.",
+        `I'll be straight with you: I can't take on ${deliverable} at that level.`,
         holdFigure(input) !== null
-          ? `For this scope my rate is ${usd(holdFigure(input)!)}; if there's flexibility on budget or scope, I'd be glad to keep talking.`
-          : "If there's flexibility on budget or scope, I'd be glad to keep talking.",
+          ? `For this scope my rate is ${usd(holdFigure(input)!)}. If the budget or the scope can move, I'm open to continuing the conversation.`
+          : "If the budget or the scope can move, I'm open to continuing the conversation.",
       ].join(" ");
     }
     case "accept_ready": {
       return [
-        "Thank you, that sounds promising.",
+        "Thanks, we're getting close.",
         input.sponsorOfferUsd !== null
-          ? `${usd(input.sponsorOfferUsd)} for ${deliverable} could work for me.`
-          : `This could work for me.`,
-        `Before I confirm, could you send over the brief${questions.length ? `, along with ${list(questions)}` : ""}? Once I've reviewed it I'll confirm the final terms here.`,
+          ? `${usd(input.sponsorOfferUsd)} for ${deliverable} could work for me, as long as the scope stays as described.`
+          : `This could work for me, as long as the scope stays as described.`,
+        `Before I confirm, could you send over the brief${questions.length ? `, along with ${list(questions)}` : ""}? Paid usage and exclusivity are priced separately, so flag them now if you need them. Once I've reviewed it I'll confirm the final terms here.`,
       ].join(" ");
     }
     case "agreed":

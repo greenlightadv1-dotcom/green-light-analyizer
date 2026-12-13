@@ -42,6 +42,20 @@ export type ReplyDraftInput = {
   };
 };
 
+/**
+ * How the creator negotiates (owner-requested, 2026-12-13: "ثعباني" — sharp
+ * and cunning). Shrewd in tactics, honest in content: the reply goes out under
+ * the creator's own name, so it may never claim a fact it was not given.
+ */
+const NEGOTIATOR_STYLE = [
+  "Write as a sharp, shrewd negotiator who protects the creator's interests: calm, confident and in control, polite but never eager, never grateful-sounding and never apologetic about the price.",
+  "Never accept or praise the first offer. Make the sponsor reveal first: their budget, usage rights, exclusivity and timeline.",
+  "Trade every concession for something in return; never lower the price without reducing the scope. Make clear that extras such as paid usage, exclusivity or rush timelines cost more.",
+  "Keep it short and firm. Sharp, never rude, never threatening.",
+  "Strictly honest: never invent competing offers, deadlines, limited availability, statistics, past brand deals or any fact not given here.",
+  "Write in the same language as the sponsor's message (Arabic if they wrote in Arabic).",
+].join("\n");
+
 const STAGE_GUIDANCE: Record<NegotiationStage, string> = {
   discovery:
     "Stage: DISCOVERY. Thank them and ask about the campaign scope: deliverables, usage rights, exclusivity, timeline, and the budget range they have allocated. Do NOT state any price or number of dollars.",
@@ -81,6 +95,7 @@ function buildPrompt(input: ReplyDraftInput): string {
     "MESSAGE",
     "",
     "Write ONE short reply (3-6 sentences) the creator could send as-is or edit.",
+    NEGOTIATOR_STYLE,
     ...(input.negotiation
       ? [
           STAGE_GUIDANCE[input.negotiation.stage],
@@ -92,7 +107,7 @@ function buildPrompt(input: ReplyDraftInput): string {
           "Never accept, agree or commit on the creator's behalf; the creator reviews and sends it themselves.",
         ]
       : [
-          "Friendly, professional, confident but not pushy. If the offer is below the recommended price, propose the recommended price and briefly say why (reach/engagement/audience fit) without sounding defensive.",
+          "If the offer is below the recommended price, counter at the recommended price and briefly say why (reach, engagement, audience fit) without sounding defensive.",
         ]),
     "Never invent contact details, links, or numbers not given above. Never suggest moving the conversation off-platform.",
     "",

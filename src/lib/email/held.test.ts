@@ -209,3 +209,11 @@ test("a confirmation older than a real offer, or superseded by a newer one, is d
   assert.deepEqual(dropDoneConfirmations(items, "2026-12-02T12:00:00Z").map((i) => i.id), ["new", "news"]);
   assert.deepEqual(dropDoneConfirmations(items, "2026-12-02T14:00:00Z").map((i) => i.id), ["news"]);
 });
+
+test("a held service pitch reads as someone selling, not as a newsletter", () => {
+  const r = classifyHeldReason(row({
+    detail: "classified as service_pitch: sells a service to the creator (offers video editing)",
+    spam_reasons: ["mentions a collaboration", "judged service_pitch: sells a service to the creator (offers video editing)"],
+  }));
+  assert.equal(r, "selling");
+});

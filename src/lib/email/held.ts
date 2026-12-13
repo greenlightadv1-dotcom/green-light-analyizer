@@ -31,7 +31,7 @@ import {
  */
 
 /** Why a delivery was held, in a form the UI can translate. */
-export type HeldReason = "bulk" | "noReply" | "empty" | "screened" | "unchecked" | "forwardingConfirmation";
+export type HeldReason = "bulk" | "noReply" | "empty" | "selling" | "screened" | "unchecked" | "forwardingConfirmation";
 
 export type HeldDelivery = {
   id: string;
@@ -89,6 +89,13 @@ export const EMPTY_BODY_DETAIL = "delivery had no readable body";
  * created. Shown to the creator as "could not be checked" rather than "not an
  * offer": the mail may well be one, and the Manual Analyzer can still read it.
  */
+/**
+ * Written by the intake for a sign-in code, password reset or security alert
+ * (account-mail.ts). Never shown to the creator: such a row carries no score,
+ * so isShownToCreator leaves it out, and its subject is cleared.
+ */
+export const ACCOUNT_MAIL_DETAIL = "account security mail (sign-in or verification code): not stored";
+
 export const CLASSIFIER_UNAVAILABLE_DETAIL = "could not be classified: the AI engine was unavailable";
 
 /**
@@ -116,6 +123,7 @@ export function isShownToCreator(row: HeldRow): boolean {
 
 const BULK = /mailing-list|precedence|auto-submitted|auto-responder/i;
 const NO_REPLY = /cannot receive replies/i;
+const SELLING = /judged service_pitch/i;
 
 /**
  * The screener's rules, folded into four categories a creator can act on.
@@ -131,6 +139,7 @@ export function classifyHeldReason(row: HeldRow): HeldReason {
   const reasons = (row.spam_reasons ?? []).join("\n");
   if (NO_REPLY.test(reasons)) return "noReply";
   if (BULK.test(reasons)) return "bulk";
+  if (SELLING.test(reasons)) return "selling";
   return "screened";
 }
 

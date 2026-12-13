@@ -406,7 +406,7 @@ test("YouTube review: a room priced on verified YouTube geography does not store
 
 // --- newsletters never become deals ------------------------------------------
 
-import { CLASSIFIER_UNAVAILABLE_DETAIL } from "../held.ts";
+import { ACCOUNT_MAIL_DETAIL, CLASSIFIER_UNAVAILABLE_DETAIL } from "../held.ts";
 import { EXPRESSVPN_NO_HEADERS, EXPRESSVPN_STYLE, PERSONAL_AR, PERSONAL_EN, SUNO_STYLE, type MailFixture } from "../fixtures/newsletters.ts";
 
 const asDelivery = (m: MailFixture) => ({
@@ -446,6 +446,17 @@ test("a newsletter that slips past every rule is stopped by the AI classificatio
   assert.equal(state.evaluations.length, 0);
   assert.equal(db.deal_chats.length, 0);
   assert.match(String(inbound().detail), /classified as newsletter/);
+});
+
+test("an editor selling their service to the creator opens no deal and costs no AI call", async () => {
+  const d = asDelivery({ ...PERSONAL_EN, from: "Editor <editor.freelance@gmail.com>", subject: "تعاون مونتاج شورتس", text: "أهلاً، أنا مونتير وبتابع قناتك. دي نماذج من شغلي، وأقدر أعمل تجربة مجانية على فيديو من عندك.", headers: {} });
+  const out = await processInboundEmail(d.meta, { fetchContent: d.fetch });
+  assert.equal(out.status, "rejected");
+  assert.equal(state.classifications.length, 0, "held before the paid classifier");
+  assert.equal(state.evaluations.length, 0);
+  assert.equal(db.deal_chats.length, 0);
+  assert.match(String(inbound().detail), /classified as service_pitch/);
+  assert.notEqual(inbound().spam_score, null, "scored, so the held panel lists it");
 });
 
 test("if the AI cannot classify, no deal is created (fail closed) and the creator is told it was unchecked", async () => {
@@ -495,6 +506,30 @@ test("a figure the AI calls payment is still ignored when no payment wording sit
   const d = asDelivery({ ...PERSONAL_EN, text: "Hi Karim, we would like a dedicated video. Our product is on sale from $4.54 per month, save 61% today." });
   await processInboundEmail(d.meta, { fetchContent: d.fetch });
   assert.equal(db.deal_chats[0].offered_amount, null);
+});
+
+test("a new mailing from a sender whose room nobody answered is filtered, not added to the room", async () => {
+  const first = asDelivery(PERSONAL_EN);
+  await processInboundEmail(first.meta, { fetchContent: first.fetch });
+  assert.equal(db.deal_chats.length, 1);
+  const before = db.messages.length;
+
+  const promo = asDelivery({ ...PERSONAL_EN, subject: "Missing you", text: "We miss you! Here is what is new this week.", headers: { "list-unsubscribe": "<https://brand.example/u>" } });
+  const out = await processInboundEmail(normalizeInboundEmail(webhookPayload({ email_id: "e2e00000-0000-4000-8000-000000000003", from: PERSONAL_EN.from, subject: "Missing you" })), { fetchContent: promo.fetch });
+  assert.equal(out.status, "rejected");
+  assert.equal(db.messages.length, before, "nothing added to the room, so no notification");
+});
+
+test("a sign-in code mail is never stored, notified or listed, and its subject is cleared", async () => {
+  const d = asDelivery({ ...PERSONAL_EN, from: "Meta <security@account.meta.example>", subject: "استخدم 12345678 للعودة إلى حسابك", text: "رمز الدخول 12345678", headers: {} });
+  const out = await processInboundEmail(d.meta, { fetchContent: d.fetch });
+  assert.equal(out.status, "rejected");
+  assert.equal(db.deal_chats.length, 0);
+  assert.equal(db.messages.length, 0);
+  assert.equal(state.classifications.length, 0);
+  assert.equal(inbound().subject, null);
+  assert.equal(inbound().spam_score, null, "no score, so the held panel leaves it out");
+  assert.equal(inbound().detail, ACCOUNT_MAIL_DETAIL);
 });
 
 test("a sponsor with an open thread is not cut off when their follow-up carries a List-Unsubscribe header", async () => {

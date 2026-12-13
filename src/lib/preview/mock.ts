@@ -156,6 +156,14 @@ export const mockChats: DealChat[] = [
         "domain registered under 6 months ago",
         "registrant organization is hidden",
       ],
+      // Judged "avoid" at intake, so the room shows the harmful warning.
+      sponsorVerdict: {
+        verdict: "avoid",
+        reasons: [
+          { code: "upfront_fee", weight: "avoid", detail: "asks you to pay a fee before the deal" },
+          { code: "new_domain", weight: "verify", detail: "sender domain is only 40 days old" },
+        ],
+      },
       whois: {
         domain: "quickcash-offers.example",
         registrantOrganization: null,
