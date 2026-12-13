@@ -6,7 +6,9 @@ import {
   PROVIDERS,
   callbackPath,
   expiresAtIso,
+  kickPublicChannelUrl,
   parseKickChannel,
+  parseKickPublicFollowers,
   parseTikTokUser,
   parseTikTokVideoViews,
   parseTokenResponse,
@@ -122,7 +124,9 @@ export async function fetchAccountStats(
   }
 
   if (platform === "kick") {
-    return parseKickChannel(await getJson(platform, "https://api.kick.com/public/v1/channels", auth));
+    const channel = parseKickChannel(await getJson(platform, "https://api.kick.com/public/v1/channels", auth));
+    if (!channel) return null;
+    return { ...channel, publicFollowers: await fetchKickPublicFollowers(channel.handle) };
   }
 
   const fields = "open_id,username,display_name,follower_count,video_count";
@@ -137,6 +141,36 @@ export async function fetchAccountStats(
     { method: "POST", body: JSON.stringify({ max_count: 20 }) },
   );
   return tiktokStats(user, parseTikTokVideoViews(videos));
+}
+
+/**
+ * Kick's follower count from its public channel page (0051). Kick's official
+ * API has none, and this page is not part of it: Kick may block a server or
+ * change the page at any time. So this never fails the connection or the sync:
+ * any refusal, timeout or unexpected body is null, and the stored count is
+ * then left as it was (kit.ts). No cookies or credentials are ever sent.
+ */
+async function fetchKickPublicFollowers(slug: string): Promise<number | null> {
+  try {
+    const response = await fetch(kickPublicChannelUrl(slug), {
+      headers: { accept: "application/json", "user-agent": "GreenLight/1.0 (+https://www.greenlightadvs.com)" },
+      signal: AbortSignal.timeout(6_000),
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      log.warn("connect.kick_public_followers_failed", { status: response.status });
+      return null;
+    }
+    const type = response.headers.get("content-type") ?? "";
+    if (!type.includes("json")) {
+      log.warn("connect.kick_public_followers_failed", { reason: "not_json" });
+      return null;
+    }
+    return parseKickPublicFollowers(await response.json());
+  } catch (error) {
+    log.warn("connect.kick_public_followers_failed", { error });
+    return null;
+  }
 }
 
 /**

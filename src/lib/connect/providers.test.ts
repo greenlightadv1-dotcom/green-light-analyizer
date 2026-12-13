@@ -7,7 +7,9 @@ import {
   expiresAtIso,
   isConnectPlatform,
   median,
+  kickPublicChannelUrl,
   parseKickChannel,
+  parseKickPublicFollowers,
   parseTikTokUser,
   parseTikTokVideoViews,
   parseTokenResponse,
@@ -103,9 +105,60 @@ test("Kick: the owner's channel, and paid subscribers are never stored as follow
   const stats = parseKickChannel({
     data: [{ broadcaster_user_id: 42, slug: "eg-streamer", active_subscribers_count: 150, stream: { viewer_count: 67 } }],
   });
-  assert.deepEqual(stats, { externalId: "42", handle: "eg-streamer", followers: null, mediaCount: null, recentViews: null });
+  assert.deepEqual(stats, {
+    externalId: "42",
+    handle: "eg-streamer",
+    followers: null,
+    mediaCount: null,
+    recentViews: null,
+    // No is_live in the stream object: the live state is unknown, and viewers
+    // are only ever kept for a stream that says it is live.
+    kick: { subscribers: 150, giftedSubscribers: null, live: null, liveViewers: null, liveTitle: null, category: null },
+  });
   assert.equal(parseKickChannel({ data: [{ slug: "no-id" }] }), null);
   assert.equal(parseKickChannel({}), null);
+});
+
+test("Kick: subscribers, gifted subscribers, live state and category; subscribers are never followers", () => {
+  const live = parseKickChannel({
+    data: [
+      {
+        broadcaster_user_id: 7,
+        slug: "bepo",
+        active_subscribers_count: 180,
+        active_gifted_subscribers_count: 30,
+        category: { id: 101, name: "Free Fire" },
+        stream_title: "Ranked tonight",
+        stream: { is_live: true, viewer_count: 412 },
+      },
+    ],
+  });
+  assert.equal(live?.followers, null);
+  assert.deepEqual(live?.kick, {
+    subscribers: 180,
+    giftedSubscribers: 30,
+    live: true,
+    liveViewers: 412,
+    liveTitle: "Ranked tonight",
+    category: "Free Fire",
+  });
+
+  const offline = parseKickChannel({
+    data: [{ broadcaster_user_id: 7, slug: "bepo", stream_title: "Old title", stream: { is_live: false, viewer_count: 0 } }],
+  });
+  assert.equal(offline?.kick?.live, false);
+  assert.equal(offline?.kick?.liveViewers, null);
+  assert.equal(offline?.kick?.liveTitle, null);
+});
+
+test("Kick public page: follower count from either spelling, null for anything else", () => {
+  assert.equal(parseKickPublicFollowers({ followers_count: 12500 }), 12500);
+  assert.equal(parseKickPublicFollowers({ followersCount: "800" }), 800);
+  assert.equal(parseKickPublicFollowers({ followers_count: -3 }), null);
+  assert.equal(parseKickPublicFollowers({ followers_count: "a lot" }), null);
+  assert.equal(parseKickPublicFollowers("<html>Just a moment...</html>"), null);
+  assert.equal(parseKickPublicFollowers(null), null);
+  assert.equal(kickPublicChannelUrl("bepo ff"), "https://kick.com/api/v2/channels/bepo%20ff");
 });
 
 test("TikTok: counts from user.info.stats; an error envelope or a missing username fails closed", () => {
