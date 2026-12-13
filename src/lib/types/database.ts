@@ -254,6 +254,18 @@ type MediaKit = {
   recent_daily_ideas?: unknown | null;
   /** 0042: when the counts above last came from a connected Twitch/Kick/TikTok account. */
   stats_synced_at?: string | null;
+  /** 0051 (Kick, official API at the last sync): active subscribers, paid and gifted. */
+  paid_subscriber_count?: number | null;
+  /** 0051: the gifted share of paid_subscriber_count. */
+  gifted_subscriber_count?: number | null;
+  /** 0051: live state at the last sync. */
+  live_now?: boolean | null;
+  live_viewer_count?: number | null;
+  live_title?: string | null;
+  live_category?: string | null;
+  /** 0051: followers from Kick's public channel page, NOT its official API. Never subscriber_count. */
+  public_follower_count?: number | null;
+  public_follower_count_at?: string | null;
   /** AI-generated, supplementary to content_category (migration 0016). */
   content_tags: string[] | null;
 };
