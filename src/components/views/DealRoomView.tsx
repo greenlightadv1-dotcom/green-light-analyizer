@@ -124,7 +124,7 @@ export function DealRoomView({
       <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr] lg:items-start">
         <div className="min-w-0 space-y-4">
           <div id="deal-pane-summary" className={`space-y-4 ${pane("summary")}`}>
-            <DealSummaryCard chat={chat} />
+            <DealSummaryCard chat={chat} harmful={harmful} />
 
             <WhySignalCard chat={chat} />
 
