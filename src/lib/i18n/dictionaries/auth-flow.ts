@@ -55,7 +55,7 @@ export const authFlowEn = {
     },
     gStep: {
       connect: "Connect the channel you create on. That's your proof it's yours.",
-      personal: "Your legal details stay private. Only our reviewers see them.",
+      personal: "Type your name exactly as it is on your ID card.",
       public: "This is what companies will see. Make it look like you.",
       identity: "Use your camera here. Good light helps the review go faster.",
       review: "Check everything once, then send it to our team.",
@@ -145,7 +145,7 @@ export const authFlowAr: typeof authFlowEn = {
     },
     gStep: {
       connect: "اربط القناة التي تنشر عليها. هذا دليلك على أنها قناتك.",
-      personal: "بياناتك الرسمية تبقى خاصة، ولا يراها إلا المراجعون.",
+      personal: "اكتب اسمك تمامًا كما هو في بطاقتك.",
       public: "هذا ما ستراه الشركات عنك، فاجعله يشبهك.",
       identity: "استخدم الكاميرا هنا. الإضاءة الجيدة تسرّع المراجعة.",
       review: "راجع كل شيء مرة واحدة، ثم أرسله إلى فريقنا.",

@@ -332,7 +332,7 @@ export function CaseEditor({
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             aria-labelledby={`step-${c.id}`}
             className="space-y-4"
           >
