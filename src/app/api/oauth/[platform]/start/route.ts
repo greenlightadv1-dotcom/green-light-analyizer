@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireProfile } from "@/lib/auth";
+import { connectionHome, requireConnectingProfile } from "@/lib/auth";
 import { canUseCreatorFeatures } from "@/lib/access";
 import {
   isOAuthPlaceholderPlatform,
@@ -31,7 +31,7 @@ export async function GET(
   const { platform } = await params;
 
   if (isRealOAuthPlatform(platform)) {
-    const profile = await requireProfile();
+    const profile = await requireConnectingProfile();
 
     // Creator-only, on the server. Under the unified Creator Plan the stored
     // plan no longer decides this, so the role must — otherwise a company

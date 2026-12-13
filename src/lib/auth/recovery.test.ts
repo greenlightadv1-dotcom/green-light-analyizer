@@ -76,7 +76,8 @@ test("the reset action requires a recovery-only session, then revokes every sess
 test("the proxy confines recovery-only sessions to the reset page, and both pages are public", () => {
   const src = read("../supabase/session.ts");
   assert.match(src, /"\/forgot-password", "\/reset-password"/);
-  assert.match(src, /recoveryOnly = isRecoveryOnlySession\(amrFromAccessToken\(session\?\.access_token\)\)/);
+  // A Google/Apple sign-in carries a server-made marker tied to its own session (session-guards.ts).
+  assert.match(src, /recoveryOnly =\s+isRecoveryOnlySession\(amrFromAccessToken\(token\)\) &&\s+!\(await isFederatedSession\(/);
   const pin = src.indexOf("if (recoveryOnly) {");
   // On the reset page itself the later gates are skipped (no redirect loop with /set-password).
   assert.match(src, /if \(pathname === RESET_PASSWORD_PATH \|\| pathname\.startsWith\("\/auth\/"\)\) return response;/);

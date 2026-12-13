@@ -5,6 +5,7 @@ import type { Database } from "@/lib/types/database";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { log } from "@/lib/log";
 import { amrFromAccessToken, isRecoveryOnlySession, RESET_PASSWORD_PATH } from "@/lib/auth/recovery";
+import { aalFromAccessToken, FEDERATED_MARK_COOKIE, isFederatedSession, needsSecondFactor, secondFactorExempt, TWO_FACTOR_PATH } from "@/lib/auth/session-guards";
 
 /**
  * Routes reachable without a session. "/" is the public marketing landing
@@ -56,6 +57,7 @@ export async function updateSession(request: NextRequest) {
 
   let user: User | null;
   let recoveryOnly = false;
+  let secondFactorDue = false;
   try {
     const supabase = createServerClient<Database>(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -85,7 +87,14 @@ export async function updateSession(request: NextRequest) {
     if (user) {
       // The access token getUser() just verified; only its `amr` is read.
       const { data: { session } } = await supabase.auth.getSession();
-      recoveryOnly = isRecoveryOnlySession(amrFromAccessToken(session?.access_token));
+      const token = session?.access_token;
+      // A Google or Apple sign-in also reads as a one-time-code session; its
+      // httpOnly marker (session-guards.ts) tells the two apart.
+      recoveryOnly =
+        isRecoveryOnlySession(amrFromAccessToken(token)) &&
+        !(await isFederatedSession(request.cookies.get(FEDERATED_MARK_COOKIE)?.value, token, process.env.SUPABASE_SERVICE_ROLE_KEY));
+      // getUser() returns the account's factors; the token says what this session has passed.
+      secondFactorDue = needsSecondFactor(user.factors, aalFromAccessToken(token));
     }
   } catch (error) {
     // A reachability problem (project paused, DNS, TLS, transient outage) is
@@ -119,6 +128,27 @@ export async function updateSession(request: NextRequest) {
     if (pathname === RESET_PASSWORD_PATH || pathname.startsWith("/auth/")) return response;
     const url = request.nextUrl.clone();
     url.pathname = RESET_PASSWORD_PATH;
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
+  // Two-factor (2026-12-13): an account with a verified authenticator reaches
+  // nothing but the code page until this session has passed it. API calls get
+  // a plain 401 rather than a redirect into an HTML page.
+  if (secondFactorDue) {
+    if (secondFactorExempt(pathname)) return response;
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "two_factor_required" }, { status: 401 });
+    }
+    const url = request.nextUrl.clone();
+    url.pathname = TWO_FACTOR_PATH;
+    url.search = "";
+    if (pathname !== "/" && pathname !== "/login") url.searchParams.set("next", pathname);
+    return NextResponse.redirect(url);
+  }
+  if (pathname === TWO_FACTOR_PATH) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard";
     url.search = "";
     return NextResponse.redirect(url);
   }

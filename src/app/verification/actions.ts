@@ -12,6 +12,7 @@ import { siteUrl } from "@/lib/constants/site";
 import { CODE_TTL_MINUTES, MAX_CODE_ATTEMPTS, RESEND_COOLDOWN_SECONDS, codeEmail, codesMatch, generateCode, hashCode, normalizeCode } from "@/lib/verification/email-code";
 import { prepareIdNumber, writeMatchKeys } from "@/lib/verification/match-keys-server";
 import type { VerificationKind } from "@/lib/types/database";
+import { platformProof } from "@/lib/verification/platform-proof";
 
 /**
  * The applicant's side of verification (0032). Every statement is scoped to
@@ -94,6 +95,12 @@ export async function submitVerification(_prev: ActionResult | null, fd: FormDat
   if (!row) return fail("verification.errors.not_found");
   const parsed = parseDetails(row.kind, row.details ?? {}, { requireAll: true });
   if (!parsed.ok) return fail(`verification.fieldErrors.${parsed.field}`);
+  // A creator still applying proves one platform account is theirs (2026-12-13),
+  // whenever this deployment offers a working connection.
+  if (row.kind === "creator_kyc" && profile.account_status !== "active") {
+    const proof = await platformProof(profile.id);
+    if (proof.options.length && !proof.connected) return fail("authFlow.connect.required");
+  }
   await writeMatchKeys(caseId, row.kind, parsed.value);
   const { error } = await admin.rpc("verification_transition", { p_actor: profile.id, p_case: caseId, p_action: "submit" });
   if (error) {

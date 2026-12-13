@@ -58,6 +58,7 @@ export type RateLimitAction =
   | "account_close"
   | "admin_account_write"
   | "content_plan_month"
+  | "mfa_verify"
   | "content_plan_section"
   | "content_plan_write"
   | "wallet_write";
@@ -143,6 +144,13 @@ const RULES: Record<RateLimitAction, Rule[]> = {
   g_applicant: [
     { limit: 20, windowSeconds: HOUR, label: "hour" },
     { limit: 60, windowSeconds: DAY, label: "day" },
+  ],
+  // Two-factor codes (sign-in check, turning it on or off), keyed by account:
+  // a 6-digit code must not be guessable by brute force. Supabase Auth limits
+  // these too; this keeps the app's own answer fast and fail-closed.
+  mfa_verify: [
+    { limit: 10, windowSeconds: HOUR, label: "hour" },
+    { limit: 40, windowSeconds: DAY, label: "day" },
   ],
   // Public Get Started form, keyed by a hash of the client address: each
   // submission is a service-role write and lands in an admin's queue.

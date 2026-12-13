@@ -5,6 +5,7 @@ import { AccountCard } from "@/components/settings/AccountCard";
 import { DeleteAccountCard } from "@/components/settings/DeleteAccountCard";
 import { InboundAliasCard } from "@/components/settings/InboundAliasCard";
 import { WhatsAppSettingsCard } from "@/components/settings/WhatsAppSettingsCard";
+import { TwoFactorCard } from "@/components/settings/TwoFactorCard";
 import { useTranslation } from "@/components/LocaleProvider";
 import type { Profile } from "@/lib/auth";
 
@@ -21,9 +22,12 @@ import type { Profile } from "@/lib/auth";
  */
 export function SettingsView({
   profile,
+  twoFactor = false,
   demo = false,
 }: {
   profile: Profile;
+  /** Whether the account has a verified authenticator factor (settings page reads it). */
+  twoFactor?: boolean;
   demo?: boolean;
 }) {
   const { t } = useTranslation();
@@ -44,6 +48,10 @@ export function SettingsView({
           data, so nothing about a platform lives in two places.
         */}
         <WhatsAppSettingsCard profile={profile} demo={demo} />
+
+        <div className="lg:col-span-2">
+          <TwoFactorCard enabled={twoFactor} demo={demo} />
+        </div>
 
         <div className="lg:col-span-2">
           <InboundAliasCard alias={profile.inbound_alias} />

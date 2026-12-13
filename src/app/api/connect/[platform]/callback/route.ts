@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { requireProfile } from "@/lib/auth";
+import { connectionHome, requireConnectingProfile } from "@/lib/auth";
 import { canUseCreatorFeatures } from "@/lib/access";
 import { accountConnectAvailable } from "@/lib/media-kit/platforms";
 import { expiresAtIso, isConnectPlatform, PROVIDERS } from "@/lib/connect/providers";
@@ -27,13 +27,14 @@ export async function GET(
     return NextResponse.json({ error: "Unknown platform." }, { status: 404 });
   }
 
+  const profile = await requireConnectingProfile();
+  const home = connectionHome(profile);
   const fail = (reason: string) => {
-    const url = new URL("/media-kit", request.url);
+    const url = new URL(home, request.url);
     url.searchParams.set("connect_error", `${platform}:${reason}`);
     return NextResponse.redirect(url);
   };
 
-  const profile = await requireProfile();
   if (!canUseCreatorFeatures(profile.role) || !accountConnectAvailable(platform)) return fail("unavailable");
 
   const creds = credentials(platform);
@@ -73,7 +74,7 @@ export async function GET(
 
   if (!(await writeAccountStats(profile.id, platform, stats))) return fail("save");
 
-  const url = new URL("/media-kit", request.url);
+  const url = new URL(home, request.url);
   url.searchParams.set("account_connected", platform);
   return NextResponse.redirect(url);
 }

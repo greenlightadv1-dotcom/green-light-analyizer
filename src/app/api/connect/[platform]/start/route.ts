@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireProfile } from "@/lib/auth";
+import { connectionHome, requireConnectingProfile } from "@/lib/auth";
 import { canUseCreatorFeatures } from "@/lib/access";
 import { accountConnectAvailable } from "@/lib/media-kit/platforms";
 import { buildAuthorizeUrl, isConnectPlatform, PROVIDERS } from "@/lib/connect/providers";
@@ -23,7 +23,7 @@ export async function GET(
     return NextResponse.json({ error: "Unknown platform." }, { status: 404 });
   }
 
-  const profile = await requireProfile();
+  const profile = await requireConnectingProfile();
   if (!canUseCreatorFeatures(profile.role)) {
     return NextResponse.json({ error: "Account connections are for creator accounts." }, { status: 403 });
   }

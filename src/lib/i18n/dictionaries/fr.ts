@@ -3,6 +3,7 @@ import { adminPagesEn } from "./admin-pages.ts";
 import { authPagesEn } from "./auth-pages.ts";
 import { growthPagesEn } from "./growth-pages.ts";
 import { appRedesignEn } from "./app-redesign.ts";
+import { authFlowEn } from "./auth-flow.ts";
 
 const fr: Dictionary = {
   nav: {
@@ -2603,6 +2604,7 @@ const fr: Dictionary = {
   authPages: authPagesEn,
   ...growthPagesEn,
   ...appRedesignEn,
+  ...authFlowEn,
 };
 
 export default fr;

@@ -1,5 +1,5 @@
 import { after, NextResponse, type NextRequest } from "next/server";
-import { requireProfile } from "@/lib/auth";
+import { connectionHome, requireConnectingProfile } from "@/lib/auth";
 import { canUseCreatorFeatures } from "@/lib/access";
 import { verificationAvailability } from "@/lib/media-kit/platforms";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -29,7 +29,6 @@ export async function GET(
   { params }: { params: Promise<{ platform: string }> },
 ) {
   const { platform } = await params;
-  const failureUrl = new URL("/media-kit", request.url);
 
   if (!isRealOAuthPlatform(platform)) {
     if (!isOAuthPlaceholderPlatform(platform)) {
@@ -41,7 +40,8 @@ export async function GET(
     );
   }
 
-  const profile = await requireProfile();
+  const profile = await requireConnectingProfile();
+  const failureUrl = new URL(connectionHome(profile), request.url);
 
   // Defence in depth behind the start route's own check: a non-creator never
   // gets a token exchanged or stored, even with a valid signed state.
@@ -160,7 +160,7 @@ export async function GET(
     }
   }
 
-  const successUrl = new URL("/media-kit", request.url);
+  const successUrl = new URL(connectionHome(profile), request.url);
   successUrl.searchParams.set("oauth_connected", platform);
   return NextResponse.redirect(successUrl);
 }

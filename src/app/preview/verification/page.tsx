@@ -29,6 +29,15 @@ export default function PreviewVerification() {
     <VerificationView
       demo
       accountStatus="pending_verification"
+      connect={{
+        options: [
+          { platform: "youtube", startUrl: "#", connected: true, handle: "@amirplays" },
+          { platform: "kick", startUrl: "#", connected: false, handle: null },
+          { platform: "tiktok", startUrl: "#", connected: false, handle: null },
+        ],
+        connected: 1,
+        notice: { kind: "done", platform: "youtube" },
+      }}
       kinds={["creator_kyc"]}
       cases={[{ ...CASE, prefill: prefill("creator_kyc", CASE.details, { full_name: "Amir Khaled (demo)", country: "EG" }) }]}
       documents={[{ id: "00000000-0000-4000-8000-000000000601", case_id: CASE.id, doc_type: "id_back", size_bytes: 412000, uploaded_at: "2026-11-01T09:30:00Z" }]}

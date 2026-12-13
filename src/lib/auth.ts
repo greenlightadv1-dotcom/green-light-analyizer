@@ -37,6 +37,23 @@ export async function requireProfile(): Promise<Profile> {
 }
 
 /**
+ * Platform connections (2026-12-13): an active account, through every gate of
+ * requireProfile(), or a creator account still applying. Connecting a platform
+ * is one of the application's steps (it proves the channel is theirs), so a
+ * pending creator may start and finish a connection, and nothing else.
+ */
+export async function requireConnectingProfile(): Promise<Profile> {
+  const profile = await requireAnyStatusProfile();
+  if (profile.account_status === "pending_verification" && profile.role === "creator" && !profile.must_change_password) return profile;
+  return requireProfile();
+}
+
+/** Where a connection returns to: the application while applying, else the Media Kit. */
+export function connectionHome(profile: Pick<Profile, "account_status">): "/verification" | "/media-kit" {
+  return profile.account_status === "pending_verification" ? "/verification" : "/media-kit";
+}
+
+/**
  * The signed-in profile whatever its account_status (still refusing banned
  * accounts). Only the verification flow uses this; everything else goes
  * through requireProfile().
