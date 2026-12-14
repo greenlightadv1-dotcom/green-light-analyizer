@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { LocaleProvider } from "@/components/LocaleProvider";
+import { siteUrl } from "@/lib/constants/site";
 import "./globals.css";
 
 /**
@@ -23,6 +24,7 @@ const plex = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: {
     default: "Green Light",
     template: "%s · Green Light",

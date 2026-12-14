@@ -45,6 +45,6 @@ export const config = {
      * Auth route handlers are intentionally NOT excluded: the guard treats
      * /auth/* as public itself, so the session still refreshes on those.
      */
-    "/((?!_next/static|_next/image|favicon.ico|branding/|landing/|api/webhooks/|api/cron/|api/dev/|preview|sw.js|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|branding/|landing/|api/webhooks/|api/cron/|api/dev/|preview|sw.js|manifest.webmanifest|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt)$).*)",
   ],
 };
