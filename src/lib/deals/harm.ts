@@ -7,7 +7,8 @@ import { normalizeSecurityCheck } from "./intel-shape.ts";
  *
  *   harmful  a hard signal fired: a look-alike or wrong-place brand domain, a
  *            password-protected download, a request to log in or verify the
- *            channel elsewhere, an upfront fee, a scam template, a thread that
+ *            channel elsewhere, an upfront fee, an overpaid-cheque refund, money by gift card / crypto /
+ *            transfer service, a scam template, a thread that
  *            changed domain, or a fraud/phishing list hit. Advice: don't deal.
  *   caution  no hard signal, but the Co-Pilot rated the deal red. Advice: be
  *            careful and verify before going further.
@@ -25,6 +26,8 @@ export const HARM_REASONS = [
   "protected_download",
   "account_access_request",
   "upfront_fee",
+  "overpayment_refund",
+  "untraceable_payment",
   "numbered_template",
   "timestamp_template",
   "username_greeting",

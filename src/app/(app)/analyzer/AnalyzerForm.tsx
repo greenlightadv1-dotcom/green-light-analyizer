@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { RiskBadge } from "@/components/deals/RiskBadge";
+import { HarmWarning } from "@/components/deals/HarmWarning";
 import { emitG } from "@/components/g/events";
 import { useTranslation } from "@/components/LocaleProvider";
 import {
@@ -61,6 +62,7 @@ const DEMO_RESULT: NonNullable<AnalyzerState["result"]> = {
   target_countries: ["SA"],
   offer_text: "",
   quote_token: null,
+  harm: null,
   security: {
     domain: "lumenapp.example",
     safeBrowsing: { flagged: false, threatTypes: [] },
@@ -181,6 +183,8 @@ export function AnalyzerForm({ demo = false }: { demo?: boolean }) {
           <AnalyzeButton />
         </form>
       </GlassPanel>
+
+      {r?.harm ? <HarmWarning harm={r.harm} /> : null}
 
       {r ? (
         <GlassPanel className="p-6">

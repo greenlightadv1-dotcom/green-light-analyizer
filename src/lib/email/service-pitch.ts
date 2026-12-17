@@ -22,13 +22,15 @@ const SELLER_PATTERNS: [RegExp, string][] = [
   [/(?:بصمم|بعمل تصاميم|مصمم جرافيك|تصميم (?:لوجو|شعار|بانر|بوسترات))|\bgraphic designer\b|\blogo design\b/i, "offers design work"],
   [/نماذج? من شغلي|عين[ةه] من شغلي|عينات من شغلي|سابق[ةه] أعمال|بورتفوليو|\bmy portfolio\b|\bsamples? of my work\b|\bmy (?:previous|past) work\b/i, "shows a portfolio of their own work"],
   [/تجرب[ةه] مجاني[ةه]|\bfree (?:trial|test edit|sample edit|sample)\b/i, "offers a free trial of their service"],
-  [/\bgrow your (?:channel|audience|subscribers)\b|\bincrease your (?:views|subscribers|followers)\b|\bseo services?\b|\bchannel management\b|زيادة (?:المشاهدات|المشتركين|المتابعين)|إدارة القناة|ادارة القناة/i, "offers channel growth or management"],
+  [/\bgrow your (?:channel|audience|subscribers)\b|\bincrease your (?:views|subscribers|followers)\b|\bseo services?\b|\bchannel management services?\b|\bwe (?:can |will |could )?manage your channel\b|زيادة (?:المشاهدات|المشتركين|المتابعين)|إدارة القناة|ادارة القناة/i, "offers channel growth or management"],
   [/\blist (?:your|the) channel\b|\bsell your channel\b|\bbuy your channel\b|بيع القناة|شراء قناتك|شراء القناة/i, "offers to buy or list the channel"],
 ];
 
 const PAYS_CREATOR_PATTERNS: RegExp[] = [
   /رعاي[ةه]|سبونسر|إعلان مدفوع|اعلان مدفوع|إعلان عن|اعلان عن|ندفع|هندفع|مقابل مادي|ميزاني[ةه]|عمول[ةه]|نسب[ةه] من (?:المبيعات|الأرباح|كل)|أفلييت|افلييت|شراك[ةه] مدفوع[ةه]|منتج مجاني|ترويج (?:ل|لـ)?(?:تطبيق|منتج|لعب|متجر|موقع)نا/i,
   /\bsponsor(?:ship|ed|ing)?\b|\bpaid (?:promotion|partnership|collab\w*|post|review)\b|\bwe(?:'|’)?ll pay\b|\bwe will pay\b|\bpay you\b|\bcompensat\w+\b|\bbudget\b|\bcommission\b|\baffiliate\b|\brevenue share\b|\bpromote our\b|\bfeature our\b|\bfree product\b|\bbrand deal\b|\bfee\b/i,
+  // A stated amount for the creator per month or per piece is a payout, whatever the rest says.
+  /\$\s?\d[\d,]*(?:\.\d+)?\s*(?:usd\s*)?(?:per|\/|a|each)\s*(?:month|video|post|stream|story)\b/i,
 ];
 
 export type ServicePitch = { pitch: boolean; reasons: string[] };
