@@ -58,6 +58,8 @@ function buildPrompt(input: EvaluationInput): string {
     "- Weight audience/target country overlap heavily; reach outside the target countries is worth less to this sponsor.",
     "- Engagement well under ~1% suggests inflated follower counts; reflect that in the risk rating.",
     "- risk: green = fair or generous and low-risk, yellow = underpriced or some doubt, red = likely a scam, lowball, or unworkable.",
+    "- Scam check, before pricing. Rate red, and name the sign in the reasoning, when the offer: asks the creator to pay anything first (a customs, shipping, registration, activation or 'verification' fee, a deposit); sends money and asks for part of it back (an overpaid cheque, 'refund the difference'); wants money moved by gift cards, crypto or a money-transfer service to an agent or a third party; asks the creator to sign in, verify the channel, or grant account or channel permissions on an outside site; asks them to open a password-protected file or run a program; or names a well-known brand while writing from a domain that is not that brand's own.",
+    "- A real sponsor pays the creator for content and never needs the creator's money, password or account access. An unusually high fee for a small task, a deadline that pressures the creator, or 'you were selected' wording is a doubt (yellow at best) even without the signs above.",
     "- If the audience geography above is marked SELF-REPORTED, do not treat it as established fact.",
     "- Unknown creator statistics are missing data, not evidence about the offer: never rate red only because reach, engagement or geography is unknown.",
     "",

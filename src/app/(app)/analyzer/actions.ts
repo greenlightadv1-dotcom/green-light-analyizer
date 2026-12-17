@@ -15,6 +15,8 @@ import {
 } from "@/lib/deals/analysis-quote";
 import { log } from "@/lib/log";
 import { buildEvaluationInput } from "@/lib/deals/queries";
+import { dealHarm, type DealHarm } from "@/lib/deals/harm";
+import { withSponsorVerdict } from "@/lib/deals/sponsor-check";
 import { extractOfferedAmount } from "@/lib/email/parse";
 import { maskSensitiveData } from "@/lib/mask";
 import { consumeRateLimit } from "@/lib/rate-limit";
@@ -37,6 +39,8 @@ export type AnalyzerState = {
         offer_text: string;
         /** Independent of price/risk — see runSecurityCheck(). */
         security: SecurityCheckResult | null;
+        /** The harmful/caution warning the deal room would show (lib/deals/harm.ts). */
+        harm: DealHarm | null;
         /**
          * Signs this analysis for createDealFromAnalysis (D3). null when the
          * signing key is unconfigured or the caller is not a creator, in which
@@ -102,11 +106,19 @@ export async function analyzeOffer(
   // network/config failures internally and resolve rather than reject; the
   // .catch(() => null) here is one more layer so even an unexpected bug in
   // the security path can never take the price/risk result down with it.
-  const [result, security] = await Promise.all([
+  const [evaluated, security] = await Promise.all([
     // The stated offer joins the §7.4 high-value test (rules.highValueBasisUsd).
     evaluateOffer({ ...input, offered_amount_usd: extractOfferedAmount(offerText), locale: await getRequestLocale() }),
     runSecurityCheck(senderEmail, offerText).catch(() => null),
   ]);
+
+  // The same sender rules the email intake runs: a pasted scam gets the same
+  // harmful warning, and is never rated better than red, exactly as if it had
+  // arrived by email.
+  const checked = withSponsorVerdict({ sender: senderEmail, offerText, security });
+  const result: EvaluationResult =
+    checked.sponsorVerdict?.verdict === "avoid" ? { ...evaluated, risk: "red", risk_capped: false } : evaluated;
+  const harm = dealHarm({ ai_evaluation: result.risk, security_check: checked });
 
   const secret = analysisQuoteSecret(process.env.SUPABASE_SERVICE_ROLE_KEY);
   const quoteToken =
@@ -131,6 +143,7 @@ export async function analyzeOffer(
       target_countries: targetCountries,
       offer_text: offerText,
       security,
+      harm,
       quote_token: quoteToken,
     },
   };
@@ -207,6 +220,9 @@ export async function createDealFromAnalysis(
   const security: SecurityCheckResult | null = await runSecurityCheck(senderEmail, offerText).catch(
     () => null,
   );
+  // Stored with the sponsor verdict, as the email intake does, so the room
+  // shows the harmful warning too (lib/deals/harm.ts).
+  const checked = withSponsorVerdict({ sender: senderEmail, offerText, security });
 
   const { data: chat, error } = await admin
     .from("deal_chats")
@@ -217,10 +233,10 @@ export async function createDealFromAnalysis(
       deal_status: "new",
       offered_amount: offeredAmount,
       recommended_price_usd: recommendedPrice,
-      ai_evaluation: risk,
+      ai_evaluation: checked.sponsorVerdict?.verdict === "avoid" ? "red" : risk,
       sponsorship_type: sponsorshipType,
       target_countries: targetCountries.length ? targetCountries : null,
-      security_check: security,
+      security_check: checked,
     })
     .select("id")
     .single();

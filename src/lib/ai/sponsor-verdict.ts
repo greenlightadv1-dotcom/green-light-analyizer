@@ -62,7 +62,20 @@ const BRANDS: Record<string, { label: RegExp; domains: string[] }> = {
   babbel: { label: /\bbabbel\b/i, domains: ["babbel.com"] },
   gymshark: { label: /\bgymshark\b/i, domains: ["gymshark.com"] },
   blockblast: { label: /\bblock blast\b/i, domains: ["blockblast.com", "hungrystudio.com"] },
+  garena: { label: /\bgarena\b/i, domains: ["garena.com"] },
 };
+
+/**
+ * Names that are a look-alike on their own when they sit inside a sender
+ * domain that is not the owner's, even if the mail never names the brand:
+ * no agency needs "freefire" in its own domain. Kept to the games whose
+ * owner domain is certain. Not a text check: "Free Fire" in the body is
+ * the creator's own niche and says nothing about the sender.
+ */
+const DOMAIN_LOOKALIKES: { token: string; owner: string; domains: string[] }[] = [
+  { token: "freefire", owner: "Free Fire (Garena)", domains: ["garena.com"] },
+  { token: "garena", owner: "Garena", domains: ["garena.com"] },
+];
 
 /** Mainstream personal mailboxes: a real rep may use one, so it only asks for proof. */
 const PERSONAL_MAIL = new Set([
@@ -76,6 +89,53 @@ const FOREIGN_FREE_MAIL = new Set([
   "sfr.fr", "email.cz", "post.cz", "zohomail.eu", "zohomail.com", "mail.ru",
   "yandex.ru", "gmx.com", "gmx.de", "web.de", "orange.fr", "t-online.de",
 ]);
+
+/**
+ * "Log in / grant access somewhere else": the phishing half of the scams.
+ * Real sponsors never need the creator's account; they need a video.
+ */
+const ACCOUNT_ACCESS: RegExp[] = [
+  /(register|sign ?up|log ?in|get started)[^.\n]{0,80}(verify|connect|link|authori[sz]e)[^.\n]{0,40}(youtube|channel|instagram|tiktok)/i,
+  /verify your (youtube|channel)/i,
+  /\b(sign|log) ?in (with|using|to) (the |your )?(google|gmail|youtube|instagram|tiktok|facebook|meta)\b[^.\n]{0,40}\baccount\b/i,
+  /\b(approve|grant|allow|accept)\b[^.\n]{0,40}\b(permissions?|roles?)\b/i,
+  /\b(channel|account) (management|manager|admin|owner) (permission|access|role)\b/i,
+  /\b(add|invite) (us|our team|our (e-?mail|address))\b[^.\n]{0,30}\b(manager|owner|admin|editor)\b/i,
+  /(?:سجّ?ل|ادخل)[^.\n]{0,30}(?:بحساب|بإيميل|بايميل|بجيميل)[^.\n]{0,30}(?:جوجل|يوتيوب|انستجرام|إنستجرام|تيك ?توك)/,
+  /(?:ادينا|اديلنا|امنحنا|اعطنا|أعطنا|أضفنا|اضفنا)[^.\n]{0,40}(?:صلاحي[ةه]|مدير|ادمن|أدمن|مشرف)/,
+];
+
+/**
+ * The creator is asked to pay first. Two shapes: "you (only) need to pay /
+ * cover ... fee" (whoever the fee is for), and "pay ... <kind of> fee".
+ * "We cover shipping" is the sponsor paying, so the verb alone is not enough.
+ */
+const FEE_KINDS = "registration|insurance|customs(?: clearance)?|clearance|shipping|delivery|activation|processing|verification|onboarding|membership|listing|release|handling|admin(?:istration)?|tax";
+const UPFRONT_FEE: RegExp[] = [
+  new RegExp(`(pay|send|transfer|deposit|wire)[^.\\n]{0,60}\\b(${FEE_KINDS}) ?(fee|cost|charge|deposit)s?\\b`, "i"),
+  /\byou (?:only |just )?(?:need|have|will need) to (?:pay|cover|send|transfer|settle|wire)\b[^.\n]{0,60}\b(?:fees?|costs?|charges?|deposit)\b/i,
+  /(?:لازم|محتاج|مطلوب|يجب|هتحتاج)[^.\n]{0,30}(?:تدفع|تحوّ?ل|دفع|تحويل)[^.\n]{0,40}(?:رسوم|مصاريف|تأمين|عمول[ةه])/,
+];
+
+/** The overpaid-cheque scam: money arrives, part of it must go back. */
+const OVERPAYMENT: RegExp[] = [
+  /\boverpa(?:id|yment)\b/i,
+  /\brefund (?:us |me |him |her |them )?(?:the )?(?:difference|excess|extra|balance)\b/i,
+  /\b(?:send|return|transfer|wire|forward)\b[^.\n]{0,20}\b(?:remaining|extra|excess|difference|balance)\b[^.\n]{0,40}\b(?:back|to (?:our|my|his|her|their|the) (?:editor|agent|team|accountant|partner|manager|designer|supplier))\b/i,
+  /\bdeposit (?:it|the (?:cheque|check|payment))\b[^.\n]{0,80}\bkeep (?:your|the)\b/i,
+  /رجّ?ع(?:لنا|لي|له)?[^.\n]{0,20}(?:الفرق|الزيادة)/,
+];
+
+/** Money that cannot be traced or reversed, asked for in a direction that costs the creator. */
+const UNTRACEABLE_METHOD = "(?:western union|moneygram|usdt|bitcoin|btc|crypto ?wallet|gift ?cards?|google play cards?|itunes cards?|steam (?:gift )?cards?)";
+// Same sentence, and a word that says the creator is the one paying. "We pay
+// in USDT" from a sponsor is a payout, not this.
+const UNTRACEABLE_PURPOSE = "(?:agent|refund|balance|difference|clearance|accepts?)";
+const UNTRACEABLE: RegExp[] = [
+  new RegExp(`\\b${UNTRACEABLE_METHOD}\\b[^.\\n]{0,80}\\b${UNTRACEABLE_PURPOSE}\\b`, "i"),
+  new RegExp(`\\b${UNTRACEABLE_PURPOSE}\\b[^.\\n]{0,80}\\b${UNTRACEABLE_METHOD}\\b`, "i"),
+  /(?:كروت جوجل بلاي|بطاقات هدايا|بيتكوين)[^.\n]{0,60}(?:الفرق|الباقي|رسوم)|(?:الفرق|الباقي|رسوم)[^.\n]{0,60}(?:كروت جوجل بلاي|بطاقات هدايا|بيتكوين)/,
+];
 
 const NEW_DOMAIN_DAYS = 180;
 const ESTABLISHED_DOMAIN_DAYS = 365;
@@ -126,6 +186,16 @@ export function judgeSponsor(input: VerdictInput): VerdictResult {
     }
   }
 
+  if (domain && !reasons.some((r) => r.code === "lookalike_domain")) {
+    const squashed = domain.replace(/[^a-z0-9]/g, "");
+    for (const l of DOMAIN_LOOKALIKES) {
+      if (squashed.includes(l.token) && !l.domains.some((d) => isOrUnder(domain, d))) {
+        add("lookalike_domain", "avoid", `${l.owner}: ${domain} imitates the owner's domain`);
+        break;
+      }
+    }
+  }
+
   // --- thread hijack: the domain changed mid-conversation -------------------
   const earlier = (input.earlierSenderDomains ?? []).filter(Boolean);
   if (domain && earlier.length && !earlier.includes(domain) && !officialBrandDomain) {
@@ -137,12 +207,17 @@ export function judgeSponsor(input: VerdictInput): VerdictResult {
       && /(password|🔒|winrar|7-?zip|archive tool|run as (an )?administrator)/i.test(text)) {
     add("protected_download", "avoid", "asks you to open a password-protected archive");
   }
-  if (/(register|sign ?up|log ?in|get started)[^.\n]{0,80}(verify|connect|link|authori[sz]e)[^.\n]{0,40}(youtube|channel|instagram|tiktok)/i.test(text)
-      || /verify your (youtube|channel)/i.test(text)) {
+  if (ACCOUNT_ACCESS.some((re) => re.test(text))) {
     add("account_access_request", "avoid", "asks you to log in or verify your channel on a third-party site");
   }
-  if (/(pay|send|transfer|deposit)[^.\n]{0,50}(registration|insurance|customs|shipping|activation|processing) ?(fee|cost|charge)/i.test(text)) {
+  if (UPFRONT_FEE.some((re) => re.test(text))) {
     add("upfront_fee", "avoid", "asks you to pay a fee before the deal");
+  }
+  if (OVERPAYMENT.some((re) => re.test(text))) {
+    add("overpayment_refund", "avoid", "asks you to deposit a payment and send part of it back");
+  }
+  if (UNTRACEABLE.some((re) => re.test(text))) {
+    add("untraceable_payment", "avoid", "wants money sent by gift cards, crypto or a money-transfer service");
   }
   if (/\b(proposal|creator|collaboration|offer|partnership)\s*#\s?\d{3,6}\b/i.test(subject)) {
     add("numbered_template", "avoid", "subject carries a serial number used by mass scam templates");
