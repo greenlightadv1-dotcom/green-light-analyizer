@@ -3,6 +3,7 @@ import "server-only";
 import { checkSafeBrowsing } from "./safebrowsing";
 import { lookupWhois } from "./whois";
 import { computeTrustScore } from "./trust-score";
+import { isFreeEmailDomain } from "./free-mail";
 import type { SecurityCheckResult } from "./types";
 
 const URL_REGEX = /https?:\/\/[^\s<>"')]+/gi;
@@ -46,7 +47,10 @@ export async function runSecurityCheck(
     lookupWhois(domain),
   ]);
 
-  const { score, reasons, notes } = computeTrustScore(safeBrowsing, whois);
+  const { score, reasons, notes } = computeTrustScore(safeBrowsing, whois, Date.now(), {
+    freeMail: isFreeEmailDomain(domain),
+    domain,
+  });
 
   return { domain, safeBrowsing, whois, trustScore: score, reasons, notes };
 }
