@@ -13,6 +13,14 @@ import type { SafeBrowsingResult, WhoisResult } from "./types";
  *
  * Floored at 0, capped at 100.
  *
+ * Two cases score nothing (null) unless Safe Browsing flagged something,
+ * because 100 there would be a claim nobody checked:
+ *   - a free webmail domain (gmail.com…): its age is the provider's, not the
+ *     sender's, so a 30-year-old gmail.com read as "100% trust" next to a scam;
+ *   - an unknown domain age (WHOIS failed or gave no date): a brand-new
+ *     look-alike domain then scored 100 on a clean Safe Browsing check alone.
+ * Each says why in `notes`.
+ *
  * Honesty rule (mirrors this app's core anti-fraud principle — never present
  * data as checked when it wasn't): if neither check succeeded, this returns
  * score: null. A caller must render that as "unavailable", never as a
@@ -23,6 +31,7 @@ export function computeTrustScore(
   safeBrowsing: SafeBrowsingResult | null,
   whois: WhoisResult | null,
   now: number = Date.now(),
+  opts: { freeMail?: boolean; domain?: string } = {},
 ): { score: number | null; reasons: string[]; notes: string[] } {
   if (!safeBrowsing && !whois) return { score: null, reasons: [], notes: [] };
 
@@ -80,6 +89,22 @@ export function computeTrustScore(
           : "Registrant details are privacy-protected (domain age unknown)",
       );
     }
+  }
+
+  const flagged = safeBrowsing?.flagged === true;
+  if (!flagged && opts.freeMail) {
+    notes.push(
+      `${opts.domain ?? "This"} is a free email service anyone can sign up to, so its age and reputation say nothing about who sent this offer. No domain score is shown.`,
+    );
+    return { score: null, reasons, notes };
+  }
+  if (!flagged && ageDays === null) {
+    notes.push(
+      safeBrowsing
+        ? "The domain's age could not be checked, so no domain score is shown. It is not on Google's Safe Browsing list."
+        : "The domain's age could not be checked, so no domain score is shown.",
+    );
+    return { score: null, reasons, notes };
   }
 
   return { score: Math.max(0, Math.min(100, score)), reasons, notes };

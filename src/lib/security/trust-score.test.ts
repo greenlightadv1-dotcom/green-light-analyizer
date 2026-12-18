@@ -90,9 +90,33 @@ test("a hidden registrant with no readable domain age is a note, never a warning
     clean,
     whois({ createdAt: null, registrantOrganization: null, registrantName: null }),
   );
-  assert.equal(result.score, 100);
+  // No age means nothing was measured that could earn a score (see below).
+  assert.equal(result.score, null);
   assert.deepEqual(result.reasons, []);
-  assert.equal(result.notes.length, 1);
+  assert.equal(result.notes.length, 2);
+});
+
+test("an unknown domain age scores nothing, instead of 100 on Safe Browsing alone", () => {
+  // A brand-new look-alike domain WHOIS could not read used to show "100%".
+  const sbOnly = computeTrustScore(clean, null);
+  assert.equal(sbOnly.score, null);
+  assert.ok(sbOnly.notes.some((n) => n.includes("could not be checked")));
+  const noDate = computeTrustScore(clean, whois({ createdAt: null }));
+  assert.equal(noDate.score, null);
+});
+
+test("a free webmail domain scores nothing: Gmail's age is not the sender's", () => {
+  const result = computeTrustScore(clean, whois({ domain: "gmail.com", createdAt: agoIso(30 * 365 * DAY_MS) }), Date.now(), {
+    freeMail: true,
+    domain: "gmail.com",
+  });
+  assert.equal(result.score, null);
+  assert.ok(result.notes.some((n) => n.startsWith("gmail.com is a free email service")));
+});
+
+test("a Safe Browsing flag still scores on free mail and with no domain age", () => {
+  const flagged = { flagged: true, threatTypes: ["SOCIAL_ENGINEERING"] };
+  assert.equal(computeTrustScore(flagged, null, Date.now(), { freeMail: true, domain: "gmail.com" }).score, 30);
 });
 
 test("a visible organization name is not penalized even if the personal name is private", () => {

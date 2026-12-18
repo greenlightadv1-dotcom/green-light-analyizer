@@ -322,6 +322,16 @@ export function AnalyzerForm({ demo = false }: { demo?: boolean }) {
             </ul>
           ) : null}
 
+          {r.security.notes?.length ? (
+            <ul className="mt-3 space-y-1.5">
+              {r.security.notes.map((note) => (
+                <li key={note} className="rounded-lg border border-fg/15 px-3 py-1.5 text-xs text-fg-muted">
+                  {note}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
           {r.security.whois ? (
             <dl className="mt-4 grid gap-x-4 gap-y-3 sm:grid-cols-2">
               <div>

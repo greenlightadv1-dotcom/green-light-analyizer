@@ -3,6 +3,9 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { escapeLikePattern } from "@/lib/supabase/like";
 import { extractDomain } from "@/lib/security/check";
+import { isFreeEmailDomain } from "@/lib/security/free-mail";
+
+export { isFreeEmailDomain };
 
 /**
  * "Company & Domain Intelligence" for the Deal Room — the part of it that
@@ -28,29 +31,6 @@ export type OwnDomainHistory = {
   disputedCount: number;
   lastDealAt: string | null;
 };
-
-// Free consumer webmail — not itself a fraud signal, but a real one worth
-// surfacing: a "brand" emailing from @gmail.com carries none of the domain
-// history a company's own domain would.
-const FREE_EMAIL_DOMAINS = new Set([
-  "gmail.com",
-  "yahoo.com",
-  "outlook.com",
-  "hotmail.com",
-  "aol.com",
-  "icloud.com",
-  "proton.me",
-  "protonmail.com",
-  "mail.com",
-  "gmx.com",
-  "yandex.com",
-  "live.com",
-  "msn.com",
-]);
-
-export function isFreeEmailDomain(domain: string): boolean {
-  return FREE_EMAIL_DOMAINS.has(domain.toLowerCase());
-}
 
 /** Reads the caller's own deal_chats — RLS decides which rows exist for them. */
 export async function getOwnHistoryWithDomain(
