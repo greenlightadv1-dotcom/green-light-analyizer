@@ -114,7 +114,7 @@ export function DealSummaryCard({ chat, harmful = false }: { chat: DealChat; har
           </div>
           {harmful ? (
             // A harmful sender gets no "counter at…" advice: the warning above says not to deal.
-            <p className="mt-4 rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
+            <p className="mt-4 rounded-control border border-danger/30 bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
               {t("appShell.harm.negotiationOff")}
             </p>
           ) : (
@@ -130,7 +130,7 @@ export function DealSummaryCard({ chat, harmful = false }: { chat: DealChat; har
           )}
         </>
       ) : (
-        <p className="mt-4 rounded-2xl bg-surface-soft px-4 py-3 text-sm text-fg-muted">
+        <p className="mt-4 rounded-control bg-surface-soft px-4 py-3 text-sm text-fg-muted">
           {offered !== null ? <span className="me-1 font-semibold text-fg" dir="ltr">{usd(offered)}</span> : null}
           {t("appShell.room.noPrice")}
         </p>

@@ -104,7 +104,7 @@ export function DealRoom({
           {(() => {
             const tile = logoTile(sender);
             return (
-              <span className="app-logo-tile !h-10 !w-10 !rounded-xl" style={{ background: tile.bg, color: tile.fg }} aria-hidden="true">
+              <span className="app-logo-tile !h-10 !w-10 !rounded-control" style={{ background: tile.bg, color: tile.fg }} aria-hidden="true">
                 {tile.letter}
               </span>
             );

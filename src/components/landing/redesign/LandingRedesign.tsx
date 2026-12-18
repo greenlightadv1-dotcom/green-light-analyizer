@@ -4,9 +4,13 @@ import Script from "next/script";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "@/components/LocaleProvider";
 import { LANDING_HTML } from "./markup";
+import { INTEGRATION_STATUS } from "@/lib/media-kit/platforms";
 import "./landing.css";
 
-type LandingEngine = { start: (host: HTMLElement, opts: { lang: string }) => () => void };
+type LandingEngine = { start: (host: HTMLElement, opts: { lang: string; live: string[] }) => () => void };
+
+/** Account connections the operator has switched on, the same list the Pricing page reads. */
+const LIVE_CONNECTIONS = (["twitch", "kick", "tiktok"] as const).filter((p) => INTEGRATION_STATUS[p] === "available");
 
 declare global {
   interface Window {
@@ -44,7 +48,7 @@ function LandingBody({ lang }: { lang: string }) {
     const tryStart = () => {
       const engine = window.GLLanding;
       if (engine && host.current) {
-        stop = engine.start(host.current, { lang });
+        stop = engine.start(host.current, { lang, live: [...LIVE_CONNECTIONS] });
         return;
       }
       if (++tries < 200) timer = window.setTimeout(tryStart, 50);

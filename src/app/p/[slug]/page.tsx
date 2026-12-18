@@ -137,7 +137,7 @@ export default async function PublicProfilePage({
         ) : null}
 
         {profile.base_rate_usd !== null ? (
-          <p className="mt-6 rounded-xl border border-brand-green/25 bg-brand-green/8 px-4 py-2.5 text-sm font-semibold text-accent">
+          <p className="mt-6 rounded-control border border-brand-green/25 bg-brand-green/8 px-4 py-2.5 text-sm font-semibold text-accent">
             ${profile.base_rate_usd.toLocaleString("en-US")}+
           </p>
         ) : null}

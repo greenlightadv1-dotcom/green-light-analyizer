@@ -87,7 +87,7 @@ export function FileDrop({
         onDragLeave={() => setOver(false)}
         onDrop={onDrop}
         aria-label={label}
-        className={`flex w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed px-4 py-5 text-center text-sm transition
+        className={`flex w-full flex-col items-center justify-center gap-1 rounded-control border border-dashed px-4 py-5 text-center text-sm transition
           focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green disabled:cursor-not-allowed disabled:opacity-50
           ${over ? "border-brand-green bg-brand-green/10 text-fg" : "border-fg/20 bg-fg/5 text-fg/65 hover:border-fg/35"}`}
       >

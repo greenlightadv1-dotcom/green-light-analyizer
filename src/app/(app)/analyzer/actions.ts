@@ -42,6 +42,12 @@ export type AnalyzerState = {
         /** The harmful/caution warning the deal room would show (lib/deals/harm.ts). */
         harm: DealHarm | null;
         /**
+         * The amount stated in the offer text, when one could be read
+         * (lib/email/parse extractOfferedAmount), so the result can show the
+         * offer beside the fair price. Display only: never signed or trusted.
+         */
+        offered_amount_usd: number | null;
+        /**
          * Signs this analysis for createDealFromAnalysis (D3). null when the
          * signing key is unconfigured or the caller is not a creator, in which
          * case no deal room can be opened from it.
@@ -106,9 +112,10 @@ export async function analyzeOffer(
   // network/config failures internally and resolve rather than reject; the
   // .catch(() => null) here is one more layer so even an unexpected bug in
   // the security path can never take the price/risk result down with it.
+  const offeredAmountUsd = extractOfferedAmount(offerText);
   const [evaluated, security] = await Promise.all([
     // The stated offer joins the §7.4 high-value test (rules.highValueBasisUsd).
-    evaluateOffer({ ...input, offered_amount_usd: extractOfferedAmount(offerText), locale: await getRequestLocale() }),
+    evaluateOffer({ ...input, offered_amount_usd: offeredAmountUsd, locale: await getRequestLocale() }),
     runSecurityCheck(senderEmail, offerText).catch(() => null),
   ]);
 
@@ -144,6 +151,7 @@ export async function analyzeOffer(
       offer_text: offerText,
       security,
       harm,
+      offered_amount_usd: offeredAmountUsd ?? null,
       quote_token: quoteToken,
     },
   };

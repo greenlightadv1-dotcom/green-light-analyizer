@@ -13,12 +13,15 @@ import type { Role } from "@/lib/types/database";
  */
 
 /**
- * Sections are headings over a flat list, not nested menus: every link is
- * always one click away. `work` is labelled per role (Deals / Campaigns /
- * Marketplace); the others share one label.
+ * Sections are headings over a flat list. `work` is labelled per role (Deals /
+ * Campaigns / Marketplace); the others share one label. `money` keeps the
+ * wallet and the subscription together. `more` holds the pages people open
+ * rarely (pricing, the app download, support): NavLinks folds it under one
+ * "More" row, which opens by itself when one of its pages is the current one.
+ * The 2026-12-18 tidy-up: sixteen creator links read as one long column.
  */
-export type NavSection = "overview" | "work" | "profile" | "admin" | "account";
-export const NAV_SECTIONS: readonly NavSection[] = ["overview", "work", "profile", "admin", "account"];
+export type NavSection = "overview" | "work" | "profile" | "admin" | "money" | "account" | "more";
+export const NAV_SECTIONS: readonly NavSection[] = ["overview", "work", "profile", "admin", "money", "account", "more"];
 
 export type NavItem = {
   href: string;
@@ -58,14 +61,14 @@ export const NAV: readonly NavItem[] = [
   { href: "/admin/promo-codes", labelKey: "nav.adminPromoCodes", roles: ["admin"], section: "admin" },
   { href: "/admin/system", labelKey: "nav.adminSystem", roles: ["admin"], section: "admin" },
   // Wallet: escrow for in-app deals (0050). Admins use /admin/wallet instead.
-  { href: "/wallet", labelKey: "nav.wallet", roles: ["creator", "company"], section: "account" },
+  { href: "/wallet", labelKey: "nav.wallet", roles: ["creator", "company"], section: "money" },
   { href: "/team", labelKey: "nav.team", roles: ["company"], section: "account" },
-  { href: "/pricing", labelKey: "nav.pricing", roles: ["creator", "company", "admin"], section: "account" },
+  { href: "/pricing", labelKey: "nav.pricing", roles: ["creator", "company", "admin"], section: "more" },
   // Creator-side, like the Media Kit: the page itself enforces the same rule
   // (requireCreatorFeatures), so this list only decides what is shown.
-  { href: "/subscription", labelKey: "nav.subscription", roles: ["creator"], section: "account" },
-  { href: "/download", labelKey: "nav.download", roles: ["creator", "company", "admin"], section: "account" },
-  { href: "/support", labelKey: "nav.support", roles: ["creator", "admin"], section: "account" },
+  { href: "/subscription", labelKey: "nav.subscription", roles: ["creator"], section: "money" },
+  { href: "/download", labelKey: "nav.download", roles: ["creator", "company", "admin"], section: "more" },
+  { href: "/support", labelKey: "nav.support", roles: ["creator", "admin"], section: "more" },
   { href: "/settings", labelKey: "nav.settings", roles: ["creator", "company", "admin"], section: "account" },
 ];
 
@@ -73,6 +76,8 @@ export const NAV: readonly NavItem[] = [
 export function sectionLabelKey(section: NavSection, role: Role): string | null {
   if (section === "overview") return null;
   if (section === "work") return role === "creator" ? "nav.sectionDeals" : role === "company" ? "nav.sectionCampaigns" : "nav.sectionMarketplace";
+  if (section === "money") return "nav.sectionMoney";
+  if (section === "more") return "nav.sectionMore";
   return section === "profile" ? "nav.sectionProfile" : section === "admin" ? "nav.sectionAdmin" : "nav.sectionAccount";
 }
 

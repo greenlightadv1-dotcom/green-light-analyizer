@@ -128,7 +128,7 @@ export function DashboardView({
               <h2 className="text-lg font-bold text-fg">{t("dashboard.inboundAlias")}</h2>
               {profile.inbound_alias ? <CopyButton value={profile.inbound_alias} /> : null}
             </div>
-            <p className="mt-3 rounded-2xl bg-forest-strong px-4 py-3 font-mono text-sm break-all text-brand-green" dir="ltr">
+            <p className="mt-3 rounded-control bg-forest-strong px-4 py-3 font-mono text-sm break-all text-brand-green" dir="ltr">
               {profile.inbound_alias ?? t("dashboard.notIssuedYet")}
             </p>
             <p className="mt-2 text-[13px] leading-relaxed text-fg-muted">{t("dashboard.forwardEmailNote")}</p>

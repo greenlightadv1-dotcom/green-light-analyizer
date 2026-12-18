@@ -71,7 +71,7 @@ export function EnableNotifications() {
   if (view === "loading" || view === "hidden") return null;
 
   return (
-    <section className="rounded-2xl border border-brand-green/25 bg-brand-green/5 p-4">
+    <section className="rounded-control border border-brand-green/25 bg-brand-green/5 p-4">
       <h3 className="text-sm font-semibold text-fg">{t("push.title")}</h3>
       <p className="mt-1 text-xs leading-relaxed text-fg-muted">{t("push.benefit")}</p>
 
