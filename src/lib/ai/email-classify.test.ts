@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { buildClassifyPrompt, classifyInboundEmail, parseClassification } from "./email-classify.ts";
 import type { ModelCall } from "./channel-profile.ts";
 
-const good = { category: "personal_offer", reason: "A person proposes a paid video.", payment_offered: true, deliverable_named: true };
+const good = { category: "personal_offer", reason: "A person proposes a paid video.", payment_offered: true, deliverable_named: true, brand_named: true };
 
 test("strict parsing: a valid answer passes, anything else throws", () => {
   assert.deepEqual(parseClassification(good), good);
   for (const bad of [
     null, {}, { ...good, category: "spam" }, { ...good, category: undefined }, { ...good, reason: "" }, { ...good, reason: 5 },
-    { ...good, payment_offered: "yes" }, { ...good, deliverable_named: undefined },
+    { ...good, payment_offered: "yes" }, { ...good, deliverable_named: undefined }, { ...good, brand_named: "yes" },
   ]) assert.throws(() => parseClassification(bad));
 });
 
@@ -61,4 +61,18 @@ test("a service pitch is its own class, and the prompt says money must flow to t
   assert.match(prompt, /service_pitch/);
   assert.match(prompt, /Money flows TO the creator/);
   assert.match(prompt, /video editor/);
+});
+
+test("brand_named is optional: a missing answer reads as unknown, never as a yes", () => {
+  const { brand_named: _ignored, ...older } = good;
+  assert.equal(parseClassification(older).brand_named, null);
+  assert.equal(parseClassification({ ...good, brand_named: false }).brand_named, false);
+});
+
+test("the prompt says a Gmail sender is judged by content, and lists the usual non-offers", () => {
+  const prompt = buildClassifyPrompt({ from: "rep@gmail.com", subject: "Paid video", bodyText: "x" });
+  assert.match(prompt, /personal address \(Gmail/);
+  assert.match(prompt, /account-activation/);
+  assert.match(prompt, /re-upload, clip or react/);
+  assert.match(prompt, /brand_named/);
 });

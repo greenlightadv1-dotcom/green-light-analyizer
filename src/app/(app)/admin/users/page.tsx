@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SectionHeader } from "@/components/dashboard/SectionHeader";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { requireRole } from "@/lib/auth";
@@ -229,6 +230,11 @@ export default async function AdminUsersPage({
 
                       <div className="flex flex-wrap items-start gap-3 border-t border-fg/8 pt-3.5">
                         <ResetPasswordButton profileId={p.id} className={saveButtonClass} />
+                        {p.role === "creator" ? (
+                          <Link href={`/admin/users/${p.id}/deals`} className={saveButtonClass}>
+                            <T k="adminAccounts.dealsLink" />
+                          </Link>
+                        ) : null}
                         <ConfirmActionForm
                           action={deleteUserAccount}
                           hidden={{ profile_id: p.id }}

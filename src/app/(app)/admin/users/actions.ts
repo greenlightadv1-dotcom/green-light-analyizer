@@ -10,6 +10,7 @@ import { extendExpiry } from "@/lib/subscription";
 import { requireRole } from "@/lib/auth";
 import { closeAccount } from "@/lib/account/close";
 import { consumeRateLimit } from "@/lib/rate-limit";
+import { adminDeleteRefusal } from "@/lib/deals/admin-delete";
 import type {
   AdminActionType,
   Database,
@@ -470,5 +471,57 @@ export async function deleteUserAccount(
 
   log.info("admin.account_deleted", { admin_id: admin.id, profile_id: targetId });
   revalidatePath("/admin/users");
+  return OK;
+}
+
+/**
+ * Admin: delete ONE of a creator's deals, for example a room the intake opened
+ * for a newsletter, a service pitch or a sign-in mail before its filters caught
+ * it. Admin only, re-checked here: creators never see this button.
+ *
+ * Refused for an in-app deal (a company account is the other party and its
+ * records must not break) and for a deal that was agreed, paid or disputed.
+ * Deleting a room also removes its messages and notifications (ON DELETE
+ * CASCADE); the inbound_emails audit row stays, with its room link cleared.
+ * The mail itself is in the creator's own inbox and is not touched.
+ */
+export async function deleteCreatorDeal(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const admin = await requireRole("admin");
+  const creatorId = String(formData.get("profile_id") ?? "");
+  const chatId = String(formData.get("chat_id") ?? "");
+  if (!UUID.test(creatorId) || !UUID.test(chatId)) return fail("ui.errors.invalid");
+
+  const limit = await consumeRateLimit("admin_account_write", admin.id);
+  if (!limit.allowed) return fail("adminAccounts.errors.rateLimited");
+
+  const service = createAdminClient();
+  const { data: room } = await service
+    .from("deal_chats")
+    .select("id, creator_id, company_id, deal_status")
+    .eq("id", chatId)
+    .eq("creator_id", creatorId)
+    .maybeSingle();
+  if (!room) return fail("ui.errors.notFound");
+  const refusal = adminDeleteRefusal(room);
+  if (refusal) return fail(`adminAccounts.errors.${refusal}`);
+
+  const { data: gone, error } = await service
+    .from("deal_chats")
+    .delete()
+    .eq("id", chatId)
+    .eq("creator_id", creatorId)
+    .is("company_id", null)
+    .select("id");
+  if (error) {
+    log.error("admin.deal_delete_failed", { chat_id: chatId, error });
+    return fail("adminAccounts.errors.failed");
+  }
+  if (!gone?.length) return fail("ui.errors.notFound");
+
+  log.info("admin.creator_deal_deleted", { admin_id: admin.id, profile_id: creatorId, chat_id: chatId });
+  revalidatePath(`/admin/users/${creatorId}/deals`);
   return OK;
 }

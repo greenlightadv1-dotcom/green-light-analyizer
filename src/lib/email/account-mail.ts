@@ -12,7 +12,16 @@
  */
 
 const SUBJECT_SECURITY =
-  /\b(?:verification|security|login|log-in|sign-?in|confirmation|one-time|access|2fa|two-factor|backup|recovery) code\b|\bOTP\b|\breset (?:your )?password\b|\bpassword reset\b|\bconfirm your (?:email|account|identity)\b|\bverify your (?:email|account|identity)\b|\bnew (?:sign-?in|login|device)\b|\bunusual (?:activity|sign-?in|login)\b|\bget back into your account\b|رمز (?:التحقق|الأمان|الدخول|التأكيد|الاسترداد)|كود (?:التحقق|التفعيل|الدخول)|للعودة إلى حسابك|للعوده الي حسابك|تسجيل (?:الدخول|دخول) جديد|إعادة تعيين كلمة (?:المرور|السر)|نشاط غير (?:معتاد|عادي)|تأكيد (?:حسابك|بريدك|هويتك)/i;
+  /\b(?:verification|security|login|log-in|sign-?in|confirmation|one-time|access|2fa|two-factor|backup|recovery) code\b|\bOTP\b|\breset (?:your )?password\b|\bpassword reset\b|\bconfirm your (?:email|account|identity)\b|\bverify your (?:email|account|identity)\b|\bnew (?:sign-?in|login|device)\b|\bunusual (?:activity|sign-?in|login)\b|\bget back into your account\b|رمز (?:التحقق|الأمان|الدخول|التأكيد|الاسترداد)|كود (?:التحقق|التفعيل|الدخول)|للعودة إلى حسابك|للعوده الي حسابك|تسجيل (?:الدخول|دخول) جديد|إعادة تعيين كلمة (?:المرور|السر)|نشاط غير (?:معتاد|عادي)|تأكيد (?:حسابك|بريدك|هويتك)|\bactivate (?:your|the) (?:\w+ )?account\b|\baccount activation\b|\bcomplete your (?:sign-?up|registration|account)\b|\bconfirm your registration\b|\bfinish (?:setting up|creating) your account\b|(?:تفعيل|فعّل|فعل|تنشيط|نشّط) (?:حسابك|الحساب)|(?:أكمل|اكمل|إكمال|اكمال|تأكيد) (?:التسجيل|تسجيلك|إنشاء حسابك)/i;
+
+/**
+ * Send-domains that only carry a platform's own automated mail: Facebook and
+ * Instagram notifications, Meta account mail, TikTok service mail, Google
+ * account mail. A sponsor never writes from these, so anything from them is a
+ * notice, never an offer (a real person at a platform writes from its main domain).
+ */
+const PLATFORM_NOTICE_DOMAIN =
+  /(?:^|\.)facebookmail\.com$|^(?:mail|priority|security|business)\.instagram\.com$|(?:^|\.)account\.meta\.com$|^(?:mail|business|notifications?)\.meta\.com$|^service\.tiktok\.com$|^accounts\.google\.com$|^(?:notify|verify)\.(?:x|twitter)\.com$/i;
 
 /** Local parts of account robots: security@, account-security@, verify@ ... */
 const SECURITY_LOCAL =
@@ -36,6 +45,7 @@ export function isAccountSecurityMail(input: { from: string | null; subject: str
   if (SUBJECT_SECURITY.test(subject)) return true;
   const p = senderParts(input.from);
   if (!p) return false;
+  if (PLATFORM_NOTICE_DOMAIN.test(p.domain)) return true;
   const robot = SECURITY_LOCAL.test(p.local) || SECURITY_DOMAIN.test(p.domain);
   if (!robot) return false;
   const head = `${subject}\n${(input.bodyText ?? "").slice(0, 600)}`;
