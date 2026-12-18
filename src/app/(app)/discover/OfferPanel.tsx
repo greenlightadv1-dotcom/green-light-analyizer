@@ -97,7 +97,7 @@ export function OfferPanel({
   const r = state.result;
 
   return (
-    <div className="w-full max-w-md space-y-3 rounded-2xl border border-fg/10 bg-fg/5 p-4">
+    <div className="w-full max-w-md space-y-3 rounded-control border border-fg/10 bg-fg/5 p-4">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-medium text-fg-muted">
           {t("authPages.offer.offerTo", { name: creatorName })}

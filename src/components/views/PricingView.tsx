@@ -56,11 +56,11 @@ export function PricingView({ profile }: { profile: Profile }) {
           <p className="mt-1.5 text-sm text-fg-muted">{t("pricing.creatorSummary")}</p>
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl bg-brand-green/10 p-4">
+            <div className="rounded-control bg-brand-green/10 p-4">
               <p className="text-3xl font-semibold text-fg">3%</p>
               <p className="mt-1 text-sm text-fg-muted">{t("fees.creatorLabel")}</p>
             </div>
-            <div className="rounded-xl bg-fg/5 p-4">
+            <div className="rounded-control bg-fg/5 p-4">
               <p className="text-3xl font-semibold text-fg">4%</p>
               <p className="mt-1 text-sm text-fg-muted">{t("fees.companyLabel")}</p>
             </div>
@@ -104,7 +104,7 @@ export function PricingView({ profile }: { profile: Profile }) {
           {INTEGRATION_PLATFORMS.map((platform) => {
             const status = INTEGRATION_STATUS[platform];
             return (
-              <li key={platform} className="rounded-2xl border border-line bg-surface-soft p-4">
+              <li key={platform} className="rounded-control border border-line bg-surface-soft p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-medium text-fg">{INTEGRATION_LABELS[platform]}</span>
                   <IntegrationStatusBadge status={status} />

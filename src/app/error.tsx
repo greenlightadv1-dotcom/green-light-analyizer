@@ -52,7 +52,7 @@ export default function Error({
                 {t("errors.reference")}
               </p>
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                <code className="min-w-0 flex-1 rounded-xl border border-fg/10 bg-forest-strong px-3.5 py-2.5 font-mono text-sm break-all text-brand-green">
+                <code className="min-w-0 flex-1 rounded-control border border-fg/10 bg-forest-strong px-3.5 py-2.5 font-mono text-sm break-all text-brand-green">
                   {error.digest}
                 </code>
                 <CopyButton value={error.digest} />
@@ -64,7 +64,7 @@ export default function Error({
             <button
               type="button"
               onClick={() => retry()}
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-brand-green px-5 text-sm font-semibold text-ink transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
+              className="inline-flex h-11 items-center justify-center rounded-control bg-brand-green px-5 text-sm font-semibold text-ink transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
             >
               {t("errors.tryAgain")}
             </button>

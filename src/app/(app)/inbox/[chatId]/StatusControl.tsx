@@ -7,6 +7,7 @@ import { useTranslation } from "@/components/LocaleProvider";
 import type { DealStatus } from "@/lib/types/database";
 import { DEAL_STATUS_LABEL_KEY, dealStatusChangeNeedsConfirm } from "@/lib/ui/status";
 import { updateDealStatus } from "./actions";
+import { showToast } from "@/components/ui/Toaster";
 
 /**
  * Deal status transitions. Mirrors updateDealStatus, which is the actual rule:
@@ -66,6 +67,7 @@ export function StatusControl({
         if (result.ok) {
           setTarget(null);
           setDone(true);
+          showToast(t("dealStatus.changed"));
         } else {
           setError(t(result.errorKey));
         }

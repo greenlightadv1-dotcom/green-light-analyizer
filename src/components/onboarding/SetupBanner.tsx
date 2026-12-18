@@ -9,7 +9,7 @@ export function SetupBanner({ done, total, gatedNote = false }: { done: number; 
   return (
     <Link
       href="/onboarding"
-      className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-green/25 bg-brand-green/8 px-5 py-4 transition hover:bg-brand-green/12"
+      className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-control border border-brand-green/25 bg-brand-green/8 px-5 py-4 transition hover:bg-brand-green/12"
     >
       <div>
         <p className="text-sm font-semibold text-fg">{t("onboarding.title")}</p>

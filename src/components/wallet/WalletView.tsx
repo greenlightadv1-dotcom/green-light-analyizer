@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { SectionHeader } from "@/components/dashboard/SectionHeader";
 import { ConfirmActionForm } from "@/components/ui/ConfirmActionForm";
 import { GlassPanel } from "@/components/ui/GlassPanel";
@@ -13,9 +14,11 @@ type Entry = { id: number; kind: string; available_delta: number; held_delta: nu
 type Withdrawal = { id: string; amount_cents: number; method: string; status: "pending" | "paid" | "rejected"; created_at: string };
 
 export function WalletView({
-  role, availableCents, heldCents, entries, withdrawals,
+  role, availableCents, heldCents, entries, withdrawals, basePath = "",
 }: {
   role: "creator" | "company";
+  /** Link prefix, so the UI preview stays within /preview. */
+  basePath?: string;
   availableCents: number;
   heldCents: number;
   entries: Entry[];
@@ -60,7 +63,7 @@ export function WalletView({
           {(() => {
             const ex = splitDeal(50_000);
             return (
-              <div className="mt-4 rounded-xl bg-brand-green/10 p-3">
+              <div className="mt-4 rounded-control bg-brand-green/10 p-3">
                 <p className="text-sm font-medium text-fg">{t("wallet.exampleTitle", { amount: formatCents(ex.amountCents) })}</p>
                 <p className="mt-1 text-sm text-fg-muted">
                   {t("wallet.exampleBody", { company: formatCents(ex.companyPaysCents), creator: formatCents(ex.creatorGetsCents), platform: formatCents(ex.platformKeepsCents) })}
@@ -68,6 +71,9 @@ export function WalletView({
               </div>
             );
           })()}
+          <Link href="/how-money-works" className="mt-4 inline-block text-sm font-semibold text-accent underline-offset-4 hover:underline">
+            {t("wallet.moneyLink")}
+          </Link>
         </GlassPanel>
 
         {isCreator ? (
@@ -123,7 +129,13 @@ export function WalletView({
       <GlassPanel className="mt-4 p-6">
         <h2 className="text-base font-semibold text-fg">{t("wallet.activityTitle")}</h2>
         {entries.length === 0 ? (
-          <p className="mt-2 text-sm text-fg-muted">{t("wallet.noActivity")}</p>
+          // An empty wallet points to where money comes from, not a dead end.
+          <div className="mt-2 space-y-3">
+            <p className="text-sm text-fg-muted">{t("wallet.noActivity")}</p>
+            <Link href={`${basePath}${isCreator ? "/opportunities" : "/discover"}`} className={BTN_QUIET}>
+              {t(isCreator ? "wallet.emptyCtaCreator" : "wallet.emptyCtaCompany")}
+            </Link>
+          </div>
         ) : (
           <ul className="mt-3 divide-y divide-fg/10 text-sm">
             {entries.map((en) => {

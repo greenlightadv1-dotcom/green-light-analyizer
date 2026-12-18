@@ -136,7 +136,7 @@ export default async function AdminUsersPage({
                       <T k="adminPages.users.manage" />
                     </summary>
 
-                    <div className="mt-3 space-y-4 rounded-2xl border border-line bg-surface-soft p-4">
+                    <div className="mt-3 space-y-4 rounded-control border border-line bg-surface-soft p-4">
                       <form
                         action={updateProfile}
                         className="flex flex-wrap items-end gap-3"

@@ -14,8 +14,9 @@ import { useNavBadges } from "./useNavBadges";
 /**
  * The role-filtered link list, shared by the desktop Sidebar and the mobile
  * drawer so both always show exactly the same links (nav.ts). Sections are
- * plain headings over the list: nothing is collapsed or nested, so every
- * destination is visible and one click away.
+ * plain headings over the list. The one exception is `more` (pricing, the app
+ * download, support): it folds under a "More" row so the everyday links stand
+ * out, and it opens by itself when the current page is one of its links.
  */
 export function NavLinks({
   role,
@@ -40,6 +41,74 @@ export function NavLinks({
     <nav className="flex flex-col">
       {navSectionsForRole(role).map(({ section, items }, index) => {
         const heading = sectionLabelKey(section, role);
+        const list = (
+          <ul className="flex flex-col gap-0.5">
+            {items.map((item) => {
+              const href = `${basePath}${item.href}`;
+              const active = isActivePath(pathname, href);
+              const count = badges[item.href as BadgeHref] ?? 0;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={href}
+                    onClick={onNavigate}
+                    aria-current={active ? "page" : undefined}
+                    className={`relative flex items-center justify-between gap-2 rounded-full px-4 py-2 text-sm transition-colors focus-visible:focus-ring ${
+                      active
+                        ? dark
+                          ? "font-semibold text-ink"
+                          : "font-semibold text-white dark:text-ink"
+                        : dark
+                          ? "text-white/80 hover:bg-white/10 hover:text-white"
+                          : "text-fg-secondary hover:bg-surface-hover hover:text-fg"
+                    }`}
+                  >
+                    {active ? (
+                      // One pill that slides between links as the page changes
+                      // (the 2026-12-12 redesign), with the lime light under it.
+                      <motion.span
+                        layoutId={`nav-pill${onNavigate ? "-drawer" : ""}`}
+                        aria-hidden
+                        className={`nav-pill absolute inset-0 rounded-full ${dark ? "bg-brand-green" : "bg-forest dark:bg-brand-green"}`}
+                        transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                      />
+                    ) : null}
+                    <span className="relative flex min-w-0 items-center gap-3">
+                      <NavIcon href={item.href} className={`h-[18px] w-[18px] ${active ? "" : dark ? "text-white/60" : "text-fg-muted"}`} />
+                      <span className="truncate">{t(item.labelKey)}</span>
+                    </span>
+                    <NotificationDot className="relative" count={count} label={t("notifications.navUnread", { count })} />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        );
+        const ruled = index === 0 ? "" : `mt-4 border-t pt-4 ${dark ? "border-white/10" : "border-line"}`;
+        if (section === "more") {
+          const holdsCurrent = items.some((item) => isActivePath(pathname, `${basePath}${item.href}`));
+          // A closed fold must not hide an unread dot: the row carries their sum.
+          const unread = items.reduce((sum, item) => sum + (badges[item.href as BadgeHref] ?? 0), 0);
+          return (
+            // Keyed on holdsCurrent so it opens when navigation lands on one of its pages.
+            <details key={`${section}-${holdsCurrent}`} open={holdsCurrent} className={`group ${ruled}`}>
+              <summary
+                className={`mb-1 flex cursor-pointer list-none items-center justify-between rounded-full px-4 py-2 text-sm transition-colors focus-visible:focus-ring [&::-webkit-details-marker]:hidden ${
+                  dark ? "text-white/70 hover:bg-white/10 hover:text-white" : "text-fg-muted hover:bg-surface-hover hover:text-fg"
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  {heading ? t(heading) : null}
+                  <NotificationDot className="relative" count={unread} label={t("notifications.navUnread", { count: unread })} />
+                </span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className="transition-transform group-open:rotate-180">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </summary>
+              {list}
+            </details>
+          );
+        }
         return (
           <div
             key={section}
@@ -47,7 +116,7 @@ export function NavLinks({
             aria-label={heading ? t(heading) : undefined}
             // A hairline and extra space open every group after the first, so the
             // list reads as a few labelled blocks rather than one long column.
-            className={index === 0 ? "" : `mt-4 border-t pt-4 ${dark ? "border-white/10" : "border-line"}`}
+            className={ruled}
           >
             {heading ? (
               // The heading is a label, not a link: smaller, bold, spaced and
@@ -57,47 +126,7 @@ export function NavLinks({
                 {t(heading)}
               </p>
             ) : null}
-            <ul className="flex flex-col gap-0.5">
-              {items.map((item) => {
-                const href = `${basePath}${item.href}`;
-                const active = isActivePath(pathname, href);
-                const count = badges[item.href as BadgeHref] ?? 0;
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={href}
-                      onClick={onNavigate}
-                      aria-current={active ? "page" : undefined}
-                      className={`relative flex items-center justify-between gap-2 rounded-full px-4 py-2 text-sm transition-colors focus-visible:focus-ring ${
-                        active
-                          ? dark
-                            ? "font-semibold text-ink"
-                            : "font-semibold text-white dark:text-ink"
-                          : dark
-                            ? "text-white/80 hover:bg-white/10 hover:text-white"
-                            : "text-fg-secondary hover:bg-surface-hover hover:text-fg"
-                      }`}
-                    >
-                      {active ? (
-                        // One pill that slides between links as the page changes
-                        // (the 2026-12-12 redesign), with the lime light under it.
-                        <motion.span
-                          layoutId={`nav-pill${onNavigate ? "-drawer" : ""}`}
-                          aria-hidden
-                          className={`nav-pill absolute inset-0 rounded-full ${dark ? "bg-brand-green" : "bg-forest dark:bg-brand-green"}`}
-                          transition={{ type: "spring", stiffness: 420, damping: 36 }}
-                        />
-                      ) : null}
-                      <span className="relative flex min-w-0 items-center gap-3">
-                        <NavIcon href={item.href} className={`h-[18px] w-[18px] ${active ? "" : dark ? "text-white/60" : "text-fg-muted"}`} />
-                        <span className="truncate">{t(item.labelKey)}</span>
-                      </span>
-                      <NotificationDot className="relative" count={count} label={t("notifications.navUnread", { count })} />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            {list}
           </div>
         );
       })}

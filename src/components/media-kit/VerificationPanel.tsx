@@ -69,7 +69,7 @@ export function VerificationPanel({
 
   if (connected) {
     return (
-      <div className="rounded-xl border border-brand-green/20 bg-brand-green/5 p-3.5">
+      <div className="rounded-control border border-brand-green/20 bg-brand-green/5 p-3.5">
         <p className="text-xs leading-relaxed text-fg/60">
           {t("mediaKit.syncingFromSource", { source: support.source })}
         </p>
@@ -97,7 +97,7 @@ export function VerificationPanel({
 
   if (availability === "unsupported") {
     return (
-      <div className="rounded-2xl border border-line bg-surface-soft p-3.5">
+      <div className="rounded-control border border-line bg-surface-soft p-3.5">
         <p className="text-xs leading-relaxed text-fg-muted">{t(`authPages.platformNote.${platform}`)}</p>
       </div>
     );
@@ -105,7 +105,7 @@ export function VerificationPanel({
 
   if (availability === "in-development") {
     return (
-      <div className="rounded-2xl border border-line bg-surface-soft p-3.5">
+      <div className="rounded-control border border-line bg-surface-soft p-3.5">
         <IntegrationStatusBadge status="in_development" />
         <p className="mt-2 text-xs leading-relaxed text-fg-muted">
           {t("mediaKit.inDevelopmentNote", { source: support.source })}
@@ -116,7 +116,7 @@ export function VerificationPanel({
 
   // available + not connected
   return (
-    <div className="rounded-2xl border border-line bg-surface-soft p-3.5">
+    <div className="rounded-control border border-line bg-surface-soft p-3.5">
       <p className="text-xs leading-relaxed text-fg-muted">{t(`authPages.platformNote.${platform}`)}</p>
       {isRealOAuthPlatform(platform) && configured ? (
         demo ? (

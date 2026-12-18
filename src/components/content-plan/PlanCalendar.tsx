@@ -96,7 +96,7 @@ export function PlanCalendar({
       )}
 
       {message ? (
-        <p role="status" className={`rounded-xl px-4 py-3 text-sm ${message.kind === "ok" ? "bg-surface-muted text-fg" : "bg-danger/10 text-danger"}`}>
+        <p role="status" className={`rounded-control px-4 py-3 text-sm ${message.kind === "ok" ? "bg-surface-muted text-fg" : "bg-danger/10 text-danger"}`}>
           {message.text}
         </p>
       ) : null}
@@ -127,7 +127,7 @@ export function PlanCalendar({
               <Link
                 key={day}
                 href={`${basePath}/${day}`}
-                className={`flex min-h-14 flex-col rounded-xl border p-1 text-start sm:min-h-24 sm:p-2 ${isToday ? "border-brand-green" : "border-line"} hover:bg-surface-hover`}
+                className={`flex min-h-14 flex-col rounded-control border p-1 text-start sm:min-h-24 sm:p-2 ${isToday ? "border-brand-green" : "border-line"} hover:bg-surface-hover`}
               >
                 <span className={`text-sm ${isToday ? "font-bold text-accent" : "text-fg"}`}>{Number(day.slice(8))}</span>
                 <span className="mt-1 flex flex-wrap gap-1 sm:hidden">

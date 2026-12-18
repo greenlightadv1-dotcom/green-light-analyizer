@@ -110,7 +110,7 @@ export function ConnectAccountPanel({
   const connected = Boolean(kit?.stats_synced_at);
 
   return (
-    <div className="rounded-2xl border border-line bg-surface-soft p-3.5">
+    <div className="rounded-control border border-line bg-surface-soft p-3.5">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-medium text-fg-muted">{t("mediaKit.connect.title")}</p>
         {connected ? <VerifiedTag verified /> : null}

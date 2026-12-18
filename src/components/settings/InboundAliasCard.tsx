@@ -39,13 +39,13 @@ export function InboundAliasCard({ alias }: { alias: string | null }) {
 
       {alias ? (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <code className="min-w-0 flex-1 rounded-xl border border-fg/10 bg-forest-strong px-3.5 py-2.5 font-mono text-sm break-all text-brand-green">
+          <code className="min-w-0 flex-1 rounded-control border border-fg/10 bg-forest-strong px-3.5 py-2.5 font-mono text-sm break-all text-brand-green">
             {alias}
           </code>
           <CopyButton value={alias} />
         </div>
       ) : (
-        <p className="mt-4 rounded-xl border border-warning/25 bg-warning/10 px-3.5 py-2.5 text-xs leading-relaxed text-warning">
+        <p className="mt-4 rounded-control border border-warning/25 bg-warning/10 px-3.5 py-2.5 text-xs leading-relaxed text-warning">
           {t("settings.noAliasNote")}
         </p>
       )}

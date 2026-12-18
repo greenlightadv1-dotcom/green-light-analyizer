@@ -85,7 +85,7 @@ export function DocumentsUpload({ demo = false }: { demo?: boolean }) {
       ) : files.length === 0 ? (
         <p className="text-xs text-fg-muted">{t("uploads.noDocuments")}</p>
       ) : (
-        <ul className="divide-y divide-fg/10 rounded-xl border border-fg/10">
+        <ul className="divide-y divide-fg/10 rounded-control border border-fg/10">
           {files.map((f) => (
             <li key={f.path} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
               {f.url ? (

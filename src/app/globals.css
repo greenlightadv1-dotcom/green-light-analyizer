@@ -292,6 +292,8 @@ body {
 }
 :root.dark .app-ambient-a { background: radial-gradient(closest-side, rgba(98, 232, 35, 0.14), transparent); }
 :root.dark .app-ambient-b { background: radial-gradient(closest-side, rgba(98, 232, 35, 0.07), transparent); }
+/* Signed-in pages: the light stays put (AppBackdrop `still`). */
+.app-ambient--still > span { animation: none; }
 @keyframes app-drift-a { to { transform: translate3d(-8vw, 10vh, 0) scale(1.1); } }
 @keyframes app-drift-b { to { transform: translate3d(10vw, -8vh, 0) scale(1.08); } }
 
@@ -333,6 +335,14 @@ body {
 .app-page > :only-child > :nth-child(4), .app-page > :nth-child(4) { animation-delay: 180ms; }
 .app-page > :only-child > :nth-child(5), .app-page > :nth-child(5) { animation-delay: 240ms; }
 .app-page > :only-child > :nth-child(n + 6), .app-page > :nth-child(n + 6) { animation-delay: 300ms; }
+/* After the first page of a visit (PageTransition sets data-shell-seen), the
+   next pages arrive at once: a short fade, no cascade, so moving between
+   pages of work feels quick (the 2026-12-18 basics pass). */
+:root[data-shell-seen] .app-page > :only-child > *,
+:root[data-shell-seen] .app-page > :not(:only-child) {
+  animation-duration: 0.2s;
+  animation-delay: 0ms !important;
+}
 
 /* Sign-in brand panel: a slow lime light moving under the forest. */
 .auth-panel-light {
@@ -639,3 +649,10 @@ html[data-g-out] .g-nest { opacity: 0; }
   .empty-state-g, .app-search, .app-askbtn { display: none !important; }
   .glass-panel-solid { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
+
+/* Toaster (2026-12-18): a short confirmation rises in from the bottom. The
+   reduced-motion block above shortens it to an instant change. */
+@keyframes app-toast-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.98); }
+}
+.app-toast { animation: app-toast-in 0.32s cubic-bezier(0.22, 1, 0.36, 1); }

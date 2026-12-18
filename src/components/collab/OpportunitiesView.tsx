@@ -8,6 +8,8 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 import { respondToInvitation } from "@/app/(app)/collaborations/actions";
 import { invitationActions, LIMITS } from "@/lib/collab/rules";
 import { day, usd } from "@/lib/collab/display";
+import { CREATOR_COMMISSION } from "@/lib/plans";
+import { splitDeal } from "@/lib/wallet/money";
 import type { Brief, Invitation } from "@/lib/types/database";
 import { BriefSummary } from "./BriefSummary";
 import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, Status, TextArea } from "./ui";
@@ -72,7 +74,18 @@ export function OpportunitiesView({
                         trigger={{ labelKey: "collab.opp.accept" }}
                         triggerClassName={BTN_PRIMARY}
                         titleKey="collab.opp.acceptTitle"
-                        bodyKey="collab.opp.acceptBody"
+                        // With a proposed amount, say what the creator would receive
+                        // after the fee before they accept, not after.
+                        bodyKey={inv.proposed_amount_usd !== null ? "collab.opp.acceptBodyNet" : "collab.opp.acceptBody"}
+                        params={
+                          inv.proposed_amount_usd !== null
+                            ? {
+                                amount: usd(inv.proposed_amount_usd),
+                                net: usd(splitDeal(Math.round(Number(inv.proposed_amount_usd) * 100)).creatorGetsCents / 100),
+                                fee: CREATOR_COMMISSION,
+                              }
+                            : undefined
+                        }
                         confirmKey="collab.opp.acceptConfirm"
                         successKey="collab.opp.accepted"
                         className="flex flex-wrap items-center gap-2"

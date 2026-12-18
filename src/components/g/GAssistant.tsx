@@ -357,7 +357,7 @@ export function GAssistant({ userId, role, demo = false, basePath = "" }: { user
                   key={k}
                   type="button"
                   onClick={() => void send(t(k))}
-                  className="group flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface-soft px-4 py-3 text-start text-sm font-medium text-fg transition-colors hover:border-forest/30 hover:bg-lime-soft focus-visible:focus-ring"
+                  className="group flex items-center justify-between gap-3 rounded-control border border-line bg-surface-soft px-4 py-3 text-start text-sm font-medium text-fg transition-colors hover:border-forest/30 hover:bg-lime-soft focus-visible:focus-ring"
                 >
                   <span>{t(k)}</span>
                   <span aria-hidden className="text-accent transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5">→</span>
@@ -374,7 +374,7 @@ export function GAssistant({ userId, role, demo = false, basePath = "" }: { user
           ) : (
             <div key={m.id} className="me-4 space-y-2">
               {m.error ? (
-                <p className="rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
+                <p className="rounded-control border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
                   {t(`g.error.${m.error}`)}
                 </p>
               ) : (
@@ -397,7 +397,7 @@ export function GAssistant({ userId, role, demo = false, basePath = "" }: { user
                     <ComparisonCard cmp={m.cards.comparison as { creators: { creator_id: string; full_name: string }[]; rows: ComparisonRow[] }} />
                   ) : null}
                   {m.cards?.comparisonNeeds ? (
-                    <p className="rounded-2xl border border-line bg-surface-soft p-3.5 text-xs text-fg-secondary">
+                    <p className="rounded-control border border-line bg-surface-soft p-3.5 text-xs text-fg-secondary">
                       {t("g.card.compareNeedTwo", { count: (m.cards.comparisonNeeds as { selected: number }).selected })}
                     </p>
                   ) : null}
@@ -678,7 +678,7 @@ function WakeSettings({
           ) : null}
         </div>
       ) : consentOpen ? (
-        <div className="space-y-2 rounded-2xl border border-line bg-surface-soft p-3" role="group" aria-labelledby="g-wake-consent-title">
+        <div className="space-y-2 rounded-control border border-line bg-surface-soft p-3" role="group" aria-labelledby="g-wake-consent-title">
           <p id="g-wake-consent-title" className="text-xs font-semibold text-fg">
             {t("g.wake.consentTitle")}
           </p>

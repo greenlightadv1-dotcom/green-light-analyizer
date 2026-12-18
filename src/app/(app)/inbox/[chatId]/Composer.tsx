@@ -149,7 +149,7 @@ export function Composer({
 
   if (replyOff) {
     return (
-      <div className="rounded-xl border border-line bg-surface-muted p-4" role="note">
+      <div className="rounded-control border border-line bg-surface-muted p-4" role="note">
         <p className="text-sm font-semibold text-fg">{t("inbox.replyOffTitle")}</p>
         <p className="mt-1 text-sm leading-relaxed text-fg-secondary">{t("inbox.replyOffBody")}</p>
         <button type="button" disabled className="mt-3 inline-flex min-h-11 cursor-not-allowed items-center rounded-full border border-line bg-surface px-5 text-sm font-medium text-fg-muted opacity-60">
@@ -203,7 +203,7 @@ export function Composer({
         ) : null}
 
         {draft ? (
-          <div className="mt-2 rounded-xl border border-brand-green/20 bg-brand-green/5 p-3">
+          <div className="mt-2 rounded-control border border-brand-green/20 bg-brand-green/5 p-3">
             <p className="text-xs leading-relaxed text-fg/70 whitespace-pre-wrap">{draft}</p>
             {/*
               A template and a model-written reply look identical on screen,
@@ -312,7 +312,7 @@ export function Composer({
       {state.relayFailed ? (
         <p
           role="alert"
-          className="rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning"
+          className="rounded-control border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning"
         >
           {t("inbox.relayFailed")}
         </p>
@@ -321,7 +321,7 @@ export function Composer({
       {demoViolation ? (
         <p
           role="alert"
-          className="rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning"
+          className="rounded-control border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning"
         >
           {t("inbox.contactRemovedDemo", { rules: ruleList(demoViolation) })}
         </p>
@@ -330,7 +330,7 @@ export function Composer({
       {state.violation ? (
         <p
           role="alert"
-          className="rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning"
+          className="rounded-control border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning"
         >
           {t("inbox.contactRemovedLive", { rules: ruleList(state.violation.rules) })}
         </p>

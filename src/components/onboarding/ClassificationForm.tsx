@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "@/components/LocaleProvider";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -86,8 +87,18 @@ export function ClassificationForm({ initial, demo = false }: { initial: Initial
   return (
     <form action={action} className="space-y-5">
       <Chips name="categories" label={t("onboarding.categories")} max={TAXONOMY_LIMITS.categories} selected={cats} onChange={setCats} options={opts(optionIds(snap, "category", initial.categories))} />
+      {/* The game lists open under the category only once Gaming (or Esports)
+          is picked, sliding in so the new block is noticed, not jumped to. */}
+      <AnimatePresence initial={false}>
       {gaming ? (
-        <div className="space-y-3">
+        <motion.div
+          key="games"
+          className="space-y-3 overflow-hidden"
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        >
           {genres.map((ge) => {
             const ids = gameIds.filter((g) => parentOf(g) === ge.id);
             return ids.length ? (
@@ -95,8 +106,9 @@ export function ClassificationForm({ initial, demo = false }: { initial: Initial
             ) : null;
           })}
           {ungrouped.length ? <Chips name="games" label={t("onboarding.games")} max={TAXONOMY_LIMITS.games} selected={games} onChange={setGames} options={opts(ungrouped)} /> : null}
-        </div>
+        </motion.div>
       ) : null}
+      </AnimatePresence>
       <Chips name="formats" label={t("onboarding.formats")} max={TAXONOMY_LIMITS.formats} selected={formats} onChange={setFormats} options={opts(optionIds(snap, "format", initial.formats))} />
       {tagKinds.map((k) => (
         <Chips key={k} name="tags" label={t(`onboarding.tagKind.${k}`)} max={TAXONOMY_LIMITS.tags} selected={tags} onChange={setTags} options={opts(optionIds(snap, k, initial.tags ?? []))} />
