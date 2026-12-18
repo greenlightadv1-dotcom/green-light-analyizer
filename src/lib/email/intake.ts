@@ -34,7 +34,7 @@ import { buildForward, forwardTarget, roleMailboxIn, type RoleMailbox } from "./
 import { fromAddress, isPlatformSender } from "./from";
 import { prefilterEmail, unreplyableReason } from "./newsletter-filter";
 import { explicitDeliverable, extractExplicitPayment } from "./explicit-offer";
-import { detectServicePitch } from "./service-pitch";
+import { detectContentRequest, detectServicePitch, hasOfferSignal } from "./service-pitch";
 import { isAccountSecurityMail } from "./account-mail";
 import { isCreatorLocked } from "@/lib/subscription";
 import {
@@ -623,6 +623,20 @@ export async function processInboundEmail(
         spamReasons: [...screen.reasons, `judged service_pitch: ${why}`],
       });
     }
+    // Another creator or a clip channel asking to re-upload, clip or react to
+    // the creator's content: polite, often says "تعاون", never a sponsorship.
+    const request = detectContentRequest({ subject: email.subject, bodyText: offerText });
+    if (request.pitch) {
+      const why = request.reasons.join(", ");
+      log.info("inbound.not_an_offer", { email_id: key, creator_id: creator.id, category: "content_request" });
+      return finish({
+        status: "rejected",
+        detail: `classified as other: ${why}`,
+        creatorId: creator.id,
+        spamScore: screen.score,
+        spamReasons: [...screen.reasons, `judged other: ${why}`],
+      });
+    }
   }
   if (!priorChatId && !continuing) {
     // Paid work for a stranger: bound it per creator and for the whole platform.
@@ -659,6 +673,24 @@ export async function processInboundEmail(
         creatorId: creator.id,
         spamScore: screen.score,
         spamReasons: [...screen.reasons, `judged ${classification.category}: ${classification.reason}`],
+      });
+    }
+    // The model said "offer". A real sponsorship also names who is behind it
+    // and either offers payment, asks for content or uses the words a brand
+    // offer uses. The sender's address is never part of this: a brand's rep
+    // writing from Gmail passes on content alone. What fails is held, listed in
+    // the held panel and still pasteable into the Manual Analyzer.
+    const unnamed = classification.brand_named === false;
+    const noAsk = !classification.payment_offered && !classification.deliverable_named && !hasOfferSignal({ subject: email.subject, bodyText: offerText });
+    if (unnamed || noAsk) {
+      const why = unnamed ? "names no brand, product or company behind the offer" : "offers no payment, asks for no content and reads as no brand offer";
+      log.info("inbound.not_an_offer", { email_id: key, creator_id: creator.id, category: "weak_offer" });
+      return finish({
+        status: "rejected",
+        detail: `classified as other: ${why}`,
+        creatorId: creator.id,
+        spamScore: screen.score,
+        spamReasons: [...screen.reasons, `judged other: ${why}`],
       });
     }
   }

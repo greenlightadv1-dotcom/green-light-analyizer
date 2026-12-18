@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { detectServicePitch } from "./service-pitch.ts";
+import { detectContentRequest, detectServicePitch, hasOfferSignal } from "./service-pitch.ts";
 
 // Shapes taken from a creator's real inbox (2026-12), reworded, no names.
 const PITCHES: { subject: string; bodyText: string }[] = [
@@ -32,4 +32,24 @@ test("a creator being sold editing, thumbnails, growth or a listing is held as a
 
 test("a mail that says the creator would be paid is never held by this rule", () => {
   for (const mail of OFFERS) assert.equal(detectServicePitch(mail).pitch, false, mail.subject);
+});
+
+test("designers, motion and voice-over freelancers are service pitches too", () => {
+  for (const mail of [
+    { subject: "تعاون في تصميم الثامبنيل", bodyText: "سلام عليكم، مع حضرتك يوسف، ثامبنيل ديزاينر. لاحظت صور القناة، أقدر أحسّنها ونبني تعاون." },
+    { subject: "Motion graphics for your intros", bodyText: "I make motion graphics and can improve your channel branding." },
+    { subject: "تعليق صوتي", bodyText: "أنا بعمل فويس أوفر لفيديوهات اليوتيوب." },
+  ]) assert.equal(detectServicePitch(mail).pitch, true, mail.subject);
+});
+
+test("a clip channel asking to re-upload or react is held, a paid offer to clip is not", () => {
+  assert.equal(detectContentRequest({ subject: "", bodyText: "أنا صاحب قناة لقطات، أحب أنزل مقاطع من بثوثك مع ذكر اسمك. هل تسمح لي؟" }).pitch, true);
+  assert.equal(detectContentRequest({ subject: "Reaction videos", bodyText: "Can I make reaction videos to your streams? I'll credit you." }).pitch, true);
+  assert.equal(detectContentRequest({ subject: "Sponsorship", bodyText: "We'd pay you $300 for clips from your streams featuring our game." }).pitch, false);
+});
+
+test("an offer signal is a brand word in Arabic or English, wherever it is", () => {
+  assert.equal(hasOfferSignal({ subject: "اعلان مدفوع لمتجر ff", bodyText: "" }), true);
+  assert.equal(hasOfferSignal({ subject: "Hi", bodyText: "Paid Gaming Video Collaboration with our app" }), true);
+  assert.equal(hasOfferSignal({ subject: "يارب ترد", bodyText: "محتاجك ترد عليا والله" }), false);
 });

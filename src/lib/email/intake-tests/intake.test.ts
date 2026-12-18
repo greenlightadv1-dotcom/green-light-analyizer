@@ -459,6 +459,31 @@ test("an editor selling their service to the creator opens no deal and costs no 
   assert.notEqual(inbound().spam_score, null, "scored, so the held panel lists it");
 });
 
+test("a brand's rep writing from Gmail is still a deal when the content is a real offer", async () => {
+  const d = asDelivery({ ...PERSONAL_EN, from: "Sara <sara.brandrep@gmail.com>", headers: {} });
+  const out = await processInboundEmail(d.meta, { fetchContent: d.fetch });
+  assert.equal(out.status, "processed");
+  assert.equal(db.deal_chats.length, 1);
+});
+
+test("an 'offer' that names no brand is held, not opened as a deal", async () => {
+  state.classify = () => ({ category: "personal_offer", reason: "Asks for a promotion.", payment_offered: false, deliverable_named: true, brand_named: false });
+  const d = asDelivery(PERSONAL_EN);
+  const out = await processInboundEmail(d.meta, { fetchContent: d.fetch });
+  assert.equal(out.status, "rejected");
+  assert.equal(db.deal_chats.length, 0);
+  assert.match(String(inbound().detail), /names no brand/);
+  assert.notEqual(inbound().spam_score, null, "listed in the held panel");
+});
+
+test("a clip channel asking to re-upload the creator's streams opens no deal", async () => {
+  const d = asDelivery({ ...PERSONAL_EN, from: "Clips <clips.channel@gmail.com>", subject: "طلب إذن", text: "السلام عليكم، أنا صاحب قناة لقطات، أحب أنزل مقاطع من بثوثك مع ذكر اسمك ورابط قناتك. هل تسمح لي بذلك؟", headers: {} });
+  const out = await processInboundEmail(d.meta, { fetchContent: d.fetch });
+  assert.equal(out.status, "rejected");
+  assert.equal(state.classifications.length, 0);
+  assert.equal(db.deal_chats.length, 0);
+});
+
 test("if the AI cannot classify, no deal is created (fail closed) and the creator is told it was unchecked", async () => {
   state.classify = () => {
     throw new Error("NVIDIA call failed");

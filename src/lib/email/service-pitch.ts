@@ -23,6 +23,7 @@ const SELLER_PATTERNS: [RegExp, string][] = [
   [/نماذج? من شغلي|عين[ةه] من شغلي|عينات من شغلي|سابق[ةه] أعمال|بورتفوليو|\bmy portfolio\b|\bsamples? of my work\b|\bmy (?:previous|past) work\b/i, "shows a portfolio of their own work"],
   [/تجرب[ةه] مجاني[ةه]|\bfree (?:trial|test edit|sample edit|sample)\b/i, "offers a free trial of their service"],
   [/\bgrow your (?:channel|audience|subscribers)\b|\bincrease your (?:views|subscribers|followers)\b|\bseo services?\b|\bchannel management services?\b|\bwe (?:can |will |could )?manage your channel\b|زيادة (?:المشاهدات|المشتركين|المتابعين)|إدارة القناة|ادارة القناة/i, "offers channel growth or management"],
+  [/ديزاينر|ديزاين|موشن(?: جرافيك)?|فويس ?أوفر|فويس ?اوفر|تعليق صوتي|كاتب (?:محتوى|سكريبت)|بكتب سكريبت|ممنتج|منتج فيديو|أقدر أحسّن|اقدر احسن|أقدر أحسن|بعمل (?:مونتاج|تصاميم|ثامنيل|فيديوهات|ريلز|شورتس) |\bmotion graphics?\b|\bvoice ?over\b|\bscript ?writ\w*\b|\bvideo producer\b|\bsocial media manager\b|\bi can (?:improve|redesign|help you grow)\b/i, "offers creative or production services"],
   [/\blist (?:your|the) channel\b|\bsell your channel\b|\bbuy your channel\b|بيع القناة|شراء قناتك|شراء القناة/i, "offers to buy or list the channel"],
 ];
 
@@ -41,4 +42,35 @@ export function detectServicePitch(input: { subject: string; bodyText: string })
   if (!reasons.length) return { pitch: false, reasons: [] };
   if (PAYS_CREATOR_PATTERNS.some((re) => re.test(text))) return { pitch: false, reasons: [] };
   return { pitch: true, reasons };
+}
+
+/**
+ * Another creator or a clip channel asking permission to re-upload, clip or
+ * react to the creator's videos or streams. Usually polite, often says "تعاون",
+ * and never a sponsorship: no one pays the creator for a brand. Held the same
+ * way as a service pitch, unless the mail says the creator would be paid.
+ */
+const CONTENT_REQUEST_PATTERNS: RegExp[] = [
+  /(?:أنزل|انزل|أرفع|ارفع|انشر|أنشر) (?:مقاطع|لقطات|كليبات|فيديوهات) (?:من|ل) (?:بثوث|بث|فيديوهات|قنات)|ريأكشن|رياكشن|ريأكت|إعادة رفع|اعادة رفع|تسمحلي|تسمح لي|هل تسمح|موافق اني/i,
+  /\bre-?upload\b|\bclips? (?:from|of) your (?:streams?|videos?|content)\b|\breact(?:ion)? (?:videos? )?(?:to|on) your\b|\bpermission to (?:use|upload|post|clip)\b/i,
+];
+
+export function detectContentRequest(input: { subject: string; bodyText: string }): ServicePitch {
+  const text = `${input.subject ?? ""}\n${input.bodyText ?? ""}`.slice(0, 20_000);
+  if (!CONTENT_REQUEST_PATTERNS.some((re) => re.test(text))) return { pitch: false, reasons: [] };
+  if (PAYS_CREATOR_PATTERNS.some((re) => re.test(text))) return { pitch: false, reasons: [] };
+  return { pitch: true, reasons: ["asks permission to re-upload, clip or react to the creator's content"] };
+}
+
+/**
+ * Words that a real sponsorship or brand offer uses somewhere: a sponsor, an ad,
+ * a promotion, a campaign, a paid collaboration, a commission, a budget. A mail
+ * the classifier calls an offer but that has none of these and states neither a
+ * payment nor a deliverable is held rather than opened as a deal.
+ */
+const OFFER_SIGNAL =
+  /رعاي[ةه]|سبونسر|إعلان|اعلان|إعلاني|دعاي[ةه]|ترويج|برومو|حمل[ةه] (?:إعلاني[ةه]|تسويقي[ةه])|مدفوع|عمول[ةه]|ميزاني[ةه]|أفلييت|افلييت|شراك[ةه]|براند|علام[ةه] تجاري[ةه]|\bsponsor\w*|\bpaid\b|\bpromot\w+|\bcampaign\b|\bpartnership\b|\bbrand\b|\bcommission\b|\baffiliate\b|\bbudget\b|\bad(?:vert\w*)?\b|\bcollab\w*\b|\binfluencer\b|\bgame key\b|\bfree product\b/i;
+
+export function hasOfferSignal(input: { subject: string; bodyText: string }): boolean {
+  return OFFER_SIGNAL.test(`${input.subject ?? ""}\n${input.bodyText ?? ""}`.slice(0, 20_000));
 }
