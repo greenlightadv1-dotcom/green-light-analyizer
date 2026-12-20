@@ -1,5 +1,6 @@
-import type { Platform, SponsorshipType } from "@/lib/types/database";
-import { CATEGORY_CPM, DEFAULT_CPM, TYPE_MULTIPLIER } from "../ai/heuristic.ts";
+import type { CountryShare, Platform, SponsorshipType } from "@/lib/types/database";
+import { engagementMultiplier, marketRate } from "../ai/market-rates.ts";
+import { isVerifiedGeoFresh } from "../oauth/youtube-freshness.ts";
 
 /**
  * The creator's own price list (rate card), per platform and per deliverable,
@@ -10,9 +11,11 @@ import { CATEGORY_CPM, DEFAULT_CPM, TYPE_MULTIPLIER } from "../ai/heuristic.ts";
  * price counts. With only one of the two, that one counts.
  *
  * The stats price is the same arithmetic as the rule-based engine
- * (heuristic.ts) and the Deal Room's suggested rate (negotiation.ts), minus the
- * audience-geography factor, because there is no offer and so no target
- * countries yet when a company is browsing. Same placeholder CPM table.
+ * (heuristic.ts) and the Deal Room's suggested rate (negotiation.ts): the
+ * market rate table in market-rates.ts (niche, deliverable, the audience's
+ * countries, creator size) times the engagement rule. It leaves out the
+ * target-country overlap, because there is no offer and so no target
+ * countries yet when a company is browsing.
  *
  * Pure — unit-tested in rate-card.test.ts.
  */
@@ -95,6 +98,12 @@ export type RateKitStats = {
   avg_views: number | null;
   engagement_rate: number | string | null;
   content_category: string | null;
+  /** The audience's countries and language, for the region factor. A kit without them is priced as an unknown audience. */
+  declared_top_countries?: CountryShare[] | null;
+  verified_top_countries?: CountryShare[] | null;
+  audience_verified?: boolean | null;
+  verified_geo_synced_at?: string | null;
+  content_language?: string | null;
 };
 
 /**
@@ -102,14 +111,17 @@ export type RateKitStats = {
  * null when there is no reach on file: no reach, no stats price.
  */
 export function statsPriceUsd(kit: RateKitStats, type: RateCardType): number | null {
-  const views = Number(kit.avg_views ?? 0);
-  if (!Number.isFinite(views) || views <= 0) return null;
-  const cpm = CATEGORY_CPM[kit.content_category?.trim().toLowerCase() ?? ""] ?? DEFAULT_CPM;
-  const typeMult = TYPE_MULTIPLIER[type] ?? 0.35;
+  const market = marketRate({
+    avgViews: kit.avg_views,
+    category: kit.content_category,
+    sponsorshipType: type,
+    audienceCountries:
+      isVerifiedGeoFresh(kit) && kit.verified_top_countries?.length ? kit.verified_top_countries : kit.declared_top_countries,
+    contentLanguage: kit.content_language,
+  });
+  if (!market) return null;
   const engagementRaw = kit.engagement_rate === null || kit.engagement_rate === "" ? NaN : Number(kit.engagement_rate);
-  const engagement = Number.isFinite(engagementRaw) ? engagementRaw : 3;
-  const engagementMult = Math.min(Math.max(engagement / 4, 0.6), 1.6);
-  const base = (views / 1000) * cpm * typeMult * engagementMult;
+  const base = market.usd * engagementMultiplier(Number.isFinite(engagementRaw) ? engagementRaw : null);
   return Math.max(Math.round(base / 10) * 10, 25);
 }
 

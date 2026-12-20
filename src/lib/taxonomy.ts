@@ -7,7 +7,7 @@
  *   YouTube streamers, MENA audience), so the game list covers titles and
  *   genres that dominate streaming and sponsorship there, not a full catalogue.
  * - Categories are the broad content verticals the AI pricing already reads
- *   from media_kits.content_category (CATEGORY_CPM in lib/ai/heuristic.ts).
+ *   from media_kits.content_category (NICHE_CPM_USD in lib/ai/market-rates.ts).
  * - Anything not on the list is "other": a creator is never forced into a
  *   wrong slot, and the list grows by adding an id here (no migration; the
  *   columns in 0024 only bound the array length).

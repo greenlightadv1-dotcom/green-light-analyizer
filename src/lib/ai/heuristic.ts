@@ -2,6 +2,13 @@ import type { AiEvaluation } from "@/lib/types/database";
 import { overlapWith } from "../media-kit/countries.ts";
 import type { EvaluationInput, EvaluationResult } from "./types";
 import { capRiskByVerification, highValueBasisUsd } from "./rules.ts";
+import {
+  DEFAULT_NICHE_CPM_USD,
+  NICHE_CPM_USD,
+  TYPE_MULTIPLIER,
+  engagementMultiplier,
+  marketRate,
+} from "./market-rates.ts";
 
 /**
  * The rule-based engine (§5.4 fallback), moved out of evaluate.ts so it is
@@ -12,30 +19,12 @@ import { capRiskByVerification, highValueBasisUsd } from "./rules.ts";
 // --- Heuristic fallback ----------------------------------------------------
 
 /**
- * Rough USD CPM by category. Placeholders until the client supplies real
- * benchmark data — §7.1 calls for content_category to "drive benchmark
- * pricing" but does not say from what table.
+ * The market table lives in market-rates.ts, with its sources. These names
+ * stay exported here because the rest of the app imports them from here.
  */
-export const CATEGORY_CPM: Record<string, number> = {
-  finance: 35,
-  tech: 25,
-  business: 25,
-  beauty: 18,
-  gaming: 12,
-  entertainment: 10,
-  lifestyle: 14,
-};
-export const DEFAULT_CPM = 15;
-
-/** Relative worth of each deliverable (§6.2 sponsorship_type). */
-export const TYPE_MULTIPLIER: Record<string, number> = {
-  video_dedicated: 1,
-  integration: 0.45,
-  post: 0.3,
-  story_share: 0.15,
-  live_mention: 0.2,
-  other: 0.35,
-};
+export const CATEGORY_CPM = NICHE_CPM_USD;
+export const DEFAULT_CPM = DEFAULT_NICHE_CPM_USD;
+export { TYPE_MULTIPLIER };
 
 /**
  * Deterministic pricing used when every configured provider is unreachable,
@@ -47,23 +36,31 @@ export const TYPE_MULTIPLIER: Record<string, number> = {
  */
 export function heuristicEvaluate(input: EvaluationInput): EvaluationResult {
   const views = input.avg_views ?? 0;
-  const cpm = CATEGORY_CPM[input.content_category?.toLowerCase() ?? ""] ?? DEFAULT_CPM;
-  const typeMult = TYPE_MULTIPLIER[input.sponsorship_type] ?? 0.35;
 
   const geoSource = input.audience_verified
     ? input.verified_top_countries
     : input.declared_top_countries;
   const overlap = overlapWith(geoSource, input.target_countries);
 
+  // What the market pays for this deliverable from this audience
+  // (market-rates.ts: niche, deliverable, audience region, creator size).
+  const market = marketRate({
+    avgViews: views,
+    category: input.content_category,
+    sponsorshipType: input.sponsorship_type,
+    audienceCountries: geoSource,
+    contentLanguage: input.content_language,
+  });
+
   // Engagement above ~4% is healthy; below ~1% suggests inflated followers (§7.1).
   const engagement = input.engagement_rate ?? 3;
-  const engagementMult = Math.min(Math.max(engagement / 4, 0.6), 1.6);
+  const engagementMult = engagementMultiplier(engagement);
 
   // Audience outside the target countries is worth less to this sponsor, but
   // never zero — the creator still delivers the impressions.
   const geoMult = overlap === null ? 0.85 : 0.4 + 0.6 * overlap;
 
-  const base = (views / 1000) * cpm * typeMult * engagementMult * geoMult;
+  const base = (market?.usd ?? 0) * engagementMult * geoMult;
   const mid = Math.max(Math.round(base / 10) * 10, 25);
 
   const ar = input.locale === "ar";
@@ -124,8 +121,8 @@ export function heuristicEvaluate(input: EvaluationInput): EvaluationResult {
         ? `تقدير قائم على القواعد: ${reasons.join("؛ ")}.`
         : `Rule-based estimate: ${reasons.join("; ")}.`
       : ar
-        ? "تقدير قائم على القواعد من الوصول ومعيار التصنيف ونوع المنتج المطلوب."
-        : "Rule-based estimate from reach, category benchmark and deliverable type.",
+        ? "تقدير قائم على القواعد من الوصول وجدول أسعار السوق: المجال ونوع المنتج المطلوب ودول الجمهور وحجم الصانع."
+        : "Rule-based estimate from reach and the market rate table: niche, deliverable, audience countries and creator size.",
     geo_basis: input.audience_verified
       ? "verified"
       : geoSource?.length

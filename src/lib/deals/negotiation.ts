@@ -1,5 +1,5 @@
-import type { DealStatus, SponsorshipType } from "@/lib/types/database";
-import { CATEGORY_CPM, DEFAULT_CPM, TYPE_MULTIPLIER } from "../ai/heuristic.ts";
+import type { CountryShare, DealStatus, SponsorshipType } from "@/lib/types/database";
+import { engagementMultiplier, marketRate } from "../ai/market-rates.ts";
 import { extractOfferedAmount, parseAmountToken } from "../email/parse.ts";
 import { isVerifiedGeoFresh } from "../oauth/youtube-freshness.ts";
 
@@ -129,6 +129,10 @@ export type RateKit = {
   verified_geo_synced_at: string | null;
   /** 0023's clock for the public stats; preferred over last_synced_at when present. */
   youtube_stats_synced_at?: string | null;
+  /** Audience geography and language, for the market table's region factor. */
+  declared_top_countries?: CountryShare[] | null;
+  verified_top_countries?: CountryShare[] | null;
+  content_language?: string | null;
 };
 
 export type SuggestedRate = {
@@ -221,15 +225,29 @@ export function suggestRate(input: {
   let basis: SuggestedRate["basis"] = "none";
 
   if (reach !== null) {
-    const category = kit?.content_category?.toLowerCase() ?? "";
-    const cpm = CATEGORY_CPM[category] ?? DEFAULT_CPM;
-    const typeMult = TYPE_MULTIPLIER[input.sponsorshipType] ?? 0.35;
-    const engagementMult = Math.min(Math.max((engagement ?? 3) / 4, 0.6), 1.6);
-    base = (reach / 1000) * cpm * typeMult * engagementMult;
+    const market = marketRate({
+      avgViews: reach,
+      category: kit?.content_category,
+      sponsorshipType: input.sponsorshipType,
+      audienceCountries: isVerifiedGeoFresh(kit, now) ? kit?.verified_top_countries : kit?.declared_top_countries,
+      contentLanguage: kit?.content_language,
+    });
+    base = (market?.usd ?? 0) * engagementMultiplier(engagement);
     basis = "analytics";
-    assumptions.push(
-      `CPM of $${cpm} for ${CATEGORY_CPM[category] ? category : "an unlisted category"} is a Green Light placeholder benchmark, not market data.`,
-    );
+    if (market) {
+      const pct = Math.round(market.region.multiplier * 100);
+      assumptions.push(
+        `Market rate of $${market.nicheCpmUsd} per 1,000 views for a ${kit?.content_category?.trim() || "general"} integration with a US audience, from published 2026 benchmarks (Kolect, SponsorRadar, Streamforge).`,
+      );
+      assumptions.push(
+        market.region.basis === "audience"
+          ? `This audience's countries are worth ${pct}% of a US audience in the same benchmarks.`
+          : market.region.basis === "language"
+            ? `No audience countries on file, so an Arabic-speaking audience is assumed: ${pct}% of a US audience.`
+            : `No audience countries on file, so a typical audience is assumed: ${pct}% of a US audience.`,
+      );
+      assumptions.push(`A ${market.tier} creator by average views: x${market.tierMultiplier} the mid-size rate per view.`);
+    }
     if (engagement === null) assumptions.push("Engagement assumed average (3%) because none is on file.");
   } else if (input.baseRateUsd && input.baseRateUsd > 0) {
     base = input.baseRateUsd;
