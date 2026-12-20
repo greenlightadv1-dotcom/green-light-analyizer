@@ -3,12 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-ort-wasm.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy-ort-wasm.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/lib/*.test.ts src/lib/auth/*.test.ts src/lib/verification/*.test.ts src/lib/ai/*.test.ts src/lib/deals/*.test.ts src/lib/media-kit/*.test.ts src/lib/oauth/*.test.ts src/lib/email/*.test.ts src/lib/security/*.test.ts src/lib/supabase/*.test.ts src/lib/youtube/*.test.ts src/lib/g/*.test.ts src/lib/ui/*.test.ts src/lib/collab/*.test.ts src/lib/notifications/*.test.ts src/lib/portfolio/*.test.ts src/lib/content/*.test.ts src/lib/content-plan/*.test.ts src/lib/news/*.test.ts src/lib/connect/*.test.ts src/lib/account/*.test.ts src/lib/push/*.test.ts src/components/dashboard/*.test.ts && node --experimental-strip-types --import ./src/lib/email/intake-tests/register.mjs --test src/lib/email/intake-tests/*.test.ts && node --experimental-strip-types --import ./src/lib/oauth/callback-tests/register.mjs --test src/lib/oauth/callback-tests/*.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/*.test.ts src/lib/auth/*.test.ts src/lib/verification/*.test.ts src/lib/ai/*.test.ts src/lib/deals/*.test.ts src/lib/media-kit/*.test.ts src/lib/oauth/*.test.ts src/lib/email/*.test.ts src/lib/security/*.test.ts src/lib/supabase/*.test.ts src/lib/youtube/*.test.ts src/lib/g/*.test.ts src/lib/ui/*.test.ts src/lib/collab/*.test.ts src/lib/notifications/*.test.ts src/lib/portfolio/*.test.ts src/lib/content/*.test.ts src/lib/content-plan/*.test.ts src/lib/news/*.test.ts src/lib/connect/*.test.ts src/lib/account/*.test.ts src/lib/push/*.test.ts src/lib/ocr/*.test.ts src/components/dashboard/*.test.ts && node --experimental-strip-types --import ./src/lib/email/intake-tests/register.mjs --test src/lib/email/intake-tests/*.test.ts && node --experimental-strip-types --import ./src/lib/oauth/callback-tests/register.mjs --test src/lib/oauth/callback-tests/*.test.ts"
   },
   "dependencies": {
     "@react-email/components": "^1.0.12",
@@ -18,6 +20,8 @@
     "framer-motion": "^13.2.0",
     "next": "16.3.4",
     "next-themes": "^0.4.6",
+    "onnxruntime-web": "1.23.2",
+    "ppu-paddle-ocr": "6.12.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "server-only": "^0.0.1"

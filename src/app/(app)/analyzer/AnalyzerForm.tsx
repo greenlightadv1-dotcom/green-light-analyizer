@@ -8,6 +8,7 @@ import { Field } from "@/components/ui/Field";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { RiskBadge } from "@/components/deals/RiskBadge";
 import { HarmWarning } from "@/components/deals/HarmWarning";
+import { ScreenshotReader } from "@/components/analyzer/ScreenshotReader";
 import { emitG } from "@/components/g/events";
 import { useTranslation } from "@/components/LocaleProvider";
 import { CREATOR_COMMISSION } from "@/lib/plans";
@@ -247,6 +248,7 @@ export function AnalyzerForm({ demo = false }: { demo?: boolean }) {
               placeholder={t("analyzer.offerPlaceholder")}
               className="w-full resize-y rounded-control border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-subtle transition focus:border-forest focus:ring-3 focus:ring-brand-green/30 dark:focus:border-brand-green focus:outline-none"
             />
+            <ScreenshotReader textareaId="message_text" emailId="sender_email" />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">

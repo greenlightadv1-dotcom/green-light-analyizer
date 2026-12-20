@@ -45,13 +45,18 @@ function supabaseOrigins(): string[] {
  * clickjacking, form-action stops an injected form posting credentials
  * off-origin, connect-src stops exfiltration to an attacker's endpoint, and
  * base-uri stops a base-tag rewrite of every relative URL on the page.
+ *
+ * `'wasm-unsafe-eval'` lets the browser compile WebAssembly, which the
+ * analyzer's screenshot reader needs (lib/ocr/read-image.ts). It allows
+ * WebAssembly only: JavaScript eval and new Function stay blocked, and the
+ * .wasm file itself is still loaded from this origin under connect-src.
  */
 function contentSecurityPolicy(): string {
   const connect = ["'self'", ...supabaseOrigins(), "https://challenges.cloudflare.com"].join(" ");
 
   return [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com",
     "frame-src https://challenges.cloudflare.com",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
@@ -77,6 +82,16 @@ const nextConfig: NextConfig = {
   // tells an attacker which framework and therefore which CVE list to work
   // from, and buys nothing in return.
   poweredByHeader: false,
+
+  // The analyzer's screenshot reader (lib/ocr/read-image.ts) runs ONNX Runtime
+  // Web. Its default entry is the WebGPU build, which loads a 23 MB runtime;
+  // the plain WebAssembly build loads 12 MB and is all the reader uses. Aliased
+  // here so ppu-paddle-ocr and our own code import the same instance.
+  turbopack: {
+    resolveAlias: {
+      "onnxruntime-web": "./node_modules/onnxruntime-web/dist/ort.wasm.bundle.min.mjs",
+    },
+  },
 
   async headers() {
     return [
