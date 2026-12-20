@@ -88,7 +88,8 @@ test("rate: fresh analytics produce a target with every factor labelled", () => 
   assert.equal(byLabel["Average views"], "self_reported");
   assert.equal(byLabel["Subscribers"], "synced");
   assert.equal(byLabel["Audience geography"], "verified");
-  assert.ok(r.assumptions.some((a) => /placeholder benchmark, not market data/.test(a)));
+  assert.ok(r.assumptions.some((a) => /published 2026 benchmarks/.test(a)));
+  assert.ok(!r.assumptions.some((a) => /placeholder/.test(a)), "the placeholder CPM is gone");
   assert.ok(r.missing.includes("number of deliverables"));
 });
 

@@ -510,7 +510,9 @@ target_countries:  text[]   -- countries the company wants to reach with this de
 > The rate is computed from the creator's own media kit, with every factor
 > labelled verified / synced / self-reported / sponsor-stated / estimated /
 > missing. Synced and verified inputs are used only when under 30 days old;
-> CPM and scope uplifts are labelled Green Light defaults, not market data.
+> scope uplifts are labelled Green Light defaults, not market data. (The
+> CPM was a placeholder too until 2026-12-20; see the market rate table note
+> in §7.)
 > The stage comes from the thread:
 > - **discovery:** the first reply asks for scope, usage rights, exclusivity,
 >   timeline and budget range, and names no price;
@@ -648,11 +650,30 @@ rating on a high-value deal.
 > price, the creator's price, and the price that counts. The rule
 > (`lib/deals/rate-card.ts`, `resolvePrice`): the creator's price counts
 > unless the stats price is higher; with one of the two, that one. The stats
-> price is the rule-based formula without the geography factor (no offer, so
-> no target countries), same placeholder CPM table. The rate card does not yet
+> price is the rule-based formula without the target-country factor (no offer,
+> so no target countries), from the same market rate table. The rate card does not yet
 > feed the offer evaluation or the Deal Room suggested rate. Saved in a
 > separate update after the kit, so the media kit still saves before 0052 is
 > applied; Discover shows no table until then.
+
+> **Update — market rate table (2026-12-20, owner-requested).** The hand-written
+> placeholder CPMs are gone. `src/lib/ai/market-rates.ts` holds a table built
+> from published 2026 sources that were opened and checked (Kolect deal data,
+> SponsorRadar, Streamforge, SponsorCraft, Mediacube, StarNgage), each value's
+> source and arithmetic in the comments. A price is: average views / 1000 ×
+> the niche's rate for one integration with a US audience × the deliverable's
+> multiplier (integration = 1, dedicated 1.75) × the audience's region (US = 1,
+> Gulf 0.5, Egypt and the rest of MENA 0.3; weighted by country share; Arabic
+> with no countries 0.33; unknown 0.84) × the creator's size by average views
+> (nano 2.69 … mega 0.8). All three engines use it: the rule-based evaluation
+> (`heuristic.ts`, which keeps exporting CATEGORY_CPM / DEFAULT_CPM /
+> TYPE_MULTIPLIER for old imports), the Deal Room rate (`negotiation.ts`) and
+> the rate card's stats price (`rate-card.ts`). The model prompt
+> (`price-model.ts`) now carries the same benchmark and is told to start from
+> it. Engagement, target-country overlap and scope uplifts are still Green
+> Light rules, not market data. Estimated rows (regions without measured deal
+> data) are marked in the comments; refresh the table from the sources when
+> they publish new figures, and later from Green Light's own closed deals.
 
 > **Update — a friendlier Creator Profile layer, on top of this section, not
 > instead of it.** Migration 0017 added `profiles.bio` / `avatar_url` /

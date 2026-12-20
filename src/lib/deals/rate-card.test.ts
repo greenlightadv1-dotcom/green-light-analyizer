@@ -11,9 +11,28 @@ import {
   statsPriceUsd,
 } from "./rate-card.ts";
 
-test("statsPriceUsd: the owner example, without the geography factor", () => {
-  // 50k views × $25 tech CPM × 0.45 integration × (5% / 4) = 703.125 → 700
-  assert.equal(statsPriceUsd({ avg_views: 50_000, engagement_rate: 5, content_category: "Tech" }, "integration"), 700);
+test("statsPriceUsd: the owner example, priced from the market table", () => {
+  // 50k views × $41 tech × 1 integration × 0.84 unknown audience × 0.8 mega × (5% / 4) = 1722 → 1720
+  assert.equal(statsPriceUsd({ avg_views: 50_000, engagement_rate: 5, content_category: "Tech" }, "integration"), 1720);
+});
+
+test("statsPriceUsd: the audience's countries move the price", () => {
+  const kit = { avg_views: 50_000, engagement_rate: 5, content_category: "tech" };
+  // Egypt is 0.3 of a US audience: 50 × 41 × 0.3 × 0.8 × 1.25 = 615 → 620 (rounded to $10)
+  assert.equal(statsPriceUsd({ ...kit, declared_top_countries: [{ country: "EG", pct: 100 }] }, "integration"), 620);
+  // a US audience: 50 × 41 × 1 × 0.8 × 1.25 = 2050
+  assert.equal(statsPriceUsd({ ...kit, declared_top_countries: [{ country: "US", pct: 100 }] }, "integration"), 2050);
+  // Arabic with no countries on file: 0.33
+  assert.equal(statsPriceUsd({ ...kit, content_language: "ar" }, "integration"), 680);
+  // verified geography counts only while fresh; stale verified falls back to declared
+  const stale = {
+    ...kit,
+    declared_top_countries: [{ country: "EG", pct: 100 }],
+    verified_top_countries: [{ country: "US", pct: 100 }],
+    audience_verified: true,
+    verified_geo_synced_at: "2000-01-01T00:00:00.000Z",
+  };
+  assert.equal(statsPriceUsd(stale, "integration"), 620);
 });
 
 test("statsPriceUsd: no reach means no stats price", () => {
@@ -22,12 +41,12 @@ test("statsPriceUsd: no reach means no stats price", () => {
 });
 
 test("statsPriceUsd: unknown category and engagement fall back to defaults, floor $25", () => {
-  // 10k × $15 × 1 × (3/4 = 0.75) = 112.5 → 110
-  assert.equal(statsPriceUsd({ avg_views: 10_000, engagement_rate: null, content_category: "cooking" }, "video_dedicated"), 110);
+  // 10k × $24.5 default × 1.75 dedicated × 0.84 unknown audience × 1.21 micro × (3/4 = 0.75) = 326.8 → 330
+  assert.equal(statsPriceUsd({ avg_views: 10_000, engagement_rate: null, content_category: "cooking" }, "video_dedicated"), 330);
   // tiny reach is floored at $25
   assert.equal(statsPriceUsd({ avg_views: 100, engagement_rate: 1, content_category: null }, "story_share"), 25);
   // numeric column can arrive as a string from PostgREST
-  assert.equal(statsPriceUsd({ avg_views: 50_000, engagement_rate: "5.00", content_category: "tech" }, "integration"), 700);
+  assert.equal(statsPriceUsd({ avg_views: 50_000, engagement_rate: "5.00", content_category: "tech" }, "integration"), 1720);
 });
 
 test("resolvePrice: creator price counts unless the stats price is higher", () => {
@@ -69,17 +88,17 @@ test("formHasRateCard detects whether the page sent price fields", () => {
 
 test("buildRateTable lists every priced platform × deliverable", () => {
   const rows = buildRateTable([
-    { platform: "youtube", avg_views: 50_000, engagement_rate: 5, content_category: "tech", rate_card: { integration: 500, post: 900 } },
+    { platform: "youtube", avg_views: 50_000, engagement_rate: 5, content_category: "tech", rate_card: { integration: 500, post: 2_000 } },
     { platform: "twitch", avg_views: 0, engagement_rate: null, content_category: null, rate_card: { live_mention: 80 } },
     { platform: "kick", avg_views: 0, engagement_rate: null, content_category: null, rate_card: null },
   ]);
   const yt = rows.filter((r) => r.platform === "youtube");
   assert.equal(yt.length, RATE_CARD_TYPES.length);
   const integration = yt.find((r) => r.type === "integration");
-  assert.deepEqual(integration, { platform: "youtube", type: "integration", creatorUsd: 500, statsUsd: 700, priceUsd: 700, basis: "stats" });
+  assert.deepEqual(integration, { platform: "youtube", type: "integration", creatorUsd: 500, statsUsd: 1720, priceUsd: 1720, basis: "stats" });
   const post = yt.find((r) => r.type === "post");
   assert.equal(post?.basis, "creator");
-  assert.equal(post?.priceUsd, 900);
+  assert.equal(post?.priceUsd, 2_000);
   assert.deepEqual(rows.filter((r) => r.platform === "twitch"), [
     { platform: "twitch", type: "live_mention", creatorUsd: 80, statsUsd: null, priceUsd: 80, basis: "creator" },
   ]);

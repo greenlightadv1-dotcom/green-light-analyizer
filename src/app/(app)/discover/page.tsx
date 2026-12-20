@@ -80,7 +80,9 @@ export default async function DiscoverPage({
     const supabase = await createClient();
     const { data: kits, error } = await supabase
       .from("media_kits")
-      .select("creator_id, platform, avg_views, engagement_rate, content_category, rate_card")
+      .select(
+        "creator_id, platform, avg_views, engagement_rate, content_category, content_language, declared_top_countries, verified_top_countries, audience_verified, verified_geo_synced_at, rate_card",
+      )
       .in("creator_id", shownIds)
       .order("avg_views", { ascending: false, nullsFirst: false });
     if (!error) {
