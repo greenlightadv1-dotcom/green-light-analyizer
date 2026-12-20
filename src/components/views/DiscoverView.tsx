@@ -17,6 +17,7 @@ import { DISCOVERY_SORTS, type DiscoveryQuery } from "@/lib/discovery";
 import { knownCategories, knownGames, termsOf } from "@/lib/taxonomy";
 import { useTaxonomy } from "@/components/TaxonomyProvider";
 import type { CountryShare, CreatorDirectoryEntry, Platform } from "@/lib/types/database";
+import type { RateRow } from "@/lib/deals/rate-card";
 
 const INPUT =
   "h-10 w-full rounded-control border border-line-strong bg-surface px-3 text-sm text-fg placeholder:text-fg-subtle focus:border-forest focus:ring-3 focus:ring-brand-green/30 focus:outline-none dark:focus:border-brand-green";
@@ -26,6 +27,63 @@ function compact(n: number, locale: string) {
 }
 
 export type DiscoverEntry = CreatorDirectoryEntry & { freshVerified: boolean };
+
+function usd(n: number) {
+  return `$${n.toLocaleString("en-US")}`;
+}
+
+/**
+ * The creator's own price beside the price their stats give, per platform and
+ * deliverable (0052). The price that counts is the creator's, unless the stats
+ * price is higher (lib/deals/rate-card.ts). Folded by default so the card stays
+ * short.
+ */
+function RateTable({ rows }: { rows: RateRow[] }) {
+  const { t } = useTranslation();
+  const platforms = [...new Set(rows.map((r) => r.platform))];
+  return (
+    <details className="mt-4 border-t border-fg/8 pt-4">
+      <summary className="cursor-pointer text-sm font-semibold text-fg">{t("rateCard.companyTitle")}</summary>
+      <p className="mt-2 text-xs leading-relaxed text-fg-muted">{t("rateCard.companyIntro")}</p>
+      {rows.length === 0 ? (
+        <p className="mt-2 text-xs text-fg-muted">{t("rateCard.none")}</p>
+      ) : (
+        platforms.map((platform) => (
+          <div key={platform} className="mt-3 overflow-x-auto">
+            <p className="mb-1 text-xs font-semibold text-fg-secondary">{PLATFORM_LABELS[platform as Platform] ?? platform}</p>
+            <table className="w-full min-w-[420px] text-start text-xs">
+              <thead className="text-fg-muted">
+                <tr>
+                  <th className="py-1 text-start font-medium">{t("rateCard.colType")}</th>
+                  <th className="py-1 text-start font-medium">{t("rateCard.colStats")}</th>
+                  <th className="py-1 text-start font-medium">{t("rateCard.colCreator")}</th>
+                  <th className="py-1 text-start font-medium">{t("rateCard.colPrice")}</th>
+                </tr>
+              </thead>
+              <tbody className="text-fg tabular-nums">
+                {rows
+                  .filter((r) => r.platform === platform)
+                  .map((r) => (
+                    <tr key={r.type} className="border-t border-fg/6">
+                      <td className="py-1.5">{t(`authPages.offer.types.${r.type}`)}</td>
+                      <td className="py-1.5">{r.statsUsd !== null ? usd(r.statsUsd) : "—"}</td>
+                      <td className="py-1.5">{r.creatorUsd !== null ? usd(r.creatorUsd) : t("rateCard.notSet")}</td>
+                      <td className="py-1.5">
+                        <span className="font-semibold">{usd(r.priceUsd)}</span>{" "}
+                        <span className="text-fg-muted">
+                          ({t(r.basis === "stats" ? "rateCard.basisStats" : "rateCard.basisCreator")})
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        ))
+      )}
+    </details>
+  );
+}
 
 /**
  * Company-facing Creator Discovery (feature 8). The server filtered, sorted
@@ -43,7 +101,10 @@ export function DiscoverView({
   selected,
   directoryEmpty,
   shortlists = null,
+  rates = {},
 }: {
+  /** Per creator id: own price beside stats price (0052). A missing key draws no table. */
+  rates?: Record<string, RateRow[]>;
   items: DiscoverEntry[];
   total: number;
   page: number;
@@ -126,6 +187,8 @@ export function DiscoverView({
             </dd>
           </div>
         </dl>
+
+        {rates[c.creator_id] ? <RateTable rows={rates[c.creator_id]} /> : null}
 
         <div className="mt-4 border-t border-fg/8 pt-4">
           <CountryShareList

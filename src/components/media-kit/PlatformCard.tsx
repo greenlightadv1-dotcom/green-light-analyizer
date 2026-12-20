@@ -12,6 +12,7 @@ import { formatCountryShares } from "@/lib/media-kit/countries";
 import { PLATFORM_LABELS } from "@/lib/media-kit/platforms";
 import { isRealOAuthPlatform } from "@/lib/oauth/platforms";
 import { PLATFORM_TILE } from "@/lib/ui/logo-tile";
+import { RATE_CARD_TYPES, parseRateCard, rateFieldName, statsPriceUsd } from "@/lib/deals/rate-card";
 import type { MediaKit } from "@/lib/media-kit/queries";
 import type { CountryShare, Platform } from "@/lib/types/database";
 
@@ -35,6 +36,50 @@ function SaveButton({ label }: { label: string }) {
     <Button type="submit" disabled={pending} className="w-auto px-5">
       {pending ? t("common.saving") : label}
     </Button>
+  );
+}
+
+/**
+ * The creator's own price per deliverable on this platform (0052). Beside each
+ * field, the price the saved stats give, so the creator sees both numbers the
+ * company will see. Blank means no price for that one.
+ */
+function RateCardFields({ platform, kit }: { platform: Platform; kit: MediaKit | null }) {
+  const { t } = useTranslation();
+  const card = parseRateCard(kit?.rate_card ?? null);
+  return (
+    <fieldset className="space-y-3 rounded-xl border border-line p-4">
+      <legend className="px-1 text-sm font-semibold text-fg">{t("rateCard.title")}</legend>
+      <p className="text-xs leading-relaxed text-fg-muted">{t("rateCard.intro")}</p>
+      {/* Lets the save tell "cleared every price" from "never set one", so an
+          all-blank form writes nothing (and works before 0052 is applied). */}
+      <input type="hidden" name="rate_card_had" value={Object.keys(card).length ? "1" : ""} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        {RATE_CARD_TYPES.map((type) => {
+          const stats = kit ? statsPriceUsd(kit, type) : null;
+          return (
+            <Field
+              key={type}
+              id={`${platform}-${rateFieldName(type)}`}
+              name={rateFieldName(type)}
+              type="number"
+              min={0}
+              step="0.01"
+              inputMode="decimal"
+              dir="ltr"
+              label={`${t(`authPages.offer.types.${type}`)} (USD)`}
+              placeholder={t("rateCard.placeholder")}
+              hint={
+                stats !== null
+                  ? t("rateCard.statsHint", { price: `$${stats.toLocaleString("en-US")}` })
+                  : t("rateCard.noStats")
+              }
+              defaultValue={card[type] ?? ""}
+            />
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }
 
@@ -269,6 +314,8 @@ export function PlatformCard({
               </p>
             </div>
           )}
+
+          <RateCardFields platform={platform} kit={kit} />
 
           {state.error ? <Alert>{t(state.error)}</Alert> : null}
           {saved ? <Alert tone="info">{t("common.saved")}</Alert> : null}

@@ -25,6 +25,7 @@ import { parseCountryShares } from "./countries";
 import { normalizeSocial } from "./social-url";
 import { MAX_CONNECTIONS, PLATFORMS, canAddConnection } from "./platforms";
 import { isRealOAuthPlatform } from "@/lib/oauth/platforms";
+import { formHasRateCard, readRateCardForm } from "@/lib/deals/rate-card";
 
 export type MediaKitState = {
   error: string | null;
@@ -73,6 +74,15 @@ export async function saveMediaKit(
     return { error: "Engagement rate is a percentage.", savedPlatform: null };
   }
 
+  // The creator's own prices (0052). Read before anything is written, so a
+  // typo stops the whole save rather than half of it.
+  const rateCard = formHasRateCard((name) => formData.has(name))
+    ? readRateCardForm((name) => formData.get(name))
+    : null;
+  if (rateCard && !rateCard.ok) {
+    return { error: rateCard.error, savedPlatform: null };
+  }
+
   const supabase = await createClient();
 
   // Connection ceiling. Editing an existing kit is always allowed — the limit
@@ -119,8 +129,26 @@ export async function saveMediaKit(
     };
   }
 
+  // Saved separately from the kit, so that until migration 0052 is applied
+  // the rest of the media kit still saves; only the prices wait.
+  const pricesTouched =
+    rateCard?.ok && (Object.keys(rateCard.value).length > 0 || formData.get("rate_card_had") === "1");
+  if (rateCard?.ok && pricesTouched) {
+    const { error: rateError } = await supabase
+      .from("media_kits")
+      .update({ rate_card: Object.keys(rateCard.value).length ? rateCard.value : null })
+      .eq("creator_id", profile.id)
+      .eq("platform", platform);
+    if (rateError) {
+      log.warn("media_kit.rate_card_not_saved", { error: rateError });
+      revalidatePath("/media-kit");
+      return { error: "rateCard.notSavedYet", savedPlatform: null };
+    }
+  }
+
   revalidatePath("/media-kit");
   revalidatePath("/analyzer");
+  revalidatePath("/discover");
   return { error: null, savedPlatform: platform };
 }
 

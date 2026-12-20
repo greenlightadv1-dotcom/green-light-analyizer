@@ -639,6 +639,21 @@ rating on a high-value deal.
 > is capped like self-reported. Separately (D6), missing creator analytics
 > never by itself makes an offer red; it holds the rating at yellow.
 
+> **Update — the creator's own price list (owner request, 2026-12-19).**
+> Migration 0052 adds `media_kits.rate_card` (jsonb, USD per deliverable:
+> `video_dedicated`, `integration`, `post`, `story_share`, `live_mention`;
+> shape enforced by `private.valid_rate_card`). The creator sets it per
+> platform on the Media Kit card, which shows the stats price beside each
+> field. Discover shows companies a folded "Prices" table per platform: stats
+> price, the creator's price, and the price that counts. The rule
+> (`lib/deals/rate-card.ts`, `resolvePrice`): the creator's price counts
+> unless the stats price is higher; with one of the two, that one. The stats
+> price is the rule-based formula without the geography factor (no offer, so
+> no target countries), same placeholder CPM table. The rate card does not yet
+> feed the offer evaluation or the Deal Room suggested rate. Saved in a
+> separate update after the kit, so the media kit still saves before 0052 is
+> applied; Discover shows no table until then.
+
 > **Update — a friendlier Creator Profile layer, on top of this section, not
 > instead of it.** Migration 0017 added `profiles.bio` / `avatar_url` /
 > `country` / `primary_language` / `base_rate_usd` / `social_links` /

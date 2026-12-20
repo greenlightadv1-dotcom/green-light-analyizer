@@ -10,6 +10,7 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 import type { DirectoryRow } from "@/lib/g/recommend";
 import type { DiscoverEntry } from "@/components/views/DiscoverView";
 import { createClient } from "@/lib/supabase/server";
+import { buildRateTable, type RateRow } from "@/lib/deals/rate-card";
 
 export const metadata: Metadata = { title: "Discover creators" };
 /**
@@ -70,8 +71,28 @@ export default async function DiscoverPage({
     shortlists = (lists ?? []).map((l) => ({ id: l.id, name: l.name, hasCreator: inList.has(l.id) }));
   }
 
+  // Each shown creator's own prices beside the stats prices (0052). Companies
+  // read media_kits under 0010's policy; until 0052 is applied the column is
+  // missing, the read fails and the cards simply show no price table.
+  const shownIds = [...new Set([...items.map((r) => r.creator_id), ...(selectedRow ? [selectedRow.creator_id] : [])])];
+  const rates: Record<string, RateRow[]> = {};
+  if (shownIds.length) {
+    const supabase = await createClient();
+    const { data: kits, error } = await supabase
+      .from("media_kits")
+      .select("creator_id, platform, avg_views, engagement_rate, content_category, rate_card")
+      .in("creator_id", shownIds)
+      .order("avg_views", { ascending: false, nullsFirst: false });
+    if (!error) {
+      for (const id of shownIds) {
+        rates[id] = buildRateTable((kits ?? []).filter((k) => k.creator_id === id));
+      }
+    }
+  }
+
   return (
     <DiscoverView
+      rates={rates}
       shortlists={shortlists}
       items={items.map(withFreshness)}
       total={total}
