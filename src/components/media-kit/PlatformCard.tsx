@@ -11,6 +11,7 @@ import { saveMediaKit, type MediaKitState } from "@/lib/media-kit/actions";
 import { formatCountryShares } from "@/lib/media-kit/countries";
 import { PLATFORM_LABELS } from "@/lib/media-kit/platforms";
 import { isRealOAuthPlatform } from "@/lib/oauth/platforms";
+import { isFresh, youtubeStatsSynced } from "@/lib/g/provenance";
 import { PLATFORM_TILE } from "@/lib/ui/logo-tile";
 import { RATE_CARD_TYPES, parseRateCard, rateFieldName, statsPriceUsd } from "@/lib/deals/rate-card";
 import type { MediaKit } from "@/lib/media-kit/queries";
@@ -132,7 +133,19 @@ export function PlatformCard({
   const oauthManaged = isRealOAuthPlatform(platform) && kit?.analytics_oauth_connected === true;
   // A connected YouTube channel's average views is the synced median of its
   // recent uploads, never typed. Without a connection the field stays manual.
-  const viewsAuto = platform === "youtube" && oauthManaged;
+  const now = new Date();
+  const youtubeSynced = youtubeStatsSynced(platform, kit?.youtube_stats_synced_at, now);
+  const viewsAuto = platform === "youtube" && (oauthManaged || youtubeSynced);
+  // The sync writes engagement too, so once it has, the field is not typed.
+  const engagementAuto = youtubeSynced && kit?.engagement_rate != null;
+  // Header label: verified over an analytics connection; synced when the
+  // platform's own counts are fresh (YouTube public stats, or a connected
+  // Twitch/Kick/TikTok account); otherwise typed by the creator.
+  const kitSource: "verified" | "synced" | "self_reported" = kit?.analytics_oauth_connected
+    ? "verified"
+    : youtubeSynced || isFresh(kit?.stats_synced_at, now)
+      ? "synced"
+      : "self_reported";
   const syncedFollowers =
     kit?.subscriber_count != null && kit.subscriber_count > 0
       ? kit.subscriber_count
@@ -166,9 +179,9 @@ export function PlatformCard({
             {kit ? (
               <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[13px] text-fg-muted">
                 {kit.platform_handle ? <span className="truncate" dir="ltr">{kit.platform_handle}</span> : null}
-                <span className={`app-sig !h-6 !text-xs ${kit.analytics_oauth_connected ? "g" : "y"}`}>
+                <span className={`app-sig !h-6 !text-xs ${kitSource === "self_reported" ? "y" : "g"}`}>
                   <span className="dot" aria-hidden="true" />
-                  {t(kit.analytics_oauth_connected ? "badges.verified" : "badges.selfReported")}
+                  {t(kitSource === "verified" ? "badges.verified" : kitSource === "synced" ? "badges.synced" : "badges.selfReported")}
                 </span>
               </p>
             ) : null}
@@ -288,17 +301,27 @@ export function PlatformCard({
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              id={`${platform}-engagement`}
-              name="engagement_rate"
-              type="number"
-              step="0.01"
-              min={0}
-              max={100}
-              label={t("mediaKit.engagementPct")}
-              hint={t("mediaKit.engagementHint")}
-              defaultValue={kit?.engagement_rate ?? ""}
-            />
+            {engagementAuto ? (
+              <div className="space-y-1.5">
+                <p className="text-sm font-medium text-fg-muted">{t("mediaKit.engagementPct")}</p>
+                <p className="rounded-xl border border-line bg-surface-soft px-3.5 py-2.5 text-sm text-fg tabular-nums">
+                  {`${Number(kit?.engagement_rate)}%`}
+                </p>
+                <p className="text-xs text-fg-muted">{t("mediaKit.engagementAuto")}</p>
+              </div>
+            ) : (
+              <Field
+                id={`${platform}-engagement`}
+                name="engagement_rate"
+                type="number"
+                step="0.01"
+                min={0}
+                max={100}
+                label={t("mediaKit.engagementPct")}
+                hint={t("mediaKit.engagementHint")}
+                defaultValue={kit?.engagement_rate ?? ""}
+              />
+            )}
             <Field
               id={`${platform}-category`}
               name="content_category"

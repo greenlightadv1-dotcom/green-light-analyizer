@@ -132,3 +132,19 @@ test("comparison caps at four creators", () => {
   const rows = Array.from({ length: 6 }, (_, i) => row({ creator_id: `00000000-0000-4000-8000-00000000010${i}`, full_name: `C${i}` }));
   assert.equal(compareCreators(rows, rows.map((r) => r.creator_id), NOW).creators.length, 4);
 });
+
+test("reach from a fresh YouTube sync is labelled synced in recommendations and comparisons", () => {
+  const synced = { ...valorantEg, stats_synced_at: fresh };
+  const r = evaluateCreator(synced, parseBrief({ minAvgViews: 10000 }), NOW);
+  const get = (k: string) => r.metrics.find((m) => m.key === k)!;
+  assert.equal(get("avg_views").provenance, "synced");
+  assert.equal(get("engagement_rate").provenance, "synced");
+  assert.equal(r.requirements.find((x) => x.requirement === "reach")!.provenance, "synced");
+  // No sync clock: the typed numbers stay self-reported.
+  assert.equal(evaluateCreator(valorantEg, parseBrief({}), NOW).metrics.find((m) => m.key === "avg_views")!.provenance, "self_reported");
+  const old = { ...valorantEg, stats_synced_at: "2026-08-01T00:00:00Z" };
+  assert.equal(evaluateCreator(old, parseBrief({}), NOW).metrics.find((m) => m.key === "avg_views")!.provenance, "self_reported");
+  const c = compareCreators([synced, fifaSa], [synced.creator_id, fifaSa.creator_id], NOW);
+  const views = c.rows.find((x) => x.criterion === "avg_views")!;
+  assert.equal(views.values[0].provenance, "synced");
+});

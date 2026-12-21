@@ -152,6 +152,7 @@ const en = {
     statusPaid: "Paid",
     statusDisputed: "Disputed",
     verified: "Verified",
+    synced: "Synced",
     selfReported: "Self-reported",
   },
   dashboard: {
@@ -446,6 +447,7 @@ const en = {
     avgViews: "Average views",
     avgViewsAwaiting: "Waiting for the first sync from YouTube…",
     avgViewsAuto: "Calculated automatically from your recent uploads (the median, so one viral video doesn't skew it) and refreshed daily. Nothing to enter.",
+    engagementAuto: "Calculated automatically from likes and comments on your recent uploads and refreshed daily. Nothing to enter.",
     avgCcv: "Average CCV",
     avgCcvHint: "Live concurrent viewers, if you stream.",
     engagementPct: "Engagement %",

@@ -142,3 +142,28 @@ test("a self-reported 0 is missing, not zero", () => {
   const views = a.platforms[0].metrics.find((m) => m.key === "avg_views")!;
   assert.equal(views.provenance, "missing");
 });
+
+test("a freshly synced YouTube channel's engagement is labelled synced, a typed one is not", () => {
+  const eng = (kit: KitInput) => assessCreator(profile, [kit], [], NOW).platforms[0].metrics.find((m) => m.key === "engagement_rate")!;
+  assert.deepEqual([eng(youtube).value, eng(youtube).provenance], [5.2, "synced"]);
+  assert.equal(eng({ ...youtube, youtube_stats_synced_at: DAYS(40) }).provenance, "self_reported");
+  assert.equal(eng(twitch).provenance, "self_reported");
+});
+
+test("a connected Twitch/Kick/TikTok account's counts are shown as synced", () => {
+  const kick: KitInput = { ...twitch, platform: "kick", subscriber_count: 344500, media_count: 12, recent_median_views: 4200, stats_synced_at: DAYS(1) };
+  const m = assessCreator(profile, [kick], [], NOW).platforms[0].metrics;
+  const get = (k: string) => m.find((x) => x.key === k)!;
+  assert.deepEqual([get("subscribers").value, get("subscribers").provenance], [344500, "synced"]);
+  assert.equal(get("recent_median_views").provenance, "synced");
+  // The typed average views stays the creator's own claim.
+  assert.equal(get("avg_views").provenance, "self_reported");
+  const old = assessCreator(profile, [{ ...kick, stats_synced_at: DAYS(40) }], [], NOW).platforms[0].metrics;
+  assert.equal(old.find((x) => x.key === "subscribers")!.provenance, "stale");
+});
+
+test("Kick's public follower count is shown as synced when no account is connected", () => {
+  const kick: KitInput = { ...twitch, platform: "kick", public_follower_count: 344500, public_follower_count_at: DAYS(1) };
+  const sub = assessCreator(profile, [kick], [], NOW).platforms[0].metrics.find((x) => x.key === "subscribers")!;
+  assert.deepEqual([sub.value, sub.provenance], [344500, "synced"]);
+});

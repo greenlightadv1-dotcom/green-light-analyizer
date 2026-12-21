@@ -121,7 +121,9 @@ export async function saveMediaKit(
       // value is synced), so an edit never overwrites the synced median.
       ...(formData.has("avg_views") && { avg_views: num(formData, "avg_views") }),
       avg_ccv: num(formData, "avg_ccv"),
-      engagement_rate: engagement,
+      // Absent for a synced YouTube channel (hidden like avg_views), so a
+      // save never overwrites the synced engagement.
+      ...(formData.has("engagement_rate") && { engagement_rate: engagement }),
       content_category:
         String(formData.get("content_category") ?? "").trim() || null,
       content_language:

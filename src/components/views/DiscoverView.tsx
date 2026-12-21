@@ -8,6 +8,7 @@ import { SectionHeader } from "@/components/dashboard/SectionHeader";
 import { CountryShareList } from "@/components/media-kit/CountryShareList";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { ProvenanceBadge } from "@/components/g/ProvenanceBadge";
+import { directoryReachProvenance } from "@/lib/g/provenance";
 import { emitG } from "@/components/g/events";
 import { SaveToShortlist } from "@/components/shortlists/SaveToShortlist";
 import { useTranslation } from "@/components/LocaleProvider";
@@ -169,14 +170,14 @@ export function DiscoverView({
             <dt className="text-xs text-fg-muted">{t("g.metric.avg_views")}</dt>
             <dd className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-fg">
               {c.avg_views !== null ? compact(c.avg_views, locale) : "—"}
-              <ProvenanceBadge provenance={c.avg_views !== null ? "self_reported" : "missing"} />
+              <ProvenanceBadge provenance={c.avg_views !== null ? directoryReachProvenance(c.stats_synced_at, new Date()) : "missing"} />
             </dd>
           </div>
           <div>
             <dt className="text-xs text-fg-muted">{t("g.metric.engagement_rate")}</dt>
             <dd className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-fg">
               {c.engagement_rate !== null ? `${Number(c.engagement_rate)}%` : "—"}
-              <ProvenanceBadge provenance={c.engagement_rate !== null ? "self_reported" : "missing"} />
+              <ProvenanceBadge provenance={c.engagement_rate !== null ? directoryReachProvenance(c.stats_synced_at, new Date()) : "missing"} />
             </dd>
           </div>
           <div>

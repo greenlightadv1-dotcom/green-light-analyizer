@@ -25,6 +25,31 @@ export function isFresh(iso: string | null | undefined, now: Date): boolean {
   return age >= -60_000 && age < FRESH_WINDOW_MS;
 }
 
+/**
+ * YouTube's daily public-stats sync (youtube-sync.ts) writes avg_views (the
+ * recent median) and engagement_rate, and a synced channel's form hides both
+ * fields, so while that sync is fresh both numbers are synced, not typed.
+ */
+export function youtubeStatsSynced(
+  platform: string | null | undefined,
+  syncedAt: string | null | undefined,
+  now: Date,
+): boolean {
+  return platform === "youtube" && isFresh(syncedAt, now);
+}
+
+/**
+ * The directory's stats clock is the strongest kit's YouTube sync time
+ * (creator_directory(), 0034), so a fresh clock means that kit's average views
+ * and engagement came from the sync.
+ */
+export function directoryReachProvenance(
+  syncedAt: string | null | undefined,
+  now: Date,
+): "synced" | "self_reported" {
+  return isFresh(syncedAt, now) ? "synced" : "self_reported";
+}
+
 export type Metric = {
   /** Stable key; the client labels it via the `g.metric.*` dictionary keys. */
   key: string;

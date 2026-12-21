@@ -227,8 +227,16 @@ export function suggestRate(input: {
   }
 
   const engagement = kit?.engagement_rate ?? null;
+  const ytClock = kit?.platform === "youtube" && kit.youtube_stats_synced_at ? Date.parse(kit.youtube_stats_synced_at) : NaN;
+  const youtubeEngagementSynced = Number.isFinite(ytClock) && now.getTime() - ytClock < SYNC_FRESH_MS;
   if (engagement !== null) {
-    factors.push({ label: "Engagement rate", value: `${engagement}%`, provenance: "self_reported" });
+    factors.push({
+      label: "Engagement rate",
+      value: `${engagement}%`,
+      // YouTube's daily sync writes engagement and hides the field, so while
+      // that sync is fresh the rate is synced; anywhere else it is typed.
+      provenance: youtubeEngagementSynced ? "synced" : "self_reported",
+    });
   } else {
     missing.push("engagement rate");
   }
