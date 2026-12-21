@@ -41,8 +41,8 @@ test("statsPriceUsd: no reach means no stats price", () => {
 });
 
 test("statsPriceUsd: unknown category and engagement fall back to defaults, floor $25", () => {
-  // 10k × $24.5 default × 1.75 dedicated × 0.84 unknown audience × 1.21 micro × (3/4 = 0.75) = 326.8 → 330
-  assert.equal(statsPriceUsd({ avg_views: 10_000, engagement_rate: null, content_category: "cooking" }, "video_dedicated"), 330);
+  // 10k × $24.5 default × 1.75 dedicated × 0.84 unknown audience × 1.21 micro × 1 (unknown engagement counts as normal) = 435.8 → 440
+  assert.equal(statsPriceUsd({ avg_views: 10_000, engagement_rate: null, content_category: "cooking" }, "video_dedicated"), 440);
   // tiny reach is floored at $25
   assert.equal(statsPriceUsd({ avg_views: 100, engagement_rate: 1, content_category: null }, "story_share"), 25);
   // numeric column can arrive as a string from PostgREST

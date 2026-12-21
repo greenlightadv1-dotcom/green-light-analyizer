@@ -1,5 +1,5 @@
 import type { CountryShare, Platform, SponsorshipType } from "@/lib/types/database";
-import { engagementMultiplier, marketRate } from "../ai/market-rates.ts";
+import { pricingReach, statsPrice } from "../ai/market-rates.ts";
 import { isVerifiedGeoFresh } from "../oauth/youtube-freshness.ts";
 
 /**
@@ -10,12 +10,13 @@ import { isVerifiedGeoFresh } from "../oauth/youtube-freshness.ts";
  * the creator's own, unless the stats price is higher, in which case the stats
  * price counts. With only one of the two, that one counts.
  *
- * The stats price is the same arithmetic as the rule-based engine
- * (heuristic.ts) and the Deal Room's suggested rate (negotiation.ts): the
- * market rate table in market-rates.ts (niche, deliverable, the audience's
- * countries, creator size) times the engagement rule. It leaves out the
- * target-country overlap, because there is no offer and so no target
- * countries yet when a company is browsing.
+ * The stats price is market-rates.statsPrice(), the one fixed basis every
+ * engine prices from (owner request, 2026-12-21): the views price, never below
+ * the follower floor, on the platform's own synced numbers when a daily sync
+ * is fresh. The evaluation (heuristic.ts, evaluate.ts) and the Deal Room
+ * (negotiation.ts) apply the same rule and the same creator-price rule; this
+ * view leaves out only the target-country overlap, because there is no offer
+ * and so no target countries yet when a company is browsing.
  *
  * Pure — unit-tested in rate-card.test.ts.
  */
@@ -95,7 +96,16 @@ export function formHasRateCard(has: (name: string) => boolean): boolean {
 }
 
 export type RateKitStats = {
+  /** The platform; a kit without one is priced on the general table. */
+  platform?: string | null;
   avg_views: number | null;
+  /** The daily-synced numbers, used first when fresh (market-rates.pricingReach). */
+  subscriber_count?: number | null;
+  public_follower_count?: number | null;
+  recent_median_views?: number | null;
+  stats_synced_at?: string | null;
+  youtube_stats_synced_at?: string | null;
+  public_follower_count_at?: string | null;
   engagement_rate: number | string | null;
   content_category: string | null;
   /** The audience's countries and language, for the region factor. A kit without them is priced as an unknown audience. */
@@ -110,19 +120,47 @@ export type RateKitStats = {
  * What the stats say one deliverable is worth on one platform, USD.
  * null when there is no reach on file: no reach, no stats price.
  */
-export function statsPriceUsd(kit: RateKitStats, type: RateCardType): number | null {
-  const market = marketRate({
-    avgViews: kit.avg_views,
+export function statsPriceUsd(kit: RateKitStats, type: RateCardType, now: Date = new Date()): number | null {
+  const reach = pricingReach(kit, now);
+  const engagementRaw = kit.engagement_rate === null || kit.engagement_rate === "" ? NaN : Number(kit.engagement_rate);
+  const price = statsPrice({
+    platform: kit.platform ?? null,
+    avgViews: reach.avgViews,
+    followers: reach.followers,
     category: kit.content_category,
     sponsorshipType: type,
     audienceCountries:
-      isVerifiedGeoFresh(kit) && kit.verified_top_countries?.length ? kit.verified_top_countries : kit.declared_top_countries,
+      isVerifiedGeoFresh(kit, now) && kit.verified_top_countries?.length ? kit.verified_top_countries : kit.declared_top_countries,
     contentLanguage: kit.content_language,
+    engagementRate: Number.isFinite(engagementRaw) ? engagementRaw : null,
   });
-  if (!market) return null;
-  const engagementRaw = kit.engagement_rate === null || kit.engagement_rate === "" ? NaN : Number(kit.engagement_rate);
-  const base = market.usd * engagementMultiplier(Number.isFinite(engagementRaw) ? engagementRaw : null);
-  return Math.max(Math.round(base / 10) * 10, 25);
+  return price ? price.usd : null;
+}
+
+/** The creator's own price for one deliverable, from a stored rate card; null when they set none. */
+export function creatorRateFor(rawCard: unknown, type: string | null | undefined): number | null {
+  if (!type || !isRateType(type)) return null;
+  return parseRateCard(rawCard)[type] ?? null;
+}
+
+/**
+ * The pricing fields of an evaluation, from the kit it is priced on: the
+ * reach (synced first), the follower count and the creator's own price for
+ * this deliverable. Shared by every place that builds an evaluation, so the
+ * analyzer, a company's preview and an emailed offer price the same way.
+ */
+export function kitPricingFields(
+  kit: (RateKitStats & { rate_card?: unknown }) | null | undefined,
+  sponsorshipType: string,
+  now: Date = new Date(),
+): { platform: string | null; avg_views: number | null; followers: number | null; creator_rate_usd: number | null } {
+  const reach = pricingReach(kit, now);
+  return {
+    platform: kit?.platform ?? null,
+    avg_views: reach.avgViews,
+    followers: reach.followers,
+    creator_rate_usd: creatorRateFor(kit?.rate_card, sponsorshipType),
+  };
 }
 
 export type PriceBasis = "creator" | "stats";

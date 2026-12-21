@@ -326,3 +326,13 @@ test("rate: the dedicated stats clock wins over last_synced_at", () => {
   assert.equal(r.targetUsd, null, "stale stats are not used for an estimate");
   assert.ok(!r.factors.some((f) => f.provenance === "synced"));
 });
+
+test("rate: the creator's own price for the deliverable counts when it is higher than the stats price", () => {
+  const plain = suggestRate({ kit: KIT, sponsorshipType: "integration", scope: NO_SCOPE, baseRateUsd: null, now: NOW });
+  const high = (plain.targetUsd ?? 0) + 1000;
+  const withCard = suggestRate({ kit: { ...KIT, rate_card: { integration: high } }, sponsorshipType: "integration", scope: NO_SCOPE, baseRateUsd: null, now: NOW });
+  assert.equal(withCard.targetUsd, high);
+  assert.ok(withCard.assumptions.some((a) => a.includes("Your own price")));
+  const low = suggestRate({ kit: { ...KIT, rate_card: { integration: 30 } }, sponsorshipType: "integration", scope: NO_SCOPE, baseRateUsd: null, now: NOW });
+  assert.equal(low.targetUsd, plain.targetUsd, "a lower own price does not pull the stats price down");
+});

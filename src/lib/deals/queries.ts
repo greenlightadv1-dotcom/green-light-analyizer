@@ -3,6 +3,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { EvaluationInput } from "@/lib/ai/types";
 import { isVerifiedGeoFresh } from "@/lib/oauth/youtube-freshness";
+import { kitPricingFields } from "@/lib/deals/rate-card";
 import type {
   CountryShare,
   Database,
@@ -146,7 +147,8 @@ export async function buildEvaluationInput(
   const audienceVerified = isVerifiedGeoFresh(kit);
 
   return {
-    avg_views: kit?.avg_views ?? null,
+    // Synced reach first, the follower count and the creator's own price (rate-card.ts).
+    ...kitPricingFields(kit, deal.sponsorship_type),
     avg_ccv: kit?.avg_ccv ?? null,
     engagement_rate: kit?.engagement_rate ?? null,
     content_category: kit?.content_category ?? null,

@@ -6,8 +6,9 @@ import {
   DEFAULT_NICHE_CPM_USD,
   NICHE_CPM_USD,
   TYPE_MULTIPLIER,
-  engagementMultiplier,
-  marketRate,
+  roundPrice,
+  statsPrice,
+  type StatsPrice,
 } from "./market-rates.ts";
 
 /**
@@ -26,6 +27,88 @@ export const CATEGORY_CPM = NICHE_CPM_USD;
 export const DEFAULT_CPM = DEFAULT_NICHE_CPM_USD;
 export { TYPE_MULTIPLIER };
 
+export type FixedPrice = {
+  /** The price that counts, USD. */
+  recommended_price_usd: number;
+  price_range_usd: { low: number; high: number };
+  /** The stats price before the creator-price rule, rounded. */
+  stats_price_usd: number;
+  /** What the stats price rests on; null when there are neither views nor followers. */
+  stats: StatsPrice | null;
+  /** Share of the audience in the sponsor's target countries; null when none were given. */
+  overlap: number | null;
+  /** Whose price counts: the creator's own (rate card) or the stats. */
+  basis: "creator" | "stats";
+};
+
+/**
+ * The one price for an offer (owner request, 2026-12-21): the same inputs
+ * always give the same number, whichever engine answers. The AI rates risk and
+ * explains; it does not set this number.
+ *
+ * - The stats price: market-rates.statsPrice() (views price, never below the
+ *   follower floor), times the share of the audience the sponsor wants
+ *   (Green Light rule, not market data: 0.4 + 0.6 × overlap; no adjustment when
+ *   the sponsor named no countries, so the analyzer and the rate card agree).
+ * - The owner's rule: the creator's own price for this deliverable counts,
+ *   unless the stats price is higher.
+ */
+export function fixedPrice(input: EvaluationInput): FixedPrice {
+  const geoSource = input.audience_verified ? input.verified_top_countries : input.declared_top_countries;
+  const overlap = overlapWith(geoSource, input.target_countries);
+
+  const stats = statsPrice({
+    platform: input.platform ?? null,
+    avgViews: input.avg_views,
+    followers: input.followers ?? null,
+    category: input.content_category,
+    sponsorshipType: input.sponsorship_type,
+    audienceCountries: geoSource,
+    contentLanguage: input.content_language,
+    engagementRate: input.engagement_rate,
+  });
+
+  // Audience outside the target countries is worth less to this sponsor, but
+  // never zero: the creator still delivers the impressions.
+  const geoMult = overlap === null ? 1 : 0.4 + 0.6 * overlap;
+  const raw = stats ? (stats.basis === "views" ? (stats.viewsUsd as number) : (stats.floorUsd as number)) : 0;
+  const statsUsd = roundPrice(raw * geoMult);
+
+  const creator = input.creator_rate_usd && input.creator_rate_usd > 0 ? input.creator_rate_usd : null;
+  const basis: FixedPrice["basis"] = creator !== null && creator > statsUsd ? "creator" : "stats";
+  const mid = basis === "creator" ? (creator as number) : statsUsd;
+
+  return {
+    recommended_price_usd: mid,
+    price_range_usd: {
+      low: Math.round((mid * 0.8) / 5) * 5,
+      high: Math.round((mid * 1.35) / 5) * 5,
+    },
+    stats_price_usd: statsUsd,
+    stats,
+    overlap,
+    basis,
+  };
+}
+
+/** One plain line on what the price rests on, in the reader's language. */
+export function priceBasisLine(price: FixedPrice, locale?: string): string {
+  const ar = locale === "ar";
+  if (price.basis === "creator") {
+    return ar
+      ? `السعر هو سعرك أنت لهذا النوع من الإعلان، لأنه أعلى من سعر الإحصائيات ($${price.stats_price_usd}).`
+      : `The price is your own price for this deliverable, because it is higher than the stats price ($${price.stats_price_usd}).`;
+  }
+  if (price.stats?.basis === "followers") {
+    return ar
+      ? "السعر من أقل سعر صفقات حقيقية لصانع بحجم الجمهور ده، لأن سعر المشاهدات أقل منه."
+      : "The price is the lowest real-deal fee for a creator with this audience size, because the views price is lower.";
+  }
+  return ar
+    ? "السعر من جدول أسعار السوق: المشاهدات والمجال ونوع الإعلان والمنصة ودول الجمهور وحجم الصانع والتفاعل."
+    : "The price comes from the market rate table: views, niche, deliverable, platform, audience countries, creator size and engagement.";
+}
+
 /**
  * Deterministic pricing used when every configured provider is unreachable,
  * or when none is configured at all.
@@ -36,32 +119,16 @@ export { TYPE_MULTIPLIER };
  */
 export function heuristicEvaluate(input: EvaluationInput): EvaluationResult {
   const views = input.avg_views ?? 0;
-
   const geoSource = input.audience_verified
     ? input.verified_top_countries
     : input.declared_top_countries;
-  const overlap = overlapWith(geoSource, input.target_countries);
 
-  // What the market pays for this deliverable from this audience
-  // (market-rates.ts: niche, deliverable, audience region, creator size).
-  const market = marketRate({
-    avgViews: views,
-    category: input.content_category,
-    sponsorshipType: input.sponsorship_type,
-    audienceCountries: geoSource,
-    contentLanguage: input.content_language,
-  });
+  const price = fixedPrice(input);
+  const overlap = price.overlap;
+  const mid = price.recommended_price_usd;
 
-  // Engagement above ~4% is healthy; below ~1% suggests inflated followers (§7.1).
+  // Below ~1% suggests inflated followers (§7.1); unknown is read as normal.
   const engagement = input.engagement_rate ?? 3;
-  const engagementMult = engagementMultiplier(engagement);
-
-  // Audience outside the target countries is worth less to this sponsor, but
-  // never zero — the creator still delivers the impressions.
-  const geoMult = overlap === null ? 0.85 : 0.4 + 0.6 * overlap;
-
-  const base = (market?.usd ?? 0) * engagementMult * geoMult;
-  const mid = Math.max(Math.round(base / 10) * 10, 25);
 
   const ar = input.locale === "ar";
   let risk: AiEvaluation = "yellow";
@@ -110,19 +177,16 @@ export function heuristicEvaluate(input: EvaluationInput): EvaluationResult {
 
   return {
     recommended_price_usd: mid,
-    price_range_usd: {
-      low: Math.round((mid * 0.8) / 5) * 5,
-      high: Math.round((mid * 1.35) / 5) * 5,
-    },
+    price_range_usd: price.price_range_usd,
     risk: capped.risk,
     risk_capped: capped.risk_capped,
     reasoning: reasons.length
       ? ar
-        ? `تقدير قائم على القواعد: ${reasons.join("؛ ")}.`
-        : `Rule-based estimate: ${reasons.join("; ")}.`
+        ? `تقدير قائم على القواعد: ${reasons.join("؛ ")}. ${priceBasisLine(price, input.locale)}`
+        : `Rule-based estimate: ${reasons.join("; ")}. ${priceBasisLine(price, input.locale)}`
       : ar
-        ? "تقدير قائم على القواعد من الوصول وجدول أسعار السوق: المجال ونوع المنتج المطلوب ودول الجمهور وحجم الصانع."
-        : "Rule-based estimate from reach and the market rate table: niche, deliverable, audience countries and creator size.",
+        ? `تقدير قائم على القواعد. ${priceBasisLine(price, input.locale)}`
+        : `Rule-based estimate. ${priceBasisLine(price, input.locale)}`,
     geo_basis: input.audience_verified
       ? "verified"
       : geoSource?.length

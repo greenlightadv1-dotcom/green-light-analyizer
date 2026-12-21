@@ -22,6 +22,7 @@ import { pushNewDeal, pushNewMessage } from "@/lib/push/notify";
 import { log } from "@/lib/log";
 import type { CountryShare, SponsorshipType } from "@/lib/types/database";
 import { isVerifiedGeoFresh } from "@/lib/oauth/youtube-freshness";
+import { kitPricingFields } from "@/lib/deals/rate-card";
 import {
   buildOfferText,
   findInboundAlias,
@@ -736,7 +737,8 @@ export async function processInboundEmail(
     // stop a real offer from becoming a deal room.
     const [evaluation, security] = await Promise.all([
       evaluateOffer({
-        avg_views: kit?.avg_views ?? null,
+        // Synced reach first, the follower count and the creator's own price (rate-card.ts).
+        ...kitPricingFields(kit, sponsorshipType),
         avg_ccv: kit?.avg_ccv ?? null,
         engagement_rate: kit?.engagement_rate ?? null,
         content_category: kit?.content_category ?? null,

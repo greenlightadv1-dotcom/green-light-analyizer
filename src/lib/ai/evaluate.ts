@@ -5,7 +5,7 @@ import { AiUnavailableError } from "./chat";
 import { log } from "@/lib/log";
 import { evaluateWithModel } from "./price-model";
 import { capRiskByVerification, highValueBasisUsd, holdRiskWithoutReach } from "./rules";
-import { heuristicEvaluate } from "./heuristic";
+import { fixedPrice, heuristicEvaluate } from "./heuristic";
 
 export { capRiskByVerification, HIGH_VALUE_DEAL_USD } from "./rules";
 
@@ -24,8 +24,10 @@ export { capRiskByVerification, HIGH_VALUE_DEAL_USD } from "./rules";
 /**
  * Price and risk-rate an offer.
  *
- * NVIDIA-hosted Kimi K3 when a key is configured, otherwise the deterministic
- * fallback above. Either way the §7.4 verification cap is applied to the
+ * The price is always heuristic.fixedPrice(): the market table, the same for
+ * every engine (owner request, 2026-12-21). NVIDIA-hosted Kimi K3, when a key
+ * is configured, rates the risk and writes the explanation; otherwise the
+ * deterministic fallback does both. Either way the §7.4 verification cap is applied to the
  * result, so the rule holds regardless of which engine answered.
  */
 export async function evaluateOffer(
@@ -37,7 +39,9 @@ export async function evaluateOffer(
     // No pre-flight key check: chatJson resolves the configuration and raises
     // AiUnavailableError when there is no key, so "unconfigured" and "failed"
     // arrive on the same path and are told apart by the error itself.
-    const raw = await evaluateWithModel(input, options);
+    // The price is fixed by the market table before the model is asked; the
+    // model rates risk and explains, it does not set the number.
+    const raw = await evaluateWithModel(input, fixedPrice(input), options);
     const held = holdRiskWithoutReach(raw.risk, input.avg_views, input.avg_ccv);
     const capped = capRiskByVerification(
       held,
