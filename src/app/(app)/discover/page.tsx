@@ -10,7 +10,7 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 import type { DirectoryRow } from "@/lib/g/recommend";
 import type { DiscoverEntry } from "@/components/views/DiscoverView";
 import { createClient } from "@/lib/supabase/server";
-import { buildRateTable, type RateRow } from "@/lib/deals/rate-card";
+import { buildRateTable, type RateRow, type RateCardKit } from "@/lib/deals/rate-card";
 
 export const metadata: Metadata = { title: "Discover creators" };
 /**
@@ -78,16 +78,17 @@ export default async function DiscoverPage({
   const rates: Record<string, RateRow[]> = {};
   if (shownIds.length) {
     const supabase = await createClient();
-    const { data: kits, error } = await supabase
-      .from("media_kits")
-      .select(
-        "creator_id, platform, avg_views, engagement_rate, content_category, content_language, declared_top_countries, verified_top_countries, audience_verified, verified_geo_synced_at, subscriber_count, public_follower_count, public_follower_count_at, recent_median_views, stats_synced_at, youtube_stats_synced_at, rate_card",
-      )
-      .in("creator_id", shownIds)
-      .order("avg_views", { ascending: false, nullsFirst: false });
+    const columns =
+      "creator_id, platform, avg_views, engagement_rate, content_category, content_language, declared_top_countries, verified_top_countries, audience_verified, verified_geo_synced_at, subscriber_count, public_follower_count, public_follower_count_at, avg_ccv, recent_median_views, stats_synced_at, youtube_stats_synced_at, rate_card";
+    const read = (cols: string) =>
+      supabase.from("media_kits").select(cols).in("creator_id", shownIds).order("avg_views", { ascending: false, nullsFirst: false });
+    // declared_follower_count arrives with 0053; until it is applied, price without it.
+    let { data: kits, error } = await read(`${columns}, declared_follower_count`);
+    if (error) ({ data: kits, error } = await read(columns));
     if (!error) {
       for (const id of shownIds) {
-        rates[id] = buildRateTable((kits ?? []).filter((k) => k.creator_id === id));
+        const rows = (kits ?? []) as unknown as (RateCardKit & { creator_id: string })[];
+        rates[id] = buildRateTable(rows.filter((k) => k.creator_id === id));
       }
     }
   }

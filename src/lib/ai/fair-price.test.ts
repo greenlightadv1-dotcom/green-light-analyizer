@@ -83,21 +83,21 @@ test("pricingReach: the platform's synced numbers first while fresh, the typed o
   // TikTok/Twitch/Kick: the synced median wins over the typed average
   assert.deepEqual(
     pricingReach({ platform: "tiktok", avg_views: 20_000, recent_median_views: 473_000, subscriber_count: 902_000, stats_synced_at: FRESH }, NOW),
-    { avgViews: 473_000, followers: 902_000, viewsSource: "synced" },
+    { avgViews: 473_000, followers: 902_000, viewsSource: "synced", followersSource: "synced" },
   );
   // A stale sync falls back to the typed figure and drops the follower count
   assert.deepEqual(
     pricingReach({ platform: "tiktok", avg_views: 20_000, recent_median_views: 473_000, subscriber_count: 902_000, stats_synced_at: STALE }, NOW),
-    { avgViews: 20_000, followers: null, viewsSource: "typed" },
+    { avgViews: 20_000, followers: null, viewsSource: "typed", followersSource: "none" },
   );
   // YouTube: the daily sync writes avg_views itself
   assert.deepEqual(
     pricingReach({ platform: "youtube", avg_views: 363_000, subscriber_count: 1_540_000, youtube_stats_synced_at: FRESH }, NOW),
-    { avgViews: 363_000, followers: 1_540_000, viewsSource: "synced" },
+    { avgViews: 363_000, followers: 1_540_000, viewsSource: "synced", followersSource: "synced" },
   );
   // Kick: followers from the public page while fresh
   assert.equal(pricingReach({ platform: "kick", public_follower_count: 344_500, public_follower_count_at: FRESH }, NOW).followers, 344_500);
-  assert.deepEqual(pricingReach(null, NOW), { avgViews: null, followers: null, viewsSource: "none" });
+  assert.deepEqual(pricingReach(null, NOW), { avgViews: null, followers: null, viewsSource: "none", followersSource: "none" });
 });
 
 test("Bepo FF (stats read 2026-12-21) prices inside the market ranges", () => {
@@ -165,4 +165,58 @@ test("fixedPrice: the creator's own price counts unless the stats price is highe
 test("fixedPrice: audience outside the sponsor's countries still lowers the price", () => {
   const p = fixedPrice({ ...OFFER, declared_top_countries: [{ country: "EG", pct: 100 }], target_countries: ["US"] });
   assert.ok(p.recommended_price_usd < fixedPrice({ ...OFFER, declared_top_countries: [{ country: "EG", pct: 100 }] }).recommended_price_usd);
+});
+
+// --- platforms that are not connected yet: priced from what the creator types ---
+
+test("a typed follower count feeds the floor only when there is no fresh synced count", () => {
+  const typed = pricingReach({ platform: "instagram", avg_views: 8_000, declared_follower_count: 120_000 }, NOW);
+  assert.equal(typed.followers, 120_000);
+  assert.equal(typed.followersSource, "typed");
+  const synced = pricingReach(
+    { platform: "tiktok", subscriber_count: 902_000, stats_synced_at: FRESH, declared_follower_count: 5_000_000 },
+    NOW,
+  );
+  assert.equal(synced.followers, 902_000, "the connected account's count wins over a typed one");
+  assert.equal(synced.followersSource, "synced");
+  // A stale synced count gives way to the typed one
+  assert.equal(
+    pricingReach({ platform: "tiktok", subscriber_count: 902_000, stats_synced_at: STALE, declared_follower_count: 900_000 }, NOW).followers,
+    900_000,
+  );
+});
+
+test("a live mention on Twitch, Kick or YouTube is priced on average live viewers", () => {
+  // 1,000 viewers × $0.915 × 2 hours × gaming 1 × Arabic audience 0.33 = 603.9 → 600
+  const kick = statsPrice({ platform: "kick", avgViews: null, avgCcv: 1_000, category: "gaming", sponsorshipType: "live_mention", contentLanguage: "ar" })!;
+  assert.equal(kick.basis, "live");
+  assert.equal(kick.usd, 600);
+  // Other deliverables on the same channel still use views
+  assert.equal(
+    statsPrice({ platform: "kick", avgViews: 20_000, avgCcv: 1_000, category: "gaming", sponsorshipType: "integration", contentLanguage: "ar" })!.basis,
+    "views",
+  );
+  // TikTok has no live rate: a live mention there is priced on views as before
+  assert.equal(
+    statsPrice({ platform: "tiktok", avgViews: 50_000, avgCcv: 1_000, category: "gaming", sponsorshipType: "live_mention", contentLanguage: "ar" })!.basis,
+    "views",
+  );
+  // The follower floor still holds under a small live audience
+  const floored = statsPrice({ platform: "kick", avgViews: null, avgCcv: 20, followers: 344_500, category: "gaming", sponsorshipType: "live_mention", contentLanguage: "ar" })!;
+  assert.equal(floored.basis, "followers");
+});
+
+test("an Instagram creator with only typed numbers gets a price on the same basis", () => {
+  const kit = {
+    platform: "instagram",
+    avg_views: 10_000,
+    declared_follower_count: 40_000,
+    engagement_rate: 2.83,
+    content_category: "beauty",
+    declared_top_countries: [{ country: "SA", pct: 100 }],
+  };
+  // 10K × $24.5 × story 0.6 × Gulf 0.5 × micro 1.21 × engagement normal 1 = 88.9 → 90
+  assert.equal(statsPriceUsd(kit, "story_share", NOW), 90);
+  // Followers alone still price
+  assert.ok(statsPriceUsd({ ...kit, avg_views: null }, "post", NOW)! > 0);
 });

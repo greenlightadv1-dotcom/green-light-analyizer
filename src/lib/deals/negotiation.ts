@@ -139,6 +139,10 @@ export type RateKit = {
   stats_synced_at?: string | null;
   public_follower_count?: number | null;
   public_follower_count_at?: string | null;
+  /** 0053: followers as the creator typed them. */
+  declared_follower_count?: number | null;
+  /** Average live viewers, for a live mention. */
+  avg_ccv?: number | null;
   /** The creator's own prices (rate-card.ts); one counts when it is higher than the stats price. */
   rate_card?: unknown;
 };
@@ -240,8 +244,15 @@ export function suggestRate(input: {
 
   // The same fixed basis as every other price (market-rates.statsPrice): the
   // views price, never below the follower floor.
+  const avgCcv = kit?.avg_ccv && kit.avg_ccv > 0 ? kit.avg_ccv : null;
+  if (pricing.followersSource === "typed" && pricing.followers !== null) {
+    factors.push({ label: "Followers", value: pricing.followers.toLocaleString("en-US"), provenance: "self_reported" });
+  }
+  if (input.sponsorshipType === "live_mention" && avgCcv !== null) {
+    factors.push({ label: "Average live viewers", value: avgCcv.toLocaleString("en-US"), provenance: "self_reported" });
+  }
   const stats =
-    reach !== null || pricing.followers !== null
+    reach !== null || pricing.followers !== null || (input.sponsorshipType === "live_mention" && avgCcv !== null)
       ? statsPrice({
           platform: kit?.platform ?? null,
           avgViews: reach,
@@ -251,6 +262,7 @@ export function suggestRate(input: {
           audienceCountries: isVerifiedGeoFresh(kit, now) ? kit?.verified_top_countries : kit?.declared_top_countries,
           contentLanguage: kit?.content_language,
           engagementRate: engagement,
+          avgCcv,
         })
       : null;
 
@@ -258,6 +270,11 @@ export function suggestRate(input: {
     const market = stats.market;
     base = stats.basis === "views" ? (stats.viewsUsd as number) : (stats.floorUsd as number);
     basis = "analytics";
+    if (stats.basis === "live") {
+      assumptions.push(
+        "A live mention is priced on average live viewers, at Streamforge's 2026 rate per viewer per hour for a two-hour stream.",
+      );
+    }
     if (stats.basis === "followers") {
       assumptions.push(
         "The lowest real-deal fee for a creator with this many followers (Kolect deal data), because the views price is lower.",

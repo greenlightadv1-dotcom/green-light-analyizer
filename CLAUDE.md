@@ -692,6 +692,17 @@ rating on a high-value deal.
 > no longer has price fields. The Deal Room (`negotiation.ts`) and the rate
 > card (`rate-card.ts`) use the same function and the same creator-price rule.
 
+> **Update — platforms that are not connected yet (2026-12-21, owner-requested).**
+> Until a platform is connected, it is priced on the same basis from what the
+> creator types. Migration 0053 adds `media_kits.declared_follower_count`
+> (self-reported, writable by the creator); `pricingReach` uses it only when
+> there is no fresh synced count, so a connected account always wins. The
+> Media Kit card shows the connected count read-only, otherwise a Followers
+> field. A live mention on Twitch, Kick or YouTube is priced on `avg_ccv`:
+> viewers × Streamforge's rate per viewer per hour (Twitch $0.915, YouTube
+> Live $0.71, Kick uses Twitch's) × 2 hours × niche against gaming × region,
+> never below the follower floor (`liveRateUsd`).
+
 > **Update — a friendlier Creator Profile layer, on top of this section, not
 > instead of it.** Migration 0017 added `profiles.bio` / `avatar_url` /
 > `country` / `primary_language` / `base_rate_usd` / `social_links` /
