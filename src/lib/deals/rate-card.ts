@@ -106,6 +106,10 @@ export type RateKitStats = {
   stats_synced_at?: string | null;
   youtube_stats_synced_at?: string | null;
   public_follower_count_at?: string | null;
+  /** 0053: followers as the creator typed them. */
+  declared_follower_count?: number | null;
+  /** Average live viewers, for a live mention on Twitch, Kick or YouTube. */
+  avg_ccv?: number | null;
   engagement_rate: number | string | null;
   content_category: string | null;
   /** The audience's countries and language, for the region factor. A kit without them is priced as an unknown audience. */
@@ -133,8 +137,24 @@ export function statsPriceUsd(kit: RateKitStats, type: RateCardType, now: Date =
       isVerifiedGeoFresh(kit, now) && kit.verified_top_countries?.length ? kit.verified_top_countries : kit.declared_top_countries,
     contentLanguage: kit.content_language,
     engagementRate: Number.isFinite(engagementRaw) ? engagementRaw : null,
+    avgCcv: kit.avg_ccv ?? null,
   });
   return price ? price.usd : null;
+}
+
+/** Above this a typed follower count is a typo. Matches 0053's check. */
+export const MAX_FOLLOWERS = 2_000_000_000;
+
+export type FollowerFormResult = { ok: true; value: number | null } | { ok: false; error: string };
+
+/** Reads the typed follower count from the Media Kit form: blank is "not set", anything else a whole number. */
+export function readFollowerForm(raw: unknown): FollowerFormResult {
+  const text = typeof raw === "string" ? raw.trim().replace(/[,\s]/g, "") : "";
+  if (!text) return { ok: true, value: null };
+  if (!/^\d+$/.test(text)) return { ok: false, error: "rateCard.invalidFollowers" };
+  const n = Number(text);
+  if (!Number.isSafeInteger(n) || n > MAX_FOLLOWERS) return { ok: false, error: "rateCard.invalidFollowers" };
+  return { ok: true, value: n };
 }
 
 /** The creator's own price for one deliverable, from a stored rate card; null when they set none. */

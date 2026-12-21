@@ -260,6 +260,8 @@ type MediaKit = {
   gifted_subscriber_count?: number | null;
   /** 0052: the creator's own price per deliverable, USD ({"post": 150}); see lib/deals/rate-card.ts. */
   rate_card?: Partial<Record<string, number>> | null;
+  /** 0053: followers as the creator typed them; priced on only when no fresh synced count exists. */
+  declared_follower_count?: number | null;
   /** 0051: live state at the last sync. */
   live_now?: boolean | null;
   live_viewer_count?: number | null;

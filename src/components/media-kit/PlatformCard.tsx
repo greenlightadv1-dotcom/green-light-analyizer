@@ -146,6 +146,12 @@ export function PlatformCard({
     : youtubeSynced || isFresh(kit?.stats_synced_at, now)
       ? "synced"
       : "self_reported";
+  const syncedFollowers =
+    kit?.subscriber_count != null && kit.subscriber_count > 0
+      ? kit.subscriber_count
+      : kit?.public_follower_count != null && kit.public_follower_count > 0
+        ? kit.public_follower_count
+        : null;
   // No card yet and a working connection: Connect is the only way in.
   const connectOnly = !kit && connect !== null;
 
@@ -268,6 +274,31 @@ export function PlatformCard({
               defaultValue={kit?.avg_ccv ?? ""}
             />
           </div>
+
+          {/* Followers: the connected account's count when there is one;
+              otherwise the creator types it (0053) and it feeds the price. */}
+          {syncedFollowers !== null ? (
+            <div className="space-y-1.5">
+              <p className="text-sm font-medium text-fg-muted">{t("rateCard.followersLabel")}</p>
+              <p className="rounded-xl border border-line bg-surface-soft px-3.5 py-2.5 text-sm text-fg tabular-nums">
+                {syncedFollowers.toLocaleString("en-US")}
+              </p>
+              <p className="text-xs text-fg-muted">{t("rateCard.followersSynced")}</p>
+            </div>
+          ) : (
+            <>
+            <input type="hidden" name="followers_had" value={kit?.declared_follower_count ? "1" : ""} />
+            <Field
+              id={`${platform}-followers`}
+              name="declared_follower_count"
+              type="number"
+              min={0}
+              label={t("rateCard.followersLabel")}
+              hint={t("rateCard.followersHint")}
+              defaultValue={kit?.declared_follower_count ?? ""}
+            />
+            </>
+          )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             {engagementAuto ? (

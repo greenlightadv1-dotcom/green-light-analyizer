@@ -66,6 +66,7 @@ export function fixedPrice(input: EvaluationInput): FixedPrice {
     audienceCountries: geoSource,
     contentLanguage: input.content_language,
     engagementRate: input.engagement_rate,
+    avgCcv: input.avg_ccv,
   });
 
   // Audience outside the target countries is worth less to this sponsor, but
@@ -98,6 +99,11 @@ export function priceBasisLine(price: FixedPrice, locale?: string): string {
     return ar
       ? `السعر هو سعرك أنت لهذا النوع من الإعلان، لأنه أعلى من سعر الإحصائيات ($${price.stats_price_usd}).`
       : `The price is your own price for this deliverable, because it is higher than the stats price ($${price.stats_price_usd}).`;
+  }
+  if (price.stats?.basis === "live") {
+    return ar
+      ? "السعر من متوسط المشاهدين في البث المباشر، بسعر Streamforge لكل مشاهد في الساعة لبث مدته ساعتين."
+      : "The price comes from average live viewers, at Streamforge's rate per viewer per hour for a two-hour stream.";
   }
   if (price.stats?.basis === "followers") {
     return ar

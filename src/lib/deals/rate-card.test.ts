@@ -104,3 +104,12 @@ test("buildRateTable lists every priced platform × deliverable", () => {
   ]);
   assert.equal(rows.some((r) => r.platform === "kick"), false);
 });
+
+test("readFollowerForm: blank is not set, commas are fine, anything else is a whole number", async () => {
+  const { readFollowerForm } = await import("./rate-card.ts");
+  assert.deepEqual(readFollowerForm(""), { ok: true, value: null });
+  assert.deepEqual(readFollowerForm(" 120,000 "), { ok: true, value: 120_000 });
+  assert.equal(readFollowerForm("12.5").ok, false);
+  assert.equal(readFollowerForm("-3").ok, false);
+  assert.equal(readFollowerForm("3000000000").ok, false);
+});

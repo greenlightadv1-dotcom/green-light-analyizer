@@ -45,6 +45,8 @@ export function fixedPriceLines(price: FixedPrice): string[] {
         ? "no views or followers on file, so this is the minimum; say the price has nothing to stand on yet"
         : stats.basis === "followers"
           ? "the lowest real-deal fee for a creator with this audience size (Kolect deal data), because the views price is lower"
+          : stats.basis === "live"
+            ? "average live viewers at Streamforge's rate per viewer per hour for a two-hour stream, niche and audience countries"
           : "published 2026 market data (Kolect deals, SponsorRadar, Streamforge): views, niche, deliverable, platform, audience countries, creator size and engagement";
   return [
     "PRICE (fixed by Green Light's market rate table; do not set, change or suggest another number)",
