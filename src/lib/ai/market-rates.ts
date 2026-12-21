@@ -432,6 +432,46 @@ export function followerFloorUsd(input: {
   );
 }
 
+// --- live streams ------------------------------------------------------------------
+
+/**
+ * A live sponsorship is priced on average concurrent viewers, not views.
+ * [SFORGE] prices it per average viewer per hour of a two-hour stream, for
+ * gaming with a US audience: Twitch $0.53–1.30, YouTube Live $0.42–1.00. The
+ * values are the midpoints. Kick has no figure of its own and uses Twitch's
+ * (estimate). Scaled to other niches by the niche table against gaming.
+ */
+export const LIVE_USD_PER_VIEWER_HOUR: Record<string, number> = {
+  twitch: 0.915,
+  kick: 0.915,
+  youtube: 0.71,
+};
+export const LIVE_STREAM_HOURS = 2;
+const GAMING_CPM_USD = 17.5;
+
+/**
+ * What a sponsored live segment is worth from average live viewers, USD,
+ * unrounded. null on a platform with no live rate or without viewers.
+ */
+export function liveRateUsd(input: {
+  platform?: string | null;
+  avgCcv: number | null | undefined;
+  category: string | null | undefined;
+  audienceCountries?: CountryShare[] | null;
+  contentLanguage?: string | null;
+}): number | null {
+  const rate = LIVE_USD_PER_VIEWER_HOUR[input.platform ?? ""];
+  const ccv = Number(input.avgCcv ?? 0);
+  if (!rate || !Number.isFinite(ccv) || ccv <= 0) return null;
+  return (
+    ccv *
+    rate *
+    LIVE_STREAM_HOURS *
+    (nicheCpmUsd(input.category) / GAMING_CPM_USD) *
+    regionFactor(input.audienceCountries, input.contentLanguage).multiplier
+  );
+}
+
 // --- the stats price: the one fixed basis ------------------------------------------
 
 /** The rounding every engine uses: nearest $10, never under $25. */
@@ -446,8 +486,8 @@ export type StatsPrice = {
   viewsUsd: number | null;
   /** The follower floor, unrounded; null without followers. */
   floorUsd: number | null;
-  /** Which of the two set the price. */
-  basis: "views" | "followers";
+  /** Which set the price: views, average live viewers, or the follower floor. */
+  basis: "views" | "live" | "followers";
   /** The market table's breakdown, when there are views. */
   market: MarketRate | null;
   engagementMultiplier: number;
@@ -472,10 +512,16 @@ export function statsPrice(input: {
   audienceCountries?: CountryShare[] | null;
   contentLanguage?: string | null;
   engagementRate?: number | null;
+  /** Average live viewers; a live mention on Twitch, Kick or YouTube is priced on them. */
+  avgCcv?: number | null;
 }): StatsPrice | null {
-  const market = marketRate(input);
+  const live =
+    input.sponsorshipType === "live_mention"
+      ? liveRateUsd({ ...input, avgCcv: input.avgCcv ?? null })
+      : null;
+  const market = live === null ? marketRate(input) : null;
   const eng = engagementMultiplier(input.engagementRate ?? null, input.platform);
-  const viewsUsd = market ? market.usd * eng : null;
+  const viewsUsd = live !== null ? live : market ? market.usd * eng : null;
   const floorUsd = followerFloorUsd({ ...input, followers: input.followers });
   if (viewsUsd === null && floorUsd === null) return null;
   const useFloor = viewsUsd === null || (floorUsd !== null && floorUsd > viewsUsd);
@@ -484,9 +530,9 @@ export function statsPrice(input: {
     usd: roundPrice(raw),
     viewsUsd,
     floorUsd,
-    basis: useFloor ? "followers" : "views",
+    basis: useFloor ? "followers" : live !== null ? "live" : "views",
     market,
-    engagementMultiplier: eng,
+    engagementMultiplier: live !== null ? 1 : eng,
   };
 }
 
@@ -504,6 +550,8 @@ export type PricingKit = {
   stats_synced_at?: string | null;
   youtube_stats_synced_at?: string | null;
   public_follower_count_at?: string | null;
+  /** 0053: followers as the creator typed them, for a platform with no fresh synced count. */
+  declared_follower_count?: number | null;
 };
 
 /**
@@ -512,14 +560,16 @@ export type PricingKit = {
  * avg_views; on Twitch, Kick and TikTok it writes recent_median_views beside
  * the creator's typed avg_views, which is used only when there is no fresh
  * synced figure. Followers are the synced subscriber/follower count, or Kick's
- * public follower count, each only while its sync is fresh.
+ * public follower count, each only while its sync is fresh; without either,
+ * the follower count the creator typed (0053).
  */
 export function pricingReach(kit: PricingKit | null | undefined, now: Date = new Date()): {
   avgViews: number | null;
   followers: number | null;
   viewsSource: "synced" | "typed" | "none";
+  followersSource: "synced" | "typed" | "none";
 } {
-  if (!kit) return { avgViews: null, followers: null, viewsSource: "none" };
+  if (!kit) return { avgViews: null, followers: null, viewsSource: "none", followersSource: "none" };
   const clock = kit.platform === "youtube" ? kit.youtube_stats_synced_at : kit.stats_synced_at;
   const syncedAt = clock ? Date.parse(clock) : NaN;
   const fresh = Number.isFinite(syncedAt) && now.getTime() - syncedAt < SYNCED_STATS_FRESH_MS;
@@ -532,8 +582,13 @@ export function pricingReach(kit: PricingKit | null | undefined, now: Date = new
   // Followers count only while their sync is fresh, like the views.
   const publicAt = kit.public_follower_count_at ? Date.parse(kit.public_follower_count_at) : NaN;
   const publicFresh = Number.isFinite(publicAt) && now.getTime() - publicAt < SYNCED_STATS_FRESH_MS;
-  const followers =
+  const syncedFollowers =
     (fresh && kit.subscriber_count && kit.subscriber_count > 0 ? kit.subscriber_count : null) ??
     (publicFresh && kit.public_follower_count && kit.public_follower_count > 0 ? kit.public_follower_count : null);
-  return { avgViews, followers, viewsSource };
+  const typedFollowers =
+    kit.declared_follower_count && kit.declared_follower_count > 0 ? kit.declared_follower_count : null;
+  const followers = syncedFollowers ?? typedFollowers;
+  const followersSource: "synced" | "typed" | "none" =
+    syncedFollowers !== null ? "synced" : typedFollowers !== null ? "typed" : "none";
+  return { avgViews, followers, viewsSource, followersSource };
 }
