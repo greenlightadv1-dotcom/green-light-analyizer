@@ -1,5 +1,6 @@
 import type { CountryShare, DealStatus, SponsorshipType } from "@/lib/types/database";
-import { engagementMultiplier, marketRate } from "../ai/market-rates.ts";
+import { pricingReach, statsPrice } from "../ai/market-rates.ts";
+import { creatorRateFor } from "./rate-card.ts";
 import { extractOfferedAmount, parseAmountToken } from "../email/parse.ts";
 import { isVerifiedGeoFresh } from "../oauth/youtube-freshness.ts";
 
@@ -133,6 +134,13 @@ export type RateKit = {
   declared_top_countries?: CountryShare[] | null;
   verified_top_countries?: CountryShare[] | null;
   content_language?: string | null;
+  /** The daily-synced reach and followers, used first when fresh (market-rates.pricingReach). */
+  recent_median_views?: number | null;
+  stats_synced_at?: string | null;
+  public_follower_count?: number | null;
+  public_follower_count_at?: string | null;
+  /** The creator's own prices (rate-card.ts); one counts when it is higher than the stats price. */
+  rate_card?: unknown;
 };
 
 export type SuggestedRate = {
@@ -186,13 +194,19 @@ export function suggestRate(input: {
     Number.isFinite(syncedAt) &&
     now.getTime() - syncedAt < SYNC_FRESH_MS;
 
-  // Reach: the creator's own figure first; otherwise lifetime views per video
-  // from a fresh public-stats sync, which is an estimate, not a measurement
-  // of recent performance.
+  // Reach: the platform's own synced figure when a daily sync is fresh, then
+  // the creator's typed one (market-rates.pricingReach); otherwise lifetime
+  // views per video from a fresh public-stats sync, which is an estimate, not
+  // a measurement of recent performance.
+  const pricing = pricingReach(kit, now);
   let reach: number | null = null;
-  if (kit?.avg_views && kit.avg_views > 0) {
-    reach = kit.avg_views;
-    factors.push({ label: "Average views", value: kit.avg_views.toLocaleString("en-US"), provenance: "self_reported" });
+  if (pricing.avgViews !== null) {
+    reach = pricing.avgViews;
+    factors.push({
+      label: "Average views",
+      value: reach.toLocaleString("en-US"),
+      provenance: pricing.viewsSource === "synced" ? "synced" : "self_reported",
+    });
   } else if (statsSyncedFresh && kit?.channel_view_count && kit.media_count && kit.media_count > 0) {
     reach = Math.round(kit.channel_view_count / kit.media_count);
     factors.push({
@@ -224,16 +238,31 @@ export function suggestRate(input: {
   let base: number | null = null;
   let basis: SuggestedRate["basis"] = "none";
 
-  if (reach !== null) {
-    const market = marketRate({
-      avgViews: reach,
-      category: kit?.content_category,
-      sponsorshipType: input.sponsorshipType,
-      audienceCountries: isVerifiedGeoFresh(kit, now) ? kit?.verified_top_countries : kit?.declared_top_countries,
-      contentLanguage: kit?.content_language,
-    });
-    base = (market?.usd ?? 0) * engagementMultiplier(engagement);
+  // The same fixed basis as every other price (market-rates.statsPrice): the
+  // views price, never below the follower floor.
+  const stats =
+    reach !== null || pricing.followers !== null
+      ? statsPrice({
+          platform: kit?.platform ?? null,
+          avgViews: reach,
+          followers: pricing.followers,
+          category: kit?.content_category,
+          sponsorshipType: input.sponsorshipType,
+          audienceCountries: isVerifiedGeoFresh(kit, now) ? kit?.verified_top_countries : kit?.declared_top_countries,
+          contentLanguage: kit?.content_language,
+          engagementRate: engagement,
+        })
+      : null;
+
+  if (stats) {
+    const market = stats.market;
+    base = stats.basis === "views" ? (stats.viewsUsd as number) : (stats.floorUsd as number);
     basis = "analytics";
+    if (stats.basis === "followers") {
+      assumptions.push(
+        "The lowest real-deal fee for a creator with this many followers (Kolect deal data), because the views price is lower.",
+      );
+    }
     if (market) {
       const pct = Math.round(market.region.multiplier * 100);
       assumptions.push(
@@ -248,12 +277,24 @@ export function suggestRate(input: {
       );
       assumptions.push(`A ${market.tier} creator by average views: x${market.tierMultiplier} the mid-size rate per view.`);
     }
-    if (engagement === null) assumptions.push("Engagement assumed average (3%) because none is on file.");
+    if (engagement === null) assumptions.push("Engagement treated as normal for the platform because none is on file.");
   } else if (input.baseRateUsd && input.baseRateUsd > 0) {
     base = input.baseRateUsd;
     basis = "base_rate";
     factors.push({ label: "Your stated base rate", value: usd(input.baseRateUsd), provenance: "self_reported" });
     assumptions.push("No reach on file, so your stated base rate is used as-is for this deliverable.");
+  }
+
+  // The owner's rule: the creator's own price for this deliverable counts,
+  // unless the stats price is higher.
+  const creatorRate = creatorRateFor(kit?.rate_card, input.sponsorshipType);
+  if (creatorRate !== null) {
+    factors.push({ label: "Your price for this deliverable", value: usd(creatorRate), provenance: "self_reported" });
+    if (base === null || creatorRate > base) {
+      base = creatorRate;
+      if (basis === "none") basis = "base_rate";
+      assumptions.push("Your own price for this deliverable is higher than the stats price, so it counts.");
+    }
   }
 
   if (base === null) {

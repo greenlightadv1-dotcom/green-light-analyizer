@@ -675,6 +675,23 @@ rating on a high-value deal.
 > data) are marked in the comments; refresh the table from the sources when
 > they publish new figures, and later from Green Light's own closed deals.
 
+> **Update — one fixed, fair price (2026-12-21, owner-requested).** Every
+> price now comes from `statsPrice()` in `market-rates.ts`, and nothing else
+> sets the number: the views price (above) on the platform's own numbers
+> (`pricingReach`: the daily-synced figure first while fresh, the typed one
+> otherwise), never below a follower floor (Kolect's 25th-percentile agreed
+> fee by platform and follower tier, scaled by niche, region and deliverable).
+> A YouTube "post" is a Short at 0.33 of a video (Streamforge); a TikTok view
+> is 0.44 of the table (Kolect: $6.73 vs $15.46 per 1,000); engagement is
+> compared with the platform's normal level (TikTok 7.83%, Instagram 2.83%,
+> otherwise 4%), and unknown engagement counts as normal. `heuristic.fixedPrice`
+> adds the target-country overlap (no adjustment when the sponsor named no
+> countries) and the owner's rule that the creator's own rate-card price counts
+> unless the stats price is higher. The model (`price-model.ts`) is given that
+> fixed price and returns only the risk rating and the explanation; its JSON
+> no longer has price fields. The Deal Room (`negotiation.ts`) and the rate
+> card (`rate-card.ts`) use the same function and the same creator-price rule.
+
 > **Update — a friendlier Creator Profile layer, on top of this section, not
 > instead of it.** Migration 0017 added `profiles.bio` / `avatar_url` /
 > `country` / `primary_language` / `base_rate_usd` / `social_links` /

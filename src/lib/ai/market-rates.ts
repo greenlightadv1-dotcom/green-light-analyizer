@@ -37,10 +37,14 @@ import type { CountryShare } from "@/lib/types/database";
  *             https://starngage.com/plus/en-us/blog/egypt-influencer-rates-by-tier-nano-to-mega-pricing-guide
  *
  * The price is:
- *   views / 1000 × NICHE_CPM_USD × TYPE_MULTIPLIER × region × size tier
- * then the engines apply their own Green Light rules on top (engagement,
- * the sponsor's target countries, scope). Those rules are not market data
- * and are labelled as such where they are shown.
+ *   views / 1000 × NICHE_CPM_USD × deliverable × platform × region × size tier
+ * times engagement against the platform's normal level, and never below the
+ * lowest real-deal fee for a creator with that many followers (the follower
+ * floor, statsPrice() at the end of this file). statsPrice() is the one
+ * function every engine prices from (owner request, 2026-12-21: a fixed basis,
+ * the same everywhere, fair rather than inflated or low). The engines then
+ * apply their own Green Light rules on top (the sponsor's target countries,
+ * scope). Those rules are not market data and are labelled as such.
  *
  * Pure — unit-tested in market-rates.test.ts.
  */
@@ -125,6 +129,36 @@ export const DEFAULT_TYPE_MULTIPLIER = 1;
 
 export function typeMultiplier(type: string | null | undefined): number {
   return TYPE_MULTIPLIER[type ?? ""] ?? DEFAULT_TYPE_MULTIPLIER;
+}
+
+/**
+ * A "post" on YouTube is a Short. [SFORGE] prices a sponsored Short at about a
+ * third of a regular YouTube video per 1,000 views ($3.40–8 against $10–25,
+ * gaming, US): 5.70 / 17.5 = 0.33.
+ */
+export const YOUTUBE_SHORT_MULTIPLIER = 0.33;
+
+/** The deliverable multiplier on one platform: TYPE_MULTIPLIER, except a YouTube post is a Short. */
+export function deliverableMultiplier(platform: string | null | undefined, type: string | null | undefined): number {
+  if (platform === "youtube" && type === "post") return YOUTUBE_SHORT_MULTIPLIER;
+  return typeMultiplier(type);
+}
+
+/**
+ * What one view is worth on a platform against the niche table above, which is
+ * built from YouTube sponsorship prices. [KOLECT]'s real deals put a TikTok
+ * view at $6.73 per 1,000 against $15.46 across all platforms: 6.73 / 15.46 =
+ * 0.44. Instagram ($17.96) is close to the all-platform level and keeps 1;
+ * [SFORGE] also prices an Instagram post at or above a YouTube video. Twitch,
+ * Kick, X and Facebook have no deal figure of their own and keep 1 (the post
+ * multiplier above already carries [SFORGE]'s X figure).
+ */
+export const PLATFORM_VIEW_FACTOR: Record<string, number> = {
+  tiktok: 0.44,
+};
+
+export function platformViewFactor(platform: string | null | undefined): number {
+  return PLATFORM_VIEW_FACTOR[platform ?? ""] ?? 1;
 }
 
 // --- audience region -----------------------------------------------------------
@@ -291,6 +325,8 @@ export type MarketRate = {
   usd: number;
   nicheCpmUsd: number;
   typeMultiplier: number;
+  /** PLATFORM_VIEW_FACTOR for the platform; 1 when none was given. */
+  platformFactor: number;
   region: RegionFactor;
   tier: SizeTier;
   tierMultiplier: number;
@@ -307,25 +343,197 @@ export function marketRate(input: {
   sponsorshipType: string | null | undefined;
   audienceCountries?: CountryShare[] | null;
   contentLanguage?: string | null;
+  /** The platform the deliverable runs on (a YouTube post is a Short; a TikTok view is cheaper). */
+  platform?: string | null;
 }): MarketRate | null {
   const views = Number(input.avgViews ?? 0);
   if (!Number.isFinite(views) || views <= 0) return null;
   const cpm = nicheCpmUsd(input.category);
-  const typeMult = typeMultiplier(input.sponsorshipType);
+  const typeMult = deliverableMultiplier(input.platform, input.sponsorshipType);
+  const platformFactor = platformViewFactor(input.platform);
   const region = regionFactor(input.audienceCountries, input.contentLanguage);
   const { tier, multiplier: tierMult } = sizeTier(views);
   return {
-    usd: (views / 1000) * cpm * typeMult * region.multiplier * tierMult,
+    usd: (views / 1000) * cpm * typeMult * platformFactor * region.multiplier * tierMult,
     nicheCpmUsd: cpm,
     typeMultiplier: typeMult,
+    platformFactor,
     region,
     tier,
     tierMultiplier: tierMult,
   };
 }
 
-/** Green Light's engagement rule (§7.1), shared by every engine. Not market data. */
-export function engagementMultiplier(engagementRate: number | null | undefined): number {
-  const e = typeof engagementRate === "number" && Number.isFinite(engagementRate) ? engagementRate : 3;
-  return Math.min(Math.max(e / 4, 0.6), 1.6);
+/**
+ * The normal engagement rate on each platform, so a creator is compared with
+ * their own platform. TikTok 7.83% and Instagram 2.83% are [KOLECT]'s median
+ * engagements per view. Everything else keeps 4%, the level Green Light's rule
+ * has always treated as healthy (§7.1).
+ */
+export const NORMAL_ENGAGEMENT_PCT: Record<string, number> = {
+  tiktok: 7.83,
+  instagram: 2.83,
+};
+export const DEFAULT_NORMAL_ENGAGEMENT_PCT = 4;
+
+/**
+ * Green Light's engagement rule (§7.1), shared by every engine. Not market
+ * data. Engagement against the platform's normal level, held between 0.6 and
+ * 1.6. Unknown engagement counts as normal (1): missing data is not evidence.
+ */
+export function engagementMultiplier(engagementRate: number | null | undefined, platform?: string | null): number {
+  if (typeof engagementRate !== "number" || !Number.isFinite(engagementRate)) return 1;
+  const normal = NORMAL_ENGAGEMENT_PCT[platform ?? ""] ?? DEFAULT_NORMAL_ENGAGEMENT_PCT;
+  return Math.min(Math.max(engagementRate / normal, 0.6), 1.6);
+}
+
+// --- the follower floor ---------------------------------------------------------
+
+/**
+ * The lowest real-deal fee for a creator of this size: [KOLECT]'s 25th
+ * percentile agreed fee per collaboration, USD, by platform and follower tier
+ * (nano under 10K, micro to 100K, mid to 500K, macro to 1M, mega above).
+ * Mostly US and European creators, so it is scaled by the same niche, region
+ * and deliverable factors as the views price. Platforms with no column of
+ * their own use "all".
+ */
+export const FOLLOWER_FLOOR_FEE_USD: Record<string, readonly [number, number, number, number, number]> = {
+  tiktok: [50, 175, 300, 375, 500],
+  instagram: [168, 250, 400, 512, 750],
+  youtube: [150, 300, 488, 633, 1175],
+  all: [125, 250, 400, 450, 738],
+};
+
+const FOLLOWER_BANDS = [10_000, 100_000, 500_000, 1_000_000] as const;
+
+export function followerTierIndex(followers: number): number {
+  const i = FOLLOWER_BANDS.findIndex((band) => followers < band);
+  return i === -1 ? FOLLOWER_BANDS.length : i;
+}
+
+/** The follower floor for one deliverable, USD, unrounded. null without a follower count. */
+export function followerFloorUsd(input: {
+  followers: number | null | undefined;
+  platform?: string | null;
+  category: string | null | undefined;
+  sponsorshipType: string | null | undefined;
+  audienceCountries?: CountryShare[] | null;
+  contentLanguage?: string | null;
+}): number | null {
+  const followers = Number(input.followers ?? 0);
+  if (!Number.isFinite(followers) || followers <= 0) return null;
+  const fees = FOLLOWER_FLOOR_FEE_USD[input.platform ?? ""] ?? FOLLOWER_FLOOR_FEE_USD.all;
+  const fee = fees[followerTierIndex(followers)];
+  return (
+    fee *
+    (nicheCpmUsd(input.category) / DEFAULT_NICHE_CPM_USD) *
+    regionFactor(input.audienceCountries, input.contentLanguage).multiplier *
+    deliverableMultiplier(input.platform, input.sponsorshipType)
+  );
+}
+
+// --- the stats price: the one fixed basis ------------------------------------------
+
+/** The rounding every engine uses: nearest $10, never under $25. */
+export function roundPrice(usd: number): number {
+  return Math.max(Math.round(usd / 10) * 10, 25);
+}
+
+export type StatsPrice = {
+  /** The price, rounded. */
+  usd: number;
+  /** Views × the market table × engagement, unrounded; null without views. */
+  viewsUsd: number | null;
+  /** The follower floor, unrounded; null without followers. */
+  floorUsd: number | null;
+  /** Which of the two set the price. */
+  basis: "views" | "followers";
+  /** The market table's breakdown, when there are views. */
+  market: MarketRate | null;
+  engagementMultiplier: number;
+};
+
+/**
+ * The price the stats give for one deliverable: the views price (what the
+ * market pays for this reach), never below the follower floor (what real deals
+ * pay a creator with this audience at the least). The same inputs always give
+ * the same price. null when there are neither views nor followers.
+ *
+ * Every engine prices from this: the rule-based evaluation, the AI evaluation
+ * (the model rates risk but does not set the number), the Deal Room's
+ * suggested rate and the rate card's stats price.
+ */
+export function statsPrice(input: {
+  platform?: string | null;
+  avgViews: number | null | undefined;
+  followers?: number | null;
+  category: string | null | undefined;
+  sponsorshipType: string | null | undefined;
+  audienceCountries?: CountryShare[] | null;
+  contentLanguage?: string | null;
+  engagementRate?: number | null;
+}): StatsPrice | null {
+  const market = marketRate(input);
+  const eng = engagementMultiplier(input.engagementRate ?? null, input.platform);
+  const viewsUsd = market ? market.usd * eng : null;
+  const floorUsd = followerFloorUsd({ ...input, followers: input.followers });
+  if (viewsUsd === null && floorUsd === null) return null;
+  const useFloor = viewsUsd === null || (floorUsd !== null && floorUsd > viewsUsd);
+  const raw = useFloor ? (floorUsd as number) : viewsUsd;
+  return {
+    usd: roundPrice(raw),
+    viewsUsd,
+    floorUsd,
+    basis: useFloor ? "followers" : "views",
+    market,
+    engagementMultiplier: eng,
+  };
+}
+
+// --- which numbers a kit is priced on -------------------------------------------------
+
+/** Synced counts older than this are not used for pricing (the same 30 days as YouTube data). */
+export const SYNCED_STATS_FRESH_MS = 30 * 86_400_000;
+
+export type PricingKit = {
+  platform?: string | null;
+  avg_views?: number | null;
+  subscriber_count?: number | null;
+  public_follower_count?: number | null;
+  recent_median_views?: number | null;
+  stats_synced_at?: string | null;
+  youtube_stats_synced_at?: string | null;
+  public_follower_count_at?: string | null;
+};
+
+/**
+ * The reach and audience size a kit is priced on. The platform's own numbers
+ * come first when a daily sync is fresh: on YouTube the sync already writes
+ * avg_views; on Twitch, Kick and TikTok it writes recent_median_views beside
+ * the creator's typed avg_views, which is used only when there is no fresh
+ * synced figure. Followers are the synced subscriber/follower count, or Kick's
+ * public follower count, each only while its sync is fresh.
+ */
+export function pricingReach(kit: PricingKit | null | undefined, now: Date = new Date()): {
+  avgViews: number | null;
+  followers: number | null;
+  viewsSource: "synced" | "typed" | "none";
+} {
+  if (!kit) return { avgViews: null, followers: null, viewsSource: "none" };
+  const clock = kit.platform === "youtube" ? kit.youtube_stats_synced_at : kit.stats_synced_at;
+  const syncedAt = clock ? Date.parse(clock) : NaN;
+  const fresh = Number.isFinite(syncedAt) && now.getTime() - syncedAt < SYNCED_STATS_FRESH_MS;
+  const synced = fresh && kit.recent_median_views && kit.recent_median_views > 0 ? kit.recent_median_views : null;
+  const typed = kit.avg_views && kit.avg_views > 0 ? kit.avg_views : null;
+  // On YouTube the sync writes avg_views itself, so avg_views is the synced figure.
+  const avgViews = kit.platform === "youtube" ? (typed ?? synced) : (synced ?? typed);
+  const viewsSource: "synced" | "typed" | "none" =
+    avgViews === null ? "none" : kit.platform === "youtube" ? (fresh ? "synced" : "typed") : synced ? "synced" : "typed";
+  // Followers count only while their sync is fresh, like the views.
+  const publicAt = kit.public_follower_count_at ? Date.parse(kit.public_follower_count_at) : NaN;
+  const publicFresh = Number.isFinite(publicAt) && now.getTime() - publicAt < SYNCED_STATS_FRESH_MS;
+  const followers =
+    (fresh && kit.subscriber_count && kit.subscriber_count > 0 ? kit.subscriber_count : null) ??
+    (publicFresh && kit.public_follower_count && kit.public_follower_count > 0 ? kit.public_follower_count : null);
+  return { avgViews, followers, viewsSource };
 }
