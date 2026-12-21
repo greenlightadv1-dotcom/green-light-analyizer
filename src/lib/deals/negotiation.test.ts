@@ -88,6 +88,10 @@ test("rate: fresh analytics produce a target with every factor labelled", () => 
   assert.equal(byLabel["Average views"], "self_reported");
   assert.equal(byLabel["Subscribers"], "synced");
   assert.equal(byLabel["Audience geography"], "verified");
+  // No YouTube stats clock: the engagement rate is the creator's typed one.
+  assert.equal(byLabel["Engagement rate"], "self_reported");
+  const ytSynced = suggestRate({ kit: { ...KIT, youtube_stats_synced_at: daysAgo(1) }, sponsorshipType: "video_dedicated", scope: NO_SCOPE, baseRateUsd: null, now: NOW });
+  assert.equal(ytSynced.factors.find((f) => f.label === "Engagement rate")!.provenance, "synced");
   assert.ok(r.assumptions.some((a) => /published 2026 benchmarks/.test(a)));
   assert.ok(!r.assumptions.some((a) => /placeholder/.test(a)), "the placeholder CPM is gone");
   assert.ok(r.missing.includes("number of deliverables"));

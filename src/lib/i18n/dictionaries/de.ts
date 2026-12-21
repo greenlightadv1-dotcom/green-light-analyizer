@@ -140,6 +140,7 @@ const de: Dictionary = {
     statusPaid: "Bezahlt",
     statusDisputed: "Strittig",
     verified: "Verifiziert",
+    synced: "Synchronisiert",
     selfReported: "Selbst gemeldet",
   },
   dashboard: {
@@ -433,6 +434,7 @@ const de: Dictionary = {
     handle: "Handle",
     avgViews: "Durchschnittliche Views",
     avgViewsAwaiting: "Warte auf die erste Synchronisierung mit YouTube…",
+    engagementAuto: "Wird automatisch aus Likes und Kommentaren deiner neuesten Uploads berechnet und täglich aktualisiert. Keine Eingabe nötig.",
     avgViewsAuto: "Wird automatisch aus Ihren letzten Uploads berechnet (der Median, damit ein viraler Clip das Ergebnis nicht verzerrt) und täglich aktualisiert. Keine Eingabe nötig.",
     avgCcv: "Durchschnittliche CCV",
     avgCcvHint: "Gleichzeitige Live-Zuschauer, falls du streamst.",

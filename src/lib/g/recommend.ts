@@ -11,7 +11,7 @@ import {
   type ContentFormat,
   type GameId,
 } from "../taxonomy.ts";
-import { isFresh, metric, toShares, type Metric, type Provenance } from "./provenance.ts";
+import { directoryReachProvenance, isFresh, metric, toShares, type Metric, type Provenance } from "./provenance.ts";
 
 /**
  * Company-side campaign briefs, creator recommendations and comparisons for G
@@ -182,6 +182,8 @@ export function evaluateCreator(row: DirectoryRow, brief: Brief, now: Date = new
   const platforms = (row.platforms ?? []).filter((p): p is Platform => (PLATFORMS as readonly string[]).includes(p));
   const avgViews = toNumber(row.avg_views);
   const rate = toNumber(row.base_rate_usd);
+  const reachSource = directoryReachProvenance(row.stats_synced_at, now);
+  const reachAsOf = reachSource === "synced" ? row.stats_synced_at ?? null : null;
 
   if (brief.categories.length) {
     const hit = brief.categories.filter((c) => cats.includes(c));
@@ -222,7 +224,7 @@ export function evaluateCreator(row: DirectoryRow, brief: Brief, now: Date = new
       requirement: "reach",
       status: avgViews === null ? "unknown" : avgViews >= brief.minAvgViews ? "met" : "unmet",
       detail: avgViews,
-      provenance: avgViews === null ? "missing" : "self_reported",
+      provenance: avgViews === null ? "missing" : reachSource,
     });
   }
   if (brief.maxBudgetUsd !== null) {
@@ -242,9 +244,9 @@ export function evaluateCreator(row: DirectoryRow, brief: Brief, now: Date = new
     stated: reqs.length,
     requirements: reqs,
     metrics: [
-      metric("avg_views", avgViews, "self_reported"),
+      metric("avg_views", avgViews, reachSource, reachAsOf),
       metric("avg_ccv", toNumber(row.avg_ccv), "self_reported"),
-      metric("engagement_rate", toNumber(row.engagement_rate), "self_reported"),
+      metric("engagement_rate", toNumber(row.engagement_rate), reachSource, reachAsOf),
       metric("base_rate_usd", rate, "self_reported"),
     ],
     geography: { provenance: geo.provenance, top: geo.shares.slice(0, 3) },
@@ -305,9 +307,9 @@ export function compareCreators(
   });
   const out: ComparisonRow[] = [
     { criterion: "platforms", values: picked.map((r) => cell(r, (r.platforms ?? []).join(", ") || null, "self_reported")) },
-    { criterion: "avg_views", values: picked.map((r) => cell(r, toNumber(r.avg_views), "self_reported")) },
+    { criterion: "avg_views", values: picked.map((r) => cell(r, toNumber(r.avg_views), directoryReachProvenance(r.stats_synced_at, now), r.stats_synced_at)) },
     { criterion: "avg_ccv", values: picked.map((r) => cell(r, toNumber(r.avg_ccv), "self_reported")) },
-    { criterion: "engagement_rate", values: picked.map((r) => cell(r, toNumber(r.engagement_rate), "self_reported")) },
+    { criterion: "engagement_rate", values: picked.map((r) => cell(r, toNumber(r.engagement_rate), directoryReachProvenance(r.stats_synced_at, now), r.stats_synced_at)) },
     {
       criterion: "top_geography",
       values: picked.map((r) => {
