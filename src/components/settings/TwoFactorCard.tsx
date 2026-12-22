@@ -2,31 +2,51 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { confirmTwoFactor, disableTwoFactor, startTwoFactor, type EnrollState } from "@/app/(app)/settings/two-factor-actions";
+import { confirmTwoFactor, disableTwoFactor, newRecoveryCodes, startTwoFactor, type CodesResult, type EnrollState } from "@/app/(app)/settings/two-factor-actions";
 import { CodeInput } from "@/components/auth/CodeInput";
 import { useTranslation } from "@/components/LocaleProvider";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import type { ActionResult } from "@/lib/ui/action-result";
+import { RecoveryCodesPanel } from "./RecoveryCodesPanel";
 
 /**
  * Settings → Two-factor sign-in. Setup shows the QR code Supabase Auth made
  * for a new authenticator factor; the first code from the app confirms it.
  * Turning it off asks for a current code (two-factor-actions.ts).
+ *
+ * Recovery codes (2026-12-22): shown once after turning it on, and again
+ * whenever the person makes new ones (a current code is asked first).
  */
-export function TwoFactorCard({ enabled, demo = false }: { enabled: boolean; demo?: boolean }) {
+const DEMO_CODES = ["K7MQX-3HPRA", "TW9EB-MZ4QK", "PH2RD-8XNCV", "Y6GJF-QA3WT", "N4KZC-7RHMS", "B8VXQ-2JDPE", "M3TRW-K9FAY", "G5HNP-XC6ZQ", "R2DYK-W7MTB", "E9QSA-4PJHX"];
+
+export function TwoFactorCard({ enabled, recoveryLeft = null, demo = false }: { enabled: boolean; recoveryLeft?: number | null; demo?: boolean }) {
   const { t } = useTranslation();
   const [on, setOn] = useState(enabled);
   const [enroll, setEnroll] = useState<EnrollState>({ status: "idle" });
   const [starting, startTransition] = useTransition();
   const [askOff, setAskOff] = useState(false);
+  const [askNewCodes, setAskNewCodes] = useState(false);
+  const [shownCodes, setShownCodes] = useState<string[] | null>(null);
+  const [left, setLeft] = useState<number | null>(recoveryLeft);
   // The card's own state follows each result inside the action, not in an effect.
-  const [confirmState, confirmAction, confirming] = useActionState<ActionResult | null, FormData>(async (prev, fd) => {
+  const [confirmState, confirmAction, confirming] = useActionState<CodesResult | null, FormData>(async (prev, fd) => {
     const r = await confirmTwoFactor(prev, fd);
     if (r.ok) {
       setOn(true);
       setEnroll({ status: "idle" });
+      setShownCodes(r.codes);
+      setLeft(r.codes ? r.codes.length : null);
+    }
+    return r;
+  }, null);
+  const [codesState, codesAction, makingCodes] = useActionState<CodesResult | null, FormData>(async (prev, fd) => {
+    const r = await newRecoveryCodes(prev, fd);
+    if (r.ok) {
+      setAskNewCodes(false);
+      setShownCodes(r.codes);
+      setLeft(r.codes ? r.codes.length : null);
     }
     return r;
   }, null);
@@ -35,6 +55,8 @@ export function TwoFactorCard({ enabled, demo = false }: { enabled: boolean; dem
     if (r.ok) {
       setOn(false);
       setAskOff(false);
+      setShownCodes(null);
+      setLeft(null);
     }
     return r;
   }, null);
@@ -84,8 +106,36 @@ export function TwoFactorCard({ enabled, demo = false }: { enabled: boolean; dem
             <CodeInput label={t("authFlow.mfa.codeLabel")} />
             {confirmState && !confirmState.ok ? <Alert>{t(confirmState.errorKey)}</Alert> : null}
             <div className="flex flex-wrap gap-2">
-              <Button type={demo ? "button" : "submit"} disabled={confirming} fullWidth={false}>{confirming ? t("authFlow.mfa.working") : t("authFlow.mfa.confirm")}</Button>
+              <Button
+                type={demo ? "button" : "submit"}
+                disabled={confirming}
+                fullWidth={false}
+                onClick={demo ? () => { setOn(true); setEnroll({ status: "idle" }); setShownCodes(DEMO_CODES); setLeft(DEMO_CODES.length); } : undefined}
+              >
+                {confirming ? t("authFlow.mfa.working") : t("authFlow.mfa.confirm")}
+              </Button>
               <Button type="button" variant="ghost" fullWidth={false} onClick={() => setEnroll({ status: "idle" })}>{t("authFlow.mfa.cancel")}</Button>
+            </div>
+          </motion.form>
+        ) : shownCodes ? (
+          <motion.div key="codes" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <RecoveryCodesPanel codes={shownCodes} onDone={() => setShownCodes(null)} />
+          </motion.div>
+        ) : askNewCodes ? (
+          <motion.form key="newcodes" action={demo ? undefined : codesAction} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="mt-5 space-y-4 overflow-hidden">
+            <p className="text-sm text-fg-secondary">{t("authFlow.mfa.recovery.newBody")}</p>
+            <CodeInput label={t("authFlow.mfa.codeLabel")} />
+            {codesState && !codesState.ok ? <Alert>{t(codesState.errorKey)}</Alert> : null}
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type={demo ? "button" : "submit"}
+                disabled={makingCodes}
+                fullWidth={false}
+                onClick={demo ? () => { setAskNewCodes(false); setShownCodes(DEMO_CODES); } : undefined}
+              >
+                {makingCodes ? t("authFlow.mfa.working") : t("authFlow.mfa.recovery.make")}
+              </Button>
+              <Button type="button" variant="ghost" fullWidth={false} onClick={() => setAskNewCodes(false)}>{t("authFlow.mfa.cancel")}</Button>
             </div>
           </motion.form>
         ) : askOff ? (
@@ -104,7 +154,15 @@ export function TwoFactorCard({ enabled, demo = false }: { enabled: boolean; dem
             {offState?.ok ? <Alert tone="info">{t("authFlow.mfa.disabled")}</Alert> : null}
             {enroll.status === "error" ? <Alert>{t(enroll.errorKey)}</Alert> : null}
             {on ? (
-              <Button type="button" variant="outline" fullWidth={false} onClick={() => setAskOff(true)}>{t("authFlow.mfa.turnOff")}</Button>
+              <>
+                <p className="text-sm text-fg-secondary">
+                  {left === null ? t("authFlow.mfa.recovery.none") : t("authFlow.mfa.recovery.left", { count: left })}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" variant="outline" fullWidth={false} onClick={() => setAskNewCodes(true)}>{t("authFlow.mfa.recovery.makeNew")}</Button>
+                  <Button type="button" variant="ghost" fullWidth={false} onClick={() => setAskOff(true)}>{t("authFlow.mfa.turnOff")}</Button>
+                </div>
+              </>
             ) : (
               <Button type="button" fullWidth={false} disabled={starting} onClick={begin}>{starting ? t("authFlow.mfa.working") : t("authFlow.mfa.start")}</Button>
             )}

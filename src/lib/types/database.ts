@@ -762,6 +762,11 @@ export type Database = {
         { profile_id: string; email: string; code_hash: string; expires_at: string; attempts: number; sent_at: string },
         { profile_id: string; email: string; code_hash: string; expires_at: string; attempts?: number; sent_at?: string }
       >;
+      /** 0054: hashed two-factor recovery codes; service role only. */
+      mfa_recovery_codes: Table<
+        { id: number; profile_id: string; code_hash: string; created_at: string; used_at: string | null },
+        { profile_id: string; code_hash: string; used_at?: string | null }
+      >;
       /** 0047: owner-only plan items; writes via service role only. */
       content_plan_items: Table<
         {
