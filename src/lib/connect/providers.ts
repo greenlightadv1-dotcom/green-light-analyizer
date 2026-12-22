@@ -20,13 +20,16 @@
  * - Kick: docs.kick.com, OAuth 2.1 with PKCE (S256) at id.kick.com, and
  *   GET /public/v1/channels with no parameters returning the token owner's
  *   channel (scope channel:read). The public API exposes no follower count.
+ * - Facebook Pages (2026-12-22): Facebook Login dialog, then /me/accounts for
+ *   the Pages the person manages (pages_show_list, pages_read_engagement).
+ *   No refresh token: the long-lived user token lasts about 60 days.
  * - TikTok: developers.tiktok.com Login Kit for Web (no PKCE for web apps),
  *   /v2/oauth/token/, /v2/user/info/ and /v2/video/list/.
  */
 
-export type ConnectPlatform = "twitch" | "kick" | "tiktok";
+export type ConnectPlatform = "twitch" | "kick" | "tiktok" | "facebook";
 
-export const CONNECT_PLATFORMS: readonly ConnectPlatform[] = ["twitch", "kick", "tiktok"];
+export const CONNECT_PLATFORMS: readonly ConnectPlatform[] = ["twitch", "kick", "tiktok", "facebook"];
 
 export function isConnectPlatform(value: string): value is ConnectPlatform {
   return (CONNECT_PLATFORMS as readonly string[]).includes(value);
@@ -79,6 +82,17 @@ export const PROVIDERS: Record<ConnectPlatform, ProviderConfig> = {
     pkce: false,
     clientIdEnv: "TIKTOK_CLIENT_KEY",
     clientSecretEnv: "TIKTOK_CLIENT_SECRET",
+  },
+  facebook: {
+    authorizeUrl: "https://www.facebook.com/v26.0/dialog/oauth",
+    tokenUrl: "https://graph.facebook.com/v26.0/oauth/access_token",
+    scopes: ["pages_show_list", "pages_read_engagement"],
+    scopeSeparator: ",",
+    clientIdParam: "client_id",
+    pkce: false,
+    // The same Meta app as the Instagram connection.
+    clientIdEnv: "META_APP_ID",
+    clientSecretEnv: "META_APP_SECRET",
   },
 };
 
@@ -364,6 +378,40 @@ export function tiktokStats(
     handle: user.username,
     followers: user.followers,
     mediaCount: user.videoCount,
+    recentViews: recentViews(videoViews),
+  };
+}
+
+export type FacebookPage = { id: string; handle: string; followers: number | null; token: string };
+
+/**
+ * GET /me/accounts: the Pages the person manages. A media kit holds one Page,
+ * so the one with the most followers wins.
+ * ponytail: no Page picker; add one if creators with several Pages ask.
+ */
+export function parseFacebookPages(body: unknown): FacebookPage | null {
+  const pages = list((body as { data?: unknown })?.data).flatMap((p) => {
+    const id = str(p.id);
+    const token = str(p.access_token);
+    const handle = str(p.username) ?? str(p.name);
+    return id && token && handle ? [{ id, token, handle, followers: count(p.followers_count) }] : [];
+  });
+  return pages.sort((a, b) => (b.followers ?? 0) - (a.followers ?? 0))[0] ?? null;
+}
+
+/** GET /{page-id}/videos?fields=views. */
+export function parseFacebookVideoViews(body: unknown): number[] {
+  return list((body as { data?: unknown })?.data)
+    .map((v) => count(v.views))
+    .filter((v): v is number => v !== null);
+}
+
+export function facebookStats(page: FacebookPage, videoViews: number[]): AccountStats {
+  return {
+    externalId: page.id,
+    handle: page.handle,
+    followers: page.followers,
+    mediaCount: null,
     recentViews: recentViews(videoViews),
   };
 }

@@ -62,7 +62,7 @@ export function MediaKitView({
   /** Whether each OAuth platform's app is registered on this environment. */
   oauthConfigured?: Partial<Record<OAuthPlatform, boolean>>;
   /** Twitch, Kick and TikTok: this environment holds the platform's app keys. */
-  accountConnectConfigured?: Partial<Record<"twitch" | "kick" | "tiktok", boolean>>;
+  accountConnectConfigured?: Partial<Record<"twitch" | "kick" | "tiktok" | "facebook", boolean>>;
 }) {
   const { t } = useTranslation();
   const byPlatform = kitByPlatform(kits);
@@ -82,7 +82,7 @@ export function MediaKitView({
         ? { href: `/api/oauth/${platform}/start` }
         : null;
     }
-    if (platform === "twitch" || platform === "kick" || platform === "tiktok") {
+    if (platform === "twitch" || platform === "kick" || platform === "tiktok" || platform === "facebook") {
       if (demo) return { href: null };
       return accountConnectAvailable(platform) && accountConnectConfigured[platform] === true
         ? { href: `/api/connect/${platform}/start` }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ThemedLogo } from "@/components/brand/ThemedLogo";
 import { useTranslation } from "@/components/LocaleProvider";
-import { ENTITY_ADDRESS, ENTITY_NAME, SUPPORT_EMAIL } from "@/lib/constants/legal";
+import { ENTITY_ADDRESS, ENTITY_NAME, ENTITY_NAME_AR, SUPPORT_EMAIL } from "@/lib/constants/legal";
 import {
   DISCORD_INVITE_URL,
   WHATSAPP_PHONE,
@@ -91,6 +91,10 @@ export function ContactFooter() {
 
       <p className="mt-3 text-center text-sm text-fg-muted">
         © {new Date().getFullYear()} {ENTITY_NAME}. {t("landing.footerRights")}
+      </p>
+      {/* The registered legal name, shown verbatim: Meta's business verification looks for it. */}
+      <p dir="rtl" lang="ar" className="mt-1 text-center text-sm text-fg-muted">
+        {ENTITY_NAME_AR}
       </p>
       <address
         dir="ltr"

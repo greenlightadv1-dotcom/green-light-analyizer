@@ -6,7 +6,10 @@ import {
   PROVIDERS,
   callbackPath,
   expiresAtIso,
+  facebookStats,
   kickPublicChannelUrl,
+  parseFacebookPages,
+  parseFacebookVideoViews,
   parseKickChannel,
   parseKickPublicFollowers,
   parseTikTokUser,
@@ -72,7 +75,21 @@ export async function exchangeCode(
   codeVerifier?: string,
 ): Promise<ParsedToken | null> {
   const body = tokenRequestBody(platform, { ...creds, code, codeVerifier });
-  return parseTokenResponse(await postForm(PROVIDERS[platform].tokenUrl, body));
+  const token = parseTokenResponse(await postForm(PROVIDERS[platform].tokenUrl, body));
+  if (platform !== "facebook" || !token) return token;
+  // The first Facebook token lasts hours; swap it for the long-lived one.
+  const long = parseTokenResponse(
+    await postForm(
+      PROVIDERS.facebook.tokenUrl,
+      new URLSearchParams({
+        grant_type: "fb_exchange_token",
+        client_id: creds.clientId,
+        client_secret: creds.clientSecret,
+        fb_exchange_token: token.accessToken,
+      }),
+    ),
+  );
+  return long ?? token;
 }
 
 async function getJson(
@@ -127,6 +144,23 @@ export async function fetchAccountStats(
     const channel = parseKickChannel(await getJson(platform, "https://api.kick.com/public/v1/channels", auth));
     if (!channel) return null;
     return { ...channel, publicFollowers: await fetchKickPublicFollowers(channel.handle) };
+  }
+
+  if (platform === "facebook") {
+    const page = parseFacebookPages(
+      await getJson(
+        platform,
+        "https://graph.facebook.com/v26.0/me/accounts?fields=id,name,username,followers_count,access_token&limit=50",
+        auth,
+      ),
+    );
+    if (!page) return null;
+    const videos = await getJson(
+      platform,
+      `https://graph.facebook.com/v26.0/${encodeURIComponent(page.id)}/videos?fields=views&limit=20`,
+      { authorization: `Bearer ${page.token}` },
+    );
+    return facebookStats(page, parseFacebookVideoViews(videos));
   }
 
   const fields = "open_id,username,display_name,follower_count,video_count";

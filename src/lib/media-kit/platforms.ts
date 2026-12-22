@@ -9,7 +9,7 @@ import type { Platform } from "@/lib/types/database";
  * rather than offering a "Connect" button everywhere and failing later.
  */
 
-export const PLATFORMS: Platform[] = ["youtube", "twitch", "kick", "instagram", "tiktok"];
+export const PLATFORMS: Platform[] = ["youtube", "twitch", "kick", "instagram", "tiktok", "facebook"];
 
 export const PLATFORM_LABELS: Record<Platform, string> = {
   youtube: "YouTube",
@@ -17,6 +17,7 @@ export const PLATFORM_LABELS: Record<Platform, string> = {
   kick: "Kick",
   instagram: "Instagram",
   tiktok: "TikTok",
+  facebook: "Facebook",
 };
 
 export type VerificationSupport = {
@@ -54,6 +55,11 @@ export const VERIFICATION_SUPPORT: Record<Platform, VerificationSupport> = {
     source: "none",
     note: "TikTok's Display API exposes no audience demographics, so audience geography here stays self-reported.",
   },
+  facebook: {
+    supported: false,
+    source: "none",
+    note: "Green Light reads your Page's public counts only, so audience geography here stays self-reported.",
+  },
 };
 
 /**
@@ -87,6 +93,7 @@ export const INTEGRATION_PLATFORMS: IntegrationPlatform[] = [
   "twitch",
   "kick",
   "tiktok",
+  "facebook",
   "x",
 ];
 
@@ -97,7 +104,7 @@ export const INTEGRATION_LABELS: Record<IntegrationPlatform, string> = {
 
 /**
  * Integrations the operator has switched on, from NEXT_PUBLIC_LIVE_CONNECTIONS
- * (comma-separated: instagram, twitch, kick, tiktok). It is a build-time public
+ * (comma-separated: instagram, twitch, kick, tiktok, facebook). It is a build-time public
  * value because the Pricing page and the Media Kit render on the client.
  *
  * Built and switched on are different things: Twitch, Kick and TikTok
@@ -108,7 +115,7 @@ export const INTEGRATION_LABELS: Record<IntegrationPlatform, string> = {
  * server routes check the platform's credentials as well.
  */
 export function liveConnections(raw: string | undefined): Set<IntegrationPlatform> {
-  const allowed = new Set<IntegrationPlatform>(["instagram", "twitch", "kick", "tiktok"]);
+  const allowed = new Set<IntegrationPlatform>(["instagram", "twitch", "kick", "tiktok", "facebook"]);
   return new Set(
     (raw ?? "")
       .split(",")
@@ -126,6 +133,7 @@ export function integrationStatusFor(
     twitch: live.has("twitch") ? "available" : "manual",
     kick: live.has("kick") ? "available" : "manual",
     tiktok: live.has("tiktok") ? "available" : "manual",
+    facebook: live.has("facebook") ? "available" : "manual",
     x: "planned",
   };
 }
@@ -136,7 +144,7 @@ export const INTEGRATION_STATUS: Record<IntegrationPlatform, IntegrationStatus> 
 /** Twitch, Kick and TikTok: the account connection (0042) is switched on. */
 export function accountConnectAvailable(platform: Platform): boolean {
   return (
-    (platform === "twitch" || platform === "kick" || platform === "tiktok") &&
+    (platform === "twitch" || platform === "kick" || platform === "tiktok" || platform === "facebook") &&
     INTEGRATION_STATUS[platform] === "available"
   );
 }

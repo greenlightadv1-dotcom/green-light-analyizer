@@ -420,6 +420,17 @@ export default function PrivacyPage() {
         Kick or TikTok settings.
       </p>
 
+      <h2>6b. Facebook Pages</h2>
+      <p>
+        If you connect Facebook, you sign in on Facebook and we receive an
+        access token. With it we read the list of Pages you manage and, for the
+        Page with the most followers, its id, name, follower count and the view
+        counts of its recent videos (we store their median). We never post,
+        message or change anything. Disconnecting in your media kit deletes the
+        token and clears the synced numbers immediately; you can also remove
+        Green Light in your Facebook settings.
+      </p>
+
       <h2>7. Who else processes your data</h2>
       <p>
         We do not sell personal data and we do not share it for advertising. We
@@ -450,7 +461,7 @@ export default function PrivacyPage() {
           to show headlines in the Content Plan.
         </li>
         <li>
-          <strong>Meta</strong> — Instagram insights you have connected, and
+          <strong>Meta</strong> — Instagram insights and Facebook Page counts you have connected, and
           WhatsApp notification delivery if you opted in.
         </li>
         <li>

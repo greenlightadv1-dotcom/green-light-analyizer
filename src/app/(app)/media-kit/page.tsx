@@ -48,6 +48,7 @@ export default async function MediaKitPage({
         twitch: credentials("twitch") !== null,
         kick: credentials("kick") !== null,
         tiktok: credentials("tiktok") !== null,
+        facebook: credentials("facebook") !== null,
       }}
     />
   );

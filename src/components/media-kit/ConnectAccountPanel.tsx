@@ -28,7 +28,7 @@ function SyncButton() {
 }
 
 /**
- * Twitch, Kick and TikTok account connection (0042). Rendered only when the
+ * Twitch, Kick, TikTok and Facebook account connection (0042). Rendered only when the
  * platform's connection is switched on. "Connected" is read from the kit's
  * stats_synced_at, which only the connection callback and sync ever set and
  * disconnecting clears; the token itself is never visible to the browser.

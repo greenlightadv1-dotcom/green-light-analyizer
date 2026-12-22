@@ -12,7 +12,7 @@ import type { SecurityCheckResult } from "@/lib/security/types";
 export type Role = "creator" | "company" | "admin";
 export type Region = "MENA" | "International";
 export type SubscriptionPlan = "Starter" | "Pro" | "Elite";
-export type Platform = "youtube" | "twitch" | "kick" | "instagram" | "tiktok";
+export type Platform = "youtube" | "twitch" | "kick" | "instagram" | "tiktok" | "facebook";
 export type DealStatus =
   | "new"
   | "negotiating"
@@ -357,7 +357,7 @@ type PromoCode = {
 export type OAuthPlatform = "youtube" | "instagram";
 
 /** Account-connection OAuth (0042): proves ownership and syncs public counts, never geography. */
-export type ConnectPlatform = "twitch" | "kick" | "tiktok";
+export type ConnectPlatform = "twitch" | "kick" | "tiktok" | "facebook";
 
 /** Every platform oauth_connections may hold a token for (0015 + 0042). */
 export type TokenPlatform = OAuthPlatform | ConnectPlatform;
@@ -386,7 +386,7 @@ export type MediaKitSnapshot = {
   media_kit_id: string;
   creator_id: string;
   platform: Platform;
-  source: "youtube_data_api" | "instagram_graph_api" | "twitch_helix_api" | "kick_public_api" | "tiktok_display_api";
+  source: "youtube_data_api" | "instagram_graph_api" | "twitch_helix_api" | "kick_public_api" | "tiktok_display_api" | "facebook_graph_api";
   captured_on: string;
   captured_at: string;
   subscriber_count: number | null;

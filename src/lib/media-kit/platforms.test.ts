@@ -30,17 +30,17 @@ test("every platform in the schema has a matrix entry", () => {
   }
 });
 
-test("Creator Plan: one five-platform ceiling for every creator, not unlimited", () => {
-  assert.equal(MAX_CONNECTIONS, 5);
+test("Creator Plan: one six-platform ceiling for every creator, not unlimited", () => {
+  assert.equal(MAX_CONNECTIONS, 6);
   assert.equal(MAX_CONNECTIONS, PLATFORMS.length);
   assert.equal(Number.isFinite(MAX_CONNECTIONS), true);
 });
 
 test("the connection ceiling is inclusive at the boundary", () => {
   assert.equal(canAddConnection(0), true);
-  assert.equal(canAddConnection(4), true, "the fifth connection is allowed");
-  assert.equal(canAddConnection(5), false, "a sixth connection is refused");
-  assert.equal(canAddConnection(6), false);
+  assert.equal(canAddConnection(5), true, "the sixth connection is allowed");
+  assert.equal(canAddConnection(6), false, "a seventh connection is refused");
+  assert.equal(canAddConnection(7), false);
 });
 
 test("integration status with nothing switched on: YouTube available, Instagram in development, the rest manual, X planned", () => {
@@ -50,6 +50,7 @@ test("integration status with nothing switched on: YouTube available, Instagram 
     twitch: "manual",
     kick: "manual",
     tiktok: "manual",
+    facebook: "manual",
     x: "planned",
   });
   for (const p of PLATFORMS) assert.ok(INTEGRATION_PLATFORMS.includes(p), `${p} has no status`);
@@ -72,13 +73,14 @@ test("verification availability depends on the platform, never on a plan", () =>
 test("NEXT_PUBLIC_LIVE_CONNECTIONS switches on only known connectable platforms", () => {
   assert.deepEqual([...liveConnections(" Twitch, kick ,x,youtube,bogus,")].sort(), ["kick", "twitch"]);
   assert.equal(liveConnections(undefined).size, 0);
-  const status = integrationStatusFor(liveConnections("instagram,twitch,kick,tiktok"));
+  const status = integrationStatusFor(liveConnections("instagram,twitch,kick,tiktok,facebook"));
   assert.deepEqual(status, {
     youtube: "available",
     instagram: "available",
     twitch: "available",
     kick: "available",
     tiktok: "available",
+    facebook: "available",
     x: "planned",
   });
 });

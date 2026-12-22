@@ -46,10 +46,11 @@ export function dealKpis(
 }
 
 /** Each platform's own brand colour for its tile, with readable text on it. */
-export const PLATFORM_TILE: Record<"youtube" | "twitch" | "kick" | "instagram" | "tiktok", { bg: string; fg: string; letter: string }> = {
+export const PLATFORM_TILE: Record<"youtube" | "twitch" | "kick" | "instagram" | "tiktok" | "facebook", { bg: string; fg: string; letter: string }> = {
   youtube: { bg: "#FF0000", fg: "#FFFFFF", letter: "Y" },
   instagram: { bg: "#FF0069", fg: "#FFFFFF", letter: "I" },
   tiktok: { bg: "#000000", fg: "#FFFFFF", letter: "T" },
+  facebook: { bg: "#1877F2", fg: "#FFFFFF", letter: "F" },
   twitch: { bg: "#9146FF", fg: "#FFFFFF", letter: "T" },
   kick: { bg: "#53FC19", fg: "#0B0E0F", letter: "K" },
 };
