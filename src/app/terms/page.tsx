@@ -14,6 +14,7 @@ import {
 } from "@/lib/constants/legal";
 import { COMPANY_COMMISSION, CREATOR_COMMISSION } from "@/lib/plans";
 import { DISCORD_INVITE_URL } from "@/lib/constants/contact";
+import { INTERNATIONAL_PRICE_USD, MENA_PRICE_USD } from "@/lib/billing/pricing";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -203,6 +204,15 @@ export default function TermsPage() {
           Discord support server
         </a>
         , not through a checkout in the product.
+      </p>
+      <p>
+        The Creator Plan costs <strong>USD {MENA_PRICE_USD} a month</strong> in
+        Egypt and the Arab region and USD {INTERNATIONAL_PRICE_USD} elsewhere,
+        and the first month is free. Prices are in US dollars; you pay in your
+        own currency and the conversion is made at the time of payment. A creator&apos;s features stay
+        locked until the subscription is activated. Once activated, it cannot be
+        cancelled or refunded, except where the law requires it or as set out in
+        section 14. See the <Link href="/plans">plans page</Link>.
       </p>
       <p>
         Promotional codes are no longer issued or redeemed. Codes issued before

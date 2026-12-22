@@ -78,6 +78,9 @@ export function ContactFooter() {
         >
           Privacy Policy
         </Link>
+        <Link href="/plans" className="transition-colors hover:text-fg">
+          Subscription &amp; refunds
+        </Link>
         <a
           href={`mailto:${SUPPORT_EMAIL}`}
           className="transition-colors hover:text-fg"
