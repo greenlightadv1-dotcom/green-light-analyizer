@@ -180,6 +180,9 @@ export function ConnectAccountPanel({
           <p className="mt-2 text-xs leading-relaxed text-fg-muted">
             {t("mediaKit.connect.intro", { platform: label })}
           </p>
+          {platform === "facebook" ? (
+            <p className="mt-2 text-xs leading-relaxed text-fg">{t("mediaKit.connect.metaPagesHint")}</p>
+          ) : null}
           <a href={`/api/connect/${platform}/start`} className={`${pill} mt-3`}>
             {t("mediaKit.connect.connectButton", { platform: label })}
           </a>

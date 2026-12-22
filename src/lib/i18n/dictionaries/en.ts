@@ -457,6 +457,7 @@ const en = {
     saveChanges: "Save changes",
     addPlatform: "Add platform",
     connect: {
+      metaPagesHint: "If Facebook asks which Pages or Instagram accounts to share, choose the current ones only and tick yours. With “all current and future”, the connection cannot find your account.",
       title: "Account connection",
       intro: "Sign in to {platform} to prove this account is yours. Its public counts then come from {platform}'s own API instead of being typed in.",
       connectButton: "Connect {platform}",

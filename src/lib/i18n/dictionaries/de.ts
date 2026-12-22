@@ -445,6 +445,7 @@ const de: Dictionary = {
     saveChanges: "Änderungen speichern",
     addPlatform: "Plattform hinzufügen",
     connect: {
+      metaPagesHint: "Wenn Facebook fragt, welche Seiten oder Instagram-Konten geteilt werden sollen, wähle nur die aktuellen und hake deine an. Mit „aktuelle und künftige“ findet die Verbindung dein Konto nicht.",
       title: "Kontoverbindung",
       intro: "Melde dich bei {platform} an, um zu belegen, dass dieses Konto dir gehört. Seine öffentlichen Zahlen kommen dann aus der offiziellen API von {platform}, statt eingetippt zu werden.",
       connectButton: "{platform} verbinden",

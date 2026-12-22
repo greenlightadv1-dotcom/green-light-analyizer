@@ -79,6 +79,7 @@ export const authPagesEn = {
     twitch: "Twitch exposes no per-viewer country data to third-party apps, so audience geography here stays self-reported.",
     kick: "Kick's official API exposes no audience demographics, so audience geography here stays self-reported.",
     tiktok: "TikTok's Display API exposes no audience demographics, so audience geography here stays self-reported.",
+    facebook: "Green Light reads your Page's public counts only, so audience geography here stays self-reported.",
   },
 };
 
@@ -157,5 +158,6 @@ export const authPagesAr = {
     twitch: "لا يوفّر Twitch بيانات الدول لكل مشاهد للتطبيقات الخارجية، لذلك تبقى جغرافيا الجمهور هنا مُدخلة ذاتيًا.",
     kick: "واجهة Kick الرسمية لا توفّر ديموغرافيا الجمهور، لذلك تبقى جغرافيا الجمهور هنا مُدخلة ذاتيًا.",
     tiktok: "واجهة العرض في TikTok لا توفّر ديموغرافيا الجمهور، لذلك تبقى جغرافيا الجمهور هنا مُدخلة ذاتيًا.",
+    facebook: "يقرأ Green Light أعداد صفحتك العامة فقط، لذلك تبقى جغرافيا الجمهور هنا مُدخلة ذاتيًا.",
   },
 };

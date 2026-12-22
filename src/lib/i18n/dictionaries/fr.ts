@@ -445,6 +445,7 @@ const fr: Dictionary = {
     saveChanges: "Enregistrer les modifications",
     addPlatform: "Ajouter une plateforme",
     connect: {
+      metaPagesHint: "Si Facebook demande quelles Pages ou quels comptes Instagram partager, choisissez uniquement les actuels et cochez les vôtres. Avec « actuels et futurs », la connexion ne trouve pas votre compte.",
       title: "Connexion du compte",
       intro: "Connectez-vous à {platform} pour prouver que ce compte vous appartient. Ses chiffres publics viennent ensuite de l'API officielle de {platform} au lieu d'être saisis à la main.",
       connectButton: "Connecter {platform}",
