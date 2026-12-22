@@ -1,6 +1,7 @@
 import "server-only";
 
 import { log } from "@/lib/log";
+import { fetchManagedPages } from "@/lib/oauth/meta-pages";
 import { getOAuthConnection, saveOAuthTokens } from "@/lib/oauth/tokens";
 import {
   PROVIDERS,
@@ -148,11 +149,7 @@ export async function fetchAccountStats(
 
   if (platform === "facebook") {
     const page = parseFacebookPages(
-      await getJson(
-        platform,
-        "https://graph.facebook.com/v26.0/me/accounts?fields=id,name,username,followers_count,access_token&limit=50",
-        auth,
-      ),
+      await fetchManagedPages(accessToken, "id,name,username,followers_count,access_token"),
     );
     if (!page) return null;
     const videos = await getJson(
