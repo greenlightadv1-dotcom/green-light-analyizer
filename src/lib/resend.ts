@@ -6,11 +6,12 @@ import {
   CreatorOutreach,
   type CreatorOutreachProps,
 } from "@/components/emails/CreatorOutreach";
+import { JoinInvite, type JoinInviteProps } from "@/components/emails/JoinInvite";
 import {
   SystemNotification,
   type SystemNotificationProps,
 } from "@/components/emails/SystemNotification";
-import { fromAddress } from "./email/from";
+import { fromAddress, isPlatformSender } from "./email/from";
 
 /**
  * Resend dispatcher for the React Email templates in src/components/emails.
@@ -41,11 +42,14 @@ async function sendRenderedEmail({
   from,
   subject,
   element,
+  headers,
 }: {
   to: string;
   from?: string;
   subject: string;
   element: ReactElement;
+  /** Extra mail headers, e.g. List-Unsubscribe on an invitation. */
+  headers?: Record<string, string>;
 }): Promise<SendResult> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -82,6 +86,7 @@ async function sendRenderedEmail({
         subject,
         html,
         text,
+        ...(headers ? { headers } : {}),
       }),
       signal: controller.signal,
     });
@@ -129,5 +134,31 @@ export async function sendSystemNotification({
     from,
     subject: props.title,
     element: createElement(SystemNotification, props),
+  });
+}
+
+/**
+ * "Invite to join" (lib/invites/server.ts). Carries List-Unsubscribe with a
+ * one-click POST endpoint, so mail providers can offer their own "unsubscribe"
+ * and Gmail/Yahoo's sender rules are met; both land in invite_opt_outs.
+ */
+export async function sendJoinInviteEmail({
+  to,
+  subject,
+  oneClickStopUrl,
+  ...props
+}: JoinInviteProps & { to: string; subject: string; oneClickStopUrl: string }): Promise<SendResult> {
+  // Optional own address for invitations (e.g. "Green Light <invite@greenlightadvs.com>"),
+  // only ever on the platform's verified domain; otherwise the usual sender.
+  const inviteFrom = process.env.INVITE_FROM_ADDRESS;
+  return sendRenderedEmail({
+    to,
+    from: inviteFrom && isPlatformSender(inviteFrom) ? inviteFrom : undefined,
+    subject,
+    element: createElement(JoinInvite, props),
+    headers: {
+      "List-Unsubscribe": `<${oneClickStopUrl}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
   });
 }

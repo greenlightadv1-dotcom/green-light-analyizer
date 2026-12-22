@@ -3,6 +3,7 @@ import { authPagesEn } from "./auth-pages.ts";
 import { growthPagesEn } from "./growth-pages.ts";
 import { appRedesignEn } from "./app-redesign.ts";
 import { rateCardEn } from "./rate-card.ts";
+import { invitesEn } from "./invites.ts";
 import { authFlowEn } from "./auth-flow.ts";
 /**
  * English is the structural source of truth: every other dictionary must
@@ -2630,6 +2631,7 @@ const en = {
   ...growthPagesEn,
   ...appRedesignEn,
   ...rateCardEn,
+  ...invitesEn,
   ...authFlowEn,
 };
 
