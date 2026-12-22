@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireProfile } from "@/lib/auth";
+import { clearRecoveryCodes, replaceRecoveryCodes } from "@/lib/auth/recovery-codes-server";
 import { log } from "@/lib/log";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
@@ -13,6 +14,10 @@ import { fail, OK, type ActionResult } from "@/lib/ui/action-result";
  * Authenticator, 1Password…) shows a 6-digit code that changes every 30
  * seconds. Once on, every sign-in (password, Google or Apple) asks for it
  * (proxy, session-guards.ts).
+ *
+ * Recovery codes (2026-12-22): turning it on also makes ten one-time codes,
+ * shown once (recovery-codes.ts); one of them turns two-factor off from the
+ * sign-in's code page if the phone is lost.
  */
 
 const CODE = /^\d{6}$/;
@@ -45,21 +50,46 @@ export async function startTwoFactor(): Promise<EnrollState> {
   return { status: "ready", factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
 }
 
+/** A result that may carry new recovery codes, shown to the person once. */
+export type CodesResult = { ok: true; codes: string[] | null } | { ok: false; errorKey: string };
+const no = (errorKey: string): CodesResult => ({ ok: false, errorKey });
+
 /** Finishes setup with the first code from the app; the session becomes aal2. */
-export async function confirmTwoFactor(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+export async function confirmTwoFactor(_prev: CodesResult | null, formData: FormData): Promise<CodesResult> {
   const profile = await requireProfile();
   const code = readCode(formData);
   const factorId = String(formData.get("factor_id") ?? "");
-  if (!code) return fail("authFlow.mfa.badCode");
-  if (!/^[0-9a-f-]{36}$/i.test(factorId)) return fail("authFlow.mfa.unavailable");
+  if (!code) return no("authFlow.mfa.badCode");
+  if (!/^[0-9a-f-]{36}$/i.test(factorId)) return no("authFlow.mfa.unavailable");
   const limit = await consumeRateLimit("mfa_verify", `user:${profile.id}`);
-  if (!limit.allowed) return fail("authFlow.mfa.tooMany");
+  if (!limit.allowed) return no("authFlow.mfa.tooMany");
   const supabase = await createClient();
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
-  if (error) return fail("authFlow.mfa.badCode");
-  log.info("mfa.enabled", {});
+  if (error) return no("authFlow.mfa.badCode");
+  const codes = await replaceRecoveryCodes(profile.id);
+  log.info("mfa.enabled", { recoveryCodes: Boolean(codes) });
   revalidatePath("/settings");
-  return OK;
+  return { ok: true, codes };
+}
+
+/** Ten new recovery codes (the old ones stop working); asks for a current code first. */
+export async function newRecoveryCodes(_prev: CodesResult | null, formData: FormData): Promise<CodesResult> {
+  const profile = await requireProfile();
+  const code = readCode(formData);
+  if (!code) return no("authFlow.mfa.badCode");
+  const limit = await consumeRateLimit("mfa_verify", `user:${profile.id}`);
+  if (!limit.allowed) return no("authFlow.mfa.tooMany");
+  const supabase = await createClient();
+  const { data: listed } = await supabase.auth.mfa.listFactors();
+  const factor = (listed?.totp ?? []).find((f) => f.status === "verified");
+  if (!factor) return no("authFlow.mfa.unavailable");
+  const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+  if (error) return no("authFlow.mfa.badCode");
+  const codes = await replaceRecoveryCodes(profile.id);
+  if (!codes) return no("authFlow.mfa.recovery.unavailable");
+  log.info("mfa.recovery_codes_renewed", {});
+  revalidatePath("/settings");
+  return { ok: true, codes };
 }
 
 /** Turns it off; a current code is asked for first, so a left-open session cannot. */
@@ -82,6 +112,7 @@ export async function disableTwoFactor(_prev: ActionResult | null, formData: For
       return fail("authFlow.mfa.unavailable");
     }
   }
+  await clearRecoveryCodes(profile.id);
   log.info("mfa.disabled", {});
   revalidatePath("/settings");
   return OK;

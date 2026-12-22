@@ -6,6 +6,9 @@ import { DeleteAccountCard } from "@/components/settings/DeleteAccountCard";
 import { InboundAliasCard } from "@/components/settings/InboundAliasCard";
 import { WhatsAppSettingsCard } from "@/components/settings/WhatsAppSettingsCard";
 import { TwoFactorCard } from "@/components/settings/TwoFactorCard";
+import { PasskeysCard } from "@/components/settings/PasskeysCard";
+import { Alert } from "@/components/ui/Alert";
+import { passkeysEnabled } from "@/lib/auth/passkeys";
 import { useTranslation } from "@/components/LocaleProvider";
 import type { Profile } from "@/lib/auth";
 
@@ -23,11 +26,17 @@ import type { Profile } from "@/lib/auth";
 export function SettingsView({
   profile,
   twoFactor = false,
+  recoveryLeft = null,
+  recovered = false,
   demo = false,
 }: {
   profile: Profile;
   /** Whether the account has a verified authenticator factor (settings page reads it). */
   twoFactor?: boolean;
+  /** Unused two-factor recovery codes, or null when unknown (table 0054 absent). */
+  recoveryLeft?: number | null;
+  /** Arrived here after a recovery code turned two-factor off. */
+  recovered?: boolean;
   demo?: boolean;
 }) {
   const { t } = useTranslation();
@@ -49,9 +58,21 @@ export function SettingsView({
         */}
         <WhatsAppSettingsCard profile={profile} demo={demo} />
 
+        {recovered ? (
+          <div className="lg:col-span-2">
+            <Alert tone="info">{t("authFlow.mfa.recovery.recovered")}</Alert>
+          </div>
+        ) : null}
+
         <div className="lg:col-span-2">
-          <TwoFactorCard enabled={twoFactor} demo={demo} />
+          <TwoFactorCard enabled={twoFactor} recoveryLeft={recoveryLeft} demo={demo} />
         </div>
+
+        {demo || passkeysEnabled() ? (
+          <div className="lg:col-span-2">
+            <PasskeysCard demo={demo} />
+          </div>
+        ) : null}
 
         <div className="lg:col-span-2">
           <InboundAliasCard alias={profile.inbound_alias} />

@@ -9,6 +9,8 @@ import { Alert } from "@/components/ui/Alert";
 import { OrDivider, ProviderButtons } from "@/components/auth/ProviderButtons";
 import { federatedProviders } from "@/lib/auth/federated";
 import { isFederatedError } from "@/lib/auth/federated-core";
+import { passkeysEnabled } from "@/lib/auth/passkeys";
+import { PasskeyButton } from "@/components/auth/PasskeyButton";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -21,6 +23,8 @@ export default async function LoginPage({
   // Google / Apple first (2026-12-13); the email form stays for every account
   // that already has a password.
   const providers = federatedProviders();
+  // Passkeys (2026-12-22) sit with Google / Apple, above the email form.
+  const passkeys = passkeysEnabled();
 
   return (
     <GlassPanel className="p-7 sm:p-8">
@@ -44,9 +48,12 @@ export default async function LoginPage({
         </div>
       ) : null}
 
-      {providers.length ? (
+      {providers.length || passkeys ? (
         <div className="mt-6">
-          <ProviderButtons providers={providers} intent="signin" next={next} />
+          <div className="space-y-3">
+            {passkeys ? <PasskeyButton next={next} /> : null}
+            <ProviderButtons providers={providers} intent="signin" next={next} />
+          </div>
           <OrDivider label={<T k="authFlow.orEmail" />} />
         </div>
       ) : null}
