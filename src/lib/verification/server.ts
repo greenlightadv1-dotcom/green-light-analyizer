@@ -25,11 +25,16 @@ export async function ownVerification(profileId: string): Promise<{ cases: Verif
  * Email the subject about a decision. Never throws and never blocks the
  * decision: a failed send is logged (the decision is already recorded).
  */
-export async function notifyDecision(caseRow: { profile_id: string; kind: VerificationKind }, decision: "approved" | "rejected" | "needs_info", note: string | null): Promise<boolean> {
+export async function notifyDecision(
+  caseRow: { profile_id: string; kind: VerificationKind },
+  decision: "approved" | "rejected" | "needs_info",
+  note: string | null,
+  freeMonthUntil: string | null = null,
+): Promise<boolean> {
   try {
     const { data: p } = await createAdminClient().from("profiles").select("primary_email").eq("id", caseRow.profile_id).maybeSingle();
     if (!p?.primary_email) return false;
-    const mail = decisionEmail(caseRow.kind, decision, siteUrl(), note);
+    const mail = decisionEmail(caseRow.kind, decision, siteUrl(), note, freeMonthUntil);
     const sent = await sendSystemNotification({ to: p.primary_email, ...mail });
     if (!sent.ok) log.error("verification.email_failed", { decision, reason: sent.error });
     return sent.ok;

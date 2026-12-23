@@ -1,5 +1,6 @@
 import "server-only";
 
+import { FREE_MONTH_OFFER_METADATA } from "@/lib/ui/free-month-offer";
 import { generateInboundAlias } from "@/lib/alias";
 import { log } from "@/lib/log";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -112,12 +113,15 @@ export async function createPendingAccount({
   journey,
   provider,
   subject,
+  freeMonthOffer = false,
 }: {
   email: string;
   fullName: string | null;
   journey: Journey;
   provider: FederatedProvider;
   subject: string;
+  /** The browser pressed Apply on the landing's free-month offer (creators only). */
+  freeMonthOffer?: boolean;
 }): Promise<{ ok: true; userId: string } | { ok: false; code: "taken" | "unavailable" }> {
   const service = createAdminClient();
   const role = roleForJourney(journey);
@@ -127,7 +131,10 @@ export async function createPendingAccount({
     email_confirm: true,
     user_metadata: { full_name: name },
     // Which provider account proved the address (service-role writable only).
-    app_metadata: { federated: { [provider]: subject } },
+    app_metadata: {
+      federated: { [provider]: subject },
+      ...(freeMonthOffer && role === "creator" ? FREE_MONTH_OFFER_METADATA : {}),
+    },
   });
   if (createError || !created?.user) {
     if (createError && /already|registered|exists/i.test(createError.message)) return { ok: false, code: "taken" };

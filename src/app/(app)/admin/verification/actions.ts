@@ -106,12 +106,18 @@ export async function reviewVerification(_prev: ActionResult | null, fd: FormDat
   } else if (row && row.profile_id && (action === "approve" || action === "reject" || action === "request_info")) {
     // An account that signed up on Get Started: its public photo, handle and
     // categories move onto the profile when it is approved.
+    let freeMonthUntil: string | null = null;
     if (action === "approve" && row.kind === "creator_kyc") {
       await carryOverPublicProfile(row.profile_id, { caseId });
-      // Terms §7: the first month is free. Unlock it now, not after a manual activation.
-      await grantFirstFreeMonth(row.profile_id, admin.id);
+      // A creator who came through the free-month offer (Terms §7): unlock it now.
+      freeMonthUntil = await grantFirstFreeMonth(row.profile_id, admin.id);
     }
-    emailed = await notifyDecision({ profile_id: row.profile_id, kind: row.kind }, action === "approve" ? "approved" : action === "reject" ? "rejected" : "needs_info", note);
+    emailed = await notifyDecision(
+      { profile_id: row.profile_id, kind: row.kind },
+      action === "approve" ? "approved" : action === "reject" ? "rejected" : "needs_info",
+      note,
+      freeMonthUntil,
+    );
   }
   revalidatePath("/admin/verification");
   revalidatePath(`/admin/verification/${caseId}`);

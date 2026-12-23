@@ -23,12 +23,17 @@ export function decisionEmail(
   decision: "approved" | "rejected" | "needs_info",
   siteUrl: string,
   note?: string | null,
+  /** End of the free month, when this approval started one (offer accounts only). */
+  freeMonthUntil?: string | null,
 ): DecisionEmail {
   const base = siteUrl.replace(/\/+$/, "");
   if (decision === "approved") {
+    const freeMonth = freeMonthUntil
+      ? `Your free month from our website offer has started and runs until ${new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Africa/Cairo" }).format(new Date(freeMonthUntil))}. `
+      : "";
     const next =
       kind === "creator_kyc"
-        ? "Next: connect your channels in the Media Kit and open Opportunities. Your first month is free. Green Light takes 3% from your payout on each completed deal, and the company pays an extra 4%. Money for a deal is held in the wallet until delivery; nothing is charged automatically."
+        ? `Next: connect your channels in the Media Kit and open Opportunities. ${freeMonth}Green Light takes 3% from your payout on each completed deal, and the company pays an extra 4%. Money for a deal is held in the wallet until delivery; nothing is charged automatically.`
         : "Next: complete your company details and open Discover. Company access is free. A 4% fee is added to each completed deal, and the deal amount is held in your wallet until delivery; nothing is charged automatically.";
     return {
       title: "Your Green Light account is approved",
@@ -80,7 +85,7 @@ export function resumeEmail(link: string, ttlDays: number, infoRequest?: string 
 export function activationEmail(kind: VerificationKind, link: string, ttlHours: number): DecisionEmail {
   const next =
     kind === "creator_kyc"
-      ? "Your first month is free. Green Light takes 3% from your payout on each completed deal, and the company pays an extra 4%. Money for a deal is held in the wallet until delivery; nothing is charged automatically."
+      ? "Green Light takes 3% from your payout on each completed deal, and the company pays an extra 4%. Money for a deal is held in the wallet until delivery; nothing is charged automatically."
       : "Company access is free. A 4% fee is added to each completed deal, and the deal amount is held in your wallet until delivery; nothing is charged automatically.";
   return {
     title: "Your Green Light application is approved",

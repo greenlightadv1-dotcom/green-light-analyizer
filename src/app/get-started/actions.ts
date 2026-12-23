@@ -2,6 +2,8 @@
 
 import { verifyTurnstile } from "@/lib/turnstile";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { FREE_MONTH_OFFER_COOKIE, FREE_MONTH_OFFER_METADATA, isFreeMonthOfferCookie } from "@/lib/ui/free-month-offer";
 import { HONEYPOT_FIELD, parseAccessRequest, roleForJourney, type ParsedRequest } from "@/lib/access-requests";
 import { generateInboundAlias } from "@/lib/alias";
 import { log } from "@/lib/log";
@@ -70,6 +72,11 @@ export async function submitAccessRequest(_prev: ApplyState, formData: FormData)
     // No confirmation email: the reviewer checks identity documents before
     // the account can do anything (owner decision).
     email_confirm: true,
+    // A creator who pressed Apply on the landing's free-month offer: their
+    // free month starts when the account is approved (lib/billing/free-month.ts).
+    ...(role === "creator" && isFreeMonthOfferCookie((await cookies()).get(FREE_MONTH_OFFER_COOKIE)?.value)
+      ? { app_metadata: { ...FREE_MONTH_OFFER_METADATA } }
+      : {}),
   });
   if (createError || !created?.user) {
     if (createError && /already|registered|exists/i.test(createError.message)) {

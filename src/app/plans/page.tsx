@@ -21,7 +21,7 @@ export default function PlansPage() {
         <h2>اشتراك صانع المحتوى</h2>
         <p>
           لمصر والمنطقة العربية: <strong>{MENA_PRICE_USD} دولار شهريًا</strong>، وخارجها{" "}
-          {INTERNATIONAL_PRICE_USD} دولار. {FREE_MONTHS === 1 ? "أول شهر مجاني." : null} السعر بالدولار، وتدفع
+          {INTERNATIONAL_PRICE_USD} دولار. {FREE_MONTHS === 1 ? "أول شهر مجاني لصانع المحتوى اللي يقدّم من عرض الشهر المجاني على موقعنا." : null} السعر بالدولار، وتدفع
           بعملتك العادية. الشركات لا تدفع اشتراكًا.
         </p>
         <p>التفعيل يتم عن طريق فريق الدعم بعد تأكيد الدفع.</p>
@@ -35,7 +35,7 @@ export default function PlansPage() {
       <h2>Creator subscription</h2>
       <p>
         In Egypt and the Arab region: <strong>USD {MENA_PRICE_USD} a month</strong>. Elsewhere: USD{" "}
-        {INTERNATIONAL_PRICE_USD}. {FREE_MONTHS === 1 ? "The first month is free." : null} Prices are in US
+        {INTERNATIONAL_PRICE_USD}. {FREE_MONTHS === 1 ? "A creator who applies through the free-month offer on our website gets the first month free." : null} Prices are in US
         dollars and you pay in your own currency. Companies pay no subscription. Our team activates it
         once the payment is confirmed.
       </p>

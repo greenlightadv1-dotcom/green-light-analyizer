@@ -207,8 +207,12 @@ export default function TermsPage() {
       </p>
       <p>
         The Creator Plan costs <strong>USD {MENA_PRICE_USD} a month</strong> in
-        Egypt and the Arab region and USD {INTERNATIONAL_PRICE_USD} elsewhere,
-        and the first month is free. Prices are in US dollars; you pay in your
+        Egypt and the Arab region and USD {INTERNATIONAL_PRICE_USD} elsewhere.
+        A creator who applies through the free-month offer shown on our
+        website gets the first month free: it starts when the account is
+        approved, applies once per account, and only to accounts opened
+        through that offer. We may change or end the offer at any time; that
+        does not affect a free month already started. Prices are in US dollars; you pay in your
         own currency and the conversion is made at the time of payment. A creator&apos;s features stay
         locked until the subscription is activated. Once activated, it cannot be
         cancelled or refunded, except where the law requires it or as set out in
