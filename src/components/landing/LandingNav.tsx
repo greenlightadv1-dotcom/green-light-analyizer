@@ -22,19 +22,33 @@ export function LandingNav() {
           {/* The product name in text, next to the mark: Google's OAuth
               branding review checks that the consent screen's app name
               appears on the home page. */}
-          <span className="whitespace-nowrap text-base font-semibold tracking-tight text-fg" dir="ltr">Green Light</span>
+          {/* Below 440px it stays in the page for screen readers and crawlers
+              but takes no room, so the phone row fits Sign in. */}
+          <span className="whitespace-nowrap text-base font-semibold tracking-tight text-fg max-[439px]:sr-only" dir="ltr">Green Light</span>
         </Link>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3">
           <LanguageMenu />
           <ThemeMenu />
           {/* A wrapper hides it: the button's own inline-flex beat `hidden`, so
-              on a phone "Sign in" wrapped onto two lines. The hero has the same link. */}
+              on a phone "Sign in" wrapped onto two lines. Phones get the round
+              button below, and the hero repeats it (landing.css .hero-in). */}
           <span className="hidden sm:block">
             <CtaLink href="/login" variant="ghost" className="whitespace-nowrap">
               {t("landing.ctaSignIn")}
             </CtaLink>
           </span>
+          {/* Phones: Sign in as a round button beside the theme menu. */}
+          <Link
+            href="/login"
+            aria-label={t("landing.ctaSignIn")}
+            title={t("landing.ctaSignIn")}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-fg transition-colors hover:bg-surface-hover focus-visible:focus-ring sm:hidden"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 rtl:-scale-x-100" aria-hidden>
+              <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" />
+            </svg>
+          </Link>
           <CtaLink href="/get-started" variant="primary" className="whitespace-nowrap">
             {t("landing.ctaRequestAccess")}
           </CtaLink>
