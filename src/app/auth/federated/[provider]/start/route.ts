@@ -25,12 +25,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ prov
   if (intent === "signup" && !isSignupJourney(journey)) {
     return NextResponse.redirect(new URL("/get-started", url.origin));
   }
+  // Get Started needs the Terms and Privacy box ticked first (2026-12-23).
+  if (intent === "signup" && url.searchParams.get("consent") !== "1") {
+    return NextResponse.redirect(new URL(`${back}?error=consent`, url.origin));
+  }
 
   const nonce = newNonce();
   const payload: FederatedState = {
     p: provider,
     i: intent,
-    ...(intent === "signup" && isSignupJourney(journey) ? { j: journey } : { n: safeNext(url.searchParams.get("next")) }),
+    ...(intent === "signup" && isSignupJourney(journey) ? { j: journey, c: 1 as const } : { n: safeNext(url.searchParams.get("next")) }),
     nonce,
     ts: Date.now(),
   };

@@ -146,6 +146,10 @@ type Profile = {
   primary_email: string;
   /** 0049: set by the server after the emailed code is confirmed. */
   email_verified_at?: string | null;
+  /** 0057: the Terms / Privacy versions last accepted (lib/terms-consent.ts). Server-written only. */
+  terms_accepted_version?: string | null;
+  privacy_accepted_version?: string | null;
+  terms_accepted_at?: string | null;
   must_change_password: boolean;
   /** Non-null = permanently banned (§6, §12). Only service_role writes it. */
   banned_at: string | null;
@@ -771,6 +775,11 @@ export type Database = {
       join_invites: Table<
         { id: number; sender_id: string | null; kind: "creator" | "company"; address_hash: string; language: "ar" | "en"; provider_id: string | null; created_at: string },
         { sender_id: string | null; kind: "creator" | "company"; address_hash: string; language: "ar" | "en"; provider_id?: string | null }
+      >;
+      /** 0057: every acceptance of the Terms and Privacy Policy; service role only. */
+      terms_acceptances: Table<
+        { id: number; profile_id: string; terms_version: string; privacy_version: string; method: "signup_email" | "signup_google" | "signup_apple" | "activation" | "prompt"; language: "ar" | "en" | null; accepted_at: string },
+        { profile_id: string; terms_version: string; privacy_version: string; method: "signup_email" | "signup_google" | "signup_apple" | "activation" | "prompt"; language?: "ar" | "en" | null; accepted_at?: string }
       >;
       /** 0056: addresses that stopped invitations (keyed hash); service role only. */
       invite_opt_outs: Table<{ address_hash: string; created_at: string }, { address_hash: string }>;

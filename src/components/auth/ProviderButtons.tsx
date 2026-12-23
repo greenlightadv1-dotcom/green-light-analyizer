@@ -35,34 +35,64 @@ export function ProviderButtons({
   intent,
   journey,
   next,
+  consent,
+  describedBy,
 }: {
   providers: FederatedProvider[];
   intent: "signin" | "signup";
   journey?: string;
   next?: string;
+  /**
+   * Get Started only (2026-12-23): whether the Terms and Privacy box is
+   * ticked. Until it is, the buttons are shown but cannot be used; once it is,
+   * the start route is told so, and refuses a sign-up without it.
+   */
+  consent?: boolean;
+  /** The hint explaining why the buttons are not usable yet. */
+  describedBy?: string;
 }) {
   const { t } = useTranslation();
   if (!providers.length) return null;
+  const locked = intent === "signup" && consent !== true;
   const href = (p: FederatedProvider) => {
     const q = new URLSearchParams({ intent });
     if (journey) q.set("journey", journey);
     if (next) q.set("next", next);
+    if (intent === "signup" && consent) q.set("consent", "1");
     return `/auth/federated/${p}/start?${q}`;
   };
+  const button = (p: FederatedProvider, look: string, children: React.ReactNode) =>
+    locked ? (
+      <button type="button" disabled aria-describedby={describedBy} className={`${BASE} ${look} cursor-not-allowed opacity-45 hover:translate-y-0`}>
+        {children}
+      </button>
+    ) : (
+      <a href={href(p)} className={`${BASE} ${look}`}>
+        {children}
+      </a>
+    );
   return (
     <div className="space-y-3">
-      {providers.includes("google") ? (
-        <a href={href("google")} className={`${BASE} border-line-strong bg-surface text-fg shadow-[0_1px_2px_rgba(14,18,16,0.06)] hover:bg-surface-hover hover:shadow-[0_12px_28px_-18px_rgba(14,18,16,0.45)]`}>
-          <GoogleMark />
-          {t("authFlow.continueWith.google")}
-        </a>
-      ) : null}
-      {providers.includes("apple") ? (
-        <a href={href("apple")} className={`${BASE} border-transparent bg-ink text-white hover:bg-black dark:bg-white dark:text-ink dark:hover:bg-white/90`}>
-          <AppleMark />
-          {t("authFlow.continueWith.apple")}
-        </a>
-      ) : null}
+      {providers.includes("google")
+        ? button(
+            "google",
+            "border-line-strong bg-surface text-fg shadow-[0_1px_2px_rgba(14,18,16,0.06)] hover:bg-surface-hover hover:shadow-[0_12px_28px_-18px_rgba(14,18,16,0.45)]",
+            <>
+              <GoogleMark />
+              {t("authFlow.continueWith.google")}
+            </>,
+          )
+        : null}
+      {providers.includes("apple")
+        ? button(
+            "apple",
+            "border-transparent bg-ink text-white hover:bg-black dark:bg-white dark:text-ink dark:hover:bg-white/90",
+            <>
+              <AppleMark />
+              {t("authFlow.continueWith.apple")}
+            </>,
+          )
+        : null}
     </div>
   );
 }

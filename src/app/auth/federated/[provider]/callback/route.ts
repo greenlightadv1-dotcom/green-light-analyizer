@@ -4,6 +4,7 @@ import { appleNameFromPost, checkIdToken, isFederatedProvider, nonceMatches, rea
 import { accountForEmail, createPendingAccount, exchangeForIdToken, federatedClientId, federatedProviders, openSession, rememberIdentity, stateSecret } from "@/lib/auth/federated";
 import { FEDERATED_MARK_COOKIE } from "@/lib/auth/session-guards";
 import { clientKey } from "@/lib/client-key";
+import { recordTermsAcceptance } from "@/lib/terms-consent-server";
 import { log } from "@/lib/log";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
@@ -48,6 +49,8 @@ async function handle(request: Request, providerParam: string, input: URLSearchP
   if (!federatedProviders().includes(provider)) return fail("unavailable");
   if (input.get("error")) return fail("denied");
   if (!state || state.p !== provider) return fail("expired");
+  // A sign-up must carry the ticked Terms and Privacy box from Get Started.
+  if (state.i === "signup" && state.c !== 1) return fail("consent");
   if (!nonceMatches(jar.get(NONCE_COOKIE)?.value, state.nonce)) return fail("expired");
   const code = input.get("code");
   if (!code || code.length > 2048) return fail("failed");
@@ -65,6 +68,7 @@ async function handle(request: Request, providerParam: string, input: URLSearchP
   if (existing === "error") return fail("failed");
 
   let created = false;
+  let userId: string;
   if (!existing) {
     if (state.i !== "signup" || !state.j) return fail("no_account");
     const limit = await consumeRateLimit("access_request", await clientKey());
@@ -79,9 +83,14 @@ async function handle(request: Request, providerParam: string, input: URLSearchP
     });
     if (!made.ok) return fail(made.code === "taken" ? "failed" : "unavailable");
     created = true;
+    userId = made.userId;
   } else {
     await rememberIdentity(existing.id, provider, sub);
+    userId = existing.id;
   }
+  // Get Started: the box was ticked before leaving for the provider (checked
+  // above). Best effort: a failed write means the account is asked again.
+  if (state.i === "signup") await recordTermsAcceptance(userId, provider === "google" ? "signup_google" : "signup_apple");
 
   const mark = await openSession(email);
   if (!mark) return fail("failed");

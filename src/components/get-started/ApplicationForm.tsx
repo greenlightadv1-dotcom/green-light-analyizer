@@ -2,6 +2,7 @@
 
 import { TurnstileWidget } from "@/components/auth/TurnstileWidget";
 import Link from "next/link";
+import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { useActionState } from "react";
 import { useTranslation } from "@/components/LocaleProvider";
 import { Alert } from "@/components/ui/Alert";
@@ -106,16 +107,8 @@ export function ApplicationForm({ journey }: { journey: Journey }) {
       ) : null}
       {state.status === "invalid" ? <Alert>{t("getStarted.error.invalid")}</Alert> : null}
 
-      <p className="text-xs leading-relaxed text-fg-muted">
-        {t("getStarted.consentPrefix")}{" "}
-        <Link href="/terms" className="underline">
-          {t("getStarted.terms")}
-        </Link>{" "}
-        ·{" "}
-        <Link href="/privacy" className="underline">
-          {t("getStarted.privacy")}
-        </Link>
-      </p>
+      {/* Ticked before any failed submit unless the box itself was the problem. */}
+      <ConsentCheckbox defaultChecked={v !== null && !errors.terms} error={errors.terms ? t("consent.required") : null} />
       <Button type="submit" disabled={pending}>
         {pending ? t("getStarted.submitting") : t("getStarted.submit")}
       </Button>

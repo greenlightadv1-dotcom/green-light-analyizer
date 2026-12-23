@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { motion } from "framer-motion";
+import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { useTranslation } from "@/components/LocaleProvider";
 import { ProviderButtons } from "@/components/auth/ProviderButtons";
 import { GSays } from "@/components/g/GSays";
@@ -21,6 +23,8 @@ import { SignupStepper } from "./SignupStepper";
 export function JourneyPage({ journey, providers, error }: { journey: Journey; providers: FederatedProvider[]; error: FederatedError | null }) {
   const { t } = useTranslation();
   const federated = providers.length > 0;
+  // The Terms and Privacy box (2026-12-23): Google / Apple wait until it is ticked.
+  const [agreed, setAgreed] = useState(false);
   return (
     <section className="mx-auto max-w-5xl px-4 pt-10 pb-20 sm:px-6 sm:pt-14">
       <SignupStepper current={federated ? "identity" : "type"} />
@@ -60,13 +64,19 @@ export function JourneyPage({ journey, providers, error }: { journey: Journey; p
             <>
               <h1 className="mt-6 text-2xl font-bold tracking-tight text-fg sm:text-3xl">{t("authFlow.signup.identityTitle")}</h1>
               <p className="mt-2 text-sm leading-relaxed text-fg-muted">{t("authFlow.signup.identityBody")}</p>
-              {error ? (
+              {error && error !== "consent" ? (
                 <div className="mt-5">
                   <Alert>{t(`authFlow.errors.${error}`)}</Alert>
                 </div>
               ) : null}
-              <div className="mt-7">
-                <ProviderButtons providers={providers} intent="signup" journey={journey} />
+              <div className="mt-7 space-y-4">
+                <ConsentCheckbox checked={agreed} onChange={setAgreed} error={error === "consent" && !agreed ? t("consent.required") : null} />
+                <ProviderButtons providers={providers} intent="signup" journey={journey} consent={agreed} describedBy="provider-consent-hint" />
+                {!agreed ? (
+                  <p id="provider-consent-hint" className="text-center text-xs text-fg-muted">
+                    {t("consent.providerHint")}
+                  </p>
+                ) : null}
               </div>
               <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-fg-muted">
                 <svg aria-hidden viewBox="0 0 24 24" className="mt-px h-4 w-4 shrink-0 fill-none stroke-current" strokeWidth="1.8">
@@ -74,11 +84,6 @@ export function JourneyPage({ journey, providers, error }: { journey: Journey; p
                   <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
                 </svg>
                 {t("authFlow.providerNote")}
-              </p>
-              <p className="mt-6 text-xs leading-relaxed text-fg-muted">
-                {t("getStarted.consentPrefix")}{" "}
-                <Link href="/terms" className="underline">{t("getStarted.terms")}</Link> ·{" "}
-                <Link href="/privacy" className="underline">{t("getStarted.privacy")}</Link>
               </p>
             </>
           ) : (
