@@ -1,5 +1,6 @@
 import { LandingNav } from "@/components/landing/LandingNav";
 import { ContactFooter } from "@/components/landing/ContactFooter";
+import { FreeMonthPopup } from "@/components/landing/FreeMonthPopup";
 import { LandingRedesign } from "@/components/landing/redesign/LandingRedesign";
 
 /**
@@ -19,6 +20,8 @@ export function LandingView() {
         <LandingRedesign />
       </main>
       <ContactFooter />
+      {/* "Apply now, get a month free": opens a few seconds in, once per browser. */}
+      <FreeMonthPopup />
     </div>
   );
 }

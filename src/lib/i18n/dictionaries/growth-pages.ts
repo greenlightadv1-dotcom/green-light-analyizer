@@ -7,6 +7,14 @@
  * first and a machine translation of money wording is worse than English.
  */
 export const growthPagesEn = {
+  freeMonth: {
+    badge: "1 month free",
+    eyebrow: "Creator offer",
+    title: "Apply now and get your first month free",
+    body: "Apply as a creator. Once our team reviews your application and activates your account, your first month is on us.",
+    apply: "Apply now",
+    skip: "Skip",
+  },
   fees: {
     creatorLabel: "from the creator's payout",
     companyLabel: "added for the company",
@@ -297,6 +305,14 @@ export const growthPagesEn = {
 };
 
 export const growthPagesAr: typeof growthPagesEn = {
+  freeMonth: {
+    badge: "شهر مجاني",
+    eyebrow: "عرض لصنّاع المحتوى",
+    title: "قدّم الآن واحصل على أول شهر مجانًا",
+    body: "قدّم طلبك كصانع محتوى، وبعد ما فريقنا يراجع طلبك ويفعّل حسابك، أول شهر علينا.",
+    apply: "قدّم الآن",
+    skip: "تخطّي",
+  },
   fees: {
     creatorLabel: "من اللي بيستلمه صانع المحتوى",
     companyLabel: "بتتضاف على اللي بتدفعه الشركة",
