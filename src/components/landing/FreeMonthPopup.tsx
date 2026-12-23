@@ -8,6 +8,7 @@ import { BUTTON_BASE, BUTTON_VARIANTS } from "@/components/ui/Button";
 import {
   FREE_MONTH_APPLY_HREF,
   FREE_MONTH_DELAY_MS,
+  freeMonthOfferCookie,
   readFreeMonthOutcome,
   saveFreeMonthOutcome,
   shouldShowFreeMonthOffer,
@@ -119,7 +120,11 @@ export function FreeMonthPopup() {
         </p>
         <Link
           href={FREE_MONTH_APPLY_HREF}
-          onClick={() => finish("applied")}
+          onClick={() => {
+            // Marks the account this browser opens next as coming from the offer.
+            document.cookie = freeMonthOfferCookie(window.location.protocol === "https:");
+            finish("applied");
+          }}
           className={`${BUTTON_BASE} ${BUTTON_VARIANTS.primary} mt-6 w-full`}
         >
           {t("freeMonth.apply")}

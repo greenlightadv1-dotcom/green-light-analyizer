@@ -48,3 +48,25 @@ export function isSubscriptionActive(expiresAt: string | null | undefined, now: 
 export function isCreatorLocked(profile: { role: string | null; subscription_expires_at?: string | null }, now: number = Date.now()): boolean {
   return profile.role === "creator" && !isSubscriptionActive(profile.subscription_expires_at, now);
 }
+
+/** Length of the free first month, in days (FREE_MONTHS in lib/billing/pricing.ts is 1). */
+export const FREE_MONTH_DAYS = 30;
+
+/**
+ * The first free month (owner decision, 2026-12-23): Terms §7 and the plans
+ * page say a creator's first month is free, so a creator whose account is
+ * approved gets it at once instead of waiting for an admin to activate it.
+ *
+ * Returns the new end date, or null when nothing should be granted: not a
+ * creator, or a subscription was set before (active or ended). A missing date
+ * is the only "never activated" signal, so the grant can happen once per
+ * account and never stacks on a paid month.
+ */
+export function firstFreeMonthEnd(
+  profile: { role: string | null; subscription_expires_at?: string | null },
+  freeMonths: number,
+  now: number = Date.now(),
+): string | null {
+  if (profile.role !== "creator" || profile.subscription_expires_at || freeMonths < 1) return null;
+  return new Date(now + freeMonths * FREE_MONTH_DAYS * DAY_MS).toISOString();
+}

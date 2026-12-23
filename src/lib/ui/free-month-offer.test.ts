@@ -44,3 +44,16 @@ test("storage that throws never breaks the page", () => {
   assert.doesNotThrow(() => saveFreeMonthOutcome(broken, "applied"));
   assert.equal(readFreeMonthOutcome(null), null);
 });
+
+test("the offer cookie and account marker", async () => {
+  const m = await import("./free-month-offer.ts");
+  assert.match(m.freeMonthOfferCookie(true), /^gl_offer=free_month_v1; Path=\/; Max-Age=2592000; SameSite=None; Secure$/);
+  assert.match(m.freeMonthOfferCookie(false), /SameSite=Lax$/);
+  assert.equal(m.isFreeMonthOfferCookie("free_month_v1"), true);
+  assert.equal(m.isFreeMonthOfferCookie("yes"), false);
+  assert.equal(m.isFreeMonthOfferCookie(undefined), false);
+  assert.equal(m.cameFromFreeMonthOffer({ offer: "free_month_v1", provider: "email" }), true);
+  assert.equal(m.cameFromFreeMonthOffer({ federated: { google: "x" } }), false);
+  assert.equal(m.cameFromFreeMonthOffer(null), false);
+  assert.equal(m.cameFromFreeMonthOffer("free_month_v1"), false);
+});
