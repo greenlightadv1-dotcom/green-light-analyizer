@@ -146,3 +146,10 @@ test("verification code paths never expose document URLs to anyone but a reviewe
   const auth = readFileSync(new URL("../auth.ts", import.meta.url), "utf8");
   assert.match(auth, /account_status !== "active"\) redirect\("\/verification"\)/);
 });
+
+test("approval email names the free month only when one started", () => {
+  const plain = decisionEmail("creator_kyc", "approved", "https://x.example").message;
+  assert.doesNotMatch(plain, /free month|first month/i);
+  const offer = decisionEmail("creator_kyc", "approved", "https://x.example", null, "2027-01-22T10:00:00.000Z").message;
+  assert.match(offer, /free month from our website offer has started and runs until 22 January 2027/);
+});

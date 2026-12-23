@@ -104,12 +104,14 @@ export const LEGAL_LAST_UPDATED = "22 November 2026";
  * The Terms' own revision date from 24 November 2026, when section 2 changed
  * to describe self-opened accounts that stay on hold until approval, and
  * 5 December 2026, when the Content Plan's AI use was added to section 10, and
- * 22 December 2026, when the operator's register and tax numbers were added. The
+ * 22 December 2026, when the operator's register and tax numbers were added, and
+ * 23 December 2026, when section 7's free first month became the website
+ * offer's (offer accounts only, starting on approval). The
  * commission sentence still names its own date (COMMISSION_EFFECTIVE_DATE /
  * LEGAL_LAST_UPDATED), which did not move. Update on every substantive change
  * to the Terms.
  */
-export const TERMS_LAST_UPDATED = "22 December 2026";
+export const TERMS_LAST_UPDATED = "23 December 2026";
 
 /**
  * The Privacy Policy's own revision date. It moved apart from the Terms on

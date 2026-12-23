@@ -7,6 +7,7 @@ import { clientKey } from "@/lib/client-key";
 import { log } from "@/lib/log";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
+import { FREE_MONTH_OFFER_COOKIE, isFreeMonthOfferCookie } from "@/lib/ui/free-month-offer";
 
 const NONCE_COOKIE = "gl_fn";
 
@@ -68,7 +69,14 @@ async function handle(request: Request, providerParam: string, input: URLSearchP
     if (state.i !== "signup" || !state.j) return fail("no_account");
     const limit = await consumeRateLimit("access_request", await clientKey());
     if (!limit.allowed) return fail("rate_limited");
-    const made = await createPendingAccount({ email, fullName: name, journey: state.j, provider, subject: sub });
+    const made = await createPendingAccount({
+      email,
+      fullName: name,
+      journey: state.j,
+      provider,
+      subject: sub,
+      freeMonthOffer: isFreeMonthOfferCookie(jar.get(FREE_MONTH_OFFER_COOKIE)?.value),
+    });
     if (!made.ok) return fail(made.code === "taken" ? "failed" : "unavailable");
     created = true;
   } else {
