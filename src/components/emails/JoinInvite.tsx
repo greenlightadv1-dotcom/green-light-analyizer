@@ -1,10 +1,16 @@
-import { Body, Button, Container, Head, Hr, Html, Link, Preview, Section, Text } from "@react-email/components";
+import { Body, Container, Head, Hr, Html, Link, Text } from "@react-email/components";
 
 /**
- * "Invite to join" email (2026-12-22). One member's own words, one button to
- * the application, and a footer that says why the reader got it and how to
- * stop these invitations. The member's text is plain text (no links, checked
- * in lib/invites/rules.ts); the only links are ours.
+ * "Invite to join" email (2026-12-22, made lighter 2026-12-23). It should look
+ * like a short business email from a company, not a newsletter: a small text
+ * wordmark (no image, no dark banner), the member's own words, one modest
+ * "Apply" link styled as a small outlined button, a company signature, and a
+ * small line on why the reader got it and how to stop these invitations.
+ * Heavily designed mail (banners, big coloured buttons, images) is what mail
+ * providers sort into "Promotions"; a light layout has a better chance of the
+ * main inbox, though the provider always decides.
+ * The member's text is plain text (no links, checked in lib/invites/rules.ts);
+ * the only links are ours.
  */
 export interface JoinInviteProps {
   language: "ar" | "en";
@@ -15,27 +21,28 @@ export interface JoinInviteProps {
 }
 
 const FOREST = "#0F3B2C";
-const FOREST_DARK = "#0A2A1F";
-const GREEN = "#62E823";
-const INK = "#0E1210";
-const CANVAS = "#F4F3EE";
+const ACCENT = "#276F0A";
+const INK = "#202124";
+const MUTED = "#6B6F6A";
 
 const COPY = {
   ar: {
-    cta: "قدّم على Green Light",
+    apply: "قدّم على Green Light",
+    tagline: "مدير أعمالك الشخصي لصفقات الرعاية",
     why: (name: string) =>
       name
-        ? `وصلك الإيميل ده لأن ${name} كتب عنوانك على Green Light وطلب نبعتلك دعوة. مش هنضيف عنوانك لأي قائمة.`
-        : "وصلك الإيميل ده لأن حد من أعضاء Green Light كتب عنوانك وطلب نبعتلك دعوة. مش هنضيف عنوانك لأي قائمة.",
-    stop: "مش عايز دعوات تانية؟ أوقف الدعوات لعنوانك",
+        ? `وصلك الإيميل ده لأن ${name} كتب عنوانك على Green Light. مش هنضيف عنوانك لأي قائمة.`
+        : "وصلك الإيميل ده لأن حد من أعضاء Green Light كتب عنوانك. مش هنضيف عنوانك لأي قائمة.",
+    stop: "أوقف الدعوات لعنواني",
   },
   en: {
-    cta: "Apply on Green Light",
+    apply: "Apply on Green Light",
+    tagline: "Your personal business manager for sponsorship deals",
     why: (name: string) =>
       name
-        ? `You got this email because ${name} typed your address on Green Light and asked us to send you an invitation. Your address is not added to any list.`
-        : "You got this email because a Green Light member typed your address and asked us to send you an invitation. Your address is not added to any list.",
-    stop: "Don't want more invitations? Stop invitations to this address",
+        ? `You got this email because ${name} typed your address on Green Light. Your address is not added to any list.`
+        : "You got this email because a Green Light member typed your address. Your address is not added to any list.",
+    stop: "Stop invitations to my address",
   },
 } as const;
 
@@ -43,54 +50,55 @@ export function JoinInvite({ language, message, ctaUrl, stopUrl, inviterName }: 
   const copy = COPY[language];
   const dir = language === "ar" ? "rtl" : "ltr";
   const align = language === "ar" ? "right" : "left";
-  const font = language === "ar" ? "Tahoma, 'Segoe UI', Arial, sans-serif" : "Helvetica, Arial, sans-serif";
-  const preview = message.split("\n").find((l) => l.trim().length > 12) ?? message;
+  const font = language === "ar" ? "Tahoma, Arial, sans-serif" : "Arial, Helvetica, sans-serif";
 
   return (
     <Html lang={language} dir={dir}>
       <Head />
-      <Preview>{preview.slice(0, 120)}</Preview>
-      <Body style={{ backgroundColor: CANVAS, margin: 0, padding: "32px 0", fontFamily: font }}>
-        <Container style={{ backgroundColor: "#FFFFFF", borderRadius: 24, overflow: "hidden", maxWidth: 520, direction: dir }}>
-          <Section style={{ backgroundColor: FOREST_DARK, padding: "20px 32px", textAlign: align }}>
-            <Text style={{ margin: 0, fontSize: 18, fontWeight: 700, direction: "ltr", textAlign: align }}>
-              <span style={{ color: "#FFFFFF" }}>GREEN</span>
-              <span style={{ color: GREEN }}> LIGHT</span>
-            </Text>
-          </Section>
+      <Body style={{ margin: 0, padding: "24px 12px", backgroundColor: "#ffffff", fontFamily: font }}>
+        <Container style={{ maxWidth: 560, direction: dir, textAlign: align }}>
+          <Text style={{ margin: "0 0 20px", fontSize: 15, fontWeight: 700, letterSpacing: "0.04em", direction: "ltr", textAlign: align }}>
+            <span style={{ color: FOREST }}>GREEN</span>
+            <span style={{ color: ACCENT }}> LIGHT</span>
+          </Text>
 
-          <Section style={{ padding: "32px", textAlign: align }}>
-            <Text style={{ margin: "0 0 24px", fontSize: 15, lineHeight: "25px", color: INK, whiteSpace: "pre-wrap", textAlign: align }}>
-              {message}
-            </Text>
-            <Button
+          <Text style={{ margin: "0 0 20px", fontSize: 15, lineHeight: "24px", color: INK, whiteSpace: "pre-wrap", textAlign: align }}>
+            {message}
+          </Text>
+
+          <Text style={{ margin: "0 0 28px", textAlign: align }}>
+            <Link
               href={ctaUrl}
               style={{
-                backgroundColor: GREEN,
-                color: FOREST_DARK,
-                fontSize: 15,
+                display: "inline-block",
+                padding: "9px 18px",
+                border: `1px solid ${FOREST}`,
+                borderRadius: 8,
+                color: FOREST,
+                fontSize: 14,
                 fontWeight: 700,
-                padding: "13px 26px",
-                borderRadius: 999,
                 textDecoration: "none",
               }}
             >
-              {copy.cta}
-            </Button>
-          </Section>
+              {copy.apply}
+            </Link>
+          </Text>
 
-          <Hr style={{ borderColor: "#E7E5DD", margin: "8px 0" }} />
+          <Text style={{ margin: 0, fontSize: 14, lineHeight: "20px", color: INK, fontWeight: 700, textAlign: align }}>Green Light</Text>
+          <Text style={{ margin: 0, fontSize: 13, lineHeight: "20px", color: MUTED, textAlign: align }}>{copy.tagline}</Text>
+          <Text style={{ margin: "0 0 20px", fontSize: 13, lineHeight: "20px", textAlign: align }}>
+            <Link href="https://greenlightadvs.com" style={{ color: ACCENT, textDecoration: "none" }} dir="ltr">
+              greenlightadvs.com
+            </Link>
+          </Text>
 
-          <Section style={{ padding: "0 32px 28px", textAlign: align }}>
-            <Text style={{ margin: "0 0 8px", fontSize: 12, lineHeight: "19px", color: "#6B6F6A", textAlign: align }}>
-              {copy.why(inviterName)}
-            </Text>
-            <Text style={{ margin: 0, fontSize: 12, lineHeight: "19px", textAlign: align }}>
-              <Link href={stopUrl} style={{ color: FOREST, textDecoration: "underline" }}>
-                {copy.stop}
-              </Link>
-            </Text>
-          </Section>
+          <Hr style={{ borderColor: "#E7E5DD", margin: "0 0 12px" }} />
+          <Text style={{ margin: "0 0 4px", fontSize: 12, lineHeight: "18px", color: "#80868b", textAlign: align }}>{copy.why(inviterName)}</Text>
+          <Text style={{ margin: 0, fontSize: 12, lineHeight: "18px", textAlign: align }}>
+            <Link href={stopUrl} style={{ color: "#80868b", textDecoration: "underline" }}>
+              {copy.stop}
+            </Link>
+          </Text>
         </Container>
       </Body>
     </Html>

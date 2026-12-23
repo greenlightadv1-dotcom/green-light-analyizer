@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { siteUrl } from "@/lib/constants/site";
 import {
   cleanInviterName,
+  inviteFromName,
   inviteSubject,
   joinUrl,
   REINVITE_DAYS,
@@ -78,12 +79,12 @@ export async function sendEmailInvite(input: {
   const sent = await sendJoinInviteEmail({
     to: input.email,
     subject: inviteSubject(input.kind, input.language, name),
+    fromName: inviteFromName(name),
     language: input.language,
     message: input.message,
     inviterName: name,
     ctaUrl: joinUrl(base, input.kind),
     stopUrl: stopUrl(base, token),
-    oneClickStopUrl: `${base}/api/invites/stop?t=${encodeURIComponent(token)}`,
   });
   if (!sent.ok) {
     log.error("invites.send_failed", { sender_id: input.senderId, kind: input.kind, error: sent.error });
