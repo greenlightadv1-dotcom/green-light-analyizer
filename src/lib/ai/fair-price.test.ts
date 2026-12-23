@@ -83,21 +83,21 @@ test("pricingReach: the platform's synced numbers first while fresh, the typed o
   // TikTok/Twitch/Kick: the synced median wins over the typed average
   assert.deepEqual(
     pricingReach({ platform: "tiktok", avg_views: 20_000, recent_median_views: 473_000, subscriber_count: 902_000, stats_synced_at: FRESH }, NOW),
-    { avgViews: 473_000, followers: 902_000, viewsSource: "synced", followersSource: "synced" },
+    { avgViews: 473_000, followers: 902_000, viewsSource: "synced", followersSource: "synced", viewsKind: "all" },
   );
   // A stale sync falls back to the typed figure and drops the follower count
   assert.deepEqual(
     pricingReach({ platform: "tiktok", avg_views: 20_000, recent_median_views: 473_000, subscriber_count: 902_000, stats_synced_at: STALE }, NOW),
-    { avgViews: 20_000, followers: null, viewsSource: "typed", followersSource: "none" },
+    { avgViews: 20_000, followers: null, viewsSource: "typed", followersSource: "none", viewsKind: "all" },
   );
   // YouTube: the daily sync writes avg_views itself
   assert.deepEqual(
     pricingReach({ platform: "youtube", avg_views: 363_000, subscriber_count: 1_540_000, youtube_stats_synced_at: FRESH }, NOW),
-    { avgViews: 363_000, followers: 1_540_000, viewsSource: "synced", followersSource: "synced" },
+    { avgViews: 363_000, followers: 1_540_000, viewsSource: "synced", followersSource: "synced", viewsKind: "all" },
   );
   // Kick: followers from the public page while fresh
   assert.equal(pricingReach({ platform: "kick", public_follower_count: 344_500, public_follower_count_at: FRESH }, NOW).followers, 344_500);
-  assert.deepEqual(pricingReach(null, NOW), { avgViews: null, followers: null, viewsSource: "none", followersSource: "none" });
+  assert.deepEqual(pricingReach(null, NOW), { avgViews: null, followers: null, viewsSource: "none", followersSource: "none", viewsKind: "all" });
 });
 
 test("Bepo FF (stats read 2026-12-21) prices inside the market ranges", () => {
@@ -219,4 +219,96 @@ test("an Instagram creator with only typed numbers gets a price on the same basi
   assert.equal(statsPriceUsd(kit, "story_share", NOW), 90);
   // Followers alone still price
   assert.ok(statsPriceUsd({ ...kit, avg_views: null }, "post", NOW)! > 0);
+});
+
+test("a YouTube Short is priced on the channel's Shorts views while the sync is fresh (v0.0.1)", () => {
+  const kit = {
+    platform: "youtube",
+    avg_views: 40_000,
+    subscriber_count: 300_000,
+    youtube_stats_synced_at: FRESH,
+    shorts_median_views: 180_000,
+  };
+  // A Short: the Shorts median, not the recent uploads' median
+  assert.deepEqual(pricingReach(kit, NOW, "post"), {
+    avgViews: 180_000,
+    followers: 300_000,
+    viewsSource: "synced",
+    followersSource: "synced",
+    viewsKind: "shorts",
+  });
+  // Any other deliverable on the same channel keeps the regular reach
+  assert.equal(pricingReach(kit, NOW, "integration").avgViews, 40_000);
+  assert.equal(pricingReach(kit, NOW, "integration").viewsKind, "all");
+  // A stale sync: no Shorts figure, the fallback is labelled as such
+  const stale = pricingReach({ ...kit, youtube_stats_synced_at: STALE }, NOW, "post");
+  assert.equal(stale.viewsKind, "all");
+  assert.equal(stale.avgViews, 40_000);
+  // No Shorts on file (fewer than three): the fallback
+  assert.equal(pricingReach({ ...kit, shorts_median_views: null }, NOW, "post").viewsKind, "all");
+  // A "post" on another platform is not a Short
+  assert.equal(
+    pricingReach({ platform: "tiktok", avg_views: 9_000, stats_synced_at: FRESH, shorts_median_views: 180_000 }, NOW, "post").avgViews,
+    9_000,
+  );
+});
+
+test("the Short's price follows the Shorts reach, at the Shorts rate per view (v0.0.1)", () => {
+  const kit = {
+    platform: "youtube",
+    avg_views: 40_000,
+    subscriber_count: 300_000,
+    youtube_stats_synced_at: FRESH,
+    shorts_median_views: 180_000,
+    engagement_rate: 4,
+    content_category: "gaming",
+    content_language: "ar",
+  };
+  const onShorts = statsPriceUsd(kit, "post", NOW)!;
+  const onAll = statsPriceUsd({ ...kit, shorts_median_views: null }, "post", NOW)!;
+  // Same channel, Shorts reach four and a half times the videos': a higher price
+  assert.ok(onShorts > onAll, `${onShorts} > ${onAll}`);
+  // The integration price is untouched by the Shorts figure
+  assert.equal(statsPriceUsd(kit, "integration", NOW), statsPriceUsd({ ...kit, shorts_median_views: null }, "integration", NOW));
+  // And it is the market table on the Shorts views, at the Shorts multiplier
+  const expected = statsPrice({
+    platform: "youtube",
+    avgViews: 180_000,
+    followers: 300_000,
+    category: "gaming",
+    sponsorshipType: "post",
+    contentLanguage: "ar",
+    engagementRate: 4,
+  })!;
+  assert.equal(onShorts, expected.usd);
+  assert.equal(expected.market!.typeMultiplier, YOUTUBE_SHORT_MULTIPLIER);
+});
+
+test("the price line says which views a Short used (v0.0.1)", async () => {
+  const { priceBasisLine } = await import("./heuristic.ts");
+  const base: EvaluationInput = {
+    platform: "youtube",
+    avg_views: 180_000,
+    followers: 300_000,
+    avg_ccv: null,
+    engagement_rate: 4,
+    content_category: "gaming",
+    content_language: "ar",
+    declared_top_countries: null,
+    verified_top_countries: null,
+    audience_verified: false,
+    sponsorship_type: "post",
+    target_countries: null,
+    offer_text: "",
+  };
+  const onShorts = fixedPrice({ ...base, views_kind: "shorts" });
+  assert.equal(onShorts.shorts, "shorts");
+  assert.match(priceBasisLine(onShorts), /median of your newest Shorts/);
+  const fallback = fixedPrice({ ...base, views_kind: "all" });
+  assert.equal(fallback.shorts, "fallback");
+  assert.match(priceBasisLine(fallback, "ar"), /لا توجد أرقام Shorts/);
+  // Not a Short: no Shorts sentence
+  const integration = fixedPrice({ ...base, sponsorship_type: "integration" });
+  assert.equal(integration.shorts, null);
+  assert.doesNotMatch(priceBasisLine(integration), /Shorts/);
 });

@@ -6,6 +6,7 @@ import {
   DEFAULT_NICHE_CPM_USD,
   NICHE_CPM_USD,
   TYPE_MULTIPLIER,
+  isYoutubeShort,
   roundPrice,
   statsPrice,
   type StatsPrice,
@@ -39,6 +40,12 @@ export type FixedPrice = {
   overlap: number | null;
   /** Whose price counts: the creator's own (rate card) or the stats. */
   basis: "creator" | "stats";
+  /**
+   * A YouTube Short only: "shorts" when its views are the channel's Shorts
+   * reach, "fallback" when the channel has no Shorts figure yet and every
+   * recent upload's reach stands in (v0.0.1). null for anything else.
+   */
+  shorts: "shorts" | "fallback" | null;
 };
 
 /**
@@ -89,6 +96,7 @@ export function fixedPrice(input: EvaluationInput): FixedPrice {
     stats,
     overlap,
     basis,
+    shorts: isYoutubeShort(input.platform, input.sponsorship_type) ? (input.views_kind === "shorts" ? "shorts" : "fallback") : null,
   };
 }
 
@@ -110,9 +118,25 @@ export function priceBasisLine(price: FixedPrice, locale?: string): string {
       ? "السعر من أقل سعر صفقات حقيقية لصانع بحجم الجمهور ده، لأن سعر المشاهدات أقل منه."
       : "The price is the lowest real-deal fee for a creator with this audience size, because the views price is lower.";
   }
-  return ar
+  const line = ar
     ? "السعر من جدول أسعار السوق: المشاهدات والمجال ونوع الإعلان والمنصة ودول الجمهور وحجم الصانع والتفاعل."
     : "The price comes from the market rate table: views, niche, deliverable, platform, audience countries, creator size and engagement.";
+  return price.stats?.basis === "views" ? `${line}${shortsLine(price, ar)}` : line;
+}
+
+/** For a YouTube Short, which views the price used (v0.0.1); empty otherwise. */
+function shortsLine(price: FixedPrice, ar: boolean): string {
+  if (price.shorts === "shorts") {
+    return ar
+      ? " مشاهدات الـ Shorts هنا هي وسيط مشاهدات أحدث مقاطع Shorts في قناتك، وليست متوسط الفيديوهات الطويلة."
+      : " For this Short, the views are the median of your newest Shorts, not your long videos.";
+  }
+  if (price.shorts === "fallback") {
+    return ar
+      ? " لا توجد أرقام Shorts مسجّلة لقناتك بعد (نحتاج 3 مقاطع Shorts على الأقل في آخر 50 رفعًا)، فالسعر من وسيط آخر رفعاتك بسعر الـ Shorts."
+      : " No Shorts figures are on file for your channel yet (it takes at least 3 Shorts in your last 50 uploads), so this uses your recent uploads' median at the Shorts rate.";
+  }
+  return "";
 }
 
 /**

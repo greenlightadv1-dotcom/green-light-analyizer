@@ -141,6 +141,8 @@ export type RateKit = {
   public_follower_count_at?: string | null;
   /** 0053: followers as the creator typed them. */
   declared_follower_count?: number | null;
+  /** 0058: median views of the newest YouTube Shorts, for a Short's price. */
+  shorts_median_views?: number | null;
   /** Average live viewers, for a live mention. */
   avg_ccv?: number | null;
   /** The creator's own prices (rate-card.ts); one counts when it is higher than the stats price. */
@@ -202,12 +204,13 @@ export function suggestRate(input: {
   // the creator's typed one (market-rates.pricingReach); otherwise lifetime
   // views per video from a fresh public-stats sync, which is an estimate, not
   // a measurement of recent performance.
-  const pricing = pricingReach(kit, now);
+  const pricing = pricingReach(kit, now, input.sponsorshipType);
   let reach: number | null = null;
   if (pricing.avgViews !== null) {
     reach = pricing.avgViews;
     factors.push({
-      label: "Average views",
+      // A YouTube Short is priced on the channel's Shorts reach when it has one (v0.0.1).
+      label: pricing.viewsKind === "shorts" ? "Average Shorts views" : "Average views",
       value: reach.toLocaleString("en-US"),
       provenance: pricing.viewsSource === "synced" ? "synced" : "self_reported",
     });

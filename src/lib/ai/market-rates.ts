@@ -552,7 +552,14 @@ export type PricingKit = {
   public_follower_count_at?: string | null;
   /** 0053: followers as the creator typed them, for a platform with no fresh synced count. */
   declared_follower_count?: number | null;
+  /** 0058: median views of the newest YouTube Shorts, synced with the other stats. */
+  shorts_median_views?: number | null;
 };
+
+/** A YouTube "post" is a Short (deliverableMultiplier). */
+export function isYoutubeShort(platform: string | null | undefined, sponsorshipType: string | null | undefined): boolean {
+  return platform === "youtube" && sponsorshipType === "post";
+}
 
 /**
  * The reach and audience size a kit is priced on. The platform's own numbers
@@ -563,13 +570,28 @@ export type PricingKit = {
  * public follower count, each only while its sync is fresh; without either,
  * the follower count the creator typed (0053).
  */
-export function pricingReach(kit: PricingKit | null | undefined, now: Date = new Date()): {
+export function pricingReach(
+  kit: PricingKit | null | undefined,
+  now: Date = new Date(),
+  /**
+   * The deliverable being priced. A YouTube Short (a "post") is priced on the
+   * channel's Shorts reach when a fresh sync has one (v0.0.1, 0058); every
+   * other deliverable, and a Short without that figure, keeps the reach below.
+   */
+  sponsorshipType?: string | null,
+): {
   avgViews: number | null;
   followers: number | null;
   viewsSource: "synced" | "typed" | "none";
   followersSource: "synced" | "typed" | "none";
+  /**
+   * What the views are: "shorts" when a Short is priced on Shorts views,
+   * "all" otherwise. For a Short priced on "all" the reach is every recent
+   * upload's, so the price is a fallback and is labelled as one.
+   */
+  viewsKind: "shorts" | "all";
 } {
-  if (!kit) return { avgViews: null, followers: null, viewsSource: "none", followersSource: "none" };
+  if (!kit) return { avgViews: null, followers: null, viewsSource: "none", followersSource: "none", viewsKind: "all" };
   const clock = kit.platform === "youtube" ? kit.youtube_stats_synced_at : kit.stats_synced_at;
   const syncedAt = clock ? Date.parse(clock) : NaN;
   const fresh = Number.isFinite(syncedAt) && now.getTime() - syncedAt < SYNCED_STATS_FRESH_MS;
@@ -590,5 +612,14 @@ export function pricingReach(kit: PricingKit | null | undefined, now: Date = new
   const followers = syncedFollowers ?? typedFollowers;
   const followersSource: "synced" | "typed" | "none" =
     syncedFollowers !== null ? "synced" : typedFollowers !== null ? "typed" : "none";
-  return { avgViews, followers, viewsSource, followersSource };
+  // A Short on its own reach: only the synced Shorts median, and only while
+  // the sync is fresh, like every other synced figure.
+  const shorts =
+    isYoutubeShort(kit.platform, sponsorshipType) && fresh && kit.shorts_median_views && kit.shorts_median_views > 0
+      ? kit.shorts_median_views
+      : null;
+  if (shorts !== null) {
+    return { avgViews: shorts, followers, viewsSource: "synced", followersSource, viewsKind: "shorts" };
+  }
+  return { avgViews, followers, viewsSource, followersSource, viewsKind: "all" };
 }

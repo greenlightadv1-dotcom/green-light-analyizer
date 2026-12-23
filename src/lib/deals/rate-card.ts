@@ -108,6 +108,8 @@ export type RateKitStats = {
   public_follower_count_at?: string | null;
   /** 0053: followers as the creator typed them. */
   declared_follower_count?: number | null;
+  /** 0058: median views of the newest YouTube Shorts, for a Short's price. */
+  shorts_median_views?: number | null;
   /** Average live viewers, for a live mention on Twitch, Kick or YouTube. */
   avg_ccv?: number | null;
   engagement_rate: number | string | null;
@@ -125,7 +127,8 @@ export type RateKitStats = {
  * null when there is no reach on file: no reach, no stats price.
  */
 export function statsPriceUsd(kit: RateKitStats, type: RateCardType, now: Date = new Date()): number | null {
-  const reach = pricingReach(kit, now);
+  // A YouTube Short is priced on the channel's Shorts reach when it has one (v0.0.1).
+  const reach = pricingReach(kit, now, type);
   const engagementRaw = kit.engagement_rate === null || kit.engagement_rate === "" ? NaN : Number(kit.engagement_rate);
   const price = statsPrice({
     platform: kit.platform ?? null,
@@ -173,11 +176,18 @@ export function kitPricingFields(
   kit: (RateKitStats & { rate_card?: unknown }) | null | undefined,
   sponsorshipType: string,
   now: Date = new Date(),
-): { platform: string | null; avg_views: number | null; followers: number | null; creator_rate_usd: number | null } {
-  const reach = pricingReach(kit, now);
+): {
+  platform: string | null;
+  avg_views: number | null;
+  followers: number | null;
+  creator_rate_usd: number | null;
+  views_kind: "shorts" | "all";
+} {
+  const reach = pricingReach(kit, now, sponsorshipType);
   return {
     platform: kit?.platform ?? null,
     avg_views: reach.avgViews,
+    views_kind: reach.viewsKind,
     followers: reach.followers,
     creator_rate_usd: creatorRateFor(kit?.rate_card, sponsorshipType),
   };

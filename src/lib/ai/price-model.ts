@@ -52,6 +52,13 @@ export function fixedPriceLines(price: FixedPrice): string[] {
     "PRICE (fixed by Green Light's market rate table; do not set, change or suggest another number)",
     `- Recommended price: $${price.recommended_price_usd} (range $${price.price_range_usd.low} to $${price.price_range_usd.high})`,
     `- Based on: ${basis}`,
+    ...(price.basis === "creator" || stats?.basis !== "views"
+      ? []
+      : price.shorts === "shorts"
+      ? ["- This is a YouTube Short: the views are the median of the creator's newest Shorts, not their long videos."]
+      : price.shorts === "fallback"
+        ? ["- This is a YouTube Short, but the channel has no Shorts figures yet: the views are its recent uploads' median, at the Shorts rate. Say so."]
+        : []),
   ];
 }
 

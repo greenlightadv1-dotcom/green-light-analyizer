@@ -16,6 +16,20 @@ import {
   type AnalyzerState,
   type CreateDealState,
 } from "./actions";
+import { NextSteps } from "@/components/analyzer/NextSteps";
+
+/** Element ids the "what next" steps point at. */
+const FORM_ID = "analyzer-form";
+const COMPANY_CHECK_ID = "analyzer-company-check";
+
+/** "Analyze another offer": empty the form and take the creator back to its first field. */
+function startAnotherAnalysis() {
+  const form = document.getElementById(FORM_ID);
+  if (!(form instanceof HTMLFormElement)) return;
+  form.reset();
+  form.scrollIntoView({ behavior: "smooth", block: "start" });
+  form.querySelector<HTMLInputElement>("#sender_email")?.focus({ preventScroll: true });
+}
 
 const selectClass =
   "h-11 w-full rounded-control border border-line-strong bg-surface px-3.5 text-sm text-fg transition focus:border-forest focus:ring-3 focus:ring-brand-green/30 dark:focus:border-brand-green focus:outline-none";
@@ -108,6 +122,7 @@ export function AnalyzerForm({ demo = false }: { demo?: boolean }) {
     <div className="space-y-4">
       <GlassPanel className="p-6">
         <form
+          id={FORM_ID}
           action={demo ? undefined : formAction}
           onSubmit={
             demo
@@ -283,11 +298,21 @@ export function AnalyzerForm({ demo = false }: { demo?: boolean }) {
               {t("analyzer.openDealRoom")}
             </Button>
           </form>
+
+          <NextSteps
+            risk={r.risk}
+            harmful={r.harm?.level === "harmful"}
+            priceUsd={r.recommended_price_usd}
+            hasCompanyCheck={Boolean(r.security)}
+            companyCheckId={COMPANY_CHECK_ID}
+            onAnalyzeAnother={startAnotherAnalysis}
+            demo={demo}
+          />
         </GlassPanel>
       ) : null}
 
       {r?.security ? (
-        <GlassPanel className="p-6">
+        <GlassPanel id={COMPANY_CHECK_ID} className="scroll-mt-24 p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-semibold text-fg">
               {t("analyzer.domainSecurityCheck")}

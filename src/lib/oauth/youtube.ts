@@ -3,7 +3,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
 import { deleteOAuthConnection, getOAuthConnection, saveOAuthTokens } from "./tokens";
-import { clearedChannelProfile, clearedVerifiedGeo, clearedYouTubeStats, isRevokedGrant } from "./youtube-freshness";
+import { clearedChannelProfile, clearedShortsViews, clearedVerifiedGeo, clearedYouTubeStats, isRevokedGrant } from "./youtube-freshness";
 import {
   REPORTS_ENDPOINT,
   audienceGeoFromReport,
@@ -150,6 +150,16 @@ export async function purgeYouTubeData(creatorId: string): Promise<void> {
     .eq("platform", "youtube");
   if (profileError && profileError.code !== "42703" && profileError.code !== "PGRST204") {
     log.error("youtube_data.purge_profile_failed", { creator_id: creatorId, error: profileError });
+  }
+
+  // The Shorts reach (0058), its own update for the same reason.
+  const { error: shortsError } = await service
+    .from("media_kits")
+    .update(clearedShortsViews())
+    .eq("creator_id", creatorId)
+    .eq("platform", "youtube");
+  if (shortsError && shortsError.code !== "42703" && shortsError.code !== "PGRST204") {
+    log.error("youtube_data.purge_shorts_failed", { creator_id: creatorId, error: shortsError });
   }
 
   for (const table of ["media_kit_videos", "media_kit_snapshots"] as const) {

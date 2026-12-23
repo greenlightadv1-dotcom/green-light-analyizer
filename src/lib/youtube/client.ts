@@ -1,6 +1,6 @@
 import "server-only";
 import { log } from "@/lib/log";
-import { meanEngagementRate, medianViews } from "./engagement";
+import { meanEngagementRate, medianViews, shortsMedianViews } from "./engagement";
 import { parseIsoDuration, splitRecentAndTop, type ChannelInputVideo, type ChannelProfileInput } from "./channel-input";
 
 const CHANNELS_ENDPOINT = "https://www.googleapis.com/youtube/v3/channels";
@@ -19,6 +19,11 @@ export type YoutubeChannelStats = {
   engagementRate: number | null;
   /** Median views of the recent uploads and the sample size (0031). */
   recentViews: { median: number; sample: number } | null;
+  /**
+   * Median views of the newest Shorts among the last 50 uploads (0058,
+   * engagement.shortsMedianViews); null with fewer than three Shorts.
+   */
+  shortsViews: { median: number; sample: number } | null;
   /** Up to 50 most recent uploads, newest first (0035); null when the upload list could not be read. */
   videos: SyncedVideoRow[] | null;
   /** True when the API returned fewer uploads than requested: the list is the channel's whole history. */
@@ -227,6 +232,7 @@ export async function fetchYoutubeChannelStats(
 
   let engagementRate: number | null = null;
   let recentViews: { median: number; sample: number } | null = null;
+  let shortsViews: { median: number; sample: number } | null = null;
   let videos: SyncedVideoRow[] | null = null;
   let videosComplete = false;
   if (channel.uploadsPlaylistId) {
@@ -240,6 +246,8 @@ export async function fetchYoutubeChannelStats(
       const newest = ordered.slice(0, RECENT_VIDEO_COUNT).map((x) => x.d);
       engagementRate = meanEngagementRate(newest);
       recentViews = medianViews(newest);
+      // Shorts are priced on their own reach (v0.0.1): the newest Shorts in the 50.
+      shortsViews = shortsMedianViews(ordered.map((x) => x.d));
       if (details.length || !ids.length) {
         videos = ordered.map(({ v, d }) => ({
           video_id: v.id,
@@ -262,6 +270,7 @@ export async function fetchYoutubeChannelStats(
     videoCount: channel.statistics?.videoCount ? Number(channel.statistics.videoCount) : null,
     engagementRate,
     recentViews,
+    shortsViews,
     videos,
     videosComplete,
   };
