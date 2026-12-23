@@ -767,6 +767,13 @@ export type Database = {
         { id: number; profile_id: string; code_hash: string; created_at: string; used_at: string | null },
         { profile_id: string; code_hash: string; used_at?: string | null }
       >;
+      /** 0056: email invites sent ("invite to join"); service role only. */
+      join_invites: Table<
+        { id: number; sender_id: string | null; kind: "creator" | "company"; address_hash: string; language: "ar" | "en"; provider_id: string | null; created_at: string },
+        { sender_id: string | null; kind: "creator" | "company"; address_hash: string; language: "ar" | "en"; provider_id?: string | null }
+      >;
+      /** 0056: addresses that stopped invitations (keyed hash); service role only. */
+      invite_opt_outs: Table<{ address_hash: string; created_at: string }, { address_hash: string }>;
       /** 0047: owner-only plan items; writes via service role only. */
       content_plan_items: Table<
         {

@@ -61,7 +61,8 @@ export type RateLimitAction =
   | "mfa_verify"
   | "content_plan_section"
   | "content_plan_write"
-  | "wallet_write";
+  | "wallet_write"
+  | "join_invite";
 
 type Rule = { limit: number; windowSeconds: number; label: "minute" | "hour" | "day" };
 
@@ -277,6 +278,14 @@ const RULES: Record<RateLimitAction, Rule[]> = {
   wallet_write: [
     { limit: 30, windowSeconds: HOUR, label: "hour" },
     { limit: 120, windowSeconds: DAY, label: "day" },
+  ],
+  // "Invite to join" emails (0056): each one goes from the platform's own
+  // address to someone who never asked for it, so the ceiling is a handful of
+  // personal invitations, not a mailing. One invite per address every 30 days
+  // is checked separately, against join_invites.
+  join_invite: [
+    { limit: 10, windowSeconds: HOUR, label: "hour" },
+    { limit: 30, windowSeconds: DAY, label: "day" },
   ],
   // Portfolio and public-profile visibility (0028).
   portfolio_write: [
