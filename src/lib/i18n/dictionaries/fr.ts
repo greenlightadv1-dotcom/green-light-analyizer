@@ -5,6 +5,7 @@ import { growthPagesEn } from "./growth-pages.ts";
 import { appRedesignEn } from "./app-redesign.ts";
 import { rateCardEn } from "./rate-card.ts";
 import { invitesEn } from "./invites.ts";
+import { legalConsentEn } from "./legal-consent.ts";
 import { authFlowEn } from "./auth-flow.ts";
 
 const fr: Dictionary = {
@@ -2620,6 +2621,7 @@ const fr: Dictionary = {
   ...appRedesignEn,
   ...rateCardEn,
   ...invitesEn,
+  ...legalConsentEn,
   ...authFlowEn,
 };
 

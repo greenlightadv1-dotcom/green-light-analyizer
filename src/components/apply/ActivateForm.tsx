@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useTranslation } from "@/components/LocaleProvider";
 import { GlassPanel } from "@/components/ui/GlassPanel";
+import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import type { ActivateState } from "@/app/activate/actions";
 
 const INPUT = "mt-1 h-10 w-full rounded-control border border-line bg-surface-muted px-3 text-sm text-fg";
@@ -34,11 +35,8 @@ export function ActivateForm({
           {t("activation.confirm")}
           <input name="confirm" type="password" required minLength={8} maxLength={72} autoComplete="new-password" className={INPUT} />
         </label>
-        <label className="flex items-start gap-2 text-sm text-fg">
-          <input type="checkbox" name="terms" required className="mt-1" />
-          <span>{t("activation.terms")}</span>
-        </label>
-        {state.errorKey ? (
+        <ConsentCheckbox error={state.errorKey === "activation.errors.terms" ? t("consent.required") : null} />
+        {state.errorKey && state.errorKey !== "activation.errors.terms" ? (
           <div role="alert" className="text-sm text-danger">
             <p>{t(state.errorKey)}</p>
             {state.problems?.length ? <ul className="mt-1 list-disc ps-5 text-xs">{state.problems.map((p) => <li key={p}>{t(`activation.problem.${p}`)}</li>)}</ul> : null}

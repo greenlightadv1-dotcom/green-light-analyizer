@@ -18,6 +18,7 @@ export const authFlowEn = {
       unavailable: "This sign-in option isn't available right now.",
       blocked: "Your Google or Apple account didn't share a verified email address.",
       rate_limited: "Too many attempts. Please wait a little and try again.",
+      consent: "Tick the box to agree to the Terms of Use and the Privacy Policy first.",
     },
     createAccount: "Create an account",
     signup: {
@@ -157,6 +158,7 @@ export const authFlowAr: typeof authFlowEn = {
       unavailable: "طريقة الدخول هذه غير متاحة الآن.",
       blocked: "حساب Google أو Apple لم يشارك بريدًا إلكترونيًا موثّقًا.",
       rate_limited: "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
+      consent: "ضع علامة في المربع للموافقة على شروط الاستخدام وسياسة الخصوصية أولًا.",
     },
     createAccount: "إنشاء حساب",
     signup: {

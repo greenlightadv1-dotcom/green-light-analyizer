@@ -1,0 +1,42 @@
+/**
+ * Consent to the Terms of Use and the Privacy Policy (owner request,
+ * 2026-12-23): every new account ticks an unticked box before it is created,
+ * and every existing account is asked once, on its next visit, before it can
+ * use the product. Each acceptance is kept with the versions it accepted
+ * (migration 0057, terms-consent-server.ts).
+ *
+ * Raise a version only for a change people must agree to again (a material
+ * change, with the notice in lib/constants/legal.ts). Every account is then
+ * asked once more. A typo fix to the page needs no new version.
+ */
+export const TERMS_CONSENT_VERSION = "2026-12-23";
+export const PRIVACY_CONSENT_VERSION = "2026-12-22";
+
+/** The checkbox's form field. A ticked checkbox posts "on". */
+export const CONSENT_FIELD = "accept_terms";
+
+export const CONSENT_METHODS = ["signup_email", "signup_google", "signup_apple", "activation", "prompt"] as const;
+export type ConsentMethod = (typeof CONSENT_METHODS)[number];
+
+/** True only for a ticked box. */
+export function consentTicked(value: unknown): boolean {
+  return value === "on";
+}
+
+export type ConsentColumns = {
+  terms_accepted_version?: string | null;
+  privacy_accepted_version?: string | null;
+};
+
+/**
+ * Whether this account still has to accept the current versions. A database
+ * without 0057 returns no such columns: nobody is asked until it is applied,
+ * so deploying the code first never locks anyone out.
+ */
+export function needsConsent(profile: ConsentColumns): boolean {
+  if (!("terms_accepted_version" in profile)) return false;
+  return profile.terms_accepted_version !== TERMS_CONSENT_VERSION || profile.privacy_accepted_version !== PRIVACY_CONSENT_VERSION;
+}
+
+/** The one-time "accept to continue" page for existing accounts. */
+export const ACCEPT_TERMS_PATH = "/accept-terms";

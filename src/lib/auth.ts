@@ -7,6 +7,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { log } from "@/lib/log";
 import { canUseCreatorFeatures } from "@/lib/access";
 import { isCreatorLocked } from "@/lib/subscription";
+import { ACCEPT_TERMS_PATH, needsConsent } from "@/lib/terms-consent";
 import type { Database, Role } from "@/lib/types/database";
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
@@ -113,6 +114,11 @@ export async function requireAnyStatusProfile(): Promise<Profile> {
   // rather than in the proxy so it costs nothing extra — the profile row is
   // already being read — and so it holds on every authenticated render.
   if (profile.banned_at) redirect("/suspended");
+
+  // Terms and Privacy consent (2026-12-23): an account that has not accepted
+  // the current versions is asked once, before anything else in the product.
+  // Inert until migration 0057 adds the columns (needsConsent).
+  if (needsConsent(profile)) redirect(ACCEPT_TERMS_PATH);
 
   // Unified Creator Plan: a stored plan or its end date no longer decides
   // what anyone may use, so an expired subscription_expires_at is left as

@@ -66,6 +66,8 @@ export type FederatedState = {
   j?: SignupJourney;
   /** Where to go after signing in (sign-in only). */
   n?: string;
+  /** Get Started only: the Terms and Privacy box was ticked before leaving for the provider. */
+  c?: 1;
   /** Echoed in the ID token, and kept in an httpOnly cookie to bind the flow to this browser. */
   nonce: string;
   ts: number;
@@ -214,7 +216,7 @@ export function appleNameFromPost(user: unknown): string | null {
 }
 
 /** Why a sign-in came back to the login page; each maps to `authFlow.errors.<reason>`. */
-export const FEDERATED_ERRORS = ["denied", "expired", "failed", "no_account", "unavailable", "blocked", "rate_limited"] as const;
+export const FEDERATED_ERRORS = ["denied", "expired", "failed", "no_account", "unavailable", "blocked", "rate_limited", "consent"] as const;
 export type FederatedError = (typeof FEDERATED_ERRORS)[number];
 export function isFederatedError(v: unknown): v is FederatedError {
   return typeof v === "string" && (FEDERATED_ERRORS as readonly string[]).includes(v);

@@ -5,6 +5,7 @@ import { growthPagesAr } from "./growth-pages.ts";
 import { appRedesignAr } from "./app-redesign.ts";
 import { rateCardAr } from "./rate-card.ts";
 import { invitesAr } from "./invites.ts";
+import { legalConsentAr } from "./legal-consent.ts";
 import { authFlowAr } from "./auth-flow.ts";
 
 const ar: Dictionary = {
@@ -2612,6 +2613,7 @@ const ar: Dictionary = {
   ...appRedesignAr,
   ...rateCardAr,
   ...invitesAr,
+  ...legalConsentAr,
   ...authFlowAr,
 };
 
