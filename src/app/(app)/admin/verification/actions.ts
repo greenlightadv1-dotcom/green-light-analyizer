@@ -12,6 +12,7 @@ import { siteUrl } from "@/lib/constants/site";
 import { verificationErrorKey } from "@/lib/verification/rules";
 import { activationWhatsAppText, whatsappDigits } from "@/lib/verification/whatsapp";
 import { carryOverPublicProfile } from "@/lib/verification/carry-over";
+import { grantFirstFreeMonth } from "@/lib/billing/free-month";
 import { OK, fail, type ActionResult } from "@/lib/ui/action-result";
 
 /**
@@ -105,7 +106,11 @@ export async function reviewVerification(_prev: ActionResult | null, fd: FormDat
   } else if (row && row.profile_id && (action === "approve" || action === "reject" || action === "request_info")) {
     // An account that signed up on Get Started: its public photo, handle and
     // categories move onto the profile when it is approved.
-    if (action === "approve" && row.kind === "creator_kyc") await carryOverPublicProfile(row.profile_id, { caseId });
+    if (action === "approve" && row.kind === "creator_kyc") {
+      await carryOverPublicProfile(row.profile_id, { caseId });
+      // Terms §7: the first month is free. Unlock it now, not after a manual activation.
+      await grantFirstFreeMonth(row.profile_id, admin.id);
+    }
     emailed = await notifyDecision({ profile_id: row.profile_id, kind: row.kind }, action === "approve" ? "approved" : action === "reject" ? "rejected" : "needs_info", note);
   }
   revalidatePath("/admin/verification");
