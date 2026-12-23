@@ -5,6 +5,7 @@ import {
   cleanInviterName,
   containsLink,
   defaultInviteMessage,
+  inviteFromName,
   INVITE_KINDS,
   INVITE_LANGUAGES,
   inviteSubject,
@@ -103,4 +104,13 @@ test("address hashes are keyed and stop tokens can't be forged", () => {
   assert.equal(readStopToken("nonsense", "k1"), null);
   assert.equal(readStopToken(undefined, "k1"), null);
   assert.equal(stopUrl("https://greenlightadvs.com", t), `https://greenlightadvs.com/invite/stop?t=${t}`);
+});
+
+test("the From name reads as a person via Green Light and can't break the header", () => {
+  assert.equal(inviteFromName("Ayman Mansour"), "Ayman Mansour via Green Light");
+  assert.equal(inviteFromName('Sara "Boss" <Ali>, x'), "Sara Boss Ali x via Green Light");
+  assert.equal(inviteFromName('Evil" <x@y.com>'), "Green Light");
+  assert.equal(inviteFromName("أيمن منصور"), "أيمن منصور via Green Light");
+  assert.equal(inviteFromName(""), "Green Light");
+  assert.equal(inviteFromName("win at evil.com"), "Green Light");
 });

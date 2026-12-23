@@ -48,7 +48,7 @@ async function sendRenderedEmail({
   from?: string;
   subject: string;
   element: ReactElement;
-  /** Extra mail headers, e.g. List-Unsubscribe on an invitation. */
+  /** Extra mail headers (none of the current senders need one). */
   headers?: Record<string, string>;
 }): Promise<SendResult> {
   const apiKey = process.env.RESEND_API_KEY;
@@ -138,27 +138,27 @@ export async function sendSystemNotification({
 }
 
 /**
- * "Invite to join" (lib/invites/server.ts). Carries List-Unsubscribe with a
- * one-click POST endpoint, so mail providers can offer their own "unsubscribe"
- * and Gmail/Yahoo's sender rules are met; both land in invite_opt_outs.
+ * "Invite to join" (lib/invites/server.ts). Sent as "<member> via Green Light"
+ * from the platform's address, so it reads as a person's note. No
+ * List-Unsubscribe header: that header marks mail as bulk, and these are
+ * one-to-one invitations; the email body carries its own "stop invitations"
+ * link (/invite/stop), which writes the same opt-out list.
  */
 export async function sendJoinInviteEmail({
   to,
   subject,
-  oneClickStopUrl,
+  fromName,
   ...props
-}: JoinInviteProps & { to: string; subject: string; oneClickStopUrl: string }): Promise<SendResult> {
-  // Optional own address for invitations (e.g. "Green Light <invite@greenlightadvs.com>"),
+}: JoinInviteProps & { to: string; subject: string; fromName: string }): Promise<SendResult> {
+  // Optional own address for invitations (e.g. invite@greenlightadvs.com),
   // only ever on the platform's verified domain; otherwise the usual sender.
   const inviteFrom = process.env.INVITE_FROM_ADDRESS;
+  const base = inviteFrom && isPlatformSender(inviteFrom) ? inviteFrom : fromAddress();
+  const address = base.match(/<([^>]+)>/)?.[1] ?? base.trim();
   return sendRenderedEmail({
     to,
-    from: inviteFrom && isPlatformSender(inviteFrom) ? inviteFrom : undefined,
+    from: `"${fromName}" <${address}>`,
     subject,
     element: createElement(JoinInvite, props),
-    headers: {
-      "List-Unsubscribe": `<${oneClickStopUrl}>`,
-      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-    },
   });
 }

@@ -108,15 +108,15 @@ export function joinUrl(base: string, kind: InviteKind): string {
 const TEMPLATES: Record<InviteLanguage, Record<InviteKind, (name: string) => string>> = {
   ar: {
     creator: (name) =>
-      `أهلاً،\n\n${name ? `أنا ${name} على Green Light، ` : "Green Light "}منصة بتساعد صناع المحتوى ياخدوا سعر عادل في كل صفقة رعاية: بتحلل العرض، وبتقترح السعر المناسب، وبتنبهك من العروض الضارة.\n\nحابب أدعوك تنضم. تقدر تقدّم على حسابك من الزرار اللي تحت.`,
+      `أهلاً،\n\n${name ? `أنا ${name} على Green Light، ` : "Green Light "}منصة بتساعد صناع المحتوى ياخدوا سعر عادل في كل صفقة رعاية: بتحلل العرض، وبتقترح السعر المناسب، وبتنبهك من العروض الضارة.\n\nحابب أدعوك تنضم. تقدر تقدّم على حسابك من اللينك اللي تحت.`,
     company: (name) =>
-      `أهلاً،\n\n${name ? `أنا ${name} على Green Light، ` : "Green Light "}منصة بتوصّل الشركات بصناع محتوى أرقامهم جاية من حساباتهم المربوطة مباشرة، والتفاوض والدفع كله بيتم جوه المنصة بأمان.\n\nحابب أدعوكم تنضموا. تقدروا تقدّموا على حساب لشركتكم من الزرار اللي تحت.`,
+      `أهلاً،\n\n${name ? `أنا ${name} على Green Light، ` : "Green Light "}منصة بتوصّل الشركات بصناع محتوى أرقامهم جاية من حساباتهم المربوطة مباشرة، والتفاوض والدفع كله بيتم جوه المنصة بأمان.\n\nحابب أدعوكم تنضموا. تقدروا تقدّموا على حساب لشركتكم من اللينك اللي تحت.`,
   },
   en: {
     creator: (name) =>
-      `Hi,\n\n${name ? `I'm ${name} on Green Light, a platform` : "Green Light is a platform"} that helps creators get a fair price for every sponsorship: it analyses each offer, suggests the right price and warns you about harmful deals.\n\nI'd like to invite you to join. You can apply for your account with the button below.`,
+      `Hi,\n\n${name ? `I'm ${name} on Green Light, a platform` : "Green Light is a platform"} that helps creators get a fair price for every sponsorship: it analyses each offer, suggests the right price and warns you about harmful deals.\n\nI'd like to invite you to join. You can apply for your account with the link below.`,
     company: (name) =>
-      `Hi,\n\n${name ? `I'm ${name} on Green Light, a platform` : "Green Light is a platform"} that connects brands with creators whose numbers come straight from their connected accounts, and the negotiation and payment stay safely inside the platform.\n\nI'd like to invite your team to join. You can apply for a company account with the button below.`,
+      `Hi,\n\n${name ? `I'm ${name} on Green Light, a platform` : "Green Light is a platform"} that connects brands with creators whose numbers come straight from their connected accounts, and the negotiation and payment stay safely inside the platform.\n\nI'd like to invite your team to join. You can apply for a company account with the link below.`,
   },
 };
 
@@ -146,4 +146,14 @@ export function whatsappUrl(phoneDigits: string, text: string): string {
 
 export function stopUrl(base: string, token: string): string {
   return `${base.replace(/\/$/, "")}/invite/stop?t=${encodeURIComponent(token)}`;
+}
+
+/**
+ * The From display name: "<member> via Green Light", so the email reads as a
+ * note from a person. Characters that would break or spoof a header are
+ * dropped; without a usable name it is plain "Green Light".
+ */
+export function inviteFromName(inviterName: string | null | undefined): string {
+  const name = cleanInviterName(inviterName).replace(/["<>\\,;:@()\[\]]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
+  return name ? `${name} via Green Light` : "Green Light";
 }
