@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import {
   dollarsToCents, escrowStage, feeCents, formatCents, parseAmountToCents, splitDeal, walletErrorKey,
+  creatorNetFromDollars,
 } from "./money.ts";
 
 test("fees are integer and round half up, like the database", () => {
@@ -67,4 +68,13 @@ test("escrow stages", () => {
   assert.equal(escrowStage({ status: "held", work_started_at: "2026-12-11" }), "working");
   assert.equal(escrowStage({ status: "released", work_started_at: "x" }), "released");
   assert.equal(escrowStage({ status: "refunded", work_started_at: null }), "refunded");
+});
+
+test("the creator's net before agreeing matches the wallet's split (v0.0.1)", () => {
+  assert.deepEqual(creatorNetFromDollars(500), { amountCents: 50_000, netCents: 48_500, feeCents: 1_500 });
+  assert.deepEqual(creatorNetFromDollars("1250.50"), { amountCents: 125_050, netCents: 121_298, feeCents: 3_752 });
+  assert.equal(creatorNetFromDollars(null), null);
+  assert.equal(creatorNetFromDollars(0), null);
+  assert.equal(creatorNetFromDollars(""), null);
+  assert.equal(creatorNetFromDollars("abc"), null);
 });

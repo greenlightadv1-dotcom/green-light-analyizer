@@ -58,3 +58,28 @@ test("median views of recent uploads (analyzer report A2)", () => {
   assert.deepEqual(medianViews([{ viewCount: 0 }, {}]), { median: 0, sample: 1 });
   assert.equal(medianViews([]), null);
 });
+
+test("Shorts are uploads of three minutes or less; live streams (zero length) are not", async () => {
+  const { isLikelyShort } = await import("./engagement.ts");
+  assert.equal(isLikelyShort(15), true);
+  assert.equal(isLikelyShort(180), true);
+  assert.equal(isLikelyShort(181), false);
+  assert.equal(isLikelyShort(0), false);
+  assert.equal(isLikelyShort(null), false);
+  assert.equal(isLikelyShort(undefined), false);
+});
+
+test("the Shorts median uses the newest ten Shorts and needs at least three (v0.0.1)", async () => {
+  const { shortsMedianViews } = await import("./engagement.ts");
+  const long = { durationSec: 900, viewCount: 50_000 };
+  // Two Shorts among long videos: not enough for a median.
+  assert.equal(shortsMedianViews([long, { durationSec: 30, viewCount: 1_000 }, long, { durationSec: 45, viewCount: 3_000 }]), null);
+  // Three Shorts: the median ignores the long videos around them.
+  assert.deepEqual(
+    shortsMedianViews([long, { durationSec: 30, viewCount: 1_000 }, { durationSec: 59, viewCount: 9_000 }, long, { durationSec: 120, viewCount: 4_000 }]),
+    { median: 4_000, sample: 3 },
+  );
+  // Twelve Shorts, newest first: only the newest ten count.
+  const twelve = Array.from({ length: 12 }, (_, i) => ({ durationSec: 30, viewCount: i < 10 ? 100 : 1_000_000 }));
+  assert.deepEqual(shortsMedianViews(twelve), { median: 100, sample: 10 });
+});

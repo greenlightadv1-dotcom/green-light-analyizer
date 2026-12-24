@@ -37,3 +37,32 @@ export function medianViews(videos: VideoEngagementInput[]): { median: number; s
   const median = views.length % 2 ? views[mid] : Math.round((views[mid - 1] + views[mid]) / 2);
   return { median, sample: views.length };
 }
+
+/**
+ * YouTube Shorts (v0.0.1). The Data API has no "is a Short" field, so an
+ * upload counts as a Short by its length: YouTube allows Shorts up to three
+ * minutes (since 15 October 2024). A regular video of three minutes or less
+ * is counted too; that is the known limit of this rule. Live streams and
+ * premieres report a zero length and are left out.
+ */
+export const SHORT_MAX_SECONDS = 180;
+/** The newest this many Shorts give the Shorts median, the same window as regular reach. */
+export const SHORTS_SAMPLE_MAX = 10;
+/** Fewer Shorts than this and there is no Shorts median: two uploads are not a pattern. */
+export const SHORTS_SAMPLE_MIN = 3;
+
+export function isLikelyShort(durationSec: number | null | undefined): boolean {
+  return typeof durationSec === "number" && Number.isFinite(durationSec) && durationSec > 0 && durationSec <= SHORT_MAX_SECONDS;
+}
+
+/**
+ * Median views of the newest Shorts among the given uploads (newest first),
+ * or null when the channel has fewer than SHORTS_SAMPLE_MIN of them.
+ */
+export function shortsMedianViews(
+  videos: (VideoEngagementInput & { durationSec?: number | null })[],
+): { median: number; sample: number } | null {
+  const shorts = videos.filter((v) => isLikelyShort(v.durationSec)).slice(0, SHORTS_SAMPLE_MAX);
+  const result = medianViews(shorts);
+  return result && result.sample >= SHORTS_SAMPLE_MIN ? result : null;
+}

@@ -21,6 +21,12 @@ export type EvaluationInput = {
    * (market-rates.pricingReach).
    */
   avg_views: number | null;
+  /**
+   * What avg_views is: "shorts" when a YouTube Short is priced on the
+   * channel's Shorts reach (v0.0.1, market-rates.pricingReach), "all" when it
+   * is every recent upload's. Absent means "all".
+   */
+  views_kind?: "shorts" | "all";
   /** Subscribers/followers, for the follower floor (market-rates.followerFloorUsd). */
   followers?: number | null;
   /**

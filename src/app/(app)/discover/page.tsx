@@ -82,8 +82,10 @@ export default async function DiscoverPage({
       "creator_id, platform, avg_views, engagement_rate, content_category, content_language, declared_top_countries, verified_top_countries, audience_verified, verified_geo_synced_at, subscriber_count, public_follower_count, public_follower_count_at, avg_ccv, recent_median_views, stats_synced_at, youtube_stats_synced_at, rate_card";
     const read = (cols: string) =>
       supabase.from("media_kits").select(cols).in("creator_id", shownIds).order("avg_views", { ascending: false, nullsFirst: false });
-    // declared_follower_count arrives with 0053; until it is applied, price without it.
-    let { data: kits, error } = await read(`${columns}, declared_follower_count`);
+    // declared_follower_count arrives with 0053 and the Shorts reach with 0058;
+    // until each is applied, price without it.
+    let { data: kits, error } = await read(`${columns}, declared_follower_count, shorts_median_views`);
+    if (error) ({ data: kits, error } = await read(`${columns}, declared_follower_count`));
     if (error) ({ data: kits, error } = await read(columns));
     if (!error) {
       for (const id of shownIds) {

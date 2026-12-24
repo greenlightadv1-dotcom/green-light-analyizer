@@ -92,6 +92,16 @@ export function clearedYouTubeStats() {
 }
 
 /**
+ * The Shorts reach (0058): YouTube public data like the stats above, cleared
+ * with them. Kept apart from clearedYouTubeStats() for the same reason as
+ * clearedChannelProfile(): a database without 0058 must not fail the main
+ * clean-up, so callers apply it as its own best-effort update.
+ */
+export function clearedShortsViews() {
+  return { shorts_median_views: null, shorts_views_sample: null };
+}
+
+/**
  * The channel profile (0046) and the ideas built from it. Kept apart from
  * clearedYouTubeStats() on purpose: that object is applied in one UPDATE by the
  * freshness job and the disconnect purge, and a column that does not exist yet

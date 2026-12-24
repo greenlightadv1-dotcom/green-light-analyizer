@@ -17,6 +17,8 @@ import {
 } from "@/app/(app)/collaborations/actions";
 import { collaborationActions, deliverableActions, LIMITS, type Side } from "@/lib/collab/rules";
 import { day, usd } from "@/lib/collab/display";
+import { CREATOR_COMMISSION } from "@/lib/plans";
+import { creatorNetFromDollars } from "@/lib/wallet/money";
 import type { Brief, Collaboration, CollaborationEvent, Deliverable } from "@/lib/types/database";
 import { BriefSummary } from "./BriefSummary";
 import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, Status, TextArea, TextInput } from "./ui";
@@ -53,6 +55,7 @@ export function CollaborationDetailView({
   const can = side ? collaborationActions(side, c, deliverables) : null;
   const other = side === "company" ? names[c.creator_id] : side === "creator" ? names[c.company_id] : `${names[c.company_id] ?? "—"} · ${names[c.creator_id] ?? "—"}`;
   const hidden = { collaboration_id: c.id };
+  const creatorNet = side === "creator" ? creatorNetFromDollars(c.proposed_amount_usd) : null;
 
   return (
     <>
@@ -96,7 +99,14 @@ export function CollaborationDetailView({
                 trigger={{ labelKey: "collab.c.confirm" }}
                 triggerClassName={BTN_PRIMARY}
                 titleKey="collab.c.confirmTitle"
-                bodyKey="collab.c.confirmBody"
+                // The creator sees what they receive after the fee before they
+                // say yes, from the same split the wallet releases (v0.0.1).
+                bodyKey={creatorNet ? "collab.c.confirmBodyNet" : "collab.c.confirmBody"}
+                params={
+                  creatorNet
+                    ? { amount: usd(creatorNet.amountCents / 100), net: usd(creatorNet.netCents / 100), fee: CREATOR_COMMISSION }
+                    : undefined
+                }
                 confirmKey="collab.c.confirmConfirm"
                 successKey="collab.c.confirmed"
                 className="flex flex-wrap items-center gap-2"

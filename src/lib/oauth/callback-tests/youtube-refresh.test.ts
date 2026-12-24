@@ -49,9 +49,13 @@ test("invalid_grant deletes the token and every piece of the creator's YouTube A
   assert.equal(await getValidAccessToken("creator-1"), null);
 
   assert.deepEqual(state.deleted, [{ creatorId: "creator-1", platform: "youtube" }]);
-  // The kit's stats/geo purge, then the channel profile (0046) as its own update.
-  assert.equal(state.updates.length, 2);
-  const [update, profileUpdate] = state.updates;
+  // The kit's stats/geo purge, then the channel profile (0046) and the Shorts
+  // reach (0058), each as its own update.
+  assert.equal(state.updates.length, 3);
+  const [update, profileUpdate, shortsUpdate] = state.updates;
+  assert.equal(shortsUpdate.table, "media_kits");
+  assert.deepEqual(shortsUpdate.filters, [["creator_id", "creator-1"], ["platform", "youtube"]]);
+  assert.deepEqual(shortsUpdate.row, { shorts_median_views: null, shorts_views_sample: null });
   assert.equal(update.table, "media_kits");
   assert.deepEqual(update.filters, [["creator_id", "creator-1"], ["platform", "youtube"]]);
   assert.deepEqual(update.row, {
