@@ -4,6 +4,7 @@ import { useRef, useState, useTransition, type ReactNode } from "react";
 import { useTranslation } from "@/components/LocaleProvider";
 import type { ActionResult } from "@/lib/ui/action-result";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { showToast } from "./Toaster";
 
 /**
  * A form whose submit asks first. Pressing the trigger runs the browser's own
@@ -78,6 +79,7 @@ export function ConfirmActionForm({
       if (result.ok) {
         setOpen(false);
         setDone(true);
+        if (successKey) showToast(t(successKey, params));
       } else {
         setError(t(result.errorKey));
       }

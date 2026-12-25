@@ -228,7 +228,7 @@ export function PlatformCard({
           <input type="hidden" name="platform" value={platform} />
 
           {oauthManaged ? (
-            <p className="rounded-xl border border-line bg-surface-soft px-3.5 py-2.5 text-xs leading-relaxed text-fg-muted">
+            <p className="rounded-control border border-line bg-surface-soft px-3.5 py-2.5 text-xs leading-relaxed text-fg-muted">
               {t("mediaKit.handleManagedByConnection")}
             </p>
           ) : (
@@ -247,7 +247,7 @@ export function PlatformCard({
             {viewsAuto ? (
               <div className="space-y-1.5">
                 <p className="text-sm font-medium text-fg-muted">{t("mediaKit.avgViews")}</p>
-                <p className="rounded-xl border border-line bg-surface-soft px-3.5 py-2.5 text-sm text-fg tabular-nums">
+                <p className="rounded-control border border-line bg-surface-soft px-3.5 py-2.5 text-sm text-fg tabular-nums">
                   {kit?.recent_median_views != null
                     ? kit.recent_median_views.toLocaleString("en-US")
                     : t("mediaKit.avgViewsAwaiting")}
@@ -340,7 +340,7 @@ export function PlatformCard({
           />
 
           {verifiedGeoConnected ? (
-            <div className="rounded-xl border border-brand-green/20 bg-brand-green/5 p-3">
+            <div className="rounded-control border border-brand-green/20 bg-brand-green/5 p-3">
               <p className="text-xs leading-relaxed text-accent">
                 {t("mediaKit.audienceGeoVerifiedNote")}
               </p>

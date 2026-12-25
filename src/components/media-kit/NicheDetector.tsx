@@ -41,7 +41,7 @@ export function NicheDetector({
   );
 
   return (
-    <div className="rounded-2xl border border-line bg-surface-soft p-3.5">
+    <div className="rounded-control border border-line bg-surface-soft p-3.5">
       <p className="text-sm font-medium text-fg-muted">
         {t("mediaKit.nicheAndTags")}
       </p>

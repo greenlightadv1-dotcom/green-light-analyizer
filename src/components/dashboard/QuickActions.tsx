@@ -22,9 +22,9 @@ export function QuickActions({ actions, basePath = "" }: { actions: readonly Qui
           <li key={a.href}>
             <Link
               href={`${basePath}${a.href}`}
-              className="group flex h-full flex-col items-center gap-1.5 rounded-2xl border border-line bg-surface px-3 py-3.5 text-center transition-colors hover:border-forest/30 hover:bg-lime-soft focus-visible:focus-ring"
+              className="group flex h-full flex-col items-center gap-1.5 rounded-control border border-line bg-surface px-3 py-3.5 text-center transition-colors hover:border-forest/30 hover:bg-lime-soft focus-visible:focus-ring"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-lime-soft text-accent transition-colors group-hover:bg-surface">
+              <span className="flex h-10 w-10 items-center justify-center rounded-control bg-lime-soft text-accent transition-colors group-hover:bg-surface">
                 <NavIcon href={a.href} className="h-5 w-5" />
               </span>
               <span className="text-sm font-semibold leading-tight text-fg">{t(a.labelKey)}</span>

@@ -36,7 +36,7 @@ export function NotFoundCard() {
 
           <Link
             href="/"
-            className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-brand-green px-5 text-sm font-semibold text-ink transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
+            className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-brand-green px-5 text-sm font-semibold text-ink transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
           >
             {t("errors.backHome")}
           </Link>

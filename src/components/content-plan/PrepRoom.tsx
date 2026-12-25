@@ -14,7 +14,7 @@ type SaveState = "idle" | "saving" | "saved" | "error";
 type Mode = "ai" | "manual";
 
 const FIELD =
-  "w-full rounded-xl border border-line-strong bg-surface px-3 py-3 text-base leading-relaxed text-fg placeholder:text-fg-muted focus-visible:outline-2 focus-visible:outline-brand-green";
+  "w-full rounded-control border border-line-strong bg-surface px-3 py-3 text-base leading-relaxed text-fg placeholder:text-fg-muted focus-visible:outline-2 focus-visible:outline-brand-green";
 
 /** One idea: every field autosaves; every AI section can be regenerated on its own. */
 function ItemEditor({ initial, c, aiAvailable, demo }: { initial: PlanItem; c: PlanCopy; aiAvailable: boolean; demo: boolean }) {
@@ -120,7 +120,7 @@ function ItemEditor({ initial, c, aiAvailable, demo }: { initial: PlanItem; c: P
         </div>
       ) : null}
 
-      {error ? <p role="alert" className="rounded-xl bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-control bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p> : null}
 
       <label className="block space-y-1">
         <span className="text-sm font-semibold text-fg">{c.fields.title}</span>
@@ -142,7 +142,7 @@ function ItemEditor({ initial, c, aiAvailable, demo }: { initial: PlanItem; c: P
       <div className="space-y-3">
         <h3 className="text-sm font-semibold text-fg">{c.fields.scenes}</h3>
         {item.scenes.map((s, i) => (
-          <div key={i} className="space-y-2 rounded-xl border border-line p-3">
+          <div key={i} className="space-y-2 rounded-control border border-line p-3">
             <p className="text-sm font-semibold text-fg">{c.scene.n(i + 1)}</p>
             <textarea dir="auto" rows={2} aria-label={c.scene.see} placeholder={c.scene.see} maxLength={PLAN_LIMITS.sceneText} className={FIELD} value={s.see} onChange={(e) => setScene(i, { see: e.target.value })} />
             <textarea dir="auto" rows={2} aria-label={c.scene.say} placeholder={c.scene.say} maxLength={PLAN_LIMITS.sceneText} className={FIELD} value={s.say} onChange={(e) => setScene(i, { say: e.target.value })} />
@@ -215,7 +215,7 @@ export function PrepRoom({ date, items, hasProfile, basePath = "/content-plan", 
         <span aria-hidden="true" className="me-1 rtl:rotate-180">‹</span>{c.back}
       </Link>
       <h1 className="text-2xl font-bold text-fg">{c.dayHeading} · {date}</h1>
-      {error ? <p role="alert" className="rounded-xl bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-control bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p> : null}
       {items.length === 0 ? <p className="text-base text-fg-muted">{c.noItemsDay}</p> : null}
       {items.map((it) => <ItemEditor key={it.id} initial={it} c={c} aiAvailable={hasProfile} demo={demo} />)}
       <Button type="button" variant="outline" disabled={adding} onClick={() => void add()}>{c.addIdea}</Button>

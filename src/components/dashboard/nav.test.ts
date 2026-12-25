@@ -131,3 +131,18 @@ test("the page heading names the page's sidebar group, per role", () => {
   assert.equal(pageEyebrowKey("/settings", null), "nav.settings");
   assert.equal(pageEyebrowKey("/notifications", "creator"), null);
 });
+
+test("rarely used pages sit under More, and money pages together (2026-12-18 tidy-up)", () => {
+  const group = (role: "creator" | "company", section: string) =>
+    navSectionsForRole(role).find((g) => g.section === section)?.items.map((i) => i.href) ?? [];
+  assert.deepEqual(group("creator", "more"), ["/pricing", "/download", "/support"]);
+  assert.deepEqual(group("creator", "money"), ["/wallet", "/subscription"]);
+  assert.deepEqual(group("company", "money"), ["/wallet"]);
+  assert.equal(sectionLabelKey("more", "creator"), "nav.sectionMore");
+  assert.equal(sectionLabelKey("money", "company"), "nav.sectionMoney");
+  // The fold opens by itself on its own pages and shows its unread dots.
+  const links = readFileSync(new URL("./NavLinks.tsx", import.meta.url), "utf8");
+  assert.match(links, /section === "more"/);
+  assert.match(links, /open=\{holdsCurrent\}/);
+  assert.match(links, /count=\{unread\}/);
+});

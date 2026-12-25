@@ -42,9 +42,14 @@ export const config = {
      * see components/landing/redesign). Behind the guard, a signed-out visitor
      * got the login page instead of the script, so the page never came alive.
      *
+     * ocr/ and ort/ are the analyzer's on-device screenshot reader: its models
+     * and the WebAssembly runtime (lib/ocr/read-image.ts). Static files with
+     * nothing private in them; behind the guard each one cost a session
+     * refresh, and the /preview analyzer got the login page instead.
+     *
      * Auth route handlers are intentionally NOT excluded: the guard treats
      * /auth/* as public itself, so the session still refreshes on those.
      */
-    "/((?!_next/static|_next/image|favicon.ico|branding/|landing/|api/webhooks/|api/cron/|api/dev/|preview|sw.js|manifest.webmanifest|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|branding/|landing/|ocr/|ort/|api/webhooks/|api/cron/|api/dev/|preview|sw.js|manifest.webmanifest|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt)$).*)",
   ],
 };

@@ -9,7 +9,14 @@ import { useEffect } from "react";
  * landing). Decorative only: pointer-events none and aria-hidden. Touch
  * devices and reduced-motion users get the still light, no tracking.
  */
-export function AppBackdrop() {
+export function AppBackdrop({ still = false }: {
+  /**
+   * Keep the light where it is. The signed-in pages pass it (the 2026-12-18
+   * basics pass): a light drifting behind every page of work read as a
+   * template effect and tired the eye. Sign-in keeps the slow drift.
+   */
+  still?: boolean;
+} = {}) {
   useEffect(() => {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -49,7 +56,7 @@ export function AppBackdrop() {
 
   return (
     <>
-      <div aria-hidden className="app-ambient">
+      <div aria-hidden className={still ? "app-ambient app-ambient--still" : "app-ambient"}>
         <span className="app-ambient-a" />
         <span className="app-ambient-b" />
       </div>

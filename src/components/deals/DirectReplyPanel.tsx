@@ -117,7 +117,7 @@ export function DirectReplyPanel({
         {state.relayFailed ? (
           <p
             role="alert"
-            className="rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning"
+            className="rounded-control border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning"
           >
             {t("inbox.relayFailed")}
           </p>
