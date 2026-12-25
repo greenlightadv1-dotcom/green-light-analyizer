@@ -4,6 +4,7 @@ import { growthPagesEn } from "./growth-pages.ts";
 import { appRedesignEn } from "./app-redesign.ts";
 import { rateCardEn } from "./rate-card.ts";
 import { invitesEn } from "./invites.ts";
+import { worthEn } from "./worth.ts";
 import { legalConsentEn } from "./legal-consent.ts";
 import { authFlowEn } from "./auth-flow.ts";
 /**
@@ -37,6 +38,7 @@ const en = {
     analyzer: "Manual analyzer",
     mediaKit: "Media kit",
     pricing: "Pricing",
+    knowWorth: "Know your worth",
     support: "Support & Help",
     wallet: "Wallet",
     download: "Get the app",
@@ -2669,6 +2671,7 @@ const en = {
   ...appRedesignEn,
   ...rateCardEn,
   ...invitesEn,
+  ...worthEn,
   ...legalConsentEn,
   ...authFlowEn,
 };

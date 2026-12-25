@@ -15,6 +15,7 @@ const PATHS: Record<string, string> = {
   "/shortlists": "M6 3h12v18l-6-4-6 4z",
   "/collaborations": "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15.5c3 0 8 1.5 8 4.5",
   "/analyzer": "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  "/know-your-worth": "M5 3h14v18H5zM8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4M16 14v4",
   "/media-kit": "M3 6h18v12H3zM8 11a2 2 0 1 0 0-.01M5.5 16c.5-1.5 4.5-1.5 5 0M14 10h4M14 14h4",
   "/portfolio": "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
   "/content-plan": "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",

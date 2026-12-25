@@ -79,7 +79,9 @@ export function fixedPrice(input: EvaluationInput): FixedPrice {
   // Audience outside the target countries is worth less to this sponsor, but
   // never zero: the creator still delivers the impressions.
   const geoMult = overlap === null ? 1 : 0.4 + 0.6 * overlap;
-  const raw = stats ? (stats.basis === "views" ? (stats.viewsUsd as number) : (stats.floorUsd as number)) : 0;
+  // A live mention is priced on live viewers (stats.viewsUsd holds that price);
+  // only a "followers" basis means the follower floor set the number.
+  const raw = stats ? (stats.basis === "followers" ? (stats.floorUsd as number) : (stats.viewsUsd as number)) : 0;
   const statsUsd = roundPrice(raw * geoMult);
 
   const creator = input.creator_rate_usd && input.creator_rate_usd > 0 ? input.creator_rate_usd : null;
