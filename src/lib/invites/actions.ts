@@ -1,6 +1,6 @@
 "use server";
 
-import { requireProfile } from "@/lib/auth";
+import { requireRole } from "@/lib/auth";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { checkInviteMessage, isInviteKind, isInviteLanguage, normalizeInviteEmail } from "./rules";
 import { sendEmailInvite } from "./server";
@@ -25,7 +25,8 @@ export type JoinInviteState =
 
 /**
  * Emails one "invite to join" from the platform's address (lib/invites).
- * Any active member may send it, one typed address at a time; there is no
+ * Admins only (owner decision, 2026-12-25): anyone else is sent to their
+ * dashboard and nothing is emailed. One typed address at a time; there is no
  * list or import. WhatsApp invites never reach the server: the dialog opens
  * wa.me on the member's own phone.
  */
@@ -35,7 +36,7 @@ export async function sendJoinInvite(input: {
   email: unknown;
   message: unknown;
 }): Promise<JoinInviteState> {
-  const profile = await requireProfile();
+  const profile = await requireRole("admin");
 
   if (!isInviteKind(input.kind) || !isInviteLanguage(input.language)) return { ok: false, code: "bad_input" };
   const email = normalizeInviteEmail(input.email);

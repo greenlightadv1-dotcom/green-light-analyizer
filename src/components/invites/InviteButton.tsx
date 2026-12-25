@@ -88,7 +88,8 @@ const ChatIcon = (
 );
 
 /**
- * "Invite to join" (2026-12-22): the top-bar button and its dialog. A member
+ * "Invite to join" (2026-12-22): the top-bar button and its dialog, shown to
+ * admins only since 2026-12-25 (TopBar; the server action checks it too). An admin
  * invites one creator or company by an email address or WhatsApp number they
  * type. Email is sent by the server from the platform's own address
  * (lib/invites/actions.ts); WhatsApp opens on the member's own phone with the
