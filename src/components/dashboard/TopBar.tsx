@@ -68,7 +68,8 @@ export function TopBar({
           <span>{t("appShell.askG")}</span>
           <kbd className="hidden xl:inline">Ctrl K</kbd>
         </button>
-        <InviteButton inviterName={profile.full_name ?? ""} demo={demo} />
+        {/* Owner decision (2026-12-25): "Invite to join" is for admins only. */}
+        {profile.role === "admin" ? <InviteButton inviterName={profile.full_name ?? ""} demo={demo} /> : null}
         {profile.role === "admin" ? <SendInviteModal /> : null}
         {profile.role !== "admin" ? <NotificationBell basePath={basePath} demoCount={demo ? 2 : undefined} /> : null}
         <LanguageMenu />
