@@ -45,6 +45,8 @@ export const NAV: readonly NavItem[] = [
   { href: "/shortlists", labelKey: "nav.shortlists", roles: ["company"], section: "work" },
   { href: "/collaborations", labelKey: "nav.collaborations", roles: ["creator", "company", "admin"], section: "work" },
   { href: "/analyzer", labelKey: "nav.analyzer", roles: ["creator", "admin"], section: "work" },
+  // "Know your worth" calculator: a public page (also linked from the landing), listed here for creators.
+  { href: "/know-your-worth", labelKey: "nav.knowWorth", roles: ["creator", "admin"], section: "work" },
   { href: "/media-kit", labelKey: "nav.mediaKit", roles: ["creator", "admin"], section: "profile", adminSection: "work" },
   { href: "/portfolio", labelKey: "nav.portfolio", roles: ["creator"], section: "profile" },
   { href: "/content-plan", labelKey: "nav.contentPlan", roles: ["creator"], section: "profile" },

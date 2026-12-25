@@ -9,7 +9,7 @@ import { MOBILE_TABS, NAV, isActivePath, navItemsForRole, navSectionsForRole, pa
 const hrefs = (role: "creator" | "company" | "admin") => navItemsForRole(role).map((i) => i.href);
 
 test("creator sees exactly the creator links, in order", () => {
-  assert.deepEqual(hrefs("creator"), ["/dashboard", "/onboarding", "/inbox", "/opportunities", "/collaborations", "/analyzer", "/media-kit", "/portfolio", "/content-plan", "/content", "/wallet", "/pricing", "/subscription", "/download", "/support", "/settings"]);
+  assert.deepEqual(hrefs("creator"), ["/dashboard", "/onboarding", "/inbox", "/opportunities", "/collaborations", "/analyzer", "/know-your-worth", "/media-kit", "/portfolio", "/content-plan", "/content", "/wallet", "/pricing", "/subscription", "/download", "/support", "/settings"]);
 });
 
 test("company sees exactly the company links, in order", () => {
@@ -30,7 +30,7 @@ test("unauthorized links never appear", () => {
   assert.ok(!hrefs("creator").includes("/discover"), "Discover is company/admin only");
   assert.ok(!hrefs("creator").includes("/briefs"), "Briefs are company only");
   assert.ok(!hrefs("company").includes("/opportunities"), "Opportunities are creator only");
-  for (const href of ["/analyzer", "/media-kit", "/support"]) assert.ok(!hrefs("company").includes(href), href);
+  for (const href of ["/analyzer", "/know-your-worth", "/media-kit", "/support"]) assert.ok(!hrefs("company").includes(href), href);
 });
 
 test("every link has a translation key that exists in every dictionary", () => {

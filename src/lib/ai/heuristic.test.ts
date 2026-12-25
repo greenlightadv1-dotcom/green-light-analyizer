@@ -87,3 +87,11 @@ test("locale ar writes the reasoning in Arabic, anything else stays English", ()
   const noReach = heuristicEvaluate({ ...base, avg_views: null, locale: "ar" });
   assert.match(noReach.reasoning, /[؀-ۿ]/);
 });
+
+test("a live mention is priced on live viewers, not on the follower floor or the $25 minimum", async () => {
+  const { fixedPrice } = await import("./heuristic.ts");
+  const live = fixedPrice({ ...base, platform: "kick", avg_views: null, avg_ccv: 1_000, followers: null, sponsorship_type: "live_mention", content_category: "gaming", target_countries: null });
+  assert.equal(live.stats?.basis, "live");
+  assert.ok(live.recommended_price_usd > 25, `got ${live.recommended_price_usd}`);
+  assert.equal(live.stats_price_usd, Math.max(Math.round((live.stats?.viewsUsd ?? 0) / 10) * 10, 25));
+});

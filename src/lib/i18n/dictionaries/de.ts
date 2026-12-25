@@ -5,6 +5,7 @@ import { growthPagesEn } from "./growth-pages.ts";
 import { appRedesignEn } from "./app-redesign.ts";
 import { rateCardEn } from "./rate-card.ts";
 import { invitesEn } from "./invites.ts";
+import { worthEn } from "./worth.ts";
 import { legalConsentEn } from "./legal-consent.ts";
 import { authFlowEn } from "./auth-flow.ts";
 
@@ -25,6 +26,7 @@ const de: Dictionary = {
     analyzer: "Manueller Analyzer",
     mediaKit: "Media-Kit",
     pricing: "Preise",
+    knowWorth: "Know your worth",
     support: "Support & Hilfe",
     wallet: "Wallet",
     download: "Get the app",
@@ -2657,6 +2659,7 @@ const de: Dictionary = {
   ...appRedesignEn,
   ...rateCardEn,
   ...invitesEn,
+  ...worthEn,
   ...legalConsentEn,
   ...authFlowEn,
 };

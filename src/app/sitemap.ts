@@ -34,6 +34,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    // The free "Know your worth" price calculator (public, no sign-in).
+    {
+      url: `${base}/know-your-worth`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
     // The "link in bio" page: Green Light's social accounts in one place.
     {
       url: `${base}/links`,
