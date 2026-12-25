@@ -67,7 +67,7 @@ export function SupportView() {
           return (
             <li key={channel.id}>
               <GlassPanel className="flex h-full flex-col p-5 sm:p-6">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-brand-green/25 bg-brand-green/10 text-accent">
+                <span className="flex h-10 w-10 items-center justify-center rounded-control border border-brand-green/25 bg-brand-green/10 text-accent">
                   {ICONS[channel.id]}
                 </span>
                 <h2 className="mt-4 text-base font-semibold text-fg">{t(keys.title)}</h2>
@@ -82,7 +82,7 @@ export function SupportView() {
                   href={channel.href}
                   data-support-channel={channel.id}
                   {...(channel.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="mt-5 inline-flex h-11 items-center justify-center rounded-xl bg-brand-green px-5 text-sm font-semibold text-ink transition hover:brightness-110"
+                  className="mt-5 inline-flex h-11 items-center justify-center rounded-full bg-brand-green px-5 text-sm font-semibold text-ink transition hover:brightness-110"
                 >
                   {t(keys.cta)}
                 </a>

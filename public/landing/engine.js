@@ -45,15 +45,15 @@ c1h:"صندوق عروض خاص",c1p:"عنوانك الخاص يلتقط كل إ
 c3h:"ملف إعلاني يثبت نفسه",c3p:"الإحصاءات المتزامنة من يوتيوب تظهر موثّقة. لا شيء يُزوَّر بلقطة شاشة.",c4h:"خطة محتوى من أسلوبك",c4p:"أفكار يومية وسكربتات ومقدمات مأخوذة من قناتك، وليست نصائح عامة.",
 b1h:"اكتشف صناع محتوى موثّقين",b1p:"فلتر حسب المجال والدولة وبيانات الجمهور الحقيقية من واجهات المنصات.",b2h:"موجزات وقوائم مختصرة",b2p:"انشر موجز حملة، وادعُ صناع المحتوى، واحفظ المفضلين في مكان واحد.",
 b3h:"تفاوض واحد ونظيف",b3p:"كل رسالة محفوظة في غرفة الصفقة، من غير قنوات جانبية.",b4h:"الدفع عند التسليم",b4p:"يُحجز المبلغ في محفظتك ويُحوَّل لصانع المحتوى عند تسليم المحتوى.",
-whyEye:"لماذا تستحق الثقة",whyH:"الثقة مبنية داخل المنتج، وليست مجرد وعد على صفحة",w1h:"لا تزوير بلقطات الشاشة",w1p:"الأرقام القادمة من الواجهات الرسمية تظهر موثّقة. وكل ما يُكتب يدويًا يُوسم ذاتي الإبلاغ أينما ظهر.",
+whyEye:"لماذا تستحق الثقة",whyH:"كل رقم يوضّح من أين جاء",w1h:"لا تزوير بلقطات الشاشة",w1p:"الأرقام القادمة من الواجهات الرسمية تظهر موثّقة. وكل ما يُكتب يدويًا يُوسم ذاتي الإبلاغ أينما ظهر.",
 selfRep:"ذاتي الإبلاغ",w1a:"مشاهدة شهريًا، من يوتيوب",w1b:"من الجمهور في مصر، كتبها صانع المحتوى",
 w2h:"العمولة تبقى محمية",w2p:"تُحذف بيانات التواصل قبل حفظ الرسالة، فلا تنتقل أي صفقة خارج المنصة بهدوء.",
-w3h:"مساعد، وليس تخمينًا",w3p:"كل عرض يحصل على نطاق سعر وإشارة، مع الأسباب مكتوبة بكلام واضح.",w3b:"إشارات",
+w3h:"كل سعر تصحبه أسبابه",w3p:"كل عرض يحصل على نطاق سعر وإشارة، مع الأسباب مكتوبة بكلام واضح.",w3b:"إشارات",
 w4h:"أشخاص يراجعون كل حساب",w4p:"لا يوجد تسجيل مفتوح. فريقنا يراجع كل صانع محتوى وكل شركة قبل إنشاء الحساب، فيبقى السوق نظيفًا.",w4a:"تحقق من الهوية",w4c:"لصناع المحتوى",w4b:"تحقق من الشركة",w4d:"قبل أول عرض",
 faqH:"أسئلة يسألها صناع المحتوى",q1:"من يمكنه الانضمام إلى Green Light؟",a1:"صناع المحتوى والشركات يقدمون طلبًا، ويراجع فريقنا كل طلب قبل إنشاء أي حساب. لا يوجد تسجيل مفتوح.",
 q2:"هل ستعرف الشركة رقمي أو بريدي؟",a2:"لا. كل رسالة تمر عبر غرفة الصفقة، وتُحذف بيانات التواصل قبل حفظها. وردودك تصل للشركة من عنوان Green Light نفسه.",
 q3:"كيف يُحسب السعر المقترح؟",a3:"ينظر المساعد إلى العرض والشركة خلفه وأرقام قناتك أنت. والبيانات الموثّقة لها وزن أكبر من البيانات ذاتية الإبلاغ.",
-q4:"ما المنصات المدعومة؟",a4:"يوتيوب مربوط عبر واجهته الرسمية حاليًا. ومنصات أخرى في الطريق، وحتى ذلك الحين تُوسم أرقامها ذاتية الإبلاغ.",
+q4:"ما المنصات المدعومة؟",a4:"يوتيوب مربوط عبر واجهته الرسمية. وتويتش وكيك وتيك توك تُربط بتسجيل الدخول في كل منصة عند تفعيلها، وصفحة الأسعار توضّح ما هو مفعّل اليوم. وإلى أن تُربط المنصة، تُوسم أرقامها ذاتية الإبلاغ.",q5:"كيف يربح Green Light؟",a5:"من نسبة صغيرة من كل صفقة مدفوعة: 3% من صانع المحتوى و4% من الشركة. تضيف الشركة المال إلى محفظتها، ويُحجز مبلغ الصفقة عند اتفاق الطرفين، ثم يذهب إلى صانع المحتوى عندما تؤكد الشركة استلام العمل.",a5l:"اعرف كيف يتحرك المال",
 ctaH:"عرضك القادم يستحق رأيًا ثانيًا",ctaP:"قدّم في دقيقتين، وسيتواصل معك فريقنا.",apply:"قدّم طلب انضمام",tour:"جولة في غرفة الصفقة",
 addr:"جرين لايت كاتاليست لتكنولوجيا المعلومات · شقة 5، مكتب A1، مبنى 4، عمارات العبور، صلاح سالم، القاهرة، مصر",terms:"شروط الخدمة",privacy:"سياسة الخصوصية",contact:"تواصل معنا",discord:"انضم إلى ديسكورد",
 mOverview:"نظرة عامة",mInbox:"صندوق الصفقات",mAnalyzer:"حلّل عرضًا",mProfile:"الملف والمحتوى",mKit:"الملف الإعلاني",mPlan:"خطة المحتوى",mWallet:"المحفظة",mSettings:"الإعدادات",
@@ -241,9 +241,10 @@ function queueTone(){if(!toneRaf)toneRaf=requestAnimationFrame(syncTone)}
 addEventListener('scroll',queueTone,{passive:true});addEventListener('resize',queueTone);
 
 /* --- split headline --- */
-function splitH(){const h=$('#h1');if(!h)return;h.classList.remove('go');let i=0;
-  for(const s of $$('[data-t]',h)){const w=s.textContent.trim().split(/\s+/);s.innerHTML=w.map(x=>'<span class="w"><span class="wi" style="--i:'+(i++)+'">'+esc(x)+'</span></span>').join(' ')}
-  void h.offsetWidth;requestAnimationFrame(()=>h.classList.add('go'))}
+// The headline appears whole: a word-by-word reveal hid it for the first
+// seconds on a phone and read as a template effect. Kept as a function so
+// setLang's rebuild check still runs.
+function splitH(){}
 
 /* --- playground --- */
 const SAMPLES={
@@ -347,11 +348,15 @@ const PL=[
  {k:'tw',name:'Twitch',tone:'#9146FF',fill:'#9146FF',st:'s',stats:[['12K','fol'],['640','ccv'],['22h','hrs']],bars:[50,52,48,60,58,62,55,66,64,70,68,72]},
  {k:'kk',name:'Kick',tone:'#53FC19',fill:'#53FC19',dark:true,st:'s',stats:[['8K','fol'],['410','ccv'],['18h','hrs']],bars:[30,34,40,38,46,50,48,56,60,58,66,70]}
 ];
+// Platforms the operator has switched on (NEXT_PUBLIC_LIVE_CONNECTIONS, passed
+// in by LandingRedesign), so this page says what the Pricing page says.
+(function(){const live=Array.isArray(OPTS.live)?OPTS.live:[];const map={tt:'tiktok',tw:'twitch',kk:'kick'};
+  for(const p of PL){if(map[p.k]&&live.indexOf(map[p.k])!==-1)p.st='c'}})();
 const PLT={
- en:{v:'Connected through the official API',soon:'Self-reported, official link on the way',rev:'Self-reported, official link on the way',s:'Self-reported, official link on the way',
+ en:{v:'Connected through the official API',c:'Connects through its own sign-in',nc:'Sign in on the platform and its public counts come from its official API. Audience country stays self-reported.',soon:'Self-reported, official link on the way',rev:'Self-reported, official link on the way',s:'Self-reported, official link on the way',
    subs:'Subscribers',avg:'Avg views per video',eng:'Engagement rate',fol:'Followers',reach:'Avg reach per post',ccv:'Avg concurrent viewers',hrs:'Streamed last month',
    synced:'Synced',connect:'Connect',nv:'Read from the platform API and marked verified in your media kit.',ns:'Until the official link is live, these numbers are typed in by you and labelled self-reported everywhere.'},
- ar:{v:'مربوط عبر الواجهة الرسمية',soon:'ذاتي الإبلاغ، والربط الرسمي في الطريق',rev:'ذاتي الإبلاغ، والربط الرسمي في الطريق',s:'ذاتي الإبلاغ، والربط الرسمي في الطريق',
+ ar:{v:'مربوط عبر الواجهة الرسمية',c:'يُربط بتسجيل الدخول في المنصة',nc:'سجّل الدخول في المنصة، فتأتي أرقامها العامة من واجهتها الرسمية. أما دولة الجمهور فتبقى ذاتية الإبلاغ.',soon:'ذاتي الإبلاغ، والربط الرسمي في الطريق',rev:'ذاتي الإبلاغ، والربط الرسمي في الطريق',s:'ذاتي الإبلاغ، والربط الرسمي في الطريق',
    subs:'المشتركون',avg:'متوسط المشاهدات للفيديو',eng:'معدل التفاعل',fol:'المتابعون',reach:'متوسط الوصول للمنشور',ccv:'متوسط المشاهدين المتزامنين',hrs:'ساعات بث الشهر الماضي',
    synced:'متزامن',connect:'اربط',nv:'تُقرأ من واجهة المنصة وتظهر موثّقة في ملفك الإعلاني.',ns:'إلى أن يعمل الربط الرسمي، تكتب هذه الأرقام بنفسك وتُوسم ذاتية الإبلاغ في كل مكان.'}
 };
@@ -365,11 +370,11 @@ function buildPlTabs(){const w=$('#plTabs');w.innerHTML=PL.map((p,i)=>'<button t
 function showPl(i,anim){plCur=i;const p=PL[i],T=PLT[lang],panel=$('#plPanel');
   $$('#plTabs .pl-tab').forEach((b,j)=>b.setAttribute('aria-selected',j===i));
   const path=$('#plPath');path.setAttribute('d',ICONS[p.k].path);path.setAttribute('fill',p.fill);$('#plTile').classList.toggle('dark',!!p.dark);
-  $('#plName').textContent=p.name;const stc=$('#plStatus');stc.className='chip '+(p.st==='v'?'tag-v':'tag-s');stc.innerHTML='<span class="dot"></span>'+esc(T[p.st]);
+  $('#plName').textContent=p.name;const stc=$('#plStatus');stc.className='chip '+(p.st==='v'||p.st==='c'?'tag-v':'tag-s');stc.innerHTML='<span class="dot"></span>'+esc(T[p.st]);
   const b=$('#plBtn');b.textContent=p.st==='v'?T.synced:T.connect;b.disabled=false;
   $('#plStats').innerHTML=p.stats.map(s=>'<div><small>'+esc(T[s[1]])+'</small><b class="num">'+s[0]+'</b></div>').join('');
   $('#plBars').innerHTML=p.bars.map((h,j)=>'<i style="--h:'+h+'%;--i:'+j+'"></i>').join('');
-  $('#plNote').textContent=p.st==='v'?T.nv:T.ns;
+  $('#plNote').textContent=p.st==='v'?T.nv:p.st==='c'?T.nc:T.ns;
   const sec=$('#connect');sec.dataset.tone=plTone(p);queueTone();
   const sp=$('#plSpot');if(sp){sp.dataset.gSay='gPl'+p.k;sp.dataset.gMood=p.st==='v'?'happy':'think';sp.dataset.gColor='#62E823'}
   const setW=()=>{sec.dataset.pl=p.k;$$('#plWorld .pw').forEach(w=>w.classList.toggle('on',w.classList.contains('w-'+p.k)));for(const c of $$('#plWorld .w-'+p.k+' .js-tick'))countUp(c)};
@@ -837,7 +842,7 @@ const __mo=new MutationObserver(()=>{try{showPl(plCur);queueTone()}catch(e){}});
       const bw = say.offsetWidth, bh = say.offsetHeight, gap = G.r * 1.3 + 12;
       let mode = p.bubble || 'below', bx, by;
       if (mode.indexOf('dock:') === 0) { const host = HOST.querySelector(mode.slice(5)); if (host) { const hb = host.getBoundingClientRect(); bx = hb.left + hb.width / 2 - bw / 2; by = hb.bottom - bh - 18; } else mode = 'below'; }
-      if (mode === 'below') { bx = G.x - bw / 2; by = G.y + gap; if (by + bh > H - 80) by = G.y - gap - bh; }
+      if (mode === 'below') { bx = G.x - bw / 2; by = G.y + gap; if (by + bh > H - 80) by = W < 600 ? Math.max(8, H - 80 - bh) : G.y - gap - bh; }
       else if (mode === 'above') { bx = docEl.dir === 'rtl' ? G.x - G.r : G.x + G.r - bw; by = G.y - gap - bh; }
       bx = Math.min(Math.max(bx, 12), W - bw - 12); by = Math.min(Math.max(by, 64), H - bh - 76);
       say.style.transform = 'translate(' + bx + 'px,' + by + 'px)';

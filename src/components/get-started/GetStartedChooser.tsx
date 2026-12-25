@@ -46,7 +46,7 @@ export function GetStartedChooser() {
               className="glass-panel group relative flex h-full flex-col overflow-hidden p-6 transition duration-300 hover:-translate-y-1 hover:border-brand-green/60 hover:shadow-[0_26px_50px_-28px_rgba(15,59,44,0.55)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
             >
               <span aria-hidden className="pointer-events-none absolute -end-16 -top-16 h-40 w-40 rounded-full bg-brand-green/0 blur-2xl transition duration-500 group-hover:bg-brand-green/25" />
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-forest text-brand-green shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition duration-300 group-hover:scale-105 group-hover:rotate-[-4deg]">
+              <span className="grid h-12 w-12 place-items-center rounded-control bg-forest text-brand-green shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition duration-300 group-hover:scale-105 group-hover:rotate-[-4deg]">
                 <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6">{ICONS[j]}</svg>
               </span>
               <span className="mt-5 text-lg font-semibold text-fg">{t(`getStarted.journey.${j}.title`)}</span>

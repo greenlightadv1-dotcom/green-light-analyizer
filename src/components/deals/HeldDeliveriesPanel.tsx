@@ -77,7 +77,7 @@ export function HeldDeliveriesPanel({ held }: { held: HeldDeliveries | null }) {
         .map((item) => (
           <div
             key={`link-${item.id}`}
-            className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-green/25 bg-brand-green/10 px-3.5 py-2.5"
+            className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-control border border-brand-green/25 bg-brand-green/10 px-3.5 py-2.5"
           >
             <p className="min-w-0 flex-1 text-sm text-fg/85">
               {item.confirmationRequester
@@ -100,7 +100,7 @@ export function HeldDeliveriesPanel({ held }: { held: HeldDeliveries | null }) {
         .map((item) => (
           <p
             key={`code-${item.id}`}
-            className="mt-3 rounded-xl border border-brand-green/25 bg-brand-green/10 px-3.5 py-2.5 text-sm text-fg/85"
+            className="mt-3 rounded-control border border-brand-green/25 bg-brand-green/10 px-3.5 py-2.5 text-sm text-fg/85"
           >
             {t("inbox.heldConfirmationCode", { code: item.confirmationCode ?? "" })}
           </p>
@@ -114,7 +114,7 @@ export function HeldDeliveriesPanel({ held }: { held: HeldDeliveries | null }) {
             {held.items.map((item) => (
               <li
                 key={item.id}
-                className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 rounded-xl border border-fg/8 bg-fg/[0.03] px-3.5 py-2.5"
+                className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 rounded-control border border-fg/8 bg-fg/[0.03] px-3.5 py-2.5"
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm text-fg/85">

@@ -1,6 +1,7 @@
 import { T } from "@/components/ui/T";
 import { notFound } from "next/navigation";
 import { AppBackdrop } from "@/components/ui/AppBackdrop";
+import { Toaster } from "@/components/ui/Toaster";
 import { ShellRole } from "@/components/dashboard/ShellRole";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { TopBar } from "@/components/dashboard/TopBar";
@@ -52,11 +53,12 @@ export default function PreviewLayout({
       >
         <T k="topbar.skipToContent" />
       </a>
-      <AppBackdrop />
+      <AppBackdrop still />
+      <Toaster />
       <Sidebar role={mockProfile.role} name={mockProfile.full_name} basePath="/preview" />
       {/* pb-24: the last content can always scroll clear of the fixed G launcher. */}
       <div className="min-w-0 flex-1 pb-24">
-        <div className="mb-4 rounded-xl border border-warning/25 bg-warning/10 px-4 py-2.5 text-xs leading-relaxed text-warning">
+        <div className="mb-4 rounded-control border border-warning/25 bg-warning/10 px-4 py-2.5 text-xs leading-relaxed text-warning">
           <strong className="font-semibold">Interface preview.</strong> Every
           name, figure and message on these screens is invented, and nothing is
           saved. The real product is admin-gated and holds no data yet.

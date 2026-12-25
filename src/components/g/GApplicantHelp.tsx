@@ -77,7 +77,7 @@ export function GApplicantHelp() {
           <ol className="space-y-2" aria-live="polite">
             {messages.map((m, i) =>
               m.role === "user" ? (
-                <li key={i} dir="auto" className="ms-8 rounded-2xl bg-surface-soft px-3 py-2 text-fg">{m.text}</li>
+                <li key={i} dir="auto" className="ms-8 rounded-control bg-surface-soft px-3 py-2 text-fg">{m.text}</li>
               ) : (
                 <li key={i} className="me-4 space-y-2">
                   {m.error ? <p className="text-danger" role="alert">{t(`g.applicant.error.${m.error}`)}</p> : null}
@@ -112,7 +112,7 @@ export function GApplicantHelp() {
 function ApplicantCard({ data }: { data: ApplicantSummary }) {
   const { t } = useTranslation();
   return (
-    <div className="space-y-2 rounded-2xl border border-line bg-surface-soft p-3 text-xs" data-testid="g-applicant-card">
+    <div className="space-y-2 rounded-control border border-line bg-surface-soft p-3 text-xs" data-testid="g-applicant-card">
       {data.email_verified === false ? <p className="font-medium text-warning">{t("g.applicant.next.verify_email")}</p> : null}
       {data.cases.length === 0 ? <p className="text-fg-muted">{t("g.applicant.noCase")}</p> : null}
       {data.cases.map((c, i) => (

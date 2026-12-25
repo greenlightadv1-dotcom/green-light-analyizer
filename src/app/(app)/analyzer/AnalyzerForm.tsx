@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -8,8 +8,11 @@ import { Field } from "@/components/ui/Field";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { RiskBadge } from "@/components/deals/RiskBadge";
 import { HarmWarning } from "@/components/deals/HarmWarning";
+import { ScreenshotReader } from "@/components/analyzer/ScreenshotReader";
 import { emitG } from "@/components/g/events";
 import { useTranslation } from "@/components/LocaleProvider";
+import { CREATOR_COMMISSION } from "@/lib/plans";
+import { creatorNetFromDollars } from "@/lib/wallet/money";
 import {
   analyzeOffer,
   createDealFromAnalysis,
@@ -47,13 +50,114 @@ const TYPES = [
   { value: "other", labelKey: "analyzer.typeOther" },
 ] as const;
 
+/** What the analysis does while the creator waits, in the order it runs. */
+const STEPS = ["analyzer.stepRead", "analyzer.stepCompany", "analyzer.stepChannel", "analyzer.stepPrice"] as const;
+
 function AnalyzeButton() {
   const { pending } = useFormStatus();
   const { t } = useTranslation();
   return (
-    <Button type="submit" disabled={pending}>
-      {pending ? t("analyzer.analysing") : t("analyzer.analyzeButton")}
-    </Button>
+    <div className="space-y-3">
+      <Button type="submit" disabled={pending}>
+        {pending ? t("analyzer.analysing") : t("analyzer.analyzeButton")}
+      </Button>
+      {/* Mounted only while pending, so every analysis starts at the first step. */}
+      {pending ? <PendingSteps /> : null}
+    </div>
+  );
+}
+
+/**
+ * The steps of an analysis, lit one after another while the server works, so
+ * the wait reads as work being done rather than a frozen button. The server
+ * reports no progress, so the steps advance on a timer and the last one stays
+ * lit until the result arrives.
+ */
+function PendingSteps() {
+  const { t } = useTranslation();
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 1400);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <ol className="space-y-1.5 text-sm" aria-live="polite">
+      {STEPS.map((key, i) => (
+        <li
+          key={key}
+          className={`flex items-center gap-2.5 transition-colors ${i === step ? "font-medium text-fg" : "text-fg-muted"}`}
+        >
+          <span
+            aria-hidden
+            className={`grid h-4 w-4 shrink-0 place-items-center rounded-full ${
+              i < step ? "bg-brand-green text-ink" : i === step ? "border-2 border-brand-green motion-safe:animate-pulse" : "border border-line-strong"
+            }`}
+          >
+            {i < step ? (
+              <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            ) : null}
+          </span>
+          {t(key)}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/**
+ * The numbers behind the recommendation, laid out as one short sum: what was
+ * offered, the fair range, the recommended price, how far apart they are, and
+ * what the creator keeps after the fee. Every figure is one the analysis or
+ * the fee table already produced; nothing here is estimated.
+ */
+function NumbersLineUp({ offered, low, high, recommended }: { offered: number | null; low: number; high: number; recommended: number }) {
+  const { t } = useTranslation();
+  const money = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+  const gap = offered && offered > 0 ? Math.round(((recommended - offered) / offered) * 100) : null;
+  // The same helper the deal room and collaboration confirm use (§38).
+  const net = (creatorNetFromDollars(recommended)?.netCents ?? 0) / 100;
+  const row = "flex items-baseline justify-between gap-4 py-2";
+  return (
+    <div className="mt-5 rounded-control border border-line bg-surface-soft px-4 py-2">
+      <p className="pt-2 text-xs font-semibold uppercase tracking-wider text-fg-muted">{t("analyzer.mathTitle")}</p>
+      <dl className="divide-y divide-line text-sm">
+        {offered ? (
+          <div className={row}>
+            <dt className="text-fg-muted">{t("analyzer.mathOffered")}</dt>
+            <dd className="font-medium tabular-nums text-fg" dir="ltr">{money(offered)}</dd>
+          </div>
+        ) : null}
+        <div className={row}>
+          <dt className="text-fg-muted">{t("analyzer.mathRange")}</dt>
+          <dd className="tabular-nums text-fg" dir="ltr">
+            {money(low)} – {money(high)}
+          </dd>
+        </div>
+        <div className={row}>
+          <dt className="text-fg-muted">{t("analyzer.mathRecommended")}</dt>
+          <dd className="font-semibold tabular-nums text-fg" dir="ltr">{money(recommended)}</dd>
+        </div>
+        {gap !== null ? (
+          <div className={row}>
+            <dt className="text-fg-muted">{t("analyzer.mathGap")}</dt>
+            <dd className={`font-semibold tabular-nums ${gap > 0 ? "text-accent" : "text-fg"}`} dir="ltr">
+              {gap > 0 ? "+" : ""}
+              {gap}%
+            </dd>
+          </div>
+        ) : null}
+        <div className={row}>
+          <dt className="text-fg-muted">
+            {t("analyzer.mathNet", { fee: CREATOR_COMMISSION })}
+            <span className="block text-xs text-fg-muted">{t("analyzer.mathNetHint")}</span>
+          </dt>
+          <dd className="font-semibold tabular-nums text-fg" dir="ltr">{money(net)}</dd>
+        </div>
+      </dl>
+      {offered ? null : <p className="pb-2 text-xs text-fg-muted">{t("analyzer.mathNoOffer")}</p>}
+    </div>
   );
 }
 
@@ -77,6 +181,7 @@ const DEMO_RESULT: NonNullable<AnalyzerState["result"]> = {
   offer_text: "",
   quote_token: null,
   harm: null,
+  offered_amount_usd: 1200,
   security: {
     domain: "lumenapp.example",
     safeBrowsing: { flagged: false, threatTypes: [] },
@@ -159,6 +264,7 @@ export function AnalyzerForm({ demo = false }: { demo?: boolean }) {
               placeholder={t("analyzer.offerPlaceholder")}
               className="w-full resize-y rounded-control border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-subtle transition focus:border-forest focus:ring-3 focus:ring-brand-green/30 dark:focus:border-brand-green focus:outline-none"
             />
+            <ScreenshotReader textareaId="message_text" emailId="sender_email" />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -224,6 +330,13 @@ export function AnalyzerForm({ demo = false }: { demo?: boolean }) {
             {r.reasoning}
           </p>
 
+          <NumbersLineUp
+            offered={r.offered_amount_usd}
+            low={r.price_range_usd.low}
+            high={r.price_range_usd.high}
+            recommended={r.recommended_price_usd}
+          />
+
           {/* Feature 6: G explains this result. Only the result itself is
               sent, as the user's own message; the offer text never is. */}
           <button
@@ -244,7 +357,7 @@ export function AnalyzerForm({ demo = false }: { demo?: boolean }) {
           </button>
 
           {r.risk_capped ? (
-            <p className="mt-3 rounded-xl border border-warning/25 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning">
+            <p className="mt-3 rounded-control border border-warning/25 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning">
               {t("analyzer.heldAtYellow")}
             </p>
           ) : null}
@@ -290,9 +403,12 @@ export function AnalyzerForm({ demo = false }: { demo?: boolean }) {
               name="recommended_price_usd"
               value={r.recommended_price_usd}
             />
+            {/* The next step, not an afterthought: a primary button with one
+                line on what it does. */}
+            <p className="mb-3 text-sm text-fg-muted">{t("analyzer.nextStepHint")}</p>
             <Button
               type={demo ? "button" : "submit"}
-              variant="ghost"
+              variant="primary"
               fullWidth={false}
             >
               {t("analyzer.openDealRoom")}

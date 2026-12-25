@@ -35,7 +35,7 @@ export function CollaborationsCard({
   const { t } = useTranslation();
   const pending = data.invitations.filter((i) => i.status === "pending");
   return (
-    <div className="space-y-2 rounded-2xl border border-line bg-surface-soft p-3.5 text-xs">
+    <div className="space-y-2 rounded-control border border-line bg-surface-soft p-3.5 text-xs">
       <p className="font-semibold text-fg">{t("g.collab.title")}</p>
       {pending.length ? <p className="text-fg-secondary">{t("g.collab.pendingInvitations", { count: pending.length })}</p> : null}
       {data.briefs?.length ? (
@@ -65,7 +65,7 @@ export function ContentCard({ data }: { data: { counts: Record<string, number>; 
   const { t } = useTranslation();
   const statuses = ["idea", "drafting", "ready", "scheduled"];
   return (
-    <div className="space-y-2 rounded-2xl border border-line bg-surface-soft p-3.5 text-xs">
+    <div className="space-y-2 rounded-control border border-line bg-surface-soft p-3.5 text-xs">
       <p className="font-semibold text-fg">{t("content.title")}</p>
       <p className="text-fg-secondary">{statuses.map((s) => `${t(`content.status.${s}`)}: ${data.counts[s] ?? 0}`).join(" · ")}</p>
       {data.upcoming.length ? (
@@ -85,7 +85,7 @@ export function ContentCard({ data }: { data: { counts: Record<string, number>; 
 
 export function ProposalCard({ p, basePath = "", demo = false }: { p: GProposal; basePath?: string; demo?: boolean }) {
   const { t } = useTranslation();
-  const frame = "space-y-2.5 rounded-2xl border-2 border-brand-green/60 bg-surface p-3.5 text-xs";
+  const frame = "space-y-2.5 rounded-control border-2 border-brand-green/60 bg-surface p-3.5 text-xs";
   const head = (
     <div className="flex flex-wrap items-center gap-2">
       <span className="rounded-full bg-lime-soft px-2.5 py-0.5 text-xs font-semibold text-accent">{t(`g.proposal.${p.type}`)}</span>
@@ -210,13 +210,13 @@ export function OpportunitiesCard({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="space-y-2 rounded-2xl border border-line bg-surface-soft p-3.5 text-xs">
+    <div className="space-y-2 rounded-control border border-line bg-surface-soft p-3.5 text-xs">
       <p className="font-semibold text-fg">{t("g.opp.title")}</p>
       <p className="text-fg-muted">{t("g.opp.basis", { count: data.published })}</p>
       {data.items.length === 0 ? <p className="text-fg-muted">{t("g.opp.none")}</p> : null}
       <ul className="space-y-2">
         {data.items.map((o) => (
-          <li key={o.brief_id} className="rounded-xl border border-line bg-surface p-2.5">
+          <li key={o.brief_id} className="rounded-control border border-line bg-surface p-2.5">
             <p dir="auto" className="font-semibold text-fg">{o.title || "—"}</p>
             <ul className="mt-1 space-y-0.5 text-fg-secondary">
               {o.matched.map((m) => (
@@ -268,7 +268,7 @@ export function DealRoomCard({ data }: { data: DealRoomBrief }) {
   const d = data;
   const terms = d.terms;
   return (
-    <div className="space-y-2.5 rounded-2xl border border-line bg-surface-soft p-3.5 text-xs" data-testid="g-dealroom-card">
+    <div className="space-y-2.5 rounded-control border border-line bg-surface-soft p-3.5 text-xs" data-testid="g-dealroom-card">
       <p className="font-semibold text-fg">{t("g.dealRoom.title")}</p>
       <section className="space-y-1" aria-label={t("g.dealRoom.recorded")}>
         <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">{t("g.dealRoom.recorded")}</p>

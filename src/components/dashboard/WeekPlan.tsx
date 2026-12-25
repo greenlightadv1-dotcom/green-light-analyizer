@@ -38,7 +38,7 @@ export function WeekPlan({ today, items, basePath = "" }: { today: string; items
         <ul className="mt-3 space-y-1.5">
           {shown.map((item, i) => (
             <li key={`${item.plan_date}-${i}`}>
-              <Link href={`${basePath}/content-plan/${item.plan_date}`} className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-surface-soft">
+              <Link href={`${basePath}/content-plan/${item.plan_date}`} className="flex items-center gap-2.5 rounded-control px-2 py-1.5 transition-colors hover:bg-surface-soft">
                 <span className="shrink-0 rounded-lg bg-lime-soft px-2 py-0.5 text-xs font-bold text-accent tabular-nums dark:bg-brand-green/15">
                   {t(`appShell.week.days.d${days.indexOf(item.plan_date)}`)}
                 </span>

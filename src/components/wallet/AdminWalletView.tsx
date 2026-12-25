@@ -81,7 +81,7 @@ export function AdminWalletView({ data }: { data: AdminWalletData }) {
         ) : (
           <ul className="mt-3 space-y-4">
             {data.pending.map((w) => (
-              <li key={w.id} className="rounded-xl border border-fg/10 p-4 text-sm">
+              <li key={w.id} className="rounded-control border border-fg/10 p-4 text-sm">
                 <p className="font-medium text-fg">{w.creatorName} · <span dir="ltr">{formatCents(w.amountCents)}</span></p>
                 <p className="mt-1 text-fg-muted">{t(`wallet.methods.${w.method}`)}: <span dir="ltr">{w.details}</span></p>
                 <div className="mt-3 flex flex-wrap gap-2">

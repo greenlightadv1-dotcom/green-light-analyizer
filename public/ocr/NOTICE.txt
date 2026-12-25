@@ -1,0 +1,14 @@
+On-device screenshot reader for the offer analyzer (src/lib/ocr/read-image.ts).
+
+PP-OCRv5_mobile_det_infer.onnx          text detection
+arabic_PP-OCRv5_mobile_rec_infer.onnx   text recognition (Arabic and Latin script)
+ppocrv5_arabic_dict.txt                 the recognizer's character list
+
+PaddleOCR models by PaddlePaddle, Apache License 2.0
+https://github.com/PaddlePaddle/PaddleOCR
+ONNX conversions from https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models (MIT)
+
+SHA-256
+d7fe3ea74652890722c0f4d02458b7261d9f5ae6c92904d05707c9eb155c7924  PP-OCRv5_mobile_det_infer.onnx
+b58f7d1cc7200566aae1d56ac26c17942881958ed100ac5a07d9a6e67150cbef  arabic_PP-OCRv5_mobile_rec_infer.onnx
+f6b5baf1335408e6e1fb5cc6e8268a26769f549c2bb37268e72a6804fe269b4c  ppocrv5_arabic_dict.txt

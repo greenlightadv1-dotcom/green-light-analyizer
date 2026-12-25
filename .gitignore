@@ -45,3 +45,6 @@ next-env.d.ts
 
 # Supabase CLI local state
 supabase/.temp/
+
+# ONNX Runtime Web files copied from node_modules by scripts/copy-ort-wasm.mjs
+/public/ort/

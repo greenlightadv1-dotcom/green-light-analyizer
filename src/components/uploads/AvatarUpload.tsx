@@ -54,7 +54,7 @@ export function AvatarUpload({ initialUrl, demo = false }: { initialUrl: string 
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-fg/10 bg-fg/5">
+      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-control border border-fg/10 bg-fg/5">
         {shown ? (
           // eslint-disable-next-line @next/next/no-img-element -- user upload from storage; next/image would need remote config per project
           <img src={shown} alt={t("uploads.previewAlt")} className="h-full w-full object-cover" />

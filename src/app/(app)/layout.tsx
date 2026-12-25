@@ -1,5 +1,6 @@
 import { T } from "@/components/ui/T";
 import { AppBackdrop } from "@/components/ui/AppBackdrop";
+import { Toaster } from "@/components/ui/Toaster";
 import { ShellRole } from "@/components/dashboard/ShellRole";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { TopBar } from "@/components/dashboard/TopBar";
@@ -30,7 +31,7 @@ export default async function AppLayout({
       >
         <T k="topbar.skipToContent" />
       </a>
-      <AppBackdrop />
+      <AppBackdrop still />
       <Sidebar role={profile.role} name={profile.full_name} />
       {/* pb-24: the last content can always scroll clear of the fixed G launcher. */}
       <div className="min-w-0 flex-1 pb-24">
@@ -39,6 +40,7 @@ export default async function AppLayout({
           <ShellRole role={profile.role}><PageTransition>{children}</PageTransition></ShellRole>
         </main>
       </div>
+      <Toaster />
       {/* G is mounted once in the shell, so its conversation survives navigation. */}
       <GAssistant userId={profile.id} role={profile.role} />
     </div>
