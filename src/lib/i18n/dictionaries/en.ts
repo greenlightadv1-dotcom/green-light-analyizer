@@ -5,6 +5,7 @@ import { appRedesignEn } from "./app-redesign.ts";
 import { rateCardEn } from "./rate-card.ts";
 import { invitesEn } from "./invites.ts";
 import { worthEn } from "./worth.ts";
+import { campaignEn } from "./campaign.ts";
 import { legalConsentEn } from "./legal-consent.ts";
 import { authFlowEn } from "./auth-flow.ts";
 /**
@@ -2672,6 +2673,7 @@ const en = {
   ...rateCardEn,
   ...invitesEn,
   ...worthEn,
+  ...campaignEn,
   ...legalConsentEn,
   ...authFlowEn,
 };

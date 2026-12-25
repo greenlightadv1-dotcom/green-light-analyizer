@@ -786,6 +786,34 @@ export type Database = {
       >;
       /** 0056: addresses that stopped invitations (keyed hash); service role only. */
       invite_opt_outs: Table<{ address_hash: string; created_at: string }, { address_hash: string }>;
+      /** 0059: where a campaign's tracking links lead; service role only. */
+      campaign_tracking: Table<
+        { brief_id: string; destination_url: string; updated_by: string | null; updated_at: string },
+        { brief_id: string; destination_url: string; updated_by?: string | null; updated_at?: string }
+      >;
+      /** 0059: one tracking code per creator in a campaign; service role only. */
+      campaign_links: Table<
+        { id: string; code: string; brief_id: string; collaboration_id: string; creator_id: string; created_at: string },
+        { code: string; brief_id: string; collaboration_id: string; creator_id: string }
+      >;
+      /** 0059: one row per visitor (daily keyed hash) per link per day; service role only. */
+      campaign_link_clicks: Table<
+        { link_id: string; visitor_day: string; day: string; created_at: string },
+        { link_id: string; visitor_day: string; day: string }
+      >;
+      /** 0059: last view count read for a posted video; service role only. */
+      campaign_view_snapshots: Table<
+        {
+          deliverable_id: string; url: string; platform: "youtube" | "tiktok" | "twitch" | null;
+          status: "ok" | "unsupported" | "not_connected" | "not_found" | "other_channel" | "unavailable";
+          views: number | null; fetched_at: string;
+        },
+        {
+          deliverable_id: string; url: string; platform: "youtube" | "tiktok" | "twitch" | null;
+          status: "ok" | "unsupported" | "not_connected" | "not_found" | "other_channel" | "unavailable";
+          views: number | null; fetched_at?: string;
+        }
+      >;
       /** 0047: owner-only plan items; writes via service role only. */
       content_plan_items: Table<
         {

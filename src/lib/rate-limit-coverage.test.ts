@@ -41,6 +41,7 @@ const GUARDED: [file: string, fn: string, action: string][] = [
   ["app/api/uploads/documents/route.ts", "POST", "upload"],
   ["app/get-started/actions.ts", "submitAccessRequest", "access_request"],
   ["app/(app)/collaborations/actions.ts", "saveBrief", "collab_write"],
+  ["lib/campaign/actions.ts", "saveCampaignDestination", "collab_write"],
   ["app/verification/actions.ts", "startVerification", "verification_write"],
   ["app/verification/actions.ts", "saveVerificationDetails", "verification_write"],
   ["app/verification/actions.ts", "submitVerification", "verification_write"],

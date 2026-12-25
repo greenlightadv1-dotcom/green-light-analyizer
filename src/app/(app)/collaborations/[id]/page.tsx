@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CollaborationDetailView } from "@/components/collab/CollaborationDetailView";
 import { requireRole } from "@/lib/auth";
+import { trackingLinkFor } from "@/lib/campaign/server";
 import { briefTitlesFor, displayNames, getBrief, getCollaboration } from "@/lib/collab/queries";
 
 export const metadata: Metadata = { title: "Collaboration" };
@@ -22,10 +23,12 @@ export default async function CollaborationPage({ params }: { params: Promise<{ 
     : null;
   if (!side && profile.role !== "admin") notFound();
 
-  const [brief, titles, names] = await Promise.all([
+  const [brief, titles, names, tracking] = await Promise.all([
     getBrief(c.brief_id),
     briefTitlesFor([c]),
     displayNames([c.company_id, c.creator_id, c.proposed_by, ...events.map((e) => e.actor_id)]),
+    // The creator's own campaign tracking link (0059); only for the creator of this collaboration.
+    side === "creator" ? trackingLinkFor(c) : Promise.resolve(null),
   ]);
   return (
     <CollaborationDetailView
@@ -37,6 +40,8 @@ export default async function CollaborationPage({ params }: { params: Promise<{ 
       brief={brief}
       briefTitle={titles.get(c.brief_id) ?? ""}
       names={Object.fromEntries(names)}
+      trackingLink={tracking && tracking.available ? { url: tracking.url, destination: tracking.destination } : null}
+      reportHref={side === "company" || (!side && profile.role === "admin") ? `/briefs/${c.brief_id}/report` : null}
     />
   );
 }
