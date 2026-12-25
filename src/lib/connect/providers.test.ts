@@ -4,6 +4,8 @@ import { test } from "node:test";
 import {
   CONNECT_PLATFORMS,
   buildAuthorizeUrl,
+  parseFacebookPages,
+  parseFacebookVideoViews,
   expiresAtIso,
   isConnectPlatform,
   median,
@@ -24,8 +26,8 @@ import {
 
 const base = { clientId: "cid", redirectUri: "https://www.greenlightadvs.com/api/connect/x/callback", state: "st" };
 
-test("only Twitch, Kick and TikTok are account connections", () => {
-  assert.deepEqual([...CONNECT_PLATFORMS], ["twitch", "kick", "tiktok"]);
+test("only Twitch, Kick, TikTok and Facebook are account connections", () => {
+  assert.deepEqual([...CONNECT_PLATFORMS], ["twitch", "kick", "tiktok", "facebook"]);
   assert.equal(isConnectPlatform("kick"), true);
   assert.equal(isConnectPlatform("youtube"), false);
   assert.equal(isConnectPlatform("instagram"), false);
@@ -187,4 +189,22 @@ test("token expiry defaults to an hour when the provider is silent", () => {
   assert.equal(expiresAtIso(7200, now), new Date(now + 7_200_000).toISOString());
   assert.equal(expiresAtIso(null, now), new Date(now + 3_600_000).toISOString());
   assert.equal(expiresAtIso(0, now), new Date(now + 3_600_000).toISOString());
+});
+
+test("Facebook asks only to list and read the person's Pages", () => {
+  const url = new URL(buildAuthorizeUrl("facebook", base));
+  assert.equal(url.searchParams.get("scope"), "pages_show_list,pages_read_engagement");
+});
+
+test("Facebook keeps the Page with the most followers and reads video views", () => {
+  const page = parseFacebookPages({
+    data: [
+      { id: "1", name: "Small", access_token: "a", followers_count: 10 },
+      { id: "2", name: "Big", username: "big", access_token: "b", followers_count: 500 },
+      { id: "3", name: "No token", followers_count: 900 },
+    ],
+  });
+  assert.equal(page?.handle, "big");
+  assert.equal(parseFacebookPages({ data: [] }), null);
+  assert.deepEqual(parseFacebookVideoViews({ data: [{ views: 3 }, {}, { views: -1 }] }), [3]);
 });

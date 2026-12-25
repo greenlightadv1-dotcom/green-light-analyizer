@@ -510,7 +510,9 @@ target_countries:  text[]   -- countries the company wants to reach with this de
 > The rate is computed from the creator's own media kit, with every factor
 > labelled verified / synced / self-reported / sponsor-stated / estimated /
 > missing. Synced and verified inputs are used only when under 30 days old;
-> CPM and scope uplifts are labelled Green Light defaults, not market data.
+> scope uplifts are labelled Green Light defaults, not market data. (The
+> CPM was a placeholder too until 2026-12-20; see the market rate table note
+> in §7.)
 > The stage comes from the thread:
 > - **discovery:** the first reply asks for scope, usage rights, exclusivity,
 >   timeline and budget range, and names no price;
@@ -638,6 +640,68 @@ rating on a high-value deal.
 > placeholder this section never defines, and a deal with no geography at all
 > is capped like self-reported. Separately (D6), missing creator analytics
 > never by itself makes an offer red; it holds the rating at yellow.
+
+> **Update — the creator's own price list (owner request, 2026-12-19).**
+> Migration 0052 adds `media_kits.rate_card` (jsonb, USD per deliverable:
+> `video_dedicated`, `integration`, `post`, `story_share`, `live_mention`;
+> shape enforced by `private.valid_rate_card`). The creator sets it per
+> platform on the Media Kit card, which shows the stats price beside each
+> field. Discover shows companies a folded "Prices" table per platform: stats
+> price, the creator's price, and the price that counts. The rule
+> (`lib/deals/rate-card.ts`, `resolvePrice`): the creator's price counts
+> unless the stats price is higher; with one of the two, that one. The stats
+> price is the rule-based formula without the target-country factor (no offer,
+> so no target countries), from the same market rate table. The rate card does not yet
+> feed the offer evaluation or the Deal Room suggested rate. Saved in a
+> separate update after the kit, so the media kit still saves before 0052 is
+> applied; Discover shows no table until then.
+
+> **Update — market rate table (2026-12-20, owner-requested).** The hand-written
+> placeholder CPMs are gone. `src/lib/ai/market-rates.ts` holds a table built
+> from published 2026 sources that were opened and checked (Kolect deal data,
+> SponsorRadar, Streamforge, SponsorCraft, Mediacube, StarNgage), each value's
+> source and arithmetic in the comments. A price is: average views / 1000 ×
+> the niche's rate for one integration with a US audience × the deliverable's
+> multiplier (integration = 1, dedicated 1.75) × the audience's region (US = 1,
+> Gulf 0.5, Egypt and the rest of MENA 0.3; weighted by country share; Arabic
+> with no countries 0.33; unknown 0.84) × the creator's size by average views
+> (nano 2.69 … mega 0.8). All three engines use it: the rule-based evaluation
+> (`heuristic.ts`, which keeps exporting CATEGORY_CPM / DEFAULT_CPM /
+> TYPE_MULTIPLIER for old imports), the Deal Room rate (`negotiation.ts`) and
+> the rate card's stats price (`rate-card.ts`). The model prompt
+> (`price-model.ts`) now carries the same benchmark and is told to start from
+> it. Engagement, target-country overlap and scope uplifts are still Green
+> Light rules, not market data. Estimated rows (regions without measured deal
+> data) are marked in the comments; refresh the table from the sources when
+> they publish new figures, and later from Green Light's own closed deals.
+
+> **Update — one fixed, fair price (2026-12-21, owner-requested).** Every
+> price now comes from `statsPrice()` in `market-rates.ts`, and nothing else
+> sets the number: the views price (above) on the platform's own numbers
+> (`pricingReach`: the daily-synced figure first while fresh, the typed one
+> otherwise), never below a follower floor (Kolect's 25th-percentile agreed
+> fee by platform and follower tier, scaled by niche, region and deliverable).
+> A YouTube "post" is a Short at 0.33 of a video (Streamforge); a TikTok view
+> is 0.44 of the table (Kolect: $6.73 vs $15.46 per 1,000); engagement is
+> compared with the platform's normal level (TikTok 7.83%, Instagram 2.83%,
+> otherwise 4%), and unknown engagement counts as normal. `heuristic.fixedPrice`
+> adds the target-country overlap (no adjustment when the sponsor named no
+> countries) and the owner's rule that the creator's own rate-card price counts
+> unless the stats price is higher. The model (`price-model.ts`) is given that
+> fixed price and returns only the risk rating and the explanation; its JSON
+> no longer has price fields. The Deal Room (`negotiation.ts`) and the rate
+> card (`rate-card.ts`) use the same function and the same creator-price rule.
+
+> **Update — platforms that are not connected yet (2026-12-21, owner-requested).**
+> Until a platform is connected, it is priced on the same basis from what the
+> creator types. Migration 0053 adds `media_kits.declared_follower_count`
+> (self-reported, writable by the creator); `pricingReach` uses it only when
+> there is no fresh synced count, so a connected account always wins. The
+> Media Kit card shows the connected count read-only, otherwise a Followers
+> field. A live mention on Twitch, Kick or YouTube is priced on `avg_ccv`:
+> viewers × Streamforge's rate per viewer per hour (Twitch $0.915, YouTube
+> Live $0.71, Kick uses Twitch's) × 2 hours × niche against gaming × region,
+> never below the follower floor (`liveRateUsd`).
 
 > **Update — a friendlier Creator Profile layer, on top of this section, not
 > instead of it.** Migration 0017 added `profiles.bio` / `avatar_url` /
@@ -1943,11 +2007,47 @@ Not deployed until the PR merges. The owner approved the redesign demo with his 
 - **Application steps**: each step has its own address (`?step=`), slides in with framer-motion, and G says one line per step. Creators connect a platform first (`connect` step, `lib/verification/platform-proof.ts`); submission is refused without one while any connection is available. The connect/OAuth routes accept a pending creator (`requireConnectingProfile`) and return to `/verification`.
 - **Look**: Get Started chooser and "Verify it's you" follow the landing redesign (stepper, G, lifting cards, forest panel).
 
-## 34. Basics pass: design, motion and flow (branch only, 2026-12-18, owner-requested)
+## 34. Passkeys and two-factor recovery codes (2026-12-22, owner-requested)
+
+- **Passkeys** (`lib/auth/passkeys.ts`, `components/settings/PasskeysCard.tsx`, `components/auth/PasskeyButton.tsx`): Supabase Auth's own WebAuthn passkeys (experimental, supabase-js ≥ 2.105; opted into in `lib/supabase/client.ts`). Added in Settings by a signed-in person; "Sign in with a passkey" on /login. The session lands in the usual cookies and passes the same proxy gates (two-factor code, forced password change, status). Only existing accounts can add one, so public sign-up stays off. Hidden until `NEXT_PUBLIC_PASSKEYS=on` (build-time), which is set only after Passkeys are switched on in the Supabase dashboard (Authentication → Passkeys, relying party ID `greenlightadvs.com`, origin `https://greenlightadvs.com`). Do not change the relying party ID later: every passkey is bound to it. Passkeys only work on that domain, not on `*.vercel.app` previews.
+- **Recovery codes** (`lib/auth/recovery-codes.ts`, `recovery-codes-server.ts`, migration 0054 `mfa_recovery_codes`, service role only): ten one-time codes (two groups of five, no look-alike characters), shown once when two-factor is turned on or renewed (renewal asks for a current code). Only an HMAC bound to the account is stored (key: service role key). On `/login/two-factor`, "Lost your phone?" takes one code: it is spent in the same write that checks it, the account's TOTP factors are removed with the admin API (the code is put back if that fails), the rest of the codes are cleared, and the person lands on Settings with a note to turn two-factor on again. Same `mfa_verify` limit. Without table 0054 two-factor works as before, just without codes.
+
+## 35. Free-month popup, and the offer's month unlocks itself (2026-12-22/23, owner-requested)
+
+- **Landing popup** (`components/landing/FreeMonthPopup.tsx`, rules in `lib/ui/free-month-offer.ts`): "Apply now and get your first month free", 4 s after `/` opens, once per browser (localStorage `gl.freeMonthOffer.v1`; bump the version to show a new offer to everyone). Skip/Escape/backdrop and Apply are remembered; Apply goes to `/get-started/creator`.
+- **Offer accounts only (owner decision, 2026-12-23).** Apply also sets the cookie `gl_offer=free_month_v1` (30 days; `SameSite=None; Secure` on https so Apple's cross-site form POST carries it). A creator account created from that browser, by Get Started's email form or Google/Apple (`createPendingAccount`), gets `app_metadata.offer` (service-role writable only, so nobody can add it later). Creators without it get no free month.
+- **Starts on approval.** `grantFirstFreeMonth` (`lib/billing/free-month.ts`) runs when a reviewer approves a creator's own case and the account carries the offer: 30 days × `FREE_MONTHS`, plan Starter → Pro (as a manual activation does), logged in `admin_actions` (`plan_change` + `renewal`, under the approving reviewer). Once per account: only while `subscription_expires_at` has never been set, as a compare-and-set (`firstFreeMonthEnd` in `lib/subscription.ts`). The approval email then says the free month started and its end date; other approval and activation emails no longer promise a free month. No migration. Best effort: a failure is logged and the admin can still activate by hand. The older application → activation-link path predates the popup and grants nothing.
+- **Wording.** Terms §7 (`TERMS_LAST_UPDATED` 23 December 2026), `/plans` and the Subscription page now say the free first month is for creators who apply through the website offer, may change or end, and does not affect a month already started. Wording for legal review; §14's notice rule was not applied to this change.
+
+## 36. Invite to join, by email or WhatsApp (2026-12-22, owner-requested)
+
+- **Where:** an "Invite" button in the top bar for every signed-in role (`components/invites/InviteButton.tsx`; on phones only its lime mark shows). The dialog picks a creator or a company, email or WhatsApp, Arabic or English, and shows a ready message the member can edit (`lib/invites/rules.ts`, `defaultInviteMessage`). The join button always leads to `/get-started/creator` or `/get-started/company`, so the invitee applies and is reviewed like anyone else; nothing about §21's review changes.
+- **Email** (`lib/invites/actions.ts` → `server.ts` → `sendJoinInviteEmail` in `lib/resend.ts`, template `components/emails/JoinInvite.tsx`): sent from the platform's verified domain, `INVITE_FROM_ADDRESS` when set to an address on it, else `fromAddress()`. Abuse rules: one typed address per send, no list or import; the member's text may not hold a link or an email address (`containsLink`); `join_invite` rate limit (10/hour, 30/day per member); one email invite per address every 30 days, whoever sends it; every email has a "stop invitations" link (`/invite/stop`, a button, since mail scanners open links), which writes `invite_opt_outs`; `POST /api/invites/stop` (one-click) also exists, but since 2026-12-23 the email carries no `List-Unsubscribe` header, which marks mail as bulk. The email is sent as "<member> via Green Light" from the platform address and kept light (text wordmark, the member's words, a small outlined Apply link, a Green Light signature) so it reads as a business note rather than a promotion; no Reply-To with the member's own email, because a creator's address must never reach a company (§1), and an opted-out address is never emailed an invite again.
+- **Storage** (migration 0056, service role only): `join_invites` (sender, kind, language, keyed hash of the address, Resend id) and `invite_opt_outs` (keyed hash). The address itself is never stored; the key is the service role key, as for the two-factor recovery codes (`lib/invites/tokens.ts`). Stop tokens are the hash plus an HMAC, so a link can only stop the address it was sent to. Without 0056 the email path fails closed ("not switched on yet"); WhatsApp still works.
+- **WhatsApp** never reaches the server: the dialog opens `wa.me/<number>?text=` on the member's own phone with the message and the join link (an empty number lets them pick the contact in WhatsApp; a local Egyptian 01… number gets the 20 prefix).
+- The admin-only `SendInviteModal` (outreach / system notification email) is separate and unchanged.
+
+## 37. Links page, the "link in bio" (2026-12-23, owner-requested)
+
+- `/links` (`src/app/links/`, `src/components/links/`) is the one address for Green Light's social bios: a featured button to the website, then WhatsApp, the Discord community, Instagram, TikTok and YouTube. Arabic first (`dir="rtl"`), each button with an English or handle second line. Public (`PUBLIC_PATHS`), static, no data, listed in the sitemap.
+- The URLs live in `src/lib/constants/social.ts`, tracking parameters removed. The Discord link there is the community invite the owner gave for this page; `contact.ts`'s `DISCORD_INVITE_URL` (support CTAs across the app) is a different invite and was left alone. Facebook is left off while the page is suspended.
+- The page has its own fixed dark look (forest night, lime), whatever the site theme: drifting light, a faint dot grid and rising sparks behind a live `GLamp` with its orbit. `GLamp` gained an optional `surface` prop for this, so it draws for the page's background instead of the site theme. G lands with a spring, waves on arrival, listens while a button is hovered and smiles on a tap. Buttons stagger in, a light follows the pointer across each card, and the website card has a turning lime edge and a light sweep. Everything still and static under `prefers-reduced-motion`.
+
+## 38. v0.0.1: net before agreeing, next steps after an analysis, Shorts priced on Shorts (2026-12-24, owner's release plan)
+
+The first release of the owner's Playbook plan (section 10, due 29 December 2026). Built on main beside the open PR #76, which already shows the net in the invitation accept dialog and in the analyzer's numbers; nothing here repeats those.
+
+- **Net before agreeing** (`lib/wallet/money.ts` `creatorNetFromDollars`, the same `splitDeal` the wallet releases with): the creator sees "you receive $X after the 3% fee" in two places where they say yes to an amount. Confirming a collaboration's terms (`collab.c.confirmBodyNet`, creator side only, when terms carry an amount) and choosing "Agreed" in an in-app deal room (`dealStatus.confirmBodyAgreedNet`, creator only, when the deal has an offered amount). Emailed offers are left out: they are not paid through the wallet. The fee is `CREATOR_FEE_BPS`/`CREATOR_COMMISSION` (3%), still "to be confirmed" in the code (Playbook open decision 2).
+- **Next steps after an analysis** (`components/analyzer/NextSteps.tsx`, the rule in `lib/ui/analyzer-next-steps.ts`): under "Open a deal room", a fair offer gets "Ask G how to reply", "Set your own prices" and "Analyze another offer"; a risky one (red, or a harmful sender) gets "Check the company first" (scrolls to the company check), "Ask G whether to reply" and "Analyze another offer". G's question is only pre-filled, and carries the result, never the offer text.
+- **Shorts priced on Shorts** (migration 0058 `shorts_median_views`, `shorts_views_sample`, service role only): the YouTube sync takes the median views of the newest ten Shorts among the last 50 uploads (`lib/youtube/engagement.ts` `shortsMedianViews`; a Short is an upload of three minutes or less, live streams excluded, at least three needed). `pricingReach(kit, now, sponsorshipType)` uses it for a YouTube "post" (a Short) while the stats are fresh, at the existing Shorts rate per view (`YOUTUBE_SHORT_MULTIPLIER`); every other deliverable keeps its reach. Without it, the old basis (recent uploads' median at the Shorts rate) is used and the price line says so. The analyzer's "Post" now reads "Post (a Short on YouTube)". Retention follows 0023: cleared on disconnect and by the 29-day job, each as its own best-effort update.
+- **Order:** apply 0058 before deploying, as always; without it the code still runs (the write, the clean-up and Discover's read skip the missing columns), Shorts just keep the old price until it is applied and a sync runs.
+- **Known limits:** a regular video of three minutes or less counts as a Short (the API has no Shorts flag). `avg_views` itself is still the median of the newest ten uploads of any length, so long-video prices on a channel that also posts Shorts are unchanged by this release.
+
+## 39. Basics pass: design, motion and flow (PR #76, 2026-12-18, brought up to date with main 2026-12-25, owner-requested)
 
 Not deployed until the PR merges. The owner picked the "basics" level of the 2026-12-18 design review. No schema, migration, env or legal change.
 
-- **Landing:** the headline appears whole (no word-by-word reveal, `splitH` is a no-op), its emphasis is the accent colour (no marker underline), and it is a size smaller so the call to action shows without scrolling. "Not X, Y" lines are rewritten (`whyH`, `w3h`). The platforms answer (`a4`) now says Twitch, Kick and TikTok connect by their own sign-in once switched on; the platform panel marks them "Connects through its own sign-in" when `NEXT_PUBLIC_LIVE_CONNECTIONS` lists them (passed to the engine as `opts.live`). A new FAQ (`q5`/`a5`) says how Green Light makes money and links `/how-money-works`. On a phone the nav has an icon sign-in button, and G's bubble no longer flips up over the hero text.
+- **Landing:** the headline appears whole (no word-by-word reveal, `splitH` is a no-op), its emphasis is the accent colour (no marker underline), and it is a size smaller so the call to action shows without scrolling. "Not X, Y" lines are rewritten (`whyH`, `w3h`). The platforms answer (`a4`) now says Twitch, Kick and TikTok connect by their own sign-in once switched on; the platform panel marks them "Connects through its own sign-in" when `NEXT_PUBLIC_LIVE_CONNECTIONS` lists them (passed to the engine as `opts.live`). A new FAQ (`q5`/`a5`) says how Green Light makes money and links `/how-money-works`. On a phone the nav uses main's round sign-in button (#87; this PR's own one was dropped in the merge), and G's bubble no longer flips up over the hero text.
 - **`/how-money-works`:** public (added to `PUBLIC_PATHS`), explains Terms clause 6 in plain words; every figure comes from `lib/plans` and `lib/wallet/money`. Linked from the wallet and the landing FAQ.
 - **Navigation:** new sections `money` (wallet, subscription) and `more` (pricing, download, support). `more` folds under one row that opens on its own pages and carries their unread count. Link lists per role are unchanged.
 - **Analyzer:** steps show while it runs, the result lays out offered vs fair range vs recommended vs what the creator keeps after the fee (`offered_amount_usd` is returned for display only, never signed), and "Open a deal room" is the primary button.

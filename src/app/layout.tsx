@@ -40,6 +40,10 @@ export const metadata: Metadata = {
     title: "Green Light",
     statusBarStyle: "default",
   },
+  // Meta Business Manager proof that we own greenlightadvs.com. Public by design.
+  verification: {
+    other: { "facebook-domain-verification": "ymkwdu7cyz7o04ukdcil8iz1k57cbj" },
+  },
 };
 
 export const viewport: Viewport = {

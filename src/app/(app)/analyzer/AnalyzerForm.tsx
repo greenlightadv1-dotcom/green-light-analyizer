@@ -12,13 +12,27 @@ import { ScreenshotReader } from "@/components/analyzer/ScreenshotReader";
 import { emitG } from "@/components/g/events";
 import { useTranslation } from "@/components/LocaleProvider";
 import { CREATOR_COMMISSION } from "@/lib/plans";
-import { splitDeal } from "@/lib/wallet/money";
+import { creatorNetFromDollars } from "@/lib/wallet/money";
 import {
   analyzeOffer,
   createDealFromAnalysis,
   type AnalyzerState,
   type CreateDealState,
 } from "./actions";
+import { NextSteps } from "@/components/analyzer/NextSteps";
+
+/** Element ids the "what next" steps point at. */
+const FORM_ID = "analyzer-form";
+const COMPANY_CHECK_ID = "analyzer-company-check";
+
+/** "Analyze another offer": empty the form and take the creator back to its first field. */
+function startAnotherAnalysis() {
+  const form = document.getElementById(FORM_ID);
+  if (!(form instanceof HTMLFormElement)) return;
+  form.reset();
+  form.scrollIntoView({ behavior: "smooth", block: "start" });
+  form.querySelector<HTMLInputElement>("#sender_email")?.focus({ preventScroll: true });
+}
 
 const selectClass =
   "h-11 w-full rounded-control border border-line-strong bg-surface px-3.5 text-sm text-fg transition focus:border-forest focus:ring-3 focus:ring-brand-green/30 dark:focus:border-brand-green focus:outline-none";
@@ -102,7 +116,8 @@ function NumbersLineUp({ offered, low, high, recommended }: { offered: number | 
   const { t } = useTranslation();
   const money = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
   const gap = offered && offered > 0 ? Math.round(((recommended - offered) / offered) * 100) : null;
-  const net = splitDeal(Math.round(recommended * 100)).creatorGetsCents / 100;
+  // The same helper the deal room and collaboration confirm use (§38).
+  const net = (creatorNetFromDollars(recommended)?.netCents ?? 0) / 100;
   const row = "flex items-baseline justify-between gap-4 py-2";
   return (
     <div className="mt-5 rounded-control border border-line bg-surface-soft px-4 py-2">
@@ -212,6 +227,7 @@ export function AnalyzerForm({ demo = false }: { demo?: boolean }) {
     <div className="space-y-4">
       <GlassPanel className="p-6">
         <form
+          id={FORM_ID}
           action={demo ? undefined : formAction}
           onSubmit={
             demo
@@ -398,11 +414,21 @@ export function AnalyzerForm({ demo = false }: { demo?: boolean }) {
               {t("analyzer.openDealRoom")}
             </Button>
           </form>
+
+          <NextSteps
+            risk={r.risk}
+            harmful={r.harm?.level === "harmful"}
+            priceUsd={r.recommended_price_usd}
+            hasCompanyCheck={Boolean(r.security)}
+            companyCheckId={COMPANY_CHECK_ID}
+            onAnalyzeAnother={startAnotherAnalysis}
+            demo={demo}
+          />
         </GlassPanel>
       ) : null}
 
       {r?.security ? (
-        <GlassPanel className="p-6">
+        <GlassPanel id={COMPANY_CHECK_ID} className="scroll-mt-24 p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-semibold text-fg">
               {t("analyzer.domainSecurityCheck")}

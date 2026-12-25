@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isAuthorizedCron } from "@/lib/cron-auth";
 import { log } from "@/lib/log";
-import { clearedChannelProfile, clearedVerifiedGeo, clearedYouTubeStats, staleCleanupCutoff } from "@/lib/oauth/youtube-freshness";
+import { clearedChannelProfile, clearedShortsViews, clearedVerifiedGeo, clearedYouTubeStats, staleCleanupCutoff } from "@/lib/oauth/youtube-freshness";
 import { getValidAccessToken } from "@/lib/oauth/youtube";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cutoffDay } from "@/lib/media-kit/growth";
@@ -72,6 +72,15 @@ export async function GET(request: NextRequest) {
     .or(`youtube_stats_synced_at.is.null,youtube_stats_synced_at.lt.${cutoff}`)
     .select("id");
   if (statsError) log.error("youtube_freshness.stats_clear_failed", { error: statsError });
+
+  // The Shorts reach (0058) ages out with the stats it was synced with. Its
+  // own update, so a database without 0058 cannot stop the clean-up above.
+  const { error: shortsError } = await service
+    .from("media_kits")
+    .update(clearedShortsViews())
+    .eq("platform", "youtube")
+    .or(`youtube_stats_synced_at.is.null,youtube_stats_synced_at.lt.${cutoff}`);
+  if (shortsError && shortsError.code !== "42703" && shortsError.code !== "PGRST204") log.error("youtube_freshness.shorts_clear_failed", { error: shortsError });
 
   // The channel profile (0046) is derived from the same data and is rebuilt
   // weekly, so one older than the cutoff means its rebuilds have been failing:

@@ -6,11 +6,12 @@ import {
   CreatorOutreach,
   type CreatorOutreachProps,
 } from "@/components/emails/CreatorOutreach";
+import { JoinInvite, type JoinInviteProps } from "@/components/emails/JoinInvite";
 import {
   SystemNotification,
   type SystemNotificationProps,
 } from "@/components/emails/SystemNotification";
-import { fromAddress } from "./email/from";
+import { fromAddress, isPlatformSender } from "./email/from";
 
 /**
  * Resend dispatcher for the React Email templates in src/components/emails.
@@ -41,11 +42,14 @@ async function sendRenderedEmail({
   from,
   subject,
   element,
+  headers,
 }: {
   to: string;
   from?: string;
   subject: string;
   element: ReactElement;
+  /** Extra mail headers (none of the current senders need one). */
+  headers?: Record<string, string>;
 }): Promise<SendResult> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -82,6 +86,7 @@ async function sendRenderedEmail({
         subject,
         html,
         text,
+        ...(headers ? { headers } : {}),
       }),
       signal: controller.signal,
     });
@@ -129,5 +134,31 @@ export async function sendSystemNotification({
     from,
     subject: props.title,
     element: createElement(SystemNotification, props),
+  });
+}
+
+/**
+ * "Invite to join" (lib/invites/server.ts). Sent as "<member> via Green Light"
+ * from the platform's address, so it reads as a person's note. No
+ * List-Unsubscribe header: that header marks mail as bulk, and these are
+ * one-to-one invitations; the email body carries its own "stop invitations"
+ * link (/invite/stop), which writes the same opt-out list.
+ */
+export async function sendJoinInviteEmail({
+  to,
+  subject,
+  fromName,
+  ...props
+}: JoinInviteProps & { to: string; subject: string; fromName: string }): Promise<SendResult> {
+  // Optional own address for invitations (e.g. invite@greenlightadvs.com),
+  // only ever on the platform's verified domain; otherwise the usual sender.
+  const inviteFrom = process.env.INVITE_FROM_ADDRESS;
+  const base = inviteFrom && isPlatformSender(inviteFrom) ? inviteFrom : fromAddress();
+  const address = base.match(/<([^>]+)>/)?.[1] ?? base.trim();
+  return sendRenderedEmail({
+    to,
+    from: `"${fromName}" <${address}>`,
+    subject,
+    element: createElement(JoinInvite, props),
   });
 }

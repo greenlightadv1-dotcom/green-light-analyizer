@@ -13,7 +13,27 @@ import type {
  */
 export type EvaluationInput = {
   // Creator profile (§7.1)
+  /** The platform of the kit being priced (a YouTube post is a Short; a TikTok view is cheaper). */
+  platform?: string | null;
+  /**
+   * Average views the price is built on: the platform's own synced figure when
+   * a daily sync is fresh, otherwise the creator's typed one
+   * (market-rates.pricingReach).
+   */
   avg_views: number | null;
+  /**
+   * What avg_views is: "shorts" when a YouTube Short is priced on the
+   * channel's Shorts reach (v0.0.1, market-rates.pricingReach), "all" when it
+   * is every recent upload's. Absent means "all".
+   */
+  views_kind?: "shorts" | "all";
+  /** Subscribers/followers, for the follower floor (market-rates.followerFloorUsd). */
+  followers?: number | null;
+  /**
+   * The creator's own price for this deliverable on this platform (their rate
+   * card), USD. The owner's rule: it counts unless the stats price is higher.
+   */
+  creator_rate_usd?: number | null;
   avg_ccv: number | null;
   engagement_rate: number | null;
   content_category: string | null;

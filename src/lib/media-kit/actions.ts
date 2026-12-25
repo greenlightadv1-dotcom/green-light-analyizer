@@ -25,6 +25,7 @@ import { parseCountryShares } from "./countries";
 import { normalizeSocial } from "./social-url";
 import { MAX_CONNECTIONS, PLATFORMS, canAddConnection } from "./platforms";
 import { isRealOAuthPlatform } from "@/lib/oauth/platforms";
+import { formHasRateCard, readFollowerForm, readRateCardForm } from "@/lib/deals/rate-card";
 
 export type MediaKitState = {
   error: string | null;
@@ -73,6 +74,24 @@ export async function saveMediaKit(
     return { error: "Engagement rate is a percentage.", savedPlatform: null };
   }
 
+  // The creator's own prices (0052). Read before anything is written, so a
+  // typo stops the whole save rather than half of it.
+  const rateCard = formHasRateCard((name) => formData.has(name))
+    ? readRateCardForm((name) => formData.get(name))
+    : null;
+  if (rateCard && !rateCard.ok) {
+    return { error: rateCard.error, savedPlatform: null };
+  }
+
+  // The typed follower count (0053), only on a platform whose card shows the
+  // field (no synced count). Read before anything is written.
+  const followers = formData.has("declared_follower_count")
+    ? readFollowerForm(formData.get("declared_follower_count"))
+    : null;
+  if (followers && !followers.ok) {
+    return { error: followers.error, savedPlatform: null };
+  }
+
   const supabase = await createClient();
 
   // Connection ceiling. Editing an existing kit is always allowed — the limit
@@ -102,7 +121,9 @@ export async function saveMediaKit(
       // value is synced), so an edit never overwrites the synced median.
       ...(formData.has("avg_views") && { avg_views: num(formData, "avg_views") }),
       avg_ccv: num(formData, "avg_ccv"),
-      engagement_rate: engagement,
+      // Absent for a synced YouTube channel (hidden like avg_views), so a
+      // save never overwrites the synced engagement.
+      ...(formData.has("engagement_rate") && { engagement_rate: engagement }),
       content_category:
         String(formData.get("content_category") ?? "").trim() || null,
       content_language:
@@ -119,8 +140,41 @@ export async function saveMediaKit(
     };
   }
 
+  // Saved separately from the kit, so that until migration 0052 is applied
+  // the rest of the media kit still saves; only the prices wait.
+  const pricesTouched =
+    rateCard?.ok && (Object.keys(rateCard.value).length > 0 || formData.get("rate_card_had") === "1");
+  if (rateCard?.ok && pricesTouched) {
+    const { error: rateError } = await supabase
+      .from("media_kits")
+      .update({ rate_card: Object.keys(rateCard.value).length ? rateCard.value : null })
+      .eq("creator_id", profile.id)
+      .eq("platform", platform);
+    if (rateError) {
+      log.warn("media_kit.rate_card_not_saved", { error: rateError });
+      revalidatePath("/media-kit");
+      return { error: "rateCard.notSavedYet", savedPlatform: null };
+    }
+  }
+
+  // Saved separately too, so that until 0053 is applied the rest still saves.
+  // Only when there is something to write or clear, so a blank field writes nothing (and works before 0053).
+  if (followers?.ok && (followers.value !== null || formData.get("followers_had") === "1")) {
+    const { error: followersError } = await supabase
+      .from("media_kits")
+      .update({ declared_follower_count: followers.value })
+      .eq("creator_id", profile.id)
+      .eq("platform", platform);
+    if (followersError) {
+      log.warn("media_kit.followers_not_saved", { error: followersError });
+      revalidatePath("/media-kit");
+      return { error: "rateCard.followersNotSavedYet", savedPlatform: null };
+    }
+  }
+
   revalidatePath("/media-kit");
   revalidatePath("/analyzer");
+  revalidatePath("/discover");
   return { error: null, savedPlatform: platform };
 }
 

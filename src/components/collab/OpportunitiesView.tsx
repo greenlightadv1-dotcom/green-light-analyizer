@@ -9,7 +9,7 @@ import { respondToInvitation } from "@/app/(app)/collaborations/actions";
 import { invitationActions, LIMITS } from "@/lib/collab/rules";
 import { day, usd } from "@/lib/collab/display";
 import { CREATOR_COMMISSION } from "@/lib/plans";
-import { splitDeal } from "@/lib/wallet/money";
+import { creatorNetFromDollars } from "@/lib/wallet/money";
 import type { Brief, Invitation } from "@/lib/types/database";
 import { BriefSummary } from "./BriefSummary";
 import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, Status, TextArea } from "./ui";
@@ -76,16 +76,14 @@ export function OpportunitiesView({
                         titleKey="collab.opp.acceptTitle"
                         // With a proposed amount, say what the creator would receive
                         // after the fee before they accept, not after.
-                        bodyKey={inv.proposed_amount_usd !== null ? "collab.opp.acceptBodyNet" : "collab.opp.acceptBody"}
-                        params={
-                          inv.proposed_amount_usd !== null
-                            ? {
-                                amount: usd(inv.proposed_amount_usd),
-                                net: usd(splitDeal(Math.round(Number(inv.proposed_amount_usd) * 100)).creatorGetsCents / 100),
-                                fee: CREATOR_COMMISSION,
-                              }
-                            : undefined
-                        }
+                        // The same helper the deal room and collaboration confirm use (§38).
+                        bodyKey={creatorNetFromDollars(inv.proposed_amount_usd) ? "collab.opp.acceptBodyNet" : "collab.opp.acceptBody"}
+                        params={(() => {
+                          const net = creatorNetFromDollars(inv.proposed_amount_usd);
+                          return net
+                            ? { amount: usd(inv.proposed_amount_usd), net: usd(net.netCents / 100), fee: CREATOR_COMMISSION }
+                            : undefined;
+                        })()}
                         confirmKey="collab.opp.acceptConfirm"
                         successKey="collab.opp.accepted"
                         className="flex flex-wrap items-center gap-2"

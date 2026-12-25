@@ -88,7 +88,12 @@ test("rate: fresh analytics produce a target with every factor labelled", () => 
   assert.equal(byLabel["Average views"], "self_reported");
   assert.equal(byLabel["Subscribers"], "synced");
   assert.equal(byLabel["Audience geography"], "verified");
-  assert.ok(r.assumptions.some((a) => /placeholder benchmark, not market data/.test(a)));
+  // No YouTube stats clock: the engagement rate is the creator's typed one.
+  assert.equal(byLabel["Engagement rate"], "self_reported");
+  const ytSynced = suggestRate({ kit: { ...KIT, youtube_stats_synced_at: daysAgo(1) }, sponsorshipType: "video_dedicated", scope: NO_SCOPE, baseRateUsd: null, now: NOW });
+  assert.equal(ytSynced.factors.find((f) => f.label === "Engagement rate")!.provenance, "synced");
+  assert.ok(r.assumptions.some((a) => /published 2026 benchmarks/.test(a)));
+  assert.ok(!r.assumptions.some((a) => /placeholder/.test(a)), "the placeholder CPM is gone");
   assert.ok(r.missing.includes("number of deliverables"));
 });
 
@@ -324,4 +329,14 @@ test("rate: the dedicated stats clock wins over last_synced_at", () => {
   const r = suggestRate({ kit, sponsorshipType: "integration", scope: NO_SCOPE, baseRateUsd: null, now: NOW });
   assert.equal(r.targetUsd, null, "stale stats are not used for an estimate");
   assert.ok(!r.factors.some((f) => f.provenance === "synced"));
+});
+
+test("rate: the creator's own price for the deliverable counts when it is higher than the stats price", () => {
+  const plain = suggestRate({ kit: KIT, sponsorshipType: "integration", scope: NO_SCOPE, baseRateUsd: null, now: NOW });
+  const high = (plain.targetUsd ?? 0) + 1000;
+  const withCard = suggestRate({ kit: { ...KIT, rate_card: { integration: high } }, sponsorshipType: "integration", scope: NO_SCOPE, baseRateUsd: null, now: NOW });
+  assert.equal(withCard.targetUsd, high);
+  assert.ok(withCard.assumptions.some((a) => a.includes("Your own price")));
+  const low = suggestRate({ kit: { ...KIT, rate_card: { integration: 30 } }, sponsorshipType: "integration", scope: NO_SCOPE, baseRateUsd: null, now: NOW });
+  assert.equal(low.targetUsd, plain.targetUsd, "a lower own price does not pull the stats price down");
 });

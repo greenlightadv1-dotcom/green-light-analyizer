@@ -15,10 +15,11 @@ import type { AccountStats, ConnectPlatform } from "./providers";
  * synced numbers sit beside them, labelled, rather than overwriting them.
  */
 
-const SNAPSHOT_SOURCE: Record<ConnectPlatform, "twitch_helix_api" | "kick_public_api" | "tiktok_display_api"> = {
+const SNAPSHOT_SOURCE: Record<ConnectPlatform, "twitch_helix_api" | "kick_public_api" | "tiktok_display_api" | "facebook_graph_api"> = {
   twitch: "twitch_helix_api",
   kick: "kick_public_api",
   tiktok: "tiktok_display_api",
+  facebook: "facebook_graph_api",
 };
 
 /**

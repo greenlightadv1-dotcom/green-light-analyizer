@@ -3,6 +3,9 @@ import { adminPagesEn } from "./admin-pages.ts";
 import { authPagesEn } from "./auth-pages.ts";
 import { growthPagesEn } from "./growth-pages.ts";
 import { appRedesignEn } from "./app-redesign.ts";
+import { rateCardEn } from "./rate-card.ts";
+import { invitesEn } from "./invites.ts";
+import { legalConsentEn } from "./legal-consent.ts";
 import { authFlowEn } from "./auth-flow.ts";
 
 const es: Dictionary = {
@@ -141,6 +144,7 @@ const es: Dictionary = {
     statusPaid: "Pagado",
     statusDisputed: "Disputado",
     verified: "Verificado",
+    synced: "Sincronizado",
     selfReported: "Autodeclarado",
   },
   dashboard: {
@@ -223,7 +227,7 @@ const es: Dictionary = {
     whatTheyWant: "Lo que quieren",
     typeVideoDedicated: "Vídeo dedicado",
     typeIntegration: "Integración / segmento",
-    typePost: "Publicación",
+    typePost: "Publicación (un Short en YouTube)",
     typeStoryShare: "Compartir en historia",
     typeLiveMention: "Mención en directo",
     typeOther: "Otro",
@@ -264,6 +268,16 @@ const es: Dictionary = {
     phishingCheckUnavailable: "Verificación de phishing/malware no disponible en este entorno.",
     askG: "Pide a G que lo explique",
     askGMessage: "Explica este análisis de la oferta y qué debo hacer ahora: riesgo {risk}, precio recomendado {price} $. Razonamiento: {reasoning}",
+    next: {
+      title: "Siguiente paso",
+      checkCompany: "Revisar primero la empresa",
+      askGReply: "Preguntar a G cómo responder",
+      askGRisky: "Preguntar a G si responder",
+      askGReplyMessage: "Ayúdame a responder a esta oferta de patrocinio. Riesgo: {risk}. Precio justo: {price} $. Escribe una respuesta breve y educada que pueda enviar, sin mi teléfono ni mi correo.",
+      askGRiskyMessage: "Esta oferta de patrocinio se valoró como arriesgada ({risk}). ¿Debo responder? Si es así, ¿qué digo y qué reviso primero?",
+      setPrices: "Fijar tus propios precios",
+      analyzeAnother: "Analizar otra oferta",
+    },
   },
   inbox: {
     panelUnavailable: "No se pudo mostrar este panel. La conversación no se ve afectada.",
@@ -455,6 +469,7 @@ const es: Dictionary = {
     handle: "Usuario",
     avgViews: "Vistas promedio",
     avgViewsAwaiting: "Esperando la primera sincronización de YouTube…",
+    engagementAuto: "Se calcula automáticamente con los me gusta y comentarios de tus subidas recientes y se actualiza a diario. No tienes que escribir nada.",
     avgViewsAuto: "Se calcula automáticamente con tus últimos vídeos (la mediana, para que un vídeo viral no distorsione el dato) y se actualiza a diario. No hay nada que introducir.",
     avgCcv: "CCV promedio",
     avgCcvHint: "Espectadores simultáneos en directo, si haces streaming.",
@@ -465,6 +480,7 @@ const es: Dictionary = {
     saveChanges: "Guardar cambios",
     addPlatform: "Añadir plataforma",
     connect: {
+      metaPagesHint: "Si Facebook pregunta qué páginas o cuentas de Instagram compartir, elige solo las actuales y marca las tuyas. Con «actuales y futuras», la conexión no encuentra tu cuenta.",
       title: "Conexión de la cuenta",
       intro: "Inicia sesión en {platform} para demostrar que esta cuenta es tuya. Sus cifras públicas vendrán entonces de la API oficial de {platform} en lugar de escribirse a mano.",
       connectButton: "Conectar {platform}",
@@ -1385,6 +1401,7 @@ const es: Dictionary = {
     confirmTitle: "¿Cambiar el estado a «{status}»?",
     confirmBody: "La otra parte verá el nuevo estado en esta sala de negociación. Puedes volver a cambiarlo más adelante.",
     confirmBodyPaid: "Marca un deal como pagado solo cuando el pago en garantía se haya liquidado. Después, ni el creador ni la empresa podrán cambiar su estado.",
+    confirmBodyAgreedNet: "Aceptas {amount}. Tras la comisión de Green Light del {fee}, recibes {net}, que pasan a tu monedero cuando la empresa confirma la entrega. La empresa verá el nuevo estado en esta sala de negociación.",
     confirmButton: "Cambiar estado",
     changed: "Estado actualizado.",
     errors: {
@@ -1668,6 +1685,7 @@ const es: Dictionary = {
       confirm: "Confirmar estas condiciones",
       confirmTitle: "¿Confirmar las condiciones actuales?",
       confirmBody: "Cuando ambas partes confirman, las condiciones quedan fijadas y la colaboración pasa a estar activa.",
+      confirmBodyNet: "Cuando ambas partes confirman, las condiciones quedan fijadas y la colaboración pasa a estar activa. De {amount} recibes {net} tras la comisión de Green Light del {fee}, cuando el pago pasa por el monedero.",
       confirmConfirm: "Confirmar",
       confirmed: "Confirmado.",
       confirmedCompany: "La empresa confirmó",
@@ -2637,6 +2655,9 @@ const es: Dictionary = {
   authPages: authPagesEn,
   ...growthPagesEn,
   ...appRedesignEn,
+  ...rateCardEn,
+  ...invitesEn,
+  ...legalConsentEn,
   ...authFlowEn,
 };
 

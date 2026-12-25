@@ -120,6 +120,10 @@
 
 .lr .lead{font-size:clamp(17px,1.6vw,19px);color:var(--muted);margin-top:20px;max-width:34em}
 .lr .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+/* Phones only: the nav hides "Sign in" below 640px, so the hero carries it. */
+.lr .hero-in{display:none;margin-top:16px;font-size:15px;color:var(--muted)}
+.lr .hero-in a{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:639.98px){.lr .hero-in{display:block}}
 .lr .trust-row{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:24px;font-size:14px;color:var(--muted)}
 .lr .trust-row span{display:inline-flex;align-items:center;gap:7px}
 .lr .trust-row .ico{width:18px;height:18px;color:var(--accent)}

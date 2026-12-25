@@ -15,6 +15,9 @@ import { PanelBoundary } from "@/components/ui/PanelBoundary";
 import { DealRoom } from "@/app/(app)/inbox/[chatId]/DealRoom";
 import { StatusControl } from "@/app/(app)/inbox/[chatId]/StatusControl";
 import { useTranslation } from "@/components/LocaleProvider";
+import { usd } from "@/lib/collab/display";
+import { CREATOR_COMMISSION } from "@/lib/plans";
+import { creatorNetFromDollars } from "@/lib/wallet/money";
 import type { OwnDomainHistory } from "@/lib/deals/company-intelligence";
 import type { DealChat, Message } from "@/lib/deals/queries";
 
@@ -82,6 +85,13 @@ export function DealRoomView({
   // A harmful sender gets a warning on every tab, and no price to negotiate with.
   const harm = dealHarm(chat);
   const harmful = harm?.level === "harmful";
+  // In-app deals are paid through the wallet, so the creator's fee applies:
+  // show what they receive before they mark the deal agreed (v0.0.1). Emailed
+  // offers are left out: they are not paid through the wallet (showEscrow).
+  const net = isCreator && chat.company_id ? creatorNetFromDollars(chat.offered_amount) : null;
+  const agreeNet = net
+    ? { amount: usd(net.amountCents / 100), net: usd(net.netCents / 100), fee: CREATOR_COMMISSION }
+    : null;
 
   // The counter puts its price in the reply box, so on a phone show the chat.
   useEffect(() => {
@@ -133,6 +143,7 @@ export function DealRoomView({
               current={chat.deal_status ?? "new"}
               isAdmin={isAdmin}
               demo={demo}
+              agreeNet={agreeNet}
             />
 
             {showEscrow && !demo ? (

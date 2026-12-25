@@ -30,6 +30,7 @@ export function GLamp({
   state = "idle",
   color,
   ring,
+  surface,
   className = "",
 }: {
   size?: number;
@@ -38,12 +39,14 @@ export function GLamp({
   color?: string;
   /** Show the orbit ring; on by default while listening. */
   ring?: boolean;
+  /** Draw for this surface instead of the site theme, for a page with its own fixed background. */
+  surface?: "light" | "dark";
   className?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef(state);
   const { resolvedTheme } = useTheme();
-  const light = resolvedTheme !== "dark";
+  const light = surface ? surface === "light" : resolvedTheme !== "dark";
   const lightRef = useRef(light);
   const colorRef = useRef<Rgb>(color ? hexRgb(color) : state === "alert" ? AMBER : LIME);
   const ringRef = useRef(ring ?? state === "listening");

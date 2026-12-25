@@ -1,5 +1,6 @@
-import type { DealStatus, SponsorshipType } from "@/lib/types/database";
-import { CATEGORY_CPM, DEFAULT_CPM, TYPE_MULTIPLIER } from "../ai/heuristic.ts";
+import type { CountryShare, DealStatus, SponsorshipType } from "@/lib/types/database";
+import { pricingReach, statsPrice } from "../ai/market-rates.ts";
+import { creatorRateFor } from "./rate-card.ts";
 import { extractOfferedAmount, parseAmountToken } from "../email/parse.ts";
 import { isVerifiedGeoFresh } from "../oauth/youtube-freshness.ts";
 
@@ -129,6 +130,23 @@ export type RateKit = {
   verified_geo_synced_at: string | null;
   /** 0023's clock for the public stats; preferred over last_synced_at when present. */
   youtube_stats_synced_at?: string | null;
+  /** Audience geography and language, for the market table's region factor. */
+  declared_top_countries?: CountryShare[] | null;
+  verified_top_countries?: CountryShare[] | null;
+  content_language?: string | null;
+  /** The daily-synced reach and followers, used first when fresh (market-rates.pricingReach). */
+  recent_median_views?: number | null;
+  stats_synced_at?: string | null;
+  public_follower_count?: number | null;
+  public_follower_count_at?: string | null;
+  /** 0053: followers as the creator typed them. */
+  declared_follower_count?: number | null;
+  /** 0058: median views of the newest YouTube Shorts, for a Short's price. */
+  shorts_median_views?: number | null;
+  /** Average live viewers, for a live mention. */
+  avg_ccv?: number | null;
+  /** The creator's own prices (rate-card.ts); one counts when it is higher than the stats price. */
+  rate_card?: unknown;
 };
 
 export type SuggestedRate = {
@@ -182,13 +200,20 @@ export function suggestRate(input: {
     Number.isFinite(syncedAt) &&
     now.getTime() - syncedAt < SYNC_FRESH_MS;
 
-  // Reach: the creator's own figure first; otherwise lifetime views per video
-  // from a fresh public-stats sync, which is an estimate, not a measurement
-  // of recent performance.
+  // Reach: the platform's own synced figure when a daily sync is fresh, then
+  // the creator's typed one (market-rates.pricingReach); otherwise lifetime
+  // views per video from a fresh public-stats sync, which is an estimate, not
+  // a measurement of recent performance.
+  const pricing = pricingReach(kit, now, input.sponsorshipType);
   let reach: number | null = null;
-  if (kit?.avg_views && kit.avg_views > 0) {
-    reach = kit.avg_views;
-    factors.push({ label: "Average views", value: kit.avg_views.toLocaleString("en-US"), provenance: "self_reported" });
+  if (pricing.avgViews !== null) {
+    reach = pricing.avgViews;
+    factors.push({
+      // A YouTube Short is priced on the channel's Shorts reach when it has one (v0.0.1).
+      label: pricing.viewsKind === "shorts" ? "Average Shorts views" : "Average views",
+      value: reach.toLocaleString("en-US"),
+      provenance: pricing.viewsSource === "synced" ? "synced" : "self_reported",
+    });
   } else if (statsSyncedFresh && kit?.channel_view_count && kit.media_count && kit.media_count > 0) {
     reach = Math.round(kit.channel_view_count / kit.media_count);
     factors.push({
@@ -205,8 +230,16 @@ export function suggestRate(input: {
   }
 
   const engagement = kit?.engagement_rate ?? null;
+  const ytClock = kit?.platform === "youtube" && kit.youtube_stats_synced_at ? Date.parse(kit.youtube_stats_synced_at) : NaN;
+  const youtubeEngagementSynced = Number.isFinite(ytClock) && now.getTime() - ytClock < SYNC_FRESH_MS;
   if (engagement !== null) {
-    factors.push({ label: "Engagement rate", value: `${engagement}%`, provenance: "self_reported" });
+    factors.push({
+      label: "Engagement rate",
+      value: `${engagement}%`,
+      // YouTube's daily sync writes engagement and hides the field, so while
+      // that sync is fresh the rate is synced; anywhere else it is typed.
+      provenance: youtubeEngagementSynced ? "synced" : "self_reported",
+    });
   } else {
     missing.push("engagement rate");
   }
@@ -220,22 +253,76 @@ export function suggestRate(input: {
   let base: number | null = null;
   let basis: SuggestedRate["basis"] = "none";
 
-  if (reach !== null) {
-    const category = kit?.content_category?.toLowerCase() ?? "";
-    const cpm = CATEGORY_CPM[category] ?? DEFAULT_CPM;
-    const typeMult = TYPE_MULTIPLIER[input.sponsorshipType] ?? 0.35;
-    const engagementMult = Math.min(Math.max((engagement ?? 3) / 4, 0.6), 1.6);
-    base = (reach / 1000) * cpm * typeMult * engagementMult;
+  // The same fixed basis as every other price (market-rates.statsPrice): the
+  // views price, never below the follower floor.
+  const avgCcv = kit?.avg_ccv && kit.avg_ccv > 0 ? kit.avg_ccv : null;
+  if (pricing.followersSource === "typed" && pricing.followers !== null) {
+    factors.push({ label: "Followers", value: pricing.followers.toLocaleString("en-US"), provenance: "self_reported" });
+  }
+  if (input.sponsorshipType === "live_mention" && avgCcv !== null) {
+    factors.push({ label: "Average live viewers", value: avgCcv.toLocaleString("en-US"), provenance: "self_reported" });
+  }
+  const stats =
+    reach !== null || pricing.followers !== null || (input.sponsorshipType === "live_mention" && avgCcv !== null)
+      ? statsPrice({
+          platform: kit?.platform ?? null,
+          avgViews: reach,
+          followers: pricing.followers,
+          category: kit?.content_category,
+          sponsorshipType: input.sponsorshipType,
+          audienceCountries: isVerifiedGeoFresh(kit, now) ? kit?.verified_top_countries : kit?.declared_top_countries,
+          contentLanguage: kit?.content_language,
+          engagementRate: engagement,
+          avgCcv,
+        })
+      : null;
+
+  if (stats) {
+    const market = stats.market;
+    base = stats.basis === "views" ? (stats.viewsUsd as number) : (stats.floorUsd as number);
     basis = "analytics";
-    assumptions.push(
-      `CPM of $${cpm} for ${CATEGORY_CPM[category] ? category : "an unlisted category"} is a Green Light placeholder benchmark, not market data.`,
-    );
-    if (engagement === null) assumptions.push("Engagement assumed average (3%) because none is on file.");
+    if (stats.basis === "live") {
+      assumptions.push(
+        "A live mention is priced on average live viewers, at Streamforge's 2026 rate per viewer per hour for a two-hour stream.",
+      );
+    }
+    if (stats.basis === "followers") {
+      assumptions.push(
+        "The lowest real-deal fee for a creator with this many followers (Kolect deal data), because the views price is lower.",
+      );
+    }
+    if (market) {
+      const pct = Math.round(market.region.multiplier * 100);
+      assumptions.push(
+        `Market rate of $${market.nicheCpmUsd} per 1,000 views for a ${kit?.content_category?.trim() || "general"} integration with a US audience, from published 2026 benchmarks (Kolect, SponsorRadar, Streamforge).`,
+      );
+      assumptions.push(
+        market.region.basis === "audience"
+          ? `This audience's countries are worth ${pct}% of a US audience in the same benchmarks.`
+          : market.region.basis === "language"
+            ? `No audience countries on file, so an Arabic-speaking audience is assumed: ${pct}% of a US audience.`
+            : `No audience countries on file, so a typical audience is assumed: ${pct}% of a US audience.`,
+      );
+      assumptions.push(`A ${market.tier} creator by average views: x${market.tierMultiplier} the mid-size rate per view.`);
+    }
+    if (engagement === null) assumptions.push("Engagement treated as normal for the platform because none is on file.");
   } else if (input.baseRateUsd && input.baseRateUsd > 0) {
     base = input.baseRateUsd;
     basis = "base_rate";
     factors.push({ label: "Your stated base rate", value: usd(input.baseRateUsd), provenance: "self_reported" });
     assumptions.push("No reach on file, so your stated base rate is used as-is for this deliverable.");
+  }
+
+  // The owner's rule: the creator's own price for this deliverable counts,
+  // unless the stats price is higher.
+  const creatorRate = creatorRateFor(kit?.rate_card, input.sponsorshipType);
+  if (creatorRate !== null) {
+    factors.push({ label: "Your price for this deliverable", value: usd(creatorRate), provenance: "self_reported" });
+    if (base === null || creatorRate > base) {
+      base = creatorRate;
+      if (basis === "none") basis = "base_rate";
+      assumptions.push("Your own price for this deliverable is higher than the stats price, so it counts.");
+    }
   }
 
   if (base === null) {

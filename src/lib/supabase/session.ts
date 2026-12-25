@@ -21,8 +21,11 @@ import { aalFromAccessToken, FEDERATED_MARK_COOKIE, isFederatedSession, needsSec
  * has to be able to read an agreement before accepting it, and because
  * Google's OAuth verification and Meta's App Review fetch the privacy URL
  * without a session.
+ *
+ * "/links" is the "link in bio" page: the address put in Green Light's social
+ * bios, opened by people who have no account.
  */
-const PUBLIC_PATHS = ["/", "/login", "/auth", "/p", "/terms", "/privacy", "/how-money-works", "/get-started", "/register", "/apply", "/activate", "/api/applications", "/api/g/applicant", "/forgot-password", "/reset-password"];
+const PUBLIC_PATHS = ["/", "/login", "/auth", "/p", "/links", "/terms", "/privacy", "/plans", "/how-money-works", "/get-started", "/register", "/apply", "/activate", "/api/applications", "/api/g/applicant", "/forgot-password", "/reset-password", "/invite/stop", "/api/invites/stop"];
 
 /** Where a user with a pending forced password change is pinned (§4.2). */
 export const SET_PASSWORD_PATH = "/set-password";

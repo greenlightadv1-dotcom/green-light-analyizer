@@ -50,6 +50,16 @@ export async function persistYoutubeStats(
     return { ok: false };
   }
 
+  // Shorts reach (0058), its own best-effort write: before 0058 is applied the
+  // columns do not exist, and that must not fail the stats sync above.
+  await service
+    .from("media_kits")
+    .update({ shorts_median_views: stats.shortsViews?.median ?? null, shorts_views_sample: stats.shortsViews?.sample ?? null })
+    .eq("id", mediaKitId)
+    .then(({ error: e }) => {
+      if (e && e.code !== "42703" && e.code !== "PGRST204") log.warn("youtube.shorts_views_not_saved", { code: e.code });
+    });
+
   if (stats.videos) {
     const syncedAt = now.toISOString();
     const { error: delErr } = await service.from("media_kit_videos").delete().eq("media_kit_id", mediaKitId);

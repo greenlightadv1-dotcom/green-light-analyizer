@@ -3,6 +3,9 @@ import { adminPagesAr } from "./admin-pages.ts";
 import { authPagesAr } from "./auth-pages.ts";
 import { growthPagesAr } from "./growth-pages.ts";
 import { appRedesignAr } from "./app-redesign.ts";
+import { rateCardAr } from "./rate-card.ts";
+import { invitesAr } from "./invites.ts";
+import { legalConsentAr } from "./legal-consent.ts";
 import { authFlowAr } from "./auth-flow.ts";
 
 const ar: Dictionary = {
@@ -141,6 +144,7 @@ const ar: Dictionary = {
     statusPaid: "مدفوع",
     statusDisputed: "متنازع عليه",
     verified: "موثّق",
+    synced: "متزامن",
     selfReported: "ذاتي الإبلاغ",
   },
   dashboard: {
@@ -221,7 +225,7 @@ const ar: Dictionary = {
     whatTheyWant: "ماذا يريدون",
     typeVideoDedicated: "فيديو مخصص",
     typeIntegration: "دمج / مقطع",
-    typePost: "منشور",
+    typePost: "منشور (Short على يوتيوب)",
     typeStoryShare: "مشاركة ستوري",
     typeLiveMention: "ذكر مباشر",
     typeOther: "أخرى",
@@ -262,6 +266,16 @@ const ar: Dictionary = {
     phishingCheckUnavailable: "فحص التصيد/البرمجيات الخبيثة غير متاح في هذه البيئة.",
     askG: "اطلب من G شرح هذا",
     askGMessage: "اشرح تحليل هذا العرض وما يجب أن أفعله بعد ذلك: المخاطرة {risk}، السعر المقترح ${price}. السبب: {reasoning}",
+    next: {
+      title: "الخطوة التالية",
+      checkCompany: "افحص الشركة أولًا",
+      askGReply: "اسأل G كيف ترد",
+      askGRisky: "اسأل G هل ترد",
+      askGReplyMessage: "ساعدني في الرد على عرض الرعاية هذا. المخاطرة: {risk}. السعر العادل: ${price}. اكتب ردًا قصيرًا ومهذبًا يمكنني إرساله، بدون رقم هاتفي أو بريدي الإلكتروني.",
+      askGRiskyMessage: "تم تقييم عرض الرعاية هذا على أنه خطِر ({risk}). هل أرد عليه أصلًا؟ وإن كان نعم، فماذا أقول وما الذي أتحقق منه أولًا؟",
+      setPrices: "حدد أسعارك",
+      analyzeAnother: "حلّل عرضًا آخر",
+    },
   },
   inbox: {
     panelUnavailable: "تعذر عرض هذه اللوحة. المحادثة لم تتأثر.",
@@ -448,6 +462,7 @@ const ar: Dictionary = {
     handle: "المعرِّف",
     avgViews: "متوسط المشاهدات",
     avgViewsAwaiting: "بانتظار أول مزامنة من يوتيوب…",
+    engagementAuto: "بيتحسب تلقائيًا من اللايكات والتعليقات على آخر مقاطعك وبيتحدّث يوميًا. مش محتاج تكتب حاجة.",
     avgViewsAuto: "بيتحسب تلقائيًا من آخر مقاطعك (الوسيط، عشان فيديو واحد منتشر ما يبوّظش الرقم) وبيتحدّث يوميًا. مش محتاج تكتب حاجة.",
     avgCcv: "متوسط المشاهدين المتزامنين",
     avgCcvHint: "المشاهدون المباشرون المتزامنون، إذا كنت تبث.",
@@ -458,6 +473,7 @@ const ar: Dictionary = {
     saveChanges: "حفظ التغييرات",
     addPlatform: "إضافة منصة",
     connect: {
+      metaPagesHint: "لو فيسبوك سألك أنهي صفحات أو حسابات انستجرام، اختار «الحالية فقط» وعلّم على حسابك. لو سبت «الحالية والمستقبلية» الربط مش هيلاقي حسابك.",
       title: "ربط الحساب",
       intro: "سجّل الدخول إلى {platform} لإثبات أن هذا الحساب لك. بعدها تأتي أرقامه العامة من واجهة {platform} الرسمية بدل كتابتها يدويًا.",
       connectButton: "ربط {platform}",
@@ -1377,6 +1393,7 @@ const ar: Dictionary = {
     confirmTitle: "تغيير الحالة إلى «{status}»؟",
     confirmBody: "سيرى الطرف الآخر الحالة الجديدة في غرفة الصفقة هذه. يمكنك تغييرها مرة أخرى لاحقًا.",
     confirmBodyPaid: "لا تحدد الصفقة كمدفوعة إلا بعد اكتمال دفعة الضمان. بعد ذلك لن يتمكن صانع المحتوى ولا الشركة من تغيير حالتها.",
+    confirmBodyAgreedNet: "أنت توافق على {amount}. بعد رسوم Green Light بنسبة {fee} يصلك {net}، تُحوَّل إلى محفظتك عندما تؤكد الشركة الاستلام. ستظهر الحالة الجديدة للشركة في غرفة الصفقة هذه.",
     confirmButton: "تغيير الحالة",
     changed: "تم تحديث الحالة.",
     errors: {
@@ -1660,6 +1677,7 @@ const ar: Dictionary = {
       confirm: "تأكيد هذه الشروط",
       confirmTitle: "تأكيد الشروط الحالية؟",
       confirmBody: "بعد تأكيد الطرفين تُثبَّت الشروط ويصبح التعاون نشطًا.",
+      confirmBodyNet: "بعد تأكيد الطرفين تُثبَّت الشروط ويصبح التعاون نشطًا. من {amount} يصلك {net} بعد رسوم Green Light بنسبة {fee}، عند الدفع عن طريق المحفظة.",
       confirmConfirm: "تأكيد",
       confirmed: "تم التأكيد.",
       confirmedCompany: "أكدت الشركة",
@@ -2629,6 +2647,9 @@ const ar: Dictionary = {
   authPages: authPagesAr,
   ...growthPagesAr,
   ...appRedesignAr,
+  ...rateCardAr,
+  ...invitesAr,
+  ...legalConsentAr,
   ...authFlowAr,
 };
 

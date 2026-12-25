@@ -39,10 +39,10 @@ export const ENTITY_NAME_AR = "جرين لايت كاتاليست لتكنولو
 export const ENTITY_LEGAL_FORM = "an Egyptian limited liability company";
 
 /**
- * How the entity came into being, until a commercial register number exists.
- * The founding contract is dated 6 November 2026 (owner-supplied). Remove this
- * the day ENTITY_REGISTRATION is filled in; operatorIdentity() then prints the
- * register number instead.
+ * How the entity came into being, printed only while ENTITY_REGISTRATION is
+ * empty. The founding contract is dated 6 November 2026 (owner-supplied; the
+ * tax card's activity start date is the same day). Kept as a fallback now that
+ * the register number below is filled in.
  */
 export const ENTITY_FORMATION = "a founding contract dated 6 November 2026";
 
@@ -59,14 +59,19 @@ export const ENTITY_REGISTERED_NAME = "";
  * both check it against the business records behind the domain.
  */
 export const ENTITY_ADDRESS =
-  "Apartment 5, Office A1, Building No. 4, El Obour Buildings, Salah Salem, next to the Republican Guard House, 7th Floor, Cairo, Arab Republic of Egypt";
+  "Office A1, Building No. 4, El Obour Buildings, Salah Salem, next to the Republican Guard House, 7th Floor, Apartment 5, Heliopolis (Misr El Gedida), Cairo, Arab Republic of Egypt";
 
 /**
- * Commercial register number and tax card number, as issued by the Egyptian
- * General Authority for Investment and the Egyptian Tax Authority. Empty until
- * issued.
+ * Commercial register number and tax registration number, copied from the
+ * owner's papers (received 2026-12-22): the commercial register extract issued
+ * by the Internal Trade Development Authority (Cairo Investment Commercial
+ * Registry Office, register No. 318297, entered 19 November 2026) and the
+ * Egyptian Tax Authority's tax card (Heliopolis II tax office). National ID
+ * numbers, the card serial and the managers' personal details are deliberately
+ * left out.
  */
-export const ENTITY_REGISTRATION = "";
+export const ENTITY_REGISTRATION =
+  "registered at the Cairo Investment Commercial Registry Office under commercial register No. 318297, tax registration No. 101-446-373";
 
 /** Governing law. Egypt is the operating jurisdiction and primary market. */
 export const GOVERNING_LAW = "the laws of the Arab Republic of Egypt";
@@ -98,21 +103,25 @@ export const LEGAL_LAST_UPDATED = "22 November 2026";
 /**
  * The Terms' own revision date from 24 November 2026, when section 2 changed
  * to describe self-opened accounts that stay on hold until approval, and
- * 5 December 2026, when the Content Plan's AI use was added to section 10. The
+ * 5 December 2026, when the Content Plan's AI use was added to section 10, and
+ * 22 December 2026, when the operator's register and tax numbers were added, and
+ * 23 December 2026, when section 7's free first month became the website
+ * offer's (offer accounts only, starting on approval). The
  * commission sentence still names its own date (COMMISSION_EFFECTIVE_DATE /
  * LEGAL_LAST_UPDATED), which did not move. Update on every substantive change
  * to the Terms.
  */
-export const TERMS_LAST_UPDATED = "11 December 2026";
+export const TERMS_LAST_UPDATED = "23 December 2026";
 
 /**
  * The Privacy Policy's own revision date. It moved apart from the Terms on
  * 23 November 2026, when section 6a (Twitch, Kick and TikTok connections) was
  * added and the Terms did not change; on 24 November 2026 section 12 changed
  * to describe self-opened accounts. Update on every substantive change to
- * the Privacy Policy (5 December 2026: section 4a, the Content Plan).
+ * the Privacy Policy (5 December 2026: section 4a, the Content Plan;
+ * 22 December 2026: register and tax numbers in section 1).
  */
-export const PRIVACY_LAST_UPDATED = "11 December 2026";
+export const PRIVACY_LAST_UPDATED = "22 December 2026";
 
 /** Notice given before a material change takes effect. */
 export const CHANGE_NOTICE_DAYS = 30;

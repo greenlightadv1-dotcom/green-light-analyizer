@@ -12,7 +12,7 @@ import type { SecurityCheckResult } from "@/lib/security/types";
 export type Role = "creator" | "company" | "admin";
 export type Region = "MENA" | "International";
 export type SubscriptionPlan = "Starter" | "Pro" | "Elite";
-export type Platform = "youtube" | "twitch" | "kick" | "instagram" | "tiktok";
+export type Platform = "youtube" | "twitch" | "kick" | "instagram" | "tiktok" | "facebook";
 export type DealStatus =
   | "new"
   | "negotiating"
@@ -146,6 +146,10 @@ type Profile = {
   primary_email: string;
   /** 0049: set by the server after the emailed code is confirmed. */
   email_verified_at?: string | null;
+  /** 0057: the Terms / Privacy versions last accepted (lib/terms-consent.ts). Server-written only. */
+  terms_accepted_version?: string | null;
+  privacy_accepted_version?: string | null;
+  terms_accepted_at?: string | null;
   must_change_password: boolean;
   /** Non-null = permanently banned (§6, §12). Only service_role writes it. */
   banned_at: string | null;
@@ -247,6 +251,9 @@ type MediaKit = {
   /** The last sync returned the whole upload list (0035). */
   recent_videos_complete?: boolean | null;
   recent_views_sample?: number | null;
+  /** 0058: median views of the newest YouTube Shorts (synced), and how many; null with fewer than three. */
+  shorts_median_views?: number | null;
+  shorts_views_sample?: number | null;
   /** 0046: AI summary of the channel, built from YouTube API data; rebuilt weekly, cleared at 29 days. */
   channel_profile?: unknown | null;
   channel_profile_updated_at?: string | null;
@@ -258,6 +265,10 @@ type MediaKit = {
   paid_subscriber_count?: number | null;
   /** 0051: the gifted share of paid_subscriber_count. */
   gifted_subscriber_count?: number | null;
+  /** 0052: the creator's own price per deliverable, USD ({"post": 150}); see lib/deals/rate-card.ts. */
+  rate_card?: Partial<Record<string, number>> | null;
+  /** 0053: followers as the creator typed them; priced on only when no fresh synced count exists. */
+  declared_follower_count?: number | null;
   /** 0051: live state at the last sync. */
   live_now?: boolean | null;
   live_viewer_count?: number | null;
@@ -353,7 +364,7 @@ type PromoCode = {
 export type OAuthPlatform = "youtube" | "instagram";
 
 /** Account-connection OAuth (0042): proves ownership and syncs public counts, never geography. */
-export type ConnectPlatform = "twitch" | "kick" | "tiktok";
+export type ConnectPlatform = "twitch" | "kick" | "tiktok" | "facebook";
 
 /** Every platform oauth_connections may hold a token for (0015 + 0042). */
 export type TokenPlatform = OAuthPlatform | ConnectPlatform;
@@ -382,7 +393,7 @@ export type MediaKitSnapshot = {
   media_kit_id: string;
   creator_id: string;
   platform: Platform;
-  source: "youtube_data_api" | "instagram_graph_api" | "twitch_helix_api" | "kick_public_api" | "tiktok_display_api";
+  source: "youtube_data_api" | "instagram_graph_api" | "twitch_helix_api" | "kick_public_api" | "tiktok_display_api" | "facebook_graph_api";
   captured_on: string;
   captured_at: string;
   subscriber_count: number | null;
@@ -758,6 +769,23 @@ export type Database = {
         { profile_id: string; email: string; code_hash: string; expires_at: string; attempts: number; sent_at: string },
         { profile_id: string; email: string; code_hash: string; expires_at: string; attempts?: number; sent_at?: string }
       >;
+      /** 0054: hashed two-factor recovery codes; service role only. */
+      mfa_recovery_codes: Table<
+        { id: number; profile_id: string; code_hash: string; created_at: string; used_at: string | null },
+        { profile_id: string; code_hash: string; used_at?: string | null }
+      >;
+      /** 0056: email invites sent ("invite to join"); service role only. */
+      join_invites: Table<
+        { id: number; sender_id: string | null; kind: "creator" | "company"; address_hash: string; language: "ar" | "en"; provider_id: string | null; created_at: string },
+        { sender_id: string | null; kind: "creator" | "company"; address_hash: string; language: "ar" | "en"; provider_id?: string | null }
+      >;
+      /** 0057: every acceptance of the Terms and Privacy Policy; service role only. */
+      terms_acceptances: Table<
+        { id: number; profile_id: string; terms_version: string; privacy_version: string; method: "signup_email" | "signup_google" | "signup_apple" | "activation" | "prompt"; language: "ar" | "en" | null; accepted_at: string },
+        { profile_id: string; terms_version: string; privacy_version: string; method: "signup_email" | "signup_google" | "signup_apple" | "activation" | "prompt"; language?: "ar" | "en" | null; accepted_at?: string }
+      >;
+      /** 0056: addresses that stopped invitations (keyed hash); service role only. */
+      invite_opt_outs: Table<{ address_hash: string; created_at: string }, { address_hash: string }>;
       /** 0047: owner-only plan items; writes via service role only. */
       content_plan_items: Table<
         {

@@ -1,0 +1,362 @@
+/*
+ * /links — the "link in bio" page. Its own fixed dark look (forest night with
+ * the brand lime), independent of the site theme, so the page reads the same
+ * on every phone it is opened from. Every rule is scoped under .gl-links.
+ */
+
+.gl-links {
+  --lime: #62e823;
+  --lime-soft: rgba(98, 232, 35, 0.16);
+  --forest: #0f3b2c;
+  --night: #050b08;
+  --card: rgba(255, 255, 255, 0.045);
+  --card-hover: rgba(255, 255, 255, 0.075);
+  --line: rgba(255, 255, 255, 0.09);
+  --text: #f2f6f3;
+  --muted: rgba(226, 238, 230, 0.62);
+
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(120% 70% at 50% -10%, #0c2a1e 0%, var(--night) 58%);
+  color: var(--text);
+  font-family: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ------------------------------------------------------------ background */
+
+.gl-links-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.gl-links .aurora {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.gl-links .aurora-a {
+  width: 70vmax; height: 70vmax;
+  top: -38vmax; left: -20vmax;
+  background: radial-gradient(circle, rgba(98, 232, 35, 0.34), transparent 62%);
+  animation: gl-aurora-a 18s ease-in-out infinite alternate;
+}
+.gl-links .aurora-b {
+  width: 60vmax; height: 60vmax;
+  bottom: -30vmax; right: -24vmax;
+  background: radial-gradient(circle, rgba(15, 59, 44, 0.95), transparent 64%);
+  animation: gl-aurora-b 22s ease-in-out infinite alternate;
+}
+.gl-links .aurora-c {
+  width: 40vmax; height: 40vmax;
+  top: 30%; left: 55%;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.18), transparent 60%);
+  animation: gl-aurora-c 26s ease-in-out infinite alternate;
+}
+
+.gl-links .grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(70% 55% at 50% 30%, #000 10%, transparent 80%);
+  -webkit-mask-image: radial-gradient(70% 55% at 50% 30%, #000 10%, transparent 80%);
+  opacity: 0.5;
+}
+
+.gl-links .spark {
+  position: absolute;
+  bottom: -10px;
+  border-radius: 9999px;
+  background: var(--lime);
+  box-shadow: 0 0 10px 2px rgba(98, 232, 35, 0.55);
+  opacity: 0;
+  animation-name: gl-spark;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes gl-aurora-a { to { transform: translate3d(14vw, 10vh, 0) scale(1.12); } }
+@keyframes gl-aurora-b { to { transform: translate3d(-12vw, -12vh, 0) scale(1.08); } }
+@keyframes gl-aurora-c { to { transform: translate3d(-30vw, 8vh, 0) scale(1.25); } }
+@keyframes gl-spark {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: 0.8; }
+  80% { opacity: 0.35; }
+  100% { transform: translate3d(18px, -105svh, 0); opacity: 0; }
+}
+
+/* ------------------------------------------------------------ layout */
+
+.gl-links-main {
+  position: relative;
+  margin: 0 auto;
+  display: flex;
+  min-height: 100svh;
+  width: 100%;
+  max-width: 460px;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 18px calc(28px + env(safe-area-inset-bottom));
+}
+
+.gl-links-top {
+  display: flex;
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.gl-share {
+  display: inline-flex;
+  height: 36px;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0 14px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.gl-share svg { width: 16px; height: 16px; }
+.gl-share:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(98, 232, 35, 0.4); }
+.gl-share:active { transform: scale(0.96); }
+
+/* ------------------------------------------------------------ G hero */
+
+.gl-hero-g {
+  position: relative;
+  margin-top: 26px;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+  border-radius: 9999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gl-hero-g .halo {
+  position: absolute;
+  inset: 12px;
+  border-radius: 9999px;
+  border: 1px solid rgba(98, 232, 35, 0.35);
+  animation: gl-halo 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.gl-hero-g .halo-2 { animation-delay: 1.8s; }
+@keyframes gl-halo {
+  0% { transform: scale(0.75); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.gl-hero-g:focus-visible { outline: 2px solid var(--lime); outline-offset: 6px; }
+
+/* ------------------------------------------------------------ identity */
+
+.gl-id { margin-top: 18px; text-align: center; }
+.gl-id h1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.gl-id h1 span {
+  color: var(--lime);
+  text-shadow: 0 0 22px rgba(98, 232, 35, 0.55);
+}
+.gl-id .tagline { margin-top: 10px; font-size: 15px; font-weight: 500; color: var(--text); }
+.gl-id .tagline-en { margin-top: 2px; font-size: 12.5px; color: var(--muted); letter-spacing: 0.02em; }
+
+/* ------------------------------------------------------------ links */
+
+.gl-list {
+  margin-top: 28px;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+}
+
+.gl-link {
+  --tone: rgba(255, 255, 255, 0.9);
+  --tone-glow: rgba(98, 232, 35, 0.2);
+  position: relative;
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  gap: 14px;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 12px 14px;
+  color: var(--text);
+  text-decoration: none;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, background 0.3s ease, box-shadow 0.35s ease;
+}
+/* Light that follows the pointer across the card. */
+.gl-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), var(--tone-glow), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.gl-link:hover,
+.gl-link:focus-visible {
+  transform: translateY(-3px);
+  background: var(--card-hover);
+  border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+  box-shadow: 0 14px 40px -18px var(--tone-glow), 0 0 0 1px color-mix(in srgb, var(--tone) 18%, transparent) inset;
+  outline: none;
+}
+.gl-link:hover::before,
+.gl-link:focus-visible::before { opacity: 1; }
+.gl-link:active { transform: translateY(0) scale(0.98); }
+
+.gl-link .chip {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: #fff;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.gl-link .chip svg { width: 22px; height: 22px; }
+.gl-link:hover .chip { transform: rotate(-8deg) scale(1.08); }
+
+.gl-link .text { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; text-align: start; }
+.gl-link .title { font-size: 15.5px; font-weight: 600; line-height: 1.35; }
+.gl-link .sub { font-size: 12.5px; color: var(--muted); text-align: right; }
+
+.gl-link .go {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+  transform: scaleX(-1);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, color 0.3s ease;
+}
+.gl-link .go svg { width: 16px; height: 16px; }
+.gl-link:hover .go { transform: scaleX(-1) translate(3px, -3px); background: var(--tone); color: #06110b; }
+
+/* Tones */
+.tone-whatsapp { --tone: #25d366; --tone-glow: rgba(37, 211, 102, 0.28); }
+.tone-whatsapp .chip { background: linear-gradient(140deg, #2be27a, #12a150); }
+.tone-discord { --tone: #5865f2; --tone-glow: rgba(88, 101, 242, 0.32); }
+.tone-discord .chip { background: linear-gradient(140deg, #7983ff, #4752c4); }
+.tone-instagram { --tone: #e1306c; --tone-glow: rgba(225, 48, 108, 0.3); }
+.tone-instagram .chip { background: radial-gradient(circle at 28% 108%, #fdd56b 0%, #fd8a3d 22%, #e1306c 52%, #a032c6 78%, #5851db 100%); }
+.tone-tiktok { --tone: #25f4ee; --tone-glow: rgba(37, 244, 238, 0.24); }
+.tone-tiktok .chip { background: #0b0b0d; border: 1px solid rgba(255, 255, 255, 0.12); }
+.tone-tiktok .chip svg { filter: drop-shadow(-1.5px -1px 0 #25f4ee) drop-shadow(1.5px 1px 0 #fe2c55); }
+.tone-youtube { --tone: #ff0033; --tone-glow: rgba(255, 0, 51, 0.28); }
+.tone-youtube .chip { background: #fff; color: #ff0033; }
+.tone-youtube .chip svg { width: 26px; height: 26px; }
+
+/* The website: the featured, lime card with a light sweep and a turning edge. */
+.tone-site { --tone: #62e823; --tone-glow: rgba(98, 232, 35, 0.4); }
+.gl-link.is-featured {
+  min-height: 74px;
+  border-color: transparent;
+  background:
+    linear-gradient(135deg, rgba(98, 232, 35, 0.22), rgba(15, 59, 44, 0.55)) padding-box,
+    conic-gradient(from var(--gl-angle, 0deg), rgba(98, 232, 35, 0.15), #62e823, rgba(98, 232, 35, 0.15) 35%, rgba(255, 255, 255, 0.5) 50%, rgba(98, 232, 35, 0.15) 65%) border-box;
+  border: 1.5px solid transparent;
+  animation: gl-turn 5s linear infinite;
+}
+.gl-link.is-featured::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: gl-sweep 4.2s ease-in-out 1.4s infinite;
+  pointer-events: none;
+}
+.gl-link.is-featured .chip {
+  background: var(--lime);
+  color: #06110b;
+  box-shadow: 0 0 24px rgba(98, 232, 35, 0.55);
+}
+.gl-link.is-featured .title { font-size: 16.5px; font-weight: 700; }
+.gl-link.is-featured .sub { color: rgba(220, 255, 200, 0.8); }
+.gl-link.is-featured .go { background: var(--lime); color: #06110b; }
+
+@property --gl-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes gl-turn { to { --gl-angle: 360deg; } }
+@keyframes gl-sweep {
+  0% { transform: translateX(120%); }
+  45%, 100% { transform: translateX(-120%); }
+}
+
+/* ------------------------------------------------------------ footer */
+
+.gl-links-foot {
+  margin-top: auto;
+  padding-top: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.gl-links-foot .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--lime);
+  box-shadow: 0 0 10px var(--lime);
+  animation: gl-blink 2.4s ease-in-out infinite;
+}
+@keyframes gl-blink { 50% { opacity: 0.35; } }
+
+/* ------------------------------------------------------------ larger screens */
+
+@media (min-width: 768px) {
+  .gl-links-main { padding-top: 32px; }
+  .gl-hero-g { margin-top: 36px; }
+  .gl-id h1 { font-size: 36px; }
+}
+
+/* ------------------------------------------------------------ reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-links .aurora,
+  .gl-links .spark,
+  .gl-hero-g .halo,
+  .gl-link.is-featured,
+  .gl-link.is-featured::after,
+  .gl-links-foot .dot {
+    animation: none !important;
+  }
+  .gl-links .spark { display: none; }
+  .gl-link,
+  .gl-link .chip,
+  .gl-link .go { transition: none; }
+}

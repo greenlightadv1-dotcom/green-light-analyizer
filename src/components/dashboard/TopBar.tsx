@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { ThemedLogo } from "@/components/brand/ThemedLogo";
 import { SendInviteModal } from "@/components/outreach/SendInviteModal";
+import { InviteButton } from "@/components/invites/InviteButton";
 import { ThemeMenu } from "@/components/ui/ThemeMenu";
 import { LanguageMenu } from "@/components/ui/LanguageMenu";
 import { useTranslation } from "@/components/LocaleProvider";
@@ -67,6 +68,7 @@ export function TopBar({
           <span>{t("appShell.askG")}</span>
           <kbd className="hidden xl:inline">Ctrl K</kbd>
         </button>
+        <InviteButton inviterName={profile.full_name ?? ""} demo={demo} />
         {profile.role === "admin" ? <SendInviteModal /> : null}
         {profile.role !== "admin" ? <NotificationBell basePath={basePath} demoCount={demo ? 2 : undefined} /> : null}
         <LanguageMenu />

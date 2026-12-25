@@ -2,11 +2,15 @@
 
 import { verifyTurnstile } from "@/lib/turnstile";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { FREE_MONTH_OFFER_COOKIE, FREE_MONTH_OFFER_METADATA, isFreeMonthOfferCookie } from "@/lib/ui/free-month-offer";
 import { HONEYPOT_FIELD, parseAccessRequest, roleForJourney, type ParsedRequest } from "@/lib/access-requests";
 import { generateInboundAlias } from "@/lib/alias";
 import { log } from "@/lib/log";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { passwordProblems } from "@/lib/registration";
+import { CONSENT_FIELD, consentTicked } from "@/lib/terms-consent";
+import { recordTermsAcceptance } from "@/lib/terms-consent-server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
@@ -21,7 +25,7 @@ function echo(formData: FormData): ApplyValues {
   return Object.fromEntries(ECHO.map((k) => [k, String(formData.get(k) ?? "").slice(0, 1000)])) as ApplyValues;
 }
 
-type Errors = Extract<ParsedRequest, { ok: false }>["errors"] & { password?: string; password_confirm?: string };
+type Errors = Extract<ParsedRequest, { ok: false }>["errors"] & { password?: string; password_confirm?: string; terms?: string };
 
 export type ApplyState =
   | { status: "idle" }
@@ -55,6 +59,8 @@ export async function submitAccessRequest(_prev: ApplyState, formData: FormData)
   const errors: Errors = parsed.ok ? {} : { ...parsed.errors };
   if (passwordProblems(password).length) errors.password = "weak";
   else if (password !== confirm) errors.password_confirm = "mismatch";
+  // The Terms and Privacy box (2026-12-23): unticked by default, required.
+  if (!consentTicked(formData.get(CONSENT_FIELD))) errors.terms = "required";
   if (!parsed.ok || Object.keys(errors).length) return { status: "invalid", errors, values: echo(formData) };
   if (!isSupabaseConfigured()) return { status: "error", code: "unavailable", values: echo(formData) };
 
@@ -70,6 +76,11 @@ export async function submitAccessRequest(_prev: ApplyState, formData: FormData)
     // No confirmation email: the reviewer checks identity documents before
     // the account can do anything (owner decision).
     email_confirm: true,
+    // A creator who pressed Apply on the landing's free-month offer: their
+    // free month starts when the account is approved (lib/billing/free-month.ts).
+    ...(role === "creator" && isFreeMonthOfferCookie((await cookies()).get(FREE_MONTH_OFFER_COOKIE)?.value)
+      ? { app_metadata: { ...FREE_MONTH_OFFER_METADATA } }
+      : {}),
   });
   if (createError || !created?.user) {
     if (createError && /already|registered|exists/i.test(createError.message)) {
@@ -123,6 +134,9 @@ export async function submitAccessRequest(_prev: ApplyState, formData: FormData)
   }
   await service.from("verification_events").insert({ case_id: opened.id, actor_id: userId, event: "created" });
   log.info("signup.created", { journey: a.journey });
+  // The box was ticked (checked above); keep the record. Best effort: a
+  // failed write only means the account is asked again on its next visit.
+  await recordTermsAcceptance(userId, "signup_email");
 
   // Sign the new account in, then continue to the verification steps.
   const supabase = await createClient();

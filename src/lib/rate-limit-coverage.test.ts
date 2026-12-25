@@ -27,6 +27,7 @@ const GUARDED: [file: string, fn: string, action: string][] = [
   ["app/(app)/inbox/[chatId]/actions.ts", "sendMessage", "message_send"],
   ["app/(app)/inbox/[chatId]/actions.ts", "analyzeCompany", "ai_company_intel"],
   ["app/(app)/pricing/actions.ts", "redeemCode", "promo_redeem"],
+  ["lib/invites/actions.ts", "sendJoinInvite", "join_invite"],
   ["lib/media-kit/actions.ts", "detectNiche", "ai_detect_niche"],
   ["lib/media-kit/actions.ts", "syncYoutubeStats", "platform_sync"],
   ["lib/media-kit/actions.ts", "syncVerifiedGeo", "platform_sync"],

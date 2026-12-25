@@ -118,6 +118,9 @@ export function VerificationPanel({
   return (
     <div className="rounded-control border border-line bg-surface-soft p-3.5">
       <p className="text-xs leading-relaxed text-fg-muted">{t(`authPages.platformNote.${platform}`)}</p>
+      {platform === "instagram" ? (
+        <p className="mt-2 text-xs leading-relaxed text-fg">{t("mediaKit.connect.metaPagesHint")}</p>
+      ) : null}
       {isRealOAuthPlatform(platform) && configured ? (
         demo ? (
           <span aria-disabled="true" className={`${CONNECT_CLASSNAME} mt-2.5 opacity-50`}>

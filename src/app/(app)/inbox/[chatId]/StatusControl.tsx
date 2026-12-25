@@ -25,9 +25,16 @@ export function StatusControl({
   current,
   isAdmin = false,
   demo = false,
+  agreeNet = null,
 }: {
   chatId: string;
   current: DealStatus;
+  /**
+   * The creator's side of an in-app deal with an amount: the amount and what
+   * they receive after the fee, already formatted. Shown in the "Agreed"
+   * dialog so the creator sees the net before saying yes (v0.0.1).
+   */
+  agreeNet?: { amount: string; net: string; fee: string } | null;
   /** Admins get the 'paid' option — the escrow reconciliation step. */
   isAdmin?: boolean;
   /** UI preview: the dialog works, but nothing is sent to the server. */
@@ -129,7 +136,11 @@ export function StatusControl({
         onCancel={() => setTarget(null)}
         onConfirm={confirm}
         title={t("dealStatus.confirmTitle", { status: target ? t(DEAL_STATUS_LABEL_KEY[target]) : "" })}
-        body={t(target === "paid" ? "dealStatus.confirmBodyPaid" : "dealStatus.confirmBody")}
+        body={
+          target === "agreed" && agreeNet
+            ? t("dealStatus.confirmBodyAgreedNet", agreeNet)
+            : t(target === "paid" ? "dealStatus.confirmBodyPaid" : "dealStatus.confirmBody")
+        }
         confirmLabel={t("dealStatus.confirmButton")}
         pending={pending}
         error={error}

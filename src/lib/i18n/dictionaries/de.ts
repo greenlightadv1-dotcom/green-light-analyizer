@@ -3,6 +3,9 @@ import { adminPagesEn } from "./admin-pages.ts";
 import { authPagesEn } from "./auth-pages.ts";
 import { growthPagesEn } from "./growth-pages.ts";
 import { appRedesignEn } from "./app-redesign.ts";
+import { rateCardEn } from "./rate-card.ts";
+import { invitesEn } from "./invites.ts";
+import { legalConsentEn } from "./legal-consent.ts";
 import { authFlowEn } from "./auth-flow.ts";
 
 const de: Dictionary = {
@@ -141,6 +144,7 @@ const de: Dictionary = {
     statusPaid: "Bezahlt",
     statusDisputed: "Strittig",
     verified: "Verifiziert",
+    synced: "Synchronisiert",
     selfReported: "Selbst gemeldet",
   },
   dashboard: {
@@ -223,7 +227,7 @@ const de: Dictionary = {
     whatTheyWant: "Was sie wollen",
     typeVideoDedicated: "Dediziertes Video",
     typeIntegration: "Integration / Segment",
-    typePost: "Beitrag",
+    typePost: "Beitrag (auf YouTube ein Short)",
     typeStoryShare: "Story-Teilen",
     typeLiveMention: "Live-Erwähnung",
     typeOther: "Sonstiges",
@@ -264,6 +268,16 @@ const de: Dictionary = {
     phishingCheckUnavailable: "Phishing-/Malware-Prüfung in dieser Umgebung nicht verfügbar.",
     askG: "G um Erklärung bitten",
     askGMessage: "Erkläre diese Angebotsanalyse und was ich als Nächstes tun sollte: Risiko {risk}, empfohlener Preis {price} $. Begründung: {reasoning}",
+    next: {
+      title: "Wie geht's weiter",
+      checkCompany: "Zuerst das Unternehmen prüfen",
+      askGReply: "G fragen, wie ich antworte",
+      askGRisky: "G fragen, ob ich antworte",
+      askGReplyMessage: "Hilf mir, auf dieses Sponsoring-Angebot zu antworten. Risiko: {risk}. Fairer Preis: {price} $. Schreib eine kurze, höfliche Antwort, die ich senden kann, ohne meine Telefonnummer oder E-Mail.",
+      askGRiskyMessage: "Dieses Sponsoring-Angebot wurde als riskant bewertet ({risk}). Soll ich überhaupt antworten? Wenn ja, was sage ich und was prüfe ich zuerst?",
+      setPrices: "Eigene Preise festlegen",
+      analyzeAnother: "Weiteres Angebot analysieren",
+    },
   },
   inbox: {
     panelUnavailable: "Dieses Feld konnte nicht angezeigt werden. Die Unterhaltung ist davon nicht betroffen.",
@@ -455,6 +469,7 @@ const de: Dictionary = {
     handle: "Handle",
     avgViews: "Durchschnittliche Views",
     avgViewsAwaiting: "Warte auf die erste Synchronisierung mit YouTube…",
+    engagementAuto: "Wird automatisch aus Likes und Kommentaren deiner neuesten Uploads berechnet und täglich aktualisiert. Keine Eingabe nötig.",
     avgViewsAuto: "Wird automatisch aus Ihren letzten Uploads berechnet (der Median, damit ein viraler Clip das Ergebnis nicht verzerrt) und täglich aktualisiert. Keine Eingabe nötig.",
     avgCcv: "Durchschnittliche CCV",
     avgCcvHint: "Gleichzeitige Live-Zuschauer, falls du streamst.",
@@ -465,6 +480,7 @@ const de: Dictionary = {
     saveChanges: "Änderungen speichern",
     addPlatform: "Plattform hinzufügen",
     connect: {
+      metaPagesHint: "Wenn Facebook fragt, welche Seiten oder Instagram-Konten geteilt werden sollen, wähle nur die aktuellen und hake deine an. Mit „aktuelle und künftige“ findet die Verbindung dein Konto nicht.",
       title: "Kontoverbindung",
       intro: "Melde dich bei {platform} an, um zu belegen, dass dieses Konto dir gehört. Seine öffentlichen Zahlen kommen dann aus der offiziellen API von {platform}, statt eingetippt zu werden.",
       connectButton: "{platform} verbinden",
@@ -1385,6 +1401,7 @@ const de: Dictionary = {
     confirmTitle: "Status auf „{status}“ ändern?",
     confirmBody: "Die andere Seite sieht den neuen Status in diesem Deal-Raum. Du kannst ihn später wieder ändern.",
     confirmBodyPaid: "Markiere einen Deal erst als bezahlt, wenn die Treuhandzahlung eingegangen ist. Danach können weder Creator noch Unternehmen den Status ändern.",
+    confirmBodyAgreedNet: "Du stimmst {amount} zu. Nach der Green-Light-Gebühr von {fee} erhältst du {net}, die in deine Wallet gehen, sobald das Unternehmen die Lieferung bestätigt. Das Unternehmen sieht den neuen Status in diesem Deal-Raum.",
     confirmButton: "Status ändern",
     changed: "Status aktualisiert.",
     errors: {
@@ -1668,6 +1685,7 @@ const de: Dictionary = {
       confirm: "Diese Bedingungen bestätigen",
       confirmTitle: "Die aktuellen Bedingungen bestätigen?",
       confirmBody: "Sobald beide Seiten bestätigen, werden die Bedingungen festgeschrieben und die Kooperation wird aktiv.",
+      confirmBodyNet: "Sobald beide Seiten bestätigen, werden die Bedingungen festgeschrieben und die Kooperation wird aktiv. Von {amount} erhältst du {net} nach der Green-Light-Gebühr von {fee}, wenn über die Wallet bezahlt wird.",
       confirmConfirm: "Bestätigen",
       confirmed: "Bestätigt.",
       confirmedCompany: "Unternehmen hat bestätigt",
@@ -2637,6 +2655,9 @@ const de: Dictionary = {
   authPages: authPagesEn,
   ...growthPagesEn,
   ...appRedesignEn,
+  ...rateCardEn,
+  ...invitesEn,
+  ...legalConsentEn,
   ...authFlowEn,
 };
 

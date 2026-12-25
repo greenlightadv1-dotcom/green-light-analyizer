@@ -2,6 +2,9 @@ import { adminPagesEn } from "./admin-pages.ts";
 import { authPagesEn } from "./auth-pages.ts";
 import { growthPagesEn } from "./growth-pages.ts";
 import { appRedesignEn } from "./app-redesign.ts";
+import { rateCardEn } from "./rate-card.ts";
+import { invitesEn } from "./invites.ts";
+import { legalConsentEn } from "./legal-consent.ts";
 import { authFlowEn } from "./auth-flow.ts";
 /**
  * English is the structural source of truth: every other dictionary must
@@ -153,6 +156,7 @@ const en = {
     statusPaid: "Paid",
     statusDisputed: "Disputed",
     verified: "Verified",
+    synced: "Synced",
     selfReported: "Self-reported",
   },
   dashboard: {
@@ -235,7 +239,7 @@ const en = {
     whatTheyWant: "What they want",
     typeVideoDedicated: "Dedicated video",
     typeIntegration: "Integration / segment",
-    typePost: "Post",
+    typePost: "Post (a Short on YouTube)",
     typeStoryShare: "Story share",
     typeLiveMention: "Live mention",
     typeOther: "Other",
@@ -276,6 +280,16 @@ const en = {
     phishingCheckUnavailable: "Phishing/malware check unavailable on this environment.",
     askG: "Ask G to explain this",
     askGMessage: "Explain this offer analysis and what I should do next: risk {risk}, recommended price ${price}. Reasoning: {reasoning}",
+    next: {
+      title: "What next",
+      checkCompany: "Check the company first",
+      askGReply: "Ask G how to reply",
+      askGRisky: "Ask G whether to reply",
+      askGReplyMessage: "Help me reply to this sponsorship offer. Risk: {risk}. Fair price: ${price}. Write a short, polite reply I can send, without my phone number or email.",
+      askGRiskyMessage: "This sponsorship offer was rated risky ({risk}). Should I reply at all? If yes, what should I say and what should I check first?",
+      setPrices: "Set your own prices",
+      analyzeAnother: "Analyze another offer",
+    },
   },
   inbox: {
     panelUnavailable: "This panel could not be shown. The conversation is unaffected.",
@@ -468,6 +482,7 @@ const en = {
     avgViews: "Average views",
     avgViewsAwaiting: "Waiting for the first sync from YouTube…",
     avgViewsAuto: "Calculated automatically from your recent uploads (the median, so one viral video doesn't skew it) and refreshed daily. Nothing to enter.",
+    engagementAuto: "Calculated automatically from likes and comments on your recent uploads and refreshed daily. Nothing to enter.",
     avgCcv: "Average CCV",
     avgCcvHint: "Live concurrent viewers, if you stream.",
     engagementPct: "Engagement %",
@@ -477,6 +492,7 @@ const en = {
     saveChanges: "Save changes",
     addPlatform: "Add platform",
     connect: {
+      metaPagesHint: "If Facebook asks which Pages or Instagram accounts to share, choose the current ones only and tick yours. With “all current and future”, the connection cannot find your account.",
       title: "Account connection",
       intro: "Sign in to {platform} to prove this account is yours. Its public counts then come from {platform}'s own API instead of being typed in.",
       connectButton: "Connect {platform}",
@@ -1397,6 +1413,7 @@ const en = {
     confirmTitle: "Change the status to “{status}”?",
     confirmBody: "The other party sees the new status in this deal room. You can change it again later.",
     confirmBodyPaid: "Only mark a deal paid once its escrow payment has cleared. After this, the creator and the company can no longer change its status.",
+    confirmBodyAgreedNet: "You agree to {amount}. After the {fee} Green Light fee you receive {net}, moved to your wallet when the company confirms delivery. The company sees the new status in this deal room.",
     confirmButton: "Change status",
     changed: "Status updated.",
     errors: {
@@ -1680,6 +1697,7 @@ const en = {
       confirm: "Confirm these terms",
       confirmTitle: "Confirm the current terms?",
       confirmBody: "When both sides have confirmed, the terms are fixed and the collaboration becomes active.",
+      confirmBodyNet: "When both sides have confirmed, the terms are fixed and the collaboration becomes active. On {amount} you receive {net} after the {fee} Green Light fee, when the deal is paid through the wallet.",
       confirmConfirm: "Confirm",
       confirmed: "Confirmed.",
       confirmedCompany: "Company confirmed",
@@ -2649,6 +2667,9 @@ const en = {
   authPages: authPagesEn,
   ...growthPagesEn,
   ...appRedesignEn,
+  ...rateCardEn,
+  ...invitesEn,
+  ...legalConsentEn,
   ...authFlowEn,
 };
 

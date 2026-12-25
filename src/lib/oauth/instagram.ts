@@ -1,5 +1,6 @@
 import "server-only";
 
+import { fetchManagedPages } from "./meta-pages";
 import { getOAuthConnection } from "./tokens";
 import { parseFollowerCountries } from "./instagram-demographics";
 import type { CountryShare } from "@/lib/types/database";
@@ -103,24 +104,9 @@ export async function exchangeCodeForTokens(
 export async function resolveInstagramBusinessAccountId(
   accessToken: string,
 ): Promise<string | null> {
-  try {
-    const response = await fetch(
-      `${GRAPH}/me/accounts?fields=instagram_business_account&access_token=${encodeURIComponent(accessToken)}`,
-      { signal: AbortSignal.timeout(10_000) },
-    );
-    if (!response.ok) return null;
-
-    const body: {
-      data?: { instagram_business_account?: { id?: string } }[];
-    } = await response.json();
-
-    return (
-      body.data?.find((page) => page.instagram_business_account?.id)
-        ?.instagram_business_account?.id ?? null
-    );
-  } catch {
-    return null;
-  }
+  const pages = await fetchManagedPages(accessToken, "instagram_business_account");
+  const data = (pages?.data ?? []) as { instagram_business_account?: { id?: string } }[];
+  return data.find((page) => page.instagram_business_account?.id)?.instagram_business_account?.id ?? null;
 }
 
 /**

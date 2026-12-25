@@ -34,6 +34,14 @@ export const growthPagesEn = {
     walletLink: "Open my wallet",
     back: "Back to the home page",
   },
+  freeMonth: {
+    badge: "1 month free",
+    eyebrow: "Creator offer",
+    title: "Apply now and get your first month free",
+    body: "Apply as a creator from this button. The moment our team approves your account, your first month is on us.",
+    apply: "Apply now",
+    skip: "Skip",
+  },
   fees: {
     creatorLabel: "from the creator's payout",
     companyLabel: "added for the company",
@@ -268,11 +276,11 @@ export const growthPagesEn = {
 
   subscription: {
     title: "Subscription",
-    description: "One plan for every creator. Your first month is free.",
+    description: "One plan for every creator.",
     planName: "Creator plan",
     perMonth: "{price} / month",
-    firstMonthFree: "First month free",
-    afterFree: "After the free month: {price} a month.",
+    firstMonthFree: "First month free if you applied through our website offer",
+    afterFree: "Otherwise, and after the free month: {price} a month.",
     regionMena: "Arab countries",
     regionIntl: "International",
     pricingFor: "Pricing for: {region}",
@@ -353,6 +361,14 @@ export const growthPagesAr: typeof growthPagesEn = {
     pricingLink: "اعرف الأسعار",
     walletLink: "افتح محفظتي",
     back: "العودة إلى الصفحة الرئيسية",
+  },
+  freeMonth: {
+    badge: "شهر مجاني",
+    eyebrow: "عرض لصنّاع المحتوى",
+    title: "قدّم الآن واحصل على أول شهر مجانًا",
+    body: "قدّم كصانع محتوى من الزرار ده، وأول ما فريقنا يقبل حسابك، أول شهر علينا.",
+    apply: "قدّم الآن",
+    skip: "تخطّي",
   },
   fees: {
     creatorLabel: "من اللي بيستلمه صانع المحتوى",
@@ -588,11 +604,11 @@ export const growthPagesAr: typeof growthPagesEn = {
 
   subscription: {
     title: "الاشتراك",
-    description: "باقة واحدة لكل صناع المحتوى. أول شهر مجاني.",
+    description: "باقة واحدة لكل صناع المحتوى.",
     planName: "باقة صانع المحتوى",
     perMonth: "{price} / شهر",
-    firstMonthFree: "أول شهر مجانًا",
-    afterFree: "بعد الشهر المجاني: {price} في الشهر.",
+    firstMonthFree: "أول شهر مجانًا لو قدّمت من عرض الموقع",
+    afterFree: "غير كده، وبعد الشهر المجاني: {price} في الشهر.",
     regionMena: "الدول العربية",
     regionIntl: "دولي",
     pricingFor: "التسعير لـ: {region}",

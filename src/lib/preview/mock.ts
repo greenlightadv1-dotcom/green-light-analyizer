@@ -279,6 +279,8 @@ export const mockKits: MediaKit[] = [
     engagement_rate: 5.1,
     content_category: "tech",
     content_language: "Arabic",
+    // 0052: one price under the stats price, one over it, so both cases show.
+    rate_card: { integration: 1500, video_dedicated: 5000 },
     declared_top_countries: [
       { country: "EG", pct: 38 },
       { country: "SA", pct: 22 },

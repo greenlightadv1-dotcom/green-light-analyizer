@@ -109,3 +109,16 @@ export function escrowStage(escrow: { status: "held" | "released" | "refunded"; 
   if (escrow.status === "refunded") return "refunded";
   return escrow.work_started_at ? "working" : "funded";
 }
+
+/**
+ * What the creator receives from an agreed amount in dollars, for the screens
+ * where they say yes to a price (v0.0.1). The same split the wallet uses
+ * (splitDeal), so the line before agreeing matches the release after delivery.
+ * null when there is no usable amount.
+ */
+export function creatorNetFromDollars(amountUsd: number | string | null | undefined): { amountCents: number; netCents: number; feeCents: number } | null {
+  const cents = dollarsToCents(amountUsd === null || amountUsd === undefined || amountUsd === "" ? null : Number(amountUsd));
+  if (cents === null || cents <= 0) return null;
+  const split = splitDeal(cents);
+  return { amountCents: cents, netCents: split.creatorGetsCents, feeCents: split.creatorFeeCents };
+}

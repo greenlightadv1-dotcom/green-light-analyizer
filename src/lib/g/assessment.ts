@@ -2,7 +2,7 @@ import type { Platform } from "../types/database.ts";
 import { INTEGRATION_STATUS, type IntegrationStatus } from "../media-kit/platforms.ts";
 import { knownCategories } from "../taxonomy.ts";
 import type { GActionId } from "./actions.ts";
-import { isFresh, metric, toShares, type CountryShare, type Metric, type Provenance } from "./provenance.ts";
+import { isFresh, metric, toShares, youtubeStatsSynced, type CountryShare, type Metric, type Provenance } from "./provenance.ts";
 
 /**
  * Creator channel assessment for G (feature 7D).
@@ -40,6 +40,11 @@ export type KitInput = {
   media_count?: number | null;
   youtube_stats_synced_at?: string | null;
   recent_median_views?: number | null;
+  /** Twitch/Kick/TikTok: when the connected account's counts were written (connect/kit.ts). */
+  stats_synced_at?: string | null;
+  /** Kick: follower count read from the public channel page. */
+  public_follower_count?: number | null;
+  public_follower_count_at?: string | null;
 };
 
 export type CreatorProfileInput = {
@@ -114,9 +119,14 @@ function platformMetrics(kit: KitInput, now: Date): Metric[] {
       ? metric("avg_views", kit.recent_median_views, isFresh(kit.youtube_stats_synced_at, now) ? "synced" : "stale", kit.youtube_stats_synced_at ?? null)
       : metric("avg_views", kit.avg_views || null, "self_reported"),
     metric("avg_ccv", kit.avg_ccv, "self_reported"),
-    // Mixed provenance (form or sync) with no record of which: shown as
-    // self-reported, the conservative label (CLAUDE.md §12, G1).
-    metric("engagement_rate", kit.engagement_rate, "self_reported"),
+    // A freshly synced YouTube channel's engagement comes from the sync and
+    // its form field is hidden; anywhere else it is typed (CLAUDE.md §12, G1).
+    metric(
+      "engagement_rate",
+      kit.engagement_rate,
+      youtubeStatsSynced(kit.platform, kit.youtube_stats_synced_at, now) ? "synced" : "self_reported",
+      youtubeStatsSynced(kit.platform, kit.youtube_stats_synced_at, now) ? kit.youtube_stats_synced_at ?? null : null,
+    ),
   ];
   if (kit.platform === "youtube") {
     const synced = isFresh(kit.youtube_stats_synced_at, now) ? "synced" : "stale";
@@ -127,6 +137,21 @@ function platformMetrics(kit: KitInput, now: Date): Metric[] {
       metric("videos", kit.media_count, synced, asOf),
       // 0031: median views of the recent uploads, from the Data API.
       metric("recent_median_views", kit.recent_median_views ?? null, synced, asOf),
+    );
+  } else if (kit.stats_synced_at) {
+    // A connected Twitch/Kick/TikTok account (connect/kit.ts): its counts come
+    // from the platform, beside the creator's typed numbers.
+    const synced = isFresh(kit.stats_synced_at, now) ? "synced" : "stale";
+    const asOf = kit.stats_synced_at;
+    out.push(
+      metric("subscribers", kit.subscriber_count, synced, asOf),
+      metric("videos", kit.media_count, synced, asOf),
+      metric("recent_median_views", kit.recent_median_views ?? null, synced, asOf),
+    );
+  }
+  if (kit.platform === "kick" && kit.public_follower_count != null && kit.public_follower_count_at && !kit.stats_synced_at) {
+    out.push(
+      metric("subscribers", kit.public_follower_count, isFresh(kit.public_follower_count_at, now) ? "synced" : "stale", kit.public_follower_count_at),
     );
   }
   return out;
