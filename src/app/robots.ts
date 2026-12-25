@@ -32,6 +32,7 @@ export default function robots(): MetadataRoute.Robots {
         "/pricing",
         "/support",
         "/onboarding",
+        "/go/",
       ],
     },
     sitemap: `${siteUrl()}/sitemap.xml`,

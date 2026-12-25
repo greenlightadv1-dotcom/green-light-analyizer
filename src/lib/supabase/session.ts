@@ -25,7 +25,7 @@ import { aalFromAccessToken, FEDERATED_MARK_COOKIE, isFederatedSession, needsSec
  * "/links" is the "link in bio" page: the address put in Green Light's social
  * bios, opened by people who have no account.
  */
-const PUBLIC_PATHS = ["/", "/login", "/auth", "/p", "/links", "/terms", "/privacy", "/plans", "/how-money-works", "/know-your-worth", "/get-started", "/register", "/apply", "/activate", "/api/applications", "/api/g/applicant", "/forgot-password", "/reset-password", "/invite/stop", "/api/invites/stop"];
+const PUBLIC_PATHS = ["/", "/login", "/auth", "/p", "/links", "/terms", "/privacy", "/plans", "/how-money-works", "/know-your-worth", "/get-started", "/register", "/apply", "/activate", "/api/applications", "/api/g/applicant", "/forgot-password", "/reset-password", "/invite/stop", "/api/invites/stop", "/go"];
 
 /** Where a user with a pending forced password change is pinned (§4.2). */
 export const SET_PASSWORD_PATH = "/set-password";

@@ -42,7 +42,17 @@ export function BriefDetailView({
   return (
     <>
       <Link href={`${basePath}/briefs`} className="mb-3 inline-block text-xs text-fg-muted hover:text-fg focus-visible:focus-ring">← {t("collab.briefs.back")}</Link>
-      <SectionHeader title={brief.title} action={<Status status={brief.status} />} />
+      <SectionHeader
+        title={brief.title}
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <Status status={brief.status} />
+            {basePath === "" && brief.status !== "draft" ? (
+              <Link href={`/briefs/${brief.id}/report`} className={BTN_GHOST}>{t("campaign.open")}</Link>
+            ) : null}
+          </div>
+        }
+      />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">

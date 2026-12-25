@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslation } from "@/components/LocaleProvider";
 import { SectionHeader } from "@/components/dashboard/SectionHeader";
 import { ConfirmActionForm } from "@/components/ui/ConfirmActionForm";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import {
   addDeliverable,
@@ -38,6 +39,8 @@ export function CollaborationDetailView({
   brief,
   briefTitle,
   names,
+  trackingLink = null,
+  reportHref = null,
   basePath = "",
 }: {
   side: Side | null;
@@ -48,6 +51,10 @@ export function CollaborationDetailView({
   brief: Brief | null;
   briefTitle: string;
   names: Record<string, string>;
+  /** The creator's campaign tracking link (0059); null when not the creator or not switched on. */
+  trackingLink?: { url: string | null; destination: string | null } | null;
+  /** The campaign report, for the company and admins. */
+  reportHref?: string | null;
   /** Link prefix; the UI preview passes "/preview". */
   basePath?: string;
 }) {
@@ -324,6 +331,32 @@ export function CollaborationDetailView({
             <p className="text-xs leading-relaxed text-fg-muted">{t("fees.collabNote")}</p>
           </GlassPanel>
 
+          {reportHref ? (
+            <GlassPanel className="p-5">
+              <Link href={reportHref} className={BTN_GHOST}>{t("campaign.open")}</Link>
+            </GlassPanel>
+          ) : null}
+
+          {trackingLink && (c.status === "active" || c.status === "completed") ? (
+            <GlassPanel className="space-y-2 p-5">
+              <h2 className="text-base font-semibold text-fg">{t("campaign.creatorLink.title")}</h2>
+              {trackingLink.url ? (
+                <>
+                  <p className="text-sm text-fg-secondary">{t("campaign.creatorLink.body")}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <code dir="ltr" className="break-all text-sm text-fg">{trackingLink.url}</code>
+                    <CopyButton value={trackingLink.url} />
+                  </div>
+                  {hostOf(trackingLink.destination) ? (
+                    <p className="text-xs text-fg-muted">{t("campaign.creatorLink.leadsTo", { host: hostOf(trackingLink.destination) ?? "" })}</p>
+                  ) : null}
+                </>
+              ) : (
+                <p className="text-sm text-fg-muted">{t("campaign.creatorLink.waiting")}</p>
+              )}
+            </GlassPanel>
+          ) : null}
+
           {brief ? (
             <GlassPanel className="space-y-2 p-5">
               <h2 className="text-base font-semibold text-fg">{t("collab.c.brief")}</h2>
@@ -334,4 +367,13 @@ export function CollaborationDetailView({
       </div>
     </>
   );
+}
+
+function hostOf(url: string | null): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return null;
+  }
 }
