@@ -57,6 +57,8 @@ export const NAV: readonly NavItem[] = [
   { href: "/admin/violations", labelKey: "nav.adminViolations", roles: ["admin"], section: "admin" },
   { href: "/admin/wallet", labelKey: "nav.adminWallet", roles: ["admin"], section: "admin" },
   { href: "/admin/relays", labelKey: "nav.adminRelays", roles: ["admin"], section: "admin" },
+  // Invite reply tracking (owner request, 2026-12-25).
+  { href: "/admin/replies", labelKey: "nav.adminReplies", roles: ["admin"], section: "admin" },
   { href: "/admin/taxonomy", labelKey: "nav.adminTaxonomy", roles: ["admin"], section: "admin" },
   { href: "/admin/news", labelKey: "nav.adminNews", roles: ["admin"], section: "admin" },
   { href: "/admin/broadcast", labelKey: "nav.adminBroadcast", roles: ["admin"], section: "admin" },
