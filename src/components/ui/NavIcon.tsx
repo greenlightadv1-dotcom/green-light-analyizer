@@ -33,6 +33,7 @@ const PATHS: Record<string, string> = {
   "/admin/verification": "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5",
   "/admin/violations": "M5 21V4M5 4h11l-2 4 2 4H5",
   "/admin/relays": "M4 12h13M13 6l6 6-6 6",
+  "/admin/replies": "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 6 6v4",
   "/admin/taxonomy": "M3 12V4h8l10 10-8 8zM7.5 8.5h.01",
   "/admin/news": "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5",
   "/admin/broadcast": "M4 10v4l10 4V6zM18 9a4 4 0 0 1 0 6",

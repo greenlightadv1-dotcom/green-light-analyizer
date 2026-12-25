@@ -7,6 +7,7 @@ import { rateCardAr } from "./rate-card.ts";
 import { invitesAr } from "./invites.ts";
 import { worthAr } from "./worth.ts";
 import { campaignAr } from "./campaign.ts";
+import { inviteRepliesAr } from "./invite-replies.ts";
 import { legalConsentAr } from "./legal-consent.ts";
 import { authFlowAr } from "./auth-flow.ts";
 
@@ -41,6 +42,7 @@ const ar: Dictionary = {
     adminPromoCodes: "أكواد الخصم",
     adminViolations: "المخالفات",
     adminRelays: "مرحّلات البريد",
+    adminReplies: "تتبع الردود",
     adminNews: "الأخبار الرسمية",
     adminBroadcast: "الإعلانات",
     adminSystem: "النظام",
@@ -2654,6 +2656,7 @@ const ar: Dictionary = {
   ...invitesAr,
   ...worthAr,
   ...campaignAr,
+  ...inviteRepliesAr,
   ...legalConsentAr,
   ...authFlowAr,
 };

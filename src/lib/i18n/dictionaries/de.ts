@@ -7,6 +7,7 @@ import { rateCardEn } from "./rate-card.ts";
 import { invitesEn } from "./invites.ts";
 import { worthEn } from "./worth.ts";
 import { campaignEn } from "./campaign.ts";
+import { inviteRepliesEn } from "./invite-replies.ts";
 import { legalConsentEn } from "./legal-consent.ts";
 import { authFlowEn } from "./auth-flow.ts";
 
@@ -41,6 +42,7 @@ const de: Dictionary = {
     adminPromoCodes: "Promo-Codes",
     adminViolations: "Verstöße",
     adminRelays: "E-Mail-Weiterleitungen",
+    adminReplies: "Antworten verfolgen",
     adminNews: "Offizielle News",
     adminBroadcast: "Ankündigungen",
     adminSystem: "System",
@@ -2662,6 +2664,7 @@ const de: Dictionary = {
   ...invitesEn,
   ...worthEn,
   ...campaignEn,
+  ...inviteRepliesEn,
   ...legalConsentEn,
   ...authFlowEn,
 };
