@@ -1,3 +1,5 @@
+import { viewsSpread } from "../youtube/engagement.ts";
+
 /**
  * Account connections for Twitch, Kick and TikTok (migration 0042).
  *
@@ -216,6 +218,8 @@ export type AccountStats = {
   mediaCount: number | null;
   /** Median views of the recent videos, and how many were sampled. */
   recentViews: { median: number; sample: number } | null;
+  /** The middle half (25th–75th percentile) of the same recent videos' views, for the forecast (0060). */
+  recentSpread: { low: number; high: number } | null;
   /** Kick only: what its official channels endpoint adds beyond the handle. */
   kick?: KickChannelExtras | null;
   /** Kick only: followers from its public channel page, not its API; null when unreadable. */
@@ -285,6 +289,7 @@ export function twitchStats(
     followers,
     mediaCount: null,
     recentViews: recentViews(videoViews),
+    recentSpread: viewsSpread(videoViews),
   };
 }
 
@@ -310,6 +315,7 @@ export function parseKickChannel(body: unknown): AccountStats | null {
     followers: null,
     mediaCount: null,
     recentViews: null,
+    recentSpread: null,
     kick: {
       subscribers: count(channel?.active_subscribers_count),
       giftedSubscribers: count(channel?.active_gifted_subscribers_count),
@@ -379,6 +385,7 @@ export function tiktokStats(
     followers: user.followers,
     mediaCount: user.videoCount,
     recentViews: recentViews(videoViews),
+    recentSpread: viewsSpread(videoViews),
   };
 }
 
@@ -413,6 +420,7 @@ export function facebookStats(page: FacebookPage, videoViews: number[]): Account
     followers: page.followers,
     mediaCount: null,
     recentViews: recentViews(videoViews),
+    recentSpread: viewsSpread(videoViews),
   };
 }
 

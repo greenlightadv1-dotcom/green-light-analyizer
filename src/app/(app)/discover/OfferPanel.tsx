@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { useTranslation } from "@/components/LocaleProvider";
 import { RiskBadge } from "@/components/deals/RiskBadge";
+import { OfferForecast } from "@/components/deals/OfferForecast";
+import type { ForecastKit } from "@/lib/deals/offer-forecast";
+import type { SponsorshipType } from "@/lib/types/database";
 import {
   previewOfferToCreator,
   sendOfferToCreator,
@@ -17,7 +20,7 @@ import {
 const selectClass =
   "h-11 w-full rounded-control border border-line-strong bg-surface px-3.5 text-sm text-fg transition focus:border-forest focus:ring-3 focus:ring-brand-green/30 dark:focus:border-brand-green focus:outline-none";
 
-const TYPES = ["video_dedicated", "integration", "post", "story_share", "live_mention", "other"];
+const TYPES: SponsorshipType[] = ["video_dedicated", "integration", "post", "story_share", "live_mention", "other"];
 
 function PreviewButton() {
   const { t } = useTranslation();
@@ -71,16 +74,25 @@ function SendOfferForm({ result }: { result: NonNullable<OfferPreviewState["resu
  * explicit submit (`sendOfferToCreator`) is what actually opens the room. A
  * company should see the same price/risk read a creator would get pasting the
  * identical offer into their own analyzer, before committing to send it.
+ *
+ * Before either step, the price-and-views forecast (v0.1.0, OfferForecast)
+ * follows the deliverable, amount and target countries as they are typed.
  */
 export function OfferPanel({
   creatorId,
   creatorName,
+  forecastKit = null,
 }: {
   creatorId: string;
   creatorName: string;
+  /** The kit the offer is priced on (Discover's page reads it); null when the creator has none. */
+  forecastKit?: ForecastKit | null;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [type, setType] = useState<SponsorshipType>("integration");
+  const [offered, setOffered] = useState("");
+  const [targets, setTargets] = useState("");
   const [state, formAction] = useActionState<OfferPreviewState, FormData>(
     previewOfferToCreator,
     { error: null, result: null },
@@ -128,7 +140,8 @@ export function OfferPanel({
               name="sponsorship_type"
               className={selectClass}
               required
-              defaultValue="integration"
+              value={type}
+              onChange={(e) => setType(e.target.value as SponsorshipType)}
             >
               {TYPES.map((type) => (
                 <option key={type} value={type}>
@@ -146,6 +159,8 @@ export function OfferPanel({
             step="1"
             label={t("authPages.offer.yourOffer")}
             placeholder={t("authPages.offer.offerPh")}
+            value={offered}
+            onChange={(e) => setOffered(e.target.value)}
           />
         </div>
 
@@ -155,7 +170,11 @@ export function OfferPanel({
           label={t("authPages.offer.targetCountries")}
           placeholder="EG, SA, AE"
           hint={t("authPages.offer.targetHint")}
+          value={targets}
+          onChange={(e) => setTargets(e.target.value)}
         />
+
+        <OfferForecast kit={forecastKit} type={type} offered={offered} targets={targets} />
 
         <div className="space-y-1.5">
           <label

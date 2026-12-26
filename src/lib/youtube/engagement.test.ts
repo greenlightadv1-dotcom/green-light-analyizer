@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 
-import { meanEngagementRate, medianViews } from "./engagement.ts";
+import { meanEngagementRate, medianViews, shortsViewsSpread, viewsSpread } from "./engagement.ts";
 
 test("returns null when given no videos", () => {
   assert.equal(meanEngagementRate([]), null);
@@ -82,4 +82,27 @@ test("the Shorts median uses the newest ten Shorts and needs at least three (v0.
   // Twelve Shorts, newest first: only the newest ten count.
   const twelve = Array.from({ length: 12 }, (_, i) => ({ durationSec: 30, viewCount: i < 10 ? 100 : 1_000_000 }));
   assert.deepEqual(shortsMedianViews(twelve), { median: 100, sample: 10 });
+});
+
+// --- 0060: the forecast's view range ----------------------------------------
+
+test("viewsSpread: the middle half of the counts, by linear interpolation", () => {
+  // Sorted 100..1000 step 100 (10 values): 25th pct at position 2.25 -> 325, 75th at 6.75 -> 775.
+  assert.deepEqual(viewsSpread([1000, 100, 900, 200, 800, 300, 700, 400, 600, 500]), { low: 325, high: 775 });
+  // One viral upload barely moves it.
+  assert.deepEqual(viewsSpread([100, 200, 300, 400, 5_000_000]), { low: 200, high: 400 });
+});
+
+test("viewsSpread: fewer than three known counts is no range, never a guess", () => {
+  assert.equal(viewsSpread([]), null);
+  assert.equal(viewsSpread([100, 200]), null);
+  assert.equal(viewsSpread([100, null, undefined, NaN, -5, 200]), null);
+  assert.deepEqual(viewsSpread([0, 0, 0]), { low: 0, high: 0 });
+});
+
+test("shortsViewsSpread: the same newest Shorts shortsMedianViews uses, none with fewer than three", () => {
+  const long = { viewCount: 1_000_000, durationSec: 900 };
+  const shorts = [1, 2, 3, 4].map((i) => ({ viewCount: i * 1000, durationSec: 40 }));
+  assert.deepEqual(shortsViewsSpread([long, ...shorts, long]), viewsSpread([1000, 2000, 3000, 4000]));
+  assert.equal(shortsViewsSpread([long, shorts[0], shorts[1], long]), null);
 });

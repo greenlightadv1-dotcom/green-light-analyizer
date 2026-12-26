@@ -99,8 +99,11 @@ test("Twitch: identity, follower total and the median of past-broadcast views", 
     followers: 5400,
     mediaCount: null,
     recentViews: { median: 200, sample: 3 },
+    // 0060: the middle half of the same three counts, for the forecast.
+    recentSpread: { low: 150, high: 250 },
   });
   assert.equal(twitchStats(user!, null, []).recentViews, null);
+  assert.equal(twitchStats(user!, null, [100, 200]).recentSpread, null);
 });
 
 test("Kick: the owner's channel, and paid subscribers are never stored as followers", () => {
@@ -113,6 +116,7 @@ test("Kick: the owner's channel, and paid subscribers are never stored as follow
     followers: null,
     mediaCount: null,
     recentViews: null,
+    recentSpread: null,
     // No is_live in the stream object: the live state is unknown, and viewers
     // are only ever kept for a stream that says it is live.
     kick: { subscribers: 150, giftedSubscribers: null, live: null, liveViewers: null, liveTitle: null, category: null },

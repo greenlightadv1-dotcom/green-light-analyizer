@@ -254,6 +254,11 @@ type MediaKit = {
   /** 0058: median views of the newest YouTube Shorts (synced), and how many; null with fewer than three. */
   shorts_median_views?: number | null;
   shorts_views_sample?: number | null;
+  /** 0060: the middle half (25th–75th percentile) of the views recent_median_views and shorts_median_views come from. Service role only. */
+  recent_views_low?: number | null;
+  recent_views_high?: number | null;
+  shorts_views_low?: number | null;
+  shorts_views_high?: number | null;
   /** 0046: AI summary of the channel, built from YouTube API data; rebuilt weekly, cleared at 29 days. */
   channel_profile?: unknown | null;
   channel_profile_updated_at?: string | null;

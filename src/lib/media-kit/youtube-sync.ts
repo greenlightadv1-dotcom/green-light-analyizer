@@ -60,6 +60,21 @@ export async function persistYoutubeStats(
       if (e && e.code !== "42703" && e.code !== "PGRST204") log.warn("youtube.shorts_views_not_saved", { code: e.code });
     });
 
+  // The forecast's view ranges (0060), likewise best-effort: a database
+  // without 0060 keeps syncing, and the forecast shows the median alone.
+  await service
+    .from("media_kits")
+    .update({
+      recent_views_low: stats.recentSpread?.low ?? null,
+      recent_views_high: stats.recentSpread?.high ?? null,
+      shorts_views_low: stats.shortsSpread?.low ?? null,
+      shorts_views_high: stats.shortsSpread?.high ?? null,
+    })
+    .eq("id", mediaKitId)
+    .then(({ error: e }) => {
+      if (e && e.code !== "42703" && e.code !== "PGRST204") log.warn("youtube.views_spread_not_saved", { code: e.code });
+    });
+
   if (stats.videos) {
     const syncedAt = now.toISOString();
     const { error: delErr } = await service.from("media_kit_videos").delete().eq("media_kit_id", mediaKitId);
