@@ -1,6 +1,6 @@
 import "server-only";
 import { log } from "@/lib/log";
-import { meanEngagementRate, medianViews, shortsMedianViews } from "./engagement";
+import { meanEngagementRate, medianViews, shortsMedianViews, shortsViewsSpread, viewsSpread } from "./engagement";
 import { parseIsoDuration, splitRecentAndTop, type ChannelInputVideo, type ChannelProfileInput } from "./channel-input";
 
 const CHANNELS_ENDPOINT = "https://www.googleapis.com/youtube/v3/channels";
@@ -24,6 +24,10 @@ export type YoutubeChannelStats = {
    * engagement.shortsMedianViews); null with fewer than three Shorts.
    */
   shortsViews: { median: number; sample: number } | null;
+  /** The middle half (25th–75th percentile) of the same recent uploads' views, for the forecast (0060). */
+  recentSpread: { low: number; high: number } | null;
+  /** The middle half of the same Shorts' views (0060); null whenever shortsViews is. */
+  shortsSpread: { low: number; high: number } | null;
   /** Up to 50 most recent uploads, newest first (0035); null when the upload list could not be read. */
   videos: SyncedVideoRow[] | null;
   /** True when the API returned fewer uploads than requested: the list is the channel's whole history. */
@@ -233,6 +237,8 @@ export async function fetchYoutubeChannelStats(
   let engagementRate: number | null = null;
   let recentViews: { median: number; sample: number } | null = null;
   let shortsViews: { median: number; sample: number } | null = null;
+  let recentSpread: { low: number; high: number } | null = null;
+  let shortsSpread: { low: number; high: number } | null = null;
   let videos: SyncedVideoRow[] | null = null;
   let videosComplete = false;
   if (channel.uploadsPlaylistId) {
@@ -248,6 +254,9 @@ export async function fetchYoutubeChannelStats(
       recentViews = medianViews(newest);
       // Shorts are priced on their own reach (v0.0.1): the newest Shorts in the 50.
       shortsViews = shortsMedianViews(ordered.map((x) => x.d));
+      // The forecast's range (0060): the middle half of the same two samples.
+      recentSpread = viewsSpread(newest.map((d) => d.viewCount));
+      shortsSpread = shortsViews ? shortsViewsSpread(ordered.map((x) => x.d)) : null;
       if (details.length || !ids.length) {
         videos = ordered.map(({ v, d }) => ({
           video_id: v.id,
@@ -271,6 +280,8 @@ export async function fetchYoutubeChannelStats(
     engagementRate,
     recentViews,
     shortsViews,
+    recentSpread,
+    shortsSpread,
     videos,
     videosComplete,
   };

@@ -13,6 +13,7 @@ import { emitG } from "@/components/g/events";
 import { SaveToShortlist } from "@/components/shortlists/SaveToShortlist";
 import { useTranslation } from "@/components/LocaleProvider";
 import { OfferPanel } from "@/app/(app)/discover/OfferPanel";
+import type { ForecastKit } from "@/lib/deals/offer-forecast";
 import { PLATFORM_LABELS } from "@/lib/media-kit/platforms";
 import { DISCOVERY_SORTS, type DiscoveryQuery } from "@/lib/discovery";
 import { knownCategories, knownGames, termsOf } from "@/lib/taxonomy";
@@ -103,7 +104,10 @@ export function DiscoverView({
   directoryEmpty,
   shortlists = null,
   rates = {},
+  forecastKits = {},
 }: {
+  /** Per creator id: the kit the offer is priced on, for the price-and-views forecast. A missing key forecasts with no data. */
+  forecastKits?: Record<string, ForecastKit>;
   /** Per creator id: own price beside stats price (0052). A missing key draws no table. */
   rates?: Record<string, RateRow[]>;
   items: DiscoverEntry[];
@@ -162,7 +166,7 @@ export function DiscoverView({
               ) : null}
             </div>
           </div>
-          <OfferPanel creatorId={c.creator_id} creatorName={c.full_name} />
+          <OfferPanel creatorId={c.creator_id} creatorName={c.full_name} forecastKit={forecastKits[c.creator_id] ?? null} />
         </div>
 
         <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-fg/8 pt-4 sm:grid-cols-3">

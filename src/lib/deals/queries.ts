@@ -2,10 +2,8 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import type { EvaluationInput } from "@/lib/ai/types";
-import { isVerifiedGeoFresh } from "@/lib/oauth/youtube-freshness";
-import { kitPricingFields } from "@/lib/deals/rate-card";
+import { evaluationInputFromKit, pickOfferKit, type ForecastKit } from "@/lib/deals/offer-forecast";
 import type {
-  CountryShare,
   Database,
   SponsorshipType,
 } from "@/lib/types/database";
@@ -135,31 +133,18 @@ export async function buildEvaluationInput(
   },
 ): Promise<EvaluationInput> {
   const supabase = await createClient();
+  // Every kit of the creator (one per platform), so the pick is the same rule
+  // the Discover forecast applies (offer-forecast.pickOfferKit): the most
+  // average views, kits without a figure last.
   const { data: kits } = await supabase
     .from("media_kits")
     .select("*")
     .eq("creator_id", creatorId)
-    .order("avg_views", { ascending: false })
-    .limit(1);
+    .order("avg_views", { ascending: false, nullsFirst: false })
+    .order("platform");
 
-  const kit = kits?.[0];
-  // Verified only while fresh: older than 30 days counts as unverified (G1).
-  const audienceVerified = isVerifiedGeoFresh(kit);
-
-  return {
-    // Synced reach first, the follower count and the creator's own price (rate-card.ts).
-    ...kitPricingFields(kit, deal.sponsorship_type),
-    avg_ccv: kit?.avg_ccv ?? null,
-    engagement_rate: kit?.engagement_rate ?? null,
-    content_category: kit?.content_category ?? null,
-    content_language: kit?.content_language ?? null,
-    declared_top_countries: (kit?.declared_top_countries as CountryShare[] | null) ?? null,
-    verified_top_countries: audienceVerified
-      ? ((kit?.verified_top_countries as CountryShare[] | null) ?? null)
-      : null,
-    audience_verified: audienceVerified,
-    sponsorship_type: deal.sponsorship_type,
-    target_countries: deal.target_countries,
-    offer_text: deal.offer_text,
-  };
+  const kit = pickOfferKit((kits ?? []) as unknown as ForecastKit[]);
+  // Verified only while fresh: older than 30 days counts as unverified (G1);
+  // the mapping is shared with the forecast so both price the same way.
+  return evaluationInputFromKit(kit, deal);
 }

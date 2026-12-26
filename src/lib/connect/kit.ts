@@ -81,6 +81,16 @@ export async function writeAccountStats(
 
   if (platform === "kick") await writeKickExtras(kit.id, stats, now);
 
+  // The forecast's view range (0060), its own best-effort write so a database
+  // without 0060 never fails the connection or the sync.
+  const { error: spreadError } = await service
+    .from("media_kits")
+    .update({ recent_views_low: stats.recentSpread?.low ?? null, recent_views_high: stats.recentSpread?.high ?? null })
+    .eq("id", kit.id);
+  if (spreadError && spreadError.code !== "42703" && spreadError.code !== "PGRST204") {
+    log.warn("connect.views_spread_not_saved", { platform, code: spreadError.code });
+  }
+
   // Growth history (0025): one snapshot per kit per UTC day, only when there
   // is a count to record. A failure here never fails the connection.
   if (stats.followers !== null || stats.mediaCount !== null) {
@@ -152,6 +162,16 @@ export async function clearAccountStats(creatorId: string, platform: ConnectPlat
     .eq("creator_id", creatorId)
     .eq("platform", platform);
   if (error) log.error("connect.kit_clear_failed", { platform, error });
+
+  // 0060's range goes with the median it describes; best-effort, like its write.
+  await service
+    .from("media_kits")
+    .update({ recent_views_low: null, recent_views_high: null })
+    .eq("creator_id", creatorId)
+    .eq("platform", platform)
+    .then(({ error: e }) => {
+      if (e && e.code !== "42703" && e.code !== "PGRST204") log.warn("connect.views_spread_clear_failed", { platform, code: e.code });
+    });
 
   if (platform === "kick") {
     const { error: extrasError } = await service

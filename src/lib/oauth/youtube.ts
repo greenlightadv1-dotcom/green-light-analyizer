@@ -3,7 +3,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
 import { deleteOAuthConnection, getOAuthConnection, saveOAuthTokens } from "./tokens";
-import { clearedChannelProfile, clearedShortsViews, clearedVerifiedGeo, clearedYouTubeStats, isRevokedGrant } from "./youtube-freshness";
+import { clearedChannelProfile, clearedShortsViews, clearedVerifiedGeo, clearedViewsSpread, clearedYouTubeStats, isRevokedGrant } from "./youtube-freshness";
 import {
   REPORTS_ENDPOINT,
   audienceGeoFromReport,
@@ -160,6 +160,16 @@ export async function purgeYouTubeData(creatorId: string): Promise<void> {
     .eq("platform", "youtube");
   if (shortsError && shortsError.code !== "42703" && shortsError.code !== "PGRST204") {
     log.error("youtube_data.purge_shorts_failed", { creator_id: creatorId, error: shortsError });
+  }
+
+  // The forecast's view ranges (0060), likewise.
+  const { error: spreadError } = await service
+    .from("media_kits")
+    .update(clearedViewsSpread())
+    .eq("creator_id", creatorId)
+    .eq("platform", "youtube");
+  if (spreadError && spreadError.code !== "42703" && spreadError.code !== "PGRST204") {
+    log.error("youtube_data.purge_spread_failed", { creator_id: creatorId, error: spreadError });
   }
 
   for (const table of ["media_kit_videos", "media_kit_snapshots"] as const) {

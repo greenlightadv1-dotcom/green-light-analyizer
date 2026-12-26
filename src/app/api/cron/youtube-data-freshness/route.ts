@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isAuthorizedCron } from "@/lib/cron-auth";
 import { log } from "@/lib/log";
-import { clearedChannelProfile, clearedShortsViews, clearedVerifiedGeo, clearedYouTubeStats, staleCleanupCutoff } from "@/lib/oauth/youtube-freshness";
+import { clearedChannelProfile, clearedShortsViews, clearedVerifiedGeo, clearedViewsSpread, clearedYouTubeStats, staleCleanupCutoff } from "@/lib/oauth/youtube-freshness";
 import { getValidAccessToken } from "@/lib/oauth/youtube";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cutoffDay } from "@/lib/media-kit/growth";
@@ -81,6 +81,14 @@ export async function GET(request: NextRequest) {
     .eq("platform", "youtube")
     .or(`youtube_stats_synced_at.is.null,youtube_stats_synced_at.lt.${cutoff}`);
   if (shortsError && shortsError.code !== "42703" && shortsError.code !== "PGRST204") log.error("youtube_freshness.shorts_clear_failed", { error: shortsError });
+
+  // The forecast's view ranges (0060), from the same data; same pattern.
+  const { error: spreadError } = await service
+    .from("media_kits")
+    .update(clearedViewsSpread())
+    .eq("platform", "youtube")
+    .or(`youtube_stats_synced_at.is.null,youtube_stats_synced_at.lt.${cutoff}`);
+  if (spreadError && spreadError.code !== "42703" && spreadError.code !== "PGRST204") log.error("youtube_freshness.spread_clear_failed", { error: spreadError });
 
   // The channel profile (0046) is derived from the same data and is rebuilt
   // weekly, so one older than the cutoff means its rebuilds have been failing:

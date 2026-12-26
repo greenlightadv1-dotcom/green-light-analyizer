@@ -62,7 +62,45 @@ export function isLikelyShort(durationSec: number | null | undefined): boolean {
 export function shortsMedianViews(
   videos: (VideoEngagementInput & { durationSec?: number | null })[],
 ): { median: number; sample: number } | null {
-  const shorts = videos.filter((v) => isLikelyShort(v.durationSec)).slice(0, SHORTS_SAMPLE_MAX);
+  const shorts = newestShorts(videos);
   const result = medianViews(shorts);
   return result && result.sample >= SHORTS_SAMPLE_MIN ? result : null;
+}
+
+/** The newest SHORTS_SAMPLE_MAX Shorts among the given uploads (newest first). */
+function newestShorts<T extends { durationSec?: number | null }>(videos: T[]): T[] {
+  return videos.filter((v) => isLikelyShort(v.durationSec)).slice(0, SHORTS_SAMPLE_MAX);
+}
+
+/** Fewer views than this and there is no spread: two numbers are not a range. */
+export const SPREAD_SAMPLE_MIN = 3;
+
+/**
+ * The middle half of a set of view counts: the 25th and 75th percentiles
+ * (linear interpolation between the sorted values), so half of the recent
+ * uploads landed inside it and one viral or failed upload does not stretch it.
+ * The price-and-views forecast shows it as "expected views" (0060). Null with
+ * fewer than SPREAD_SAMPLE_MIN known counts, never a made-up range.
+ */
+export function viewsSpread(values: readonly (number | null | undefined)[]): { low: number; high: number } | null {
+  const sorted = values
+    .filter((n): n is number => typeof n === "number" && Number.isFinite(n) && n >= 0)
+    .sort((a, b) => a - b);
+  if (sorted.length < SPREAD_SAMPLE_MIN) return null;
+  const at = (q: number) => {
+    const pos = (sorted.length - 1) * q;
+    const lo = Math.floor(pos);
+    const hi = Math.ceil(pos);
+    return Math.round(sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo));
+  };
+  return { low: at(0.25), high: at(0.75) };
+}
+
+/** The spread of the same Shorts shortsMedianViews takes its median from; null when that has none. */
+export function shortsViewsSpread(
+  videos: (VideoEngagementInput & { durationSec?: number | null })[],
+): { low: number; high: number } | null {
+  const shorts = newestShorts(videos);
+  if (shorts.filter((v) => typeof v.viewCount === "number").length < SHORTS_SAMPLE_MIN) return null;
+  return viewsSpread(shorts.map((v) => v.viewCount));
 }

@@ -102,6 +102,16 @@ export function clearedShortsViews() {
 }
 
 /**
+ * The forecast's view ranges (0060): taken from the same YouTube public data
+ * as the medians, so cleared with them. Its own best-effort update, for the
+ * same reason as clearedShortsViews(): a database without 0060 must not fail
+ * the main clean-up.
+ */
+export function clearedViewsSpread() {
+  return { recent_views_low: null, recent_views_high: null, shorts_views_low: null, shorts_views_high: null };
+}
+
+/**
  * The channel profile (0046) and the ideas built from it. Kept apart from
  * clearedYouTubeStats() on purpose: that object is applied in one UPDATE by the
  * freshness job and the disconnect purge, and a column that does not exist yet
