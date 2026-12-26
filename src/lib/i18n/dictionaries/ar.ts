@@ -7,11 +7,11 @@ import { rateCardAr } from "./rate-card.ts";
 import { invitesAr } from "./invites.ts";
 import { worthAr } from "./worth.ts";
 import { campaignAr } from "./campaign.ts";
-import { dealPayAr } from "./deal-pay.ts";
 import { forecastAr } from "./forecast.ts";
 import { inviteRepliesAr } from "./invite-replies.ts";
 import { legalConsentAr } from "./legal-consent.ts";
 import { authFlowAr } from "./auth-flow.ts";
+import { dealPayAr } from "./deal-pay.ts";
 
 const ar: Dictionary = {
   nav: {
@@ -2671,11 +2671,11 @@ const ar: Dictionary = {
   ...invitesAr,
   ...worthAr,
   ...campaignAr,
-  ...dealPayAr,
   ...forecastAr,
   ...inviteRepliesAr,
   ...legalConsentAr,
   ...authFlowAr,
+  ...dealPayAr,
 };
 
 export default ar;

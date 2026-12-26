@@ -7,11 +7,11 @@ import { rateCardEn } from "./rate-card.ts";
 import { invitesEn } from "./invites.ts";
 import { worthEn } from "./worth.ts";
 import { campaignEn } from "./campaign.ts";
-import { dealPayEn } from "./deal-pay.ts";
 import { forecastEn } from "./forecast.ts";
 import { inviteRepliesEn } from "./invite-replies.ts";
 import { legalConsentEn } from "./legal-consent.ts";
 import { authFlowEn } from "./auth-flow.ts";
+import { dealPayEn } from "./deal-pay.ts";
 
 const de: Dictionary = {
   nav: {
@@ -2679,11 +2679,11 @@ const de: Dictionary = {
   ...invitesEn,
   ...worthEn,
   ...campaignEn,
-  ...dealPayEn,
   ...forecastEn,
   ...inviteRepliesEn,
   ...legalConsentEn,
   ...authFlowEn,
+  ...dealPayEn,
 };
 
 export default de;
