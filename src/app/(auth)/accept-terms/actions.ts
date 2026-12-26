@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { CONSENT_FIELD, consentTicked } from "@/lib/terms-consent";
+import { bothConsentsTicked } from "@/lib/terms-consent";
 import { recordTermsAcceptance } from "@/lib/terms-consent-server";
 
 export type AcceptTermsState = { error: "required" | "failed" | null };
@@ -13,7 +13,7 @@ export type AcceptTermsState = { error: "required" | "failed" | null };
  * pending, locked or forced-change account onward from the dashboard.
  */
 export async function acceptTerms(_prev: AcceptTermsState, fd: FormData): Promise<AcceptTermsState> {
-  if (!consentTicked(fd.get(CONSENT_FIELD))) return { error: "required" };
+  if (!bothConsentsTicked(fd)) return { error: "required" };
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) redirect("/login");

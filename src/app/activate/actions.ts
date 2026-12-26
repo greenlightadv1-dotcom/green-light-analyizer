@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { log } from "@/lib/log";
-import { CONSENT_FIELD, consentTicked } from "@/lib/terms-consent";
+import { bothConsentsTicked } from "@/lib/terms-consent";
 import { recordTermsAcceptance } from "@/lib/terms-consent-server";
 import { clientKey } from "@/lib/client-key";
 import { generateInboundAlias } from "@/lib/alias";
@@ -34,7 +34,7 @@ export async function activateAccount(_prev: ActivateState, fd: FormData): Promi
   const problems = passwordProblems(password);
   if (problems.length) return { errorKey: "activation.errors.password", problems };
   if (password !== String(fd.get("confirm") ?? "")) return { errorKey: "activation.errors.mismatch" };
-  if (!consentTicked(fd.get(CONSENT_FIELD))) return { errorKey: "activation.errors.terms" };
+  if (!bothConsentsTicked(fd)) return { errorKey: "activation.errors.terms" };
 
   const hash = hashToken(raw);
   const service = createAdminClient();

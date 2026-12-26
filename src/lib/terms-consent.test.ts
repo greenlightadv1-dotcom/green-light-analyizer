@@ -2,11 +2,20 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { PRIVACY_CONSENT_VERSION, TERMS_CONSENT_VERSION, consentTicked, needsConsent } from "./terms-consent.ts";
+import { CONSENT_FIELD, PRIVACY_CONSENT_FIELD, PRIVACY_CONSENT_VERSION, TERMS_CONSENT_VERSION, bothConsentsTicked, consentTicked, needsConsent } from "./terms-consent.ts";
 
 test("only a ticked box counts as consent", () => {
   assert.equal(consentTicked("on"), true);
   for (const v of [null, undefined, "", "off", "true", "1", "ON"]) assert.equal(consentTicked(v), false);
+});
+
+test("the Terms and the Privacy Policy are two boxes, and both must be ticked", () => {
+  const form = (fields: Record<string, string>) => ({ get: (name: string) => fields[name] ?? null });
+  assert.notEqual(CONSENT_FIELD, PRIVACY_CONSENT_FIELD);
+  assert.equal(bothConsentsTicked(form({ [CONSENT_FIELD]: "on", [PRIVACY_CONSENT_FIELD]: "on" })), true);
+  assert.equal(bothConsentsTicked(form({ [CONSENT_FIELD]: "on" })), false);
+  assert.equal(bothConsentsTicked(form({ [PRIVACY_CONSENT_FIELD]: "on" })), false);
+  assert.equal(bothConsentsTicked(form({})), false);
 });
 
 test("an account that accepted the current versions is not asked again", () => {
