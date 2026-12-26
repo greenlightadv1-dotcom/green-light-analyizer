@@ -44,25 +44,18 @@ test("fingerprints are keyed, deterministic and separated by signal; phones are 
   assert.ok(!STRONG_SIGNALS.includes("phone"));
 });
 
-test("the ID number is fingerprinted and masked before saving; its plaintext never passes through", () => {
+test("no kind asks for an ID number any more, so nothing is fingerprinted or kept", () => {
+  // 2026-12-26 (legal review): the ID number field is gone. The fingerprint
+  // helpers stay for cases saved before, but a form cannot reach them now.
   const seen: string[] = [];
   const fp = (n: string) => (seen.push(n), fingerprint(KEY, "id_number", n));
-  const r = prepareIdNumberWith("creator_kyc", { legal_name: "Layla", id_number: " 2980-1011234567 " }, fp);
-  assert.ok(r.ok);
-  if (r.ok) {
-    assert.equal(r.raw.id_number, maskIdNumber("29801011234567"));
-    assert.equal(r.raw.id_number, "••••67");
-    assert.ok(!JSON.stringify(r.raw).includes("1011234"));
-    assert.match(r.idFingerprint ?? "", /^[0-9a-f]{64}$/);
+  for (const kind of ["creator_kyc", "representative", "company_kyb"] as const) {
+    const r = prepareIdNumberWith(kind, { legal_name: "Layla", id_number: " 2980-1011234567 " }, fp);
+    assert.ok(r.ok && r.idFingerprint === null, kind);
   }
-  assert.deepEqual(seen, ["29801011234567"]);
-  // The masked hint coming back unchanged keeps what is stored.
-  const keep = prepareIdNumberWith("creator_kyc", { id_number: "••••67", phone: "x" }, fp);
-  assert.ok(keep.ok && !("id_number" in keep.raw) && keep.idFingerprint === null);
-  assert.deepEqual(prepareIdNumberWith("representative", { id_number: "!!" }, fp), { ok: false, field: "id_number" });
-  // Company KYB has no ID number field: nothing changes.
-  const co = prepareIdNumberWith("company_kyb", { registered_name: "N" }, fp);
-  assert.ok(co.ok && co.idFingerprint === null);
+  assert.deepEqual(seen, []);
+  // The mask itself still hides all but two characters, for the hints already stored.
+  assert.equal(maskIdNumber("29801011234567"), "••••67");
 });
 
 test("every save path fingerprints the ID number, and the server refuses a flagger's approval early", () => {

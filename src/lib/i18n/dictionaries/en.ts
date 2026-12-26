@@ -2217,7 +2217,7 @@ const en = {
       provided: "Provided",
       optional: "Optional",
       stepDone: "This step is complete.",
-      photoHint: "Your public profile photo: the picture companies see on your profile. JPG, PNG or WebP, up to 2 MB. It is separate from your identity photos, which stay private.",
+      photoHint: "Your public profile photo: the picture companies see on your profile. JPG, PNG or WebP, up to 2 MB.",
       emailVerified: "Your email address is verified.",
       emailUnverified: "Your email address isn't verified yet. Open the link we emailed you; you can submit after that.",
       phoneNote: "Your WhatsApp number is used only to contact you about your account. We don't verify it by SMS or code.",

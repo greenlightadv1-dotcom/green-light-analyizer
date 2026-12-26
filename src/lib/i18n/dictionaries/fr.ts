@@ -2205,7 +2205,7 @@ const fr: Dictionary = {
       provided: "Fourni",
       optional: "Facultatif",
       stepDone: "Cette étape est terminée.",
-      photoHint: "Votre photo de profil publique : l'image que les entreprises voient sur votre profil. JPG, PNG ou WebP, 2 Mo maximum. Elle est distincte de vos photos d'identité, qui restent privées.",
+      photoHint: "Votre photo de profil publique : l'image que les entreprises voient sur votre profil. JPG, PNG ou WebP, 2 Mo maximum.",
       emailVerified: "Votre adresse e-mail est vérifiée.",
       emailUnverified: "Votre adresse e-mail n'est pas encore vérifiée. Ouvrez le lien que nous vous avons envoyé ; vous pourrez ensuite soumettre.",
       phoneNote: "Votre numéro WhatsApp sert uniquement à vous contacter au sujet de votre compte. Nous ne le vérifions ni par SMS ni par code.",

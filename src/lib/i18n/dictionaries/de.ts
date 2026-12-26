@@ -2205,7 +2205,7 @@ const de: Dictionary = {
       provided: "Vorhanden",
       optional: "Optional",
       stepDone: "Dieser Schritt ist abgeschlossen.",
-      photoHint: "Dein öffentliches Profilbild: das Bild, das Unternehmen in deinem Profil sehen. JPG, PNG oder WebP, bis 2 MB. Es ist von deinen Ausweisfotos getrennt, die privat bleiben.",
+      photoHint: "Dein öffentliches Profilbild: das Bild, das Unternehmen in deinem Profil sehen. JPG, PNG oder WebP, bis 2 MB.",
       emailVerified: "Deine E-Mail-Adresse ist bestätigt.",
       emailUnverified: "Deine E-Mail-Adresse ist noch nicht bestätigt. Öffne den Link aus unserer E-Mail; danach kannst du einreichen.",
       phoneNote: "Deine WhatsApp-Nummer nutzen wir nur, um dich zu deinem Konto zu kontaktieren. Wir prüfen sie weder per SMS noch per Code.",

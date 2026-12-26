@@ -2205,7 +2205,7 @@ const es: Dictionary = {
       provided: "Aportado",
       optional: "Opcional",
       stepDone: "Este paso está completo.",
-      photoHint: "Tu foto de perfil pública: la imagen que las empresas ven en tu perfil. JPG, PNG o WebP, hasta 2 MB. Es independiente de tus fotos de identidad, que siguen siendo privadas.",
+      photoHint: "Tu foto de perfil pública: la imagen que las empresas ven en tu perfil. JPG, PNG o WebP, hasta 2 MB.",
       emailVerified: "Tu dirección de correo está verificada.",
       emailUnverified: "Tu dirección de correo aún no está verificada. Abre el enlace que te enviamos; después podrás enviar la solicitud.",
       phoneNote: "Tu número de WhatsApp solo se usa para contactarte sobre tu cuenta. No lo verificamos por SMS ni con código.",
