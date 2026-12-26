@@ -85,9 +85,9 @@ export function DealRoomView({
   // A harmful sender gets a warning on every tab, and no price to negotiate with.
   const harm = dealHarm(chat);
   const harmful = harm?.level === "harmful";
-  // In-app deals are paid through the wallet, so the creator's fee applies:
-  // show what they receive before they mark the deal agreed (v0.0.1). Emailed
-  // offers are left out: they are not paid through the wallet (showEscrow).
+  // In-app deals carry the creator's fee (billed by Green Light while the
+  // wallet is paused, lib/wallet/money.ts): show what they keep before they
+  // mark the deal agreed (v0.0.1). Emailed offers are left out (showEscrow).
   const net = isCreator && chat.company_id ? creatorNetFromDollars(chat.offered_amount) : null;
   const agreeNet = net
     ? { amount: usd(net.amountCents / 100), net: usd(net.netCents / 100), fee: CREATOR_COMMISSION }

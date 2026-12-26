@@ -44,7 +44,7 @@ export const campaignEn = {
     },
     cost: {
       wallet: "Put in escrow from your wallet",
-      agreed: "Agreed amount, not paid through the wallet yet",
+      agreed: "Agreed amount, paid to the creator directly",
     },
     tracking: {
       title: "Tracking links",
@@ -115,7 +115,7 @@ export const campaignAr: typeof campaignEn = {
     },
     cost: {
       wallet: "اتحجز في الضمان من محفظتك",
-      agreed: "المبلغ المتفق عليه، لسه متدفعش من المحفظة",
+      agreed: "المبلغ المتفق عليه، بيتدفع لصانع المحتوى مباشرة",
     },
     tracking: {
       title: "لينكات التتبع",

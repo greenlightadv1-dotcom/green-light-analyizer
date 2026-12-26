@@ -7,7 +7,8 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 import { useTranslation } from "@/components/LocaleProvider";
 import { requestWithdrawal } from "@/app/(app)/wallet/actions";
 import { DISCORD_INVITE_URL, WHATSAPP_URL } from "@/lib/constants/contact";
-import { MIN_WITHDRAWAL_CENTS, WITHDRAWAL_METHODS, formatCents, splitDeal } from "@/lib/wallet/money";
+import { MIN_WITHDRAWAL_CENTS, WALLET_PAUSED, WITHDRAWAL_METHODS, formatCents, splitDeal } from "@/lib/wallet/money";
+import { COMPANY_COMMISSION, CREATOR_COMMISSION } from "@/lib/plans";
 import { BTN_PRIMARY, BTN_QUIET, FIELD } from "./classes";
 
 type Entry = { id: number; kind: string; available_delta: number; held_delta: number; created_at: string };
@@ -26,6 +27,7 @@ export function WalletView({
 }) {
   const { t, locale } = useTranslation();
   const isCreator = role === "creator";
+  if (WALLET_PAUSED) return <WalletComingSoon isCreator={isCreator} />;
   const date = (iso: string) => new Date(iso).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "short" });
   const how = (isCreator ? [1, 2, 3, 4] : [1, 2, 3, 4]).map((n) => t(`wallet.${isCreator ? "howCreator" : "howCompany"}${n}`));
 
@@ -151,6 +153,34 @@ export function WalletView({
             })}
           </ul>
         )}
+      </GlassPanel>
+    </>
+  );
+}
+
+/**
+ * The wallet while it is paused (lib/wallet/money.ts): no balance, no top-up
+ * and no withdrawal form, only how a deal is paid for now.
+ */
+function WalletComingSoon({ isCreator }: { isCreator: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <SectionHeader title={t("wallet.title")} description={t("wallet.soon.title")} />
+      <GlassPanel className="p-6">
+        <span className="inline-block rounded-full bg-brand-green/15 px-3 py-1 text-xs font-semibold text-accent">{t("wallet.soon.badge")}</span>
+        <h2 className="mt-3 text-base font-semibold text-fg">{t("wallet.soon.title")}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-fg-muted">
+          {t("wallet.soon.body", { creatorFee: CREATOR_COMMISSION, companyFee: COMPANY_COMMISSION })}
+        </p>
+        <p className="mt-3 text-sm leading-relaxed text-fg-muted">{t(isCreator ? "wallet.soon.creator" : "wallet.soon.company")}</p>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={BTN_PRIMARY}>{t("wallet.soon.help")}</a>
+          <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" className={BTN_QUIET}>Discord</a>
+          <Link href="/how-money-works" className="ms-1 text-sm font-semibold text-accent underline-offset-4 hover:underline">
+            {t("wallet.soon.more")}
+          </Link>
+        </div>
       </GlassPanel>
     </>
   );

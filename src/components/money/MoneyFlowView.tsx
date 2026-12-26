@@ -4,9 +4,9 @@ import Link from "next/link";
 import { ThemedLogo } from "@/components/brand/ThemedLogo";
 import { useTranslation } from "@/components/LocaleProvider";
 import { COMPANY_COMMISSION, CREATOR_COMMISSION } from "@/lib/plans";
-import { MIN_WITHDRAWAL_CENTS, formatCents, splitDeal } from "@/lib/wallet/money";
+import { formatCents, splitDeal } from "@/lib/wallet/money";
 
-/** The worked example, the same $500 deal clause 6 of the Terms uses. */
+/** The worked example: a $500 deal. */
 const EXAMPLE = splitDeal(50_000);
 
 const STEPS = [
@@ -14,21 +14,21 @@ const STEPS = [
   { title: "moneyPage.s2t", body: "moneyPage.s2b" },
   { title: "moneyPage.s3t", body: "moneyPage.s3b" },
   { title: "moneyPage.s4t", body: "moneyPage.s4b" },
-  { title: "moneyPage.s5t", body: "moneyPage.s5b" },
 ] as const;
 
 /**
- * "Where your money is": the wallet flow in plain words (the 2026-12-18
- * basics pass, after Ugly Cash's and Pool's honest money pages). Every figure
- * is computed from the fee constants, so this page cannot drift from the
- * wallet or the Terms.
+ * "Where your money is": how a deal is paid, in plain words (the 2026-12-18
+ * basics pass, after Ugly Cash's and Pool's honest money pages). Since the
+ * legal review of 2026-12-26 the wallet is paused (WALLET_PAUSED): the
+ * company pays the creator directly and Green Light bills only its own fees,
+ * so the steps describe that. Every figure is computed from the fee
+ * constants, so this page cannot drift from the fees the Terms state.
  */
 export function MoneyFlowView() {
   const { t } = useTranslation();
   const params = {
     creatorFee: CREATOR_COMMISSION,
     companyFee: COMPANY_COMMISSION,
-    min: formatCents(MIN_WITHDRAWAL_CENTS),
   };
 
   return (
@@ -50,9 +50,11 @@ export function MoneyFlowView() {
         <dl className="mt-3 grid gap-3 sm:grid-cols-3">
           {(
             [
-              ["moneyPage.exampleCompany", EXAMPLE.companyPaysCents],
-              ["moneyPage.exampleCreator", EXAMPLE.creatorGetsCents],
-              ["moneyPage.exampleKeeps", EXAMPLE.platformKeepsCents],
+              // Paid directly by the company to the creator; the two fees are
+              // Green Light's invoices, one to each side.
+              ["moneyPage.exampleCompany", EXAMPLE.amountCents],
+              ["moneyPage.exampleCreator", EXAMPLE.creatorFeeCents],
+              ["moneyPage.exampleKeeps", EXAMPLE.companyFeeCents],
             ] as const
           ).map(([label, cents]) => (
             <div key={label} className="rounded-control border border-line bg-surface-soft p-4">

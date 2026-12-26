@@ -33,8 +33,8 @@ export function decisionEmail(
       : "";
     const next =
       kind === "creator_kyc"
-        ? `Next: connect your channels in the Media Kit and open Opportunities. ${freeMonth}Green Light takes 3% from your payout on each completed deal, and the company pays an extra 4%. Money for a deal is held in the wallet until delivery; nothing is charged automatically.`
-        : "Next: complete your company details and open Discover. Company access is free. A 4% fee is added to each completed deal, and the deal amount is held in your wallet until delivery; nothing is charged automatically.";
+        ? `Next: connect your channels in the Media Kit and open Opportunities. ${freeMonth}On each completed deal Green Light bills you a 3% fee and the company a 4% fee, each on its own invoice. The company pays you directly; Green Light never holds the money for a deal, and nothing is charged automatically.`
+        : "Next: complete your company details and open Discover. Company access is free. Green Light bills a 4% fee on each completed deal, on its own invoice. You pay the creator directly; Green Light never holds the money for a deal, and nothing is charged automatically.";
     return {
       title: "Your Green Light account is approved",
       message: `We reviewed your ${WHO[kind]} documents and approved the account. ${next}`,
@@ -85,8 +85,8 @@ export function resumeEmail(link: string, ttlDays: number, infoRequest?: string 
 export function activationEmail(kind: VerificationKind, link: string, ttlHours: number): DecisionEmail {
   const next =
     kind === "creator_kyc"
-      ? "Green Light takes 3% from your payout on each completed deal, and the company pays an extra 4%. Money for a deal is held in the wallet until delivery; nothing is charged automatically."
-      : "Company access is free. A 4% fee is added to each completed deal, and the deal amount is held in your wallet until delivery; nothing is charged automatically.";
+      ? "On each completed deal Green Light bills you a 3% fee and the company a 4% fee, each on its own invoice. The company pays you directly; Green Light never holds the money for a deal, and nothing is charged automatically."
+      : "Company access is free. Green Light bills a 4% fee on each completed deal, on its own invoice. You pay the creator directly; Green Light never holds the money for a deal, and nothing is charged automatically.";
   return {
     title: "Your Green Light application is approved",
     message: `We reviewed your ${WHO[kind]} application and approved it. Create your account with the button below: you will choose your own password. The link works once, for ${ttlHours} hours. ${next}`,

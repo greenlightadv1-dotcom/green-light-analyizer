@@ -5,7 +5,7 @@ import { ConfirmActionForm } from "@/components/ui/ConfirmActionForm";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { useTranslation } from "@/components/LocaleProvider";
 import { creditCompany, resolveWithdrawal } from "@/app/(app)/admin/wallet/actions";
-import { formatCents } from "@/lib/wallet/money";
+import { WALLET_PAUSED, formatCents } from "@/lib/wallet/money";
 import { BTN_DANGER, BTN_PRIMARY, FIELD } from "./classes";
 
 export type AdminWalletData = {
@@ -31,6 +31,13 @@ export function AdminWalletView({ data }: { data: AdminWalletData }) {
       <SectionHeader title={t(`${a}title`)} description={t(`${a}description`)} />
 
       <div className="grid gap-4 lg:grid-cols-2">
+        {WALLET_PAUSED ? (
+          // Paused (lib/wallet/money.ts): no top-up is recorded while it is.
+          <GlassPanel className="p-6">
+            <h2 className="text-base font-semibold text-fg">{t(`${a}pausedTitle`)}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-fg-muted">{t(`${a}pausedBody`)}</p>
+          </GlassPanel>
+        ) : (
         <GlassPanel className="p-6">
           <h2 className="text-base font-semibold text-fg">{t(`${a}creditTitle`)}</h2>
           <ConfirmActionForm
@@ -54,6 +61,7 @@ export function AdminWalletView({ data }: { data: AdminWalletData }) {
             </label>
           </ConfirmActionForm>
         </GlassPanel>
+        )}
 
         <GlassPanel className="p-6">
           <p className="text-sm text-fg-muted">{t(`${a}platformEarned`)}</p>
