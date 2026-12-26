@@ -19,6 +19,7 @@ import { day } from "@/lib/collab/display";
 import type { ActionResult } from "@/lib/ui/action-result";
 import type { VerificationCase, VerificationDocType } from "@/lib/types/database";
 import { CameraCapture } from "./CameraCapture";
+import { IdentityConsent } from "./IdentityConsent";
 import { DocumentUploader } from "./DocumentUploader";
 
 export type CaseView = VerificationCase & { prefill: { values: Record<string, string>; missing: string[] } };
@@ -362,13 +363,17 @@ export function CaseEditor({
                   return (
                     <div className="space-y-4">
                       {camera.length ? (
-                        <div className="space-y-3">
-                          <p className="text-xs leading-relaxed text-fg-muted">{t("camera.intro")}</p>
-                          <p className="text-xs leading-relaxed text-fg-muted">{t("camera.permission")}</p>
-                          {camera.map((d, i) => (
-                            <CameraCapture key={d} caseId={c.id} docType={d} endpoint={docEndpoint} captured={present.includes(d)} step={i + 1} total={camera.length} demo={demo} onUploaded={() => router.refresh()} />
-                          ))}
-                        </div>
+                        <IdentityConsent alreadyGiven={Boolean(c.identity_consent_at)}>
+                          {(consent) => (
+                            <div className="space-y-3">
+                              <p className="text-xs leading-relaxed text-fg-muted">{t("camera.intro")}</p>
+                              <p className="text-xs leading-relaxed text-fg-muted">{t("camera.permission")}</p>
+                              {camera.map((d, i) => (
+                                <CameraCapture key={d} caseId={c.id} docType={d} endpoint={docEndpoint} captured={present.includes(d)} step={i + 1} total={camera.length} demo={demo} consent={consent} onUploaded={() => router.refresh()} />
+                              ))}
+                            </div>
+                          )}
+                        </IdentityConsent>
                       ) : null}
                       {upload.length ? (
                         <div className="space-y-3">

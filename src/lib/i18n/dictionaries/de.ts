@@ -7,6 +7,7 @@ import { rateCardEn } from "./rate-card.ts";
 import { invitesEn } from "./invites.ts";
 import { worthEn } from "./worth.ts";
 import { campaignEn } from "./campaign.ts";
+import { identityConsentEn } from "./identity-consent.ts";
 import { forecastEn } from "./forecast.ts";
 import { inviteRepliesEn } from "./invite-replies.ts";
 import { legalConsentEn } from "./legal-consent.ts";
@@ -2130,6 +2131,7 @@ const de: Dictionary = {
       profile_photo: "Öffentliches Profilbild",
     },
     uploadErrors: {
+      consent: "Setze zuerst das Häkchen für die Einwilligung über der Kamera.",
       type: "Nur PDF-, JPG-, PNG- und WebP-Dateien werden akzeptiert.",
       too_large: "Die Datei ist größer als 5 MB.",
       empty: "Die Datei ist leer.",
@@ -2205,7 +2207,7 @@ const de: Dictionary = {
       provided: "Vorhanden",
       optional: "Optional",
       stepDone: "Dieser Schritt ist abgeschlossen.",
-      photoHint: "Dein öffentliches Profilbild: das Bild, das Unternehmen in deinem Profil sehen. JPG, PNG oder WebP, bis 2 MB.",
+      photoHint: "Dein öffentliches Profilbild: das Bild, das Unternehmen in deinem Profil sehen. JPG, PNG oder WebP, bis 2 MB. Es ist von deinen Ausweisfotos getrennt, die privat bleiben.",
       emailVerified: "Deine E-Mail-Adresse ist bestätigt.",
       emailUnverified: "Deine E-Mail-Adresse ist noch nicht bestätigt. Öffne den Link aus unserer E-Mail; danach kannst du einreichen.",
       phoneNote: "Deine WhatsApp-Nummer nutzen wir nur, um dich zu deinem Konto zu kontaktieren. Wir prüfen sie weder per SMS noch per Code.",
@@ -2665,6 +2667,7 @@ const de: Dictionary = {
   ...invitesEn,
   ...worthEn,
   ...campaignEn,
+  ...identityConsentEn,
   ...forecastEn,
   ...inviteRepliesEn,
   ...legalConsentEn,

@@ -7,6 +7,7 @@ import { rateCardAr } from "./rate-card.ts";
 import { invitesAr } from "./invites.ts";
 import { worthAr } from "./worth.ts";
 import { campaignAr } from "./campaign.ts";
+import { identityConsentAr } from "./identity-consent.ts";
 import { forecastAr } from "./forecast.ts";
 import { inviteRepliesAr } from "./invite-replies.ts";
 import { legalConsentAr } from "./legal-consent.ts";
@@ -2122,6 +2123,7 @@ const ar: Dictionary = {
       profile_photo: "الصورة الشخصية العامة",
     },
     uploadErrors: {
+      consent: "علّم على مربع الموافقة اللي فوق الكاميرا الأول.",
       type: "تُقبل ملفات PDF وJPG وPNG وWebP فقط.",
       too_large: "الملف أكبر من 5 ميجابايت.",
       empty: "الملف فارغ.",
@@ -2197,7 +2199,7 @@ const ar: Dictionary = {
       provided: "مُرفق",
       optional: "اختياري",
       stepDone: "اكتملت هذه الخطوة.",
-      photoHint: "صورتك الشخصية العامة: الصورة التي تراها الشركات في ملفك. بصيغة JPG أو PNG أو WebP، بحد أقصى 2 ميغابايت.",
+      photoHint: "صورتك الشخصية العامة: الصورة التي تراها الشركات في ملفك. بصيغة JPG أو PNG أو WebP، بحد أقصى 2 ميغابايت. وهي منفصلة عن صور الهوية التي تبقى خاصة.",
       emailVerified: "تم التحقق من بريدك الإلكتروني.",
       emailUnverified: "لم يتم التحقق من بريدك الإلكتروني بعد. افتح الرابط الذي أرسلناه إليك، وبعدها يمكنك الإرسال.",
       phoneNote: "رقم واتساب يُستخدم فقط للتواصل معك بشأن حسابك. لا نتحقق منه برسالة نصية أو رمز.",
@@ -2657,6 +2659,7 @@ const ar: Dictionary = {
   ...invitesAr,
   ...worthAr,
   ...campaignAr,
+  ...identityConsentAr,
   ...forecastAr,
   ...inviteRepliesAr,
   ...legalConsentAr,

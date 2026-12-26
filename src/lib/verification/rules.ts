@@ -37,8 +37,7 @@ export const FIELDS: Record<VerificationKind, FieldDef[]> = {
     { key: "legal_name", required: true, max: 120, type: "text", fromProfile: "full_name" },
     { key: "date_of_birth", required: true, max: 10, type: "date" },
     { key: "nationality", required: true, max: 2, type: "country", fromProfile: "country" },
-    // 2026-12-26 (legal review): no ID number is asked any more. The field
-    // type and the fingerprint code stay for cases saved before.
+    { key: "id_number", required: true, max: 40, type: "idnumber", fingerprintOnly: true },
     // A WhatsApp contact number. Collected, never verified by OTP or SMS.
     { key: "phone", required: true, max: 20, type: "phone" },
     { key: "main_platform", required: true, max: 20, type: "select", options: MAIN_PLATFORMS, fromProfile: "primary_platform" },
@@ -61,6 +60,7 @@ export const FIELDS: Record<VerificationKind, FieldDef[]> = {
   ],
   representative: [
     { key: "legal_name", required: true, max: 120, type: "text", fromProfile: "full_name" },
+    { key: "id_number", required: true, max: 40, type: "idnumber", fingerprintOnly: true },
     { key: "phone", required: true, max: 20, type: "phone" },
     { key: "company_name", required: true, max: 160, type: "text", fromProfile: "company_name" },
     { key: "company_website", required: false, max: 200, type: "url", fromProfile: "company_website" },
@@ -80,24 +80,16 @@ export const FIELDS: Record<VerificationKind, FieldDef[]> = {
  * `profile_photo` is the creator's PUBLIC photo. It is a separate document
  * type from the identity images, is never captured by the identity camera
  * flow, and becomes the public avatar only at activation.
- *
- * 2026-12-26 (legal review): the identity camera step is gone. No selfie and
- * no ID photo is asked of a creator or a representative: a creator's
- * platform connection proves the channel is theirs, and a representative's
- * authorization letter is checked by hand. Companies still upload their
- * commercial register, tax card and authorization letter. Migration 0061
- * drops the same requirement in the database. Images already stored are
- * not deleted here; the 365-day retention purge still applies to them.
  */
 export const DOCUMENTS: Record<
   VerificationKind,
   { camera: VerificationDocType[]; upload: VerificationDocType[]; allowed: VerificationDocType[]; requiredAnyOf: VerificationDocType[][]; requiredForApplication: VerificationDocType[][] }
 > = {
   creator_kyc: {
-    camera: [],
+    camera: ["selfie", "id_front", "id_back"],
     upload: ["profile_photo"],
-    allowed: ["profile_photo"],
-    requiredAnyOf: [],
+    allowed: ["selfie", "id_front", "id_back", "profile_photo"],
+    requiredAnyOf: [["selfie"], ["id_front"], ["id_back"]],
     requiredForApplication: [["profile_photo"]],
   },
   company_kyb: {
@@ -108,10 +100,10 @@ export const DOCUMENTS: Record<
     requiredForApplication: [],
   },
   representative: {
-    camera: [],
+    camera: ["selfie", "id_front", "id_back"],
     upload: ["authorization_letter", "other"],
-    allowed: ["authorization_letter", "other"],
-    requiredAnyOf: [["authorization_letter"]],
+    allowed: ["selfie", "id_front", "id_back", "authorization_letter", "other"],
+    requiredAnyOf: [["selfie"], ["id_front"], ["id_back"], ["authorization_letter"]],
     requiredForApplication: [],
   },
 };
@@ -132,8 +124,9 @@ export const STEPS: Record<VerificationKind, StepDef[]> = {
     // sign-in (proof the channel is theirs). Shown only where the page passes
     // the connection options (an account applying, not a pre-account /apply).
     { id: "connect", fields: [], docs: [] },
-    { id: "personal", fields: ["legal_name", "date_of_birth", "nationality", "phone"], docs: [] },
+    { id: "personal", fields: ["legal_name", "date_of_birth", "nationality", "id_number", "phone"], docs: [] },
     { id: "public", fields: ["main_platform", "handle", "profile_links", "categories"], docs: ["profile_photo"] },
+    { id: "identity", fields: [], docs: ["selfie", "id_front", "id_back"] },
     { id: "review", fields: [], docs: [] },
   ],
   company_kyb: [
@@ -144,8 +137,9 @@ export const STEPS: Record<VerificationKind, StepDef[]> = {
     { id: "review", fields: [], docs: [] },
   ],
   representative: [
-    { id: "personal", fields: ["legal_name", "phone"], docs: [] },
+    { id: "personal", fields: ["legal_name", "id_number", "phone"], docs: [] },
     { id: "represented", fields: ["company_name", "company_website", "job_title"], docs: [] },
+    { id: "identity", fields: [], docs: ["selfie", "id_front", "id_back"] },
     { id: "authorization", fields: [], docs: ["authorization_letter", "other"] },
     { id: "review", fields: [], docs: [] },
   ],

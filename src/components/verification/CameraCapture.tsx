@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { IDENTITY_CONSENT_FIELD } from "@/lib/verification/identity-consent";
 import { useTranslation } from "@/components/LocaleProvider";
 import type { CameraDocType } from "@/lib/verification/camera";
 
@@ -42,6 +43,7 @@ export function CameraCapture({
   step,
   total,
   demo = false,
+  consent = true,
   onUploaded,
 }: {
   caseId: string;
@@ -51,6 +53,8 @@ export function CameraCapture({
   step: number;
   total: number;
   demo?: boolean;
+  /** The applicant ticked the identity consent (0061); the camera stays closed until then. */
+  consent?: boolean;
   onUploaded?: () => void;
 }) {
   const { t } = useTranslation();
@@ -144,6 +148,8 @@ export function CameraCapture({
     body.set("case_id", caseId);
     body.set("doc_type", docType);
     body.set("capture", "camera");
+    // 0061: the server refuses an identity image sent without it.
+    if (consent) body.set(IDENTITY_CONSENT_FIELD, "yes");
     body.set("file", blob, "capture.jpg");
     try {
       const res = await fetch(endpoint, { method: "POST", body });
@@ -210,9 +216,9 @@ export function CameraCapture({
 
       <div className="flex flex-wrap gap-2">
         {phase === "idle" || phase === "error" ? (
-          <button type="button" onClick={start} className={BTN}>{phase === "error" ? t("camera.tryAgain") : t("camera.open")}</button>
+          <button type="button" onClick={start} disabled={!consent} className={BTN}>{phase === "error" ? t("camera.tryAgain") : t("camera.open")}</button>
         ) : null}
-        {phase === "done" ? <button type="button" onClick={start} className={GHOST}>{t("camera.retake")}</button> : null}
+        {phase === "done" ? <button type="button" onClick={start} disabled={!consent} className={GHOST}>{t("camera.retake")}</button> : null}
         {phase === "live" ? (
           <>
             <button type="button" onClick={capture} className={BTN}>{t("camera.capture")}</button>

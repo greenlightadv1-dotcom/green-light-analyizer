@@ -6,6 +6,7 @@ import { rateCardEn } from "./rate-card.ts";
 import { invitesEn } from "./invites.ts";
 import { worthEn } from "./worth.ts";
 import { campaignEn } from "./campaign.ts";
+import { identityConsentEn } from "./identity-consent.ts";
 import { forecastEn } from "./forecast.ts";
 import { inviteRepliesEn } from "./invite-replies.ts";
 import { legalConsentEn } from "./legal-consent.ts";
@@ -2142,6 +2143,7 @@ const en = {
       profile_photo: "Public profile photo",
     },
     uploadErrors: {
+      consent: "Tick the consent box above the camera first.",
       type: "Only PDF, JPG, PNG and WebP files are accepted.",
       too_large: "The file is larger than 5 MB.",
       empty: "The file is empty.",
@@ -2217,7 +2219,7 @@ const en = {
       provided: "Provided",
       optional: "Optional",
       stepDone: "This step is complete.",
-      photoHint: "Your public profile photo: the picture companies see on your profile. JPG, PNG or WebP, up to 2 MB.",
+      photoHint: "Your public profile photo: the picture companies see on your profile. JPG, PNG or WebP, up to 2 MB. It is separate from your identity photos, which stay private.",
       emailVerified: "Your email address is verified.",
       emailUnverified: "Your email address isn't verified yet. Open the link we emailed you; you can submit after that.",
       phoneNote: "Your WhatsApp number is used only to contact you about your account. We don't verify it by SMS or code.",
@@ -2677,6 +2679,7 @@ const en = {
   ...invitesEn,
   ...worthEn,
   ...campaignEn,
+  ...identityConsentEn,
   ...forecastEn,
   ...inviteRepliesEn,
   ...legalConsentEn,

@@ -1,4 +1,5 @@
 import "server-only";
+import { identityConsentGiven, isIdentityDocType } from "@/lib/verification/identity-consent";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
@@ -33,6 +34,8 @@ export async function storeDocument(
   file: unknown,
   captureRaw: string,
   actorId: string | null,
+  /** The consent box sent with an identity image (0061); ignored for other documents. */
+  consentRaw: unknown = null,
 ): Promise<StoreResult> {
   if (!EDITABLE.includes(caseRow.status)) return { status: 403, body: { error: "not_editable" } };
   const docType = docTypeRaw as VerificationDocType;
@@ -40,6 +43,11 @@ export async function storeDocument(
   const camera = isCameraDocType(docType);
   // An identity image must arrive through the camera flow; an ordinary document must not claim to.
   if (camera !== (captureRaw === "camera")) return { status: 400, body: { error: "capture" } };
+  // 0061: an identity image is taken only after the applicant's separate,
+  // explicit consent, sent with every image (a refusal here, not only a
+  // disabled button).
+  const identity = isIdentityDocType(docType);
+  if (identity && !identityConsentGiven(consentRaw)) return { status: 400, body: { error: "consent" } };
   if (!(file instanceof File) && !(file instanceof Blob)) return { status: 400, body: { error: "no_file" } };
   if (file.size === 0) return { status: 400, body: { error: "empty" } };
   if (file.size > UPLOAD.maxBytes) return { status: 413, body: { error: "too_large" } };
@@ -87,6 +95,10 @@ export async function storeDocument(
     return { status: 503, body: { error: "storage_unavailable" } };
   }
   await service.from("verification_events").insert({ case_id: caseRow.id, actor_id: actorId, event: "document_added", detail: { doc_type: docType, capture: doc.capture_method } });
+  if (identity) {
+    // The consent is recorded once, on the first identity image.
+    await service.from("verification_cases").update({ identity_consent_at: new Date().toISOString() }).eq("id", caseRow.id).is("identity_consent_at", null);
+  }
   return { status: 200, body: { document: doc } };
 }
 

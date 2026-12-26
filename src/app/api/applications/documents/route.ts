@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { IDENTITY_CONSENT_FIELD } from "@/lib/verification/identity-consent";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { currentApplication } from "@/lib/verification/application";
 import { removeDocument, storeDocument } from "@/lib/verification/documents-server";
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
   const caseId = String(form?.get("case_id") ?? "");
   const caseRow = UUID.test(caseId) ? app.cases.find((c) => c.id === caseId) : undefined;
   if (!caseRow) return NextResponse.json({ error: "not_editable" }, { status: 403 });
-  const r = await storeDocument(caseRow, String(form?.get("doc_type") ?? ""), form?.get("file"), String(form?.get("capture") ?? ""), null);
+  const r = await storeDocument(caseRow, String(form?.get("doc_type") ?? ""), form?.get("file"), String(form?.get("capture") ?? ""), null, form?.get(IDENTITY_CONSENT_FIELD));
   return NextResponse.json(r.body, { status: r.status });
 }
 

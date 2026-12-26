@@ -523,6 +523,8 @@ export type VerificationCase = {
   submitted_at: string | null;
   reviewed_by: string | null;
   reviewed_at: string | null;
+  /** 0061: when the applicant agreed to the identity images being collected. Server-written. */
+  identity_consent_at?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -909,6 +911,8 @@ export type Database = {
       verification_purge_mark: { Args: { p_doc: string }; Returns: string };
       verification_purge_confirm: { Args: { p_doc: string }; Returns: undefined };
       verification_purge_failed: { Args: { p_doc: string; p_code: string }; Returns: undefined };
+      /** 0061: an identity image of a decided case, deleted right after the review. */
+      verification_identity_purge_mark: { Args: { p_doc: string }; Returns: string };
       application_token_issue: { Args: { p_request: string; p_purpose: "resume" | "activation"; p_hash: string; p_ttl_seconds: number; p_actor: string | null }; Returns: string };
       application_token_lookup: { Args: { p_hash: string; p_purpose: "resume" | "activation" }; Returns: { access_request_id: string; state: "valid" | "expired" | "used" | "revoked"; expires_at: string }[] };
       activation_claim: {

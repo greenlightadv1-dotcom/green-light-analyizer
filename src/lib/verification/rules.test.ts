@@ -11,18 +11,12 @@ test("only creators and companies open cases, never admins", () => {
 });
 
 test("details are validated; drafts may be partial, submissions may not", () => {
-  const ok = parseDetails("creator_kyc", { legal_name: " Layla ", date_of_birth: "1998-02-03", nationality: "eg", phone: "+20 101 234 5678", main_platform: "youtube", handle: "@layla", categories: "gaming,tech", junk: "x" }, { requireAll: true });
+  const ok = parseDetails("creator_kyc", { legal_name: " Layla ", date_of_birth: "1998-02-03", nationality: "eg", id_number: "••••89", phone: "+20 101 234 5678", main_platform: "youtube", handle: "@layla", categories: "gaming,tech", junk: "x" }, { requireAll: true });
   assert.ok(ok.ok);
-  if (ok.ok) assert.deepEqual(ok.value, { legal_name: "Layla", date_of_birth: "1998-02-03", nationality: "EG", phone: "+201012345678", main_platform: "youtube", handle: "@layla", categories: "gaming,tech" });
-  // 2026-12-26: no ID number is asked any more. One sent anyway, plain or
-  // masked, is dropped like any unknown key and never stored.
-  for (const kind of ["creator_kyc", "representative"] as const) {
-    assert.ok(!FIELDS[kind].some((f) => f.key === "id_number" || f.fingerprintOnly), kind);
-    const r = parseDetails(kind, { legal_name: "Layla", id_number: "29801011234567" }, { requireAll: false });
-    assert.ok(r.ok && !("id_number" in r.value), kind);
-  }
-  const merged = mergeDetails("representative", { id_number: "••••67", legal_name: "A" }, { id_number: "A1234567" });
-  assert.ok(merged.ok && !("id_number" in merged.value));
+  if (ok.ok) assert.deepEqual(ok.value, { legal_name: "Layla", date_of_birth: "1998-02-03", nationality: "EG", id_number: "••••89", phone: "+201012345678", main_platform: "youtube", handle: "@layla", categories: "gaming,tech" });
+  // 0041: a plaintext ID number can never be stored, whoever calls.
+  assert.deepEqual(parseDetails("creator_kyc", { id_number: "29801011234567" }, { requireAll: false }), { ok: false, field: "id_number" });
+  assert.deepEqual(mergeDetails("representative", {}, { id_number: "A1234567" }), { ok: false, field: "id_number" });
   assert.deepEqual(parseDetails("creator_kyc", { legal_name: "Layla" }, { requireAll: true }), { ok: false, field: "date_of_birth" });
   assert.ok(parseDetails("creator_kyc", { legal_name: "Layla" }, { requireAll: false }).ok);
   assert.deepEqual(parseDetails("creator_kyc", { date_of_birth: "2999-01-01" }, { requireAll: false }), { ok: false, field: "date_of_birth" });
@@ -35,7 +29,7 @@ test("data already on the profile is offered, never overriding what was saved", 
   const p = prefill("creator_kyc", { legal_name: "Saved Name" }, { full_name: "Profile Name", country: "EG" });
   assert.equal(p.values.legal_name, "Saved Name");
   assert.equal(p.values.nationality, "EG");
-  assert.deepEqual(p.missing, ["date_of_birth", "phone", "main_platform", "handle", "categories"]);
+  assert.deepEqual(p.missing, ["date_of_birth", "id_number", "phone", "main_platform", "handle", "categories"]);
   // Free text from the application pre-fills a choice only when it is one of the choices.
   assert.equal(prefill("creator_kyc", {}, { primary_platform: "YouTube", channel_handle: "@layla" }).values.main_platform, "youtube");
   assert.equal(prefill("creator_kyc", {}, { primary_platform: "my blog", channel_handle: "has spaces" }).values.main_platform, undefined);
@@ -45,32 +39,29 @@ test("data already on the profile is offered, never overriding what was saved", 
 });
 
 test("required documents mirror the database rule", () => {
-  // 2026-12-26 (legal review): no selfie or ID photo is asked of anyone, and
-  // none can be uploaded or captured any more.
-  for (const k of ["creator_kyc", "company_kyb", "representative"] as const) {
-    assert.deepEqual(DOCUMENTS[k].camera, [], k);
-    for (const d of ["selfie", "id_front", "id_back", "passport"] as const) assert.ok(!DOCUMENTS[k].allowed.includes(d), `${k} ${d}`);
-  }
-  assert.deepEqual(missingDocuments("creator_kyc", []), []);
+  // A creator needs all three camera images; a passport or a gallery file is not accepted.
+  assert.deepEqual(missingDocuments("creator_kyc", ["passport" as never]), [["selfie"], ["id_front"], ["id_back"]]);
+  assert.deepEqual(missingDocuments("creator_kyc", ["selfie", "id_front", "id_back"]), []);
   assert.deepEqual(DOCUMENTS.creator_kyc.upload, ["profile_photo"]);
-  // The public photo is still required for an application.
-  assert.deepEqual(missingDocuments("creator_kyc", [], { application: true }), [["profile_photo"]]);
+  // The public photo is required for an application only, and is never an identity image.
+  assert.deepEqual(missingDocuments("creator_kyc", ["selfie", "id_front", "id_back"], { application: true }), [["profile_photo"]]);
+  assert.ok(!DOCUMENTS.creator_kyc.camera.includes("profile_photo"));
+  assert.deepEqual(DOCUMENTS.creator_kyc.camera, ["selfie", "id_front", "id_back"]);
   // A company needs registration, tax card and evidence the applicant may act for it.
   assert.deepEqual(missingDocuments("company_kyb", ["tax_card"]), [["commercial_register"], ["authorization_letter"]]);
-  // A representative proves only that they may act for the company.
-  assert.deepEqual(missingDocuments("representative", []), [["authorization_letter"]]);
+  // A representative proves who they are (camera) and that they may act for the company.
+  assert.deepEqual(missingDocuments("representative", []), [["selfie"], ["id_front"], ["id_back"], ["authorization_letter"]]);
+  assert.deepEqual(DOCUMENTS.representative.camera, ["selfie", "id_front", "id_back"]);
+  const sql39 = readFileSync(new URL("../../../supabase/migrations/0039_registration_trust.sql", import.meta.url), "utf8");
+  assert.match(sql39, /new\.kind = 'representative' and not \(v_docs @> array\['selfie', 'id_front', 'id_back'\]\)/);
+  assert.match(sql39, /new\.kind = 'creator_kyc' and new\.access_request_id is not null and not \(v_docs @> array\['profile_photo'\]\)/);
+  assert.match(sql39, /raise exception 'verification:email_unverified'/);
   assert.ok(!DOCUMENTS.creator_kyc.allowed.includes("commercial_register"));
-  // The database says the same from 0061 on.
-  const sql61 = readFileSync(new URL("../../../supabase/migrations/0061_no_identity_photos.sql", import.meta.url), "utf8");
-  const code = sql61.split("\n").filter((l) => !l.trim().startsWith("--")).join("\n");
-  assert.doesNotMatch(code, /'selfie'|'id_front'|'id_back'/);
-  assert.match(code, /create or replace function public\.verification_transition\(/);
-  assert.match(code, /create or replace function private\.verification_submit_guard\(\)/);
-  assert.match(code, /c\.kind = 'company_kyb' and not \(v_docs @> array\['commercial_register', 'tax_card', 'authorization_letter'\]\)/);
-  assert.match(code, /c\.kind = 'representative' and not \(v_docs @> array\['authorization_letter'\]\)/);
-  assert.match(code, /new\.kind = 'creator_kyc' and new\.access_request_id is not null and not \(v_docs @> array\['profile_photo'\]\)/);
-  assert.match(code, /raise exception 'verification:email_unverified'/);
-  assert.match(code, /raise exception 'verification:second_reviewer_required'/);
+  for (const k of ["company_kyb", "representative"] as const) for (const d of ["selfie", "id_front", "id_back"] as const) assert.ok(!DOCUMENTS[k].upload.includes(d));
+  const sql = readFileSync(new URL("../../../supabase/migrations/0032_verification.sql", import.meta.url), "utf8");
+  assert.match(sql, /c\.kind = 'creator_kyc' and not \(v_docs @> array\['selfie', 'id_front', 'id_back'\]\)/);
+  assert.match(sql, /c\.kind = 'company_kyb' and not \(v_docs @> array\['commercial_register', 'tax_card', 'authorization_letter'\]\)/);
+  assert.match(sql, /verification_identity_images_are_camera check/);
 });
 
 test("the new fields are validated", () => {
@@ -98,7 +89,7 @@ test("a step saves only its own fields and keeps the others", () => {
   // Checkbox groups arrive as repeated keys, with an empty hidden marker so "none" is expressible.
   assert.deepEqual(formDetails([["categories", ""], ["categories", "gaming"], ["categories", "tech"], ["case_id", "x"]]), { categories: "gaming,tech", case_id: "x" });
   assert.deepEqual(formDetails([["categories", ""]]), { categories: "" });
-  assert.deepEqual(missingFields("representative", { legal_name: "A" }), ["phone", "company_name", "job_title"]);
+  assert.deepEqual(missingFields("representative", { legal_name: "A" }), ["id_number", "phone", "company_name", "job_title"]);
 });
 
 test("every field and document belongs to exactly one step, and the review comes last", () => {
