@@ -31,9 +31,13 @@ test("funding a deal, a withdrawal and a top-up are refused on the server while 
 
 test("the public money page no longer describes a wallet hold or a withdrawal", () => {
   const view = src("components/money/MoneyFlowView.tsx");
-  assert.doesNotMatch(view, /moneyPage\.s5/);
+  // Five steps since the deal contract (2026-12-26): fee, start, draft, direct payment, confirm.
+  assert.match(view, /moneyPage\.s5t/);
   const dict = src("lib/i18n/dictionaries/growth-pages.ts");
   const page = dict.slice(dict.indexOf("moneyPage: {"), dict.indexOf("freeMonth: {"));
   assert.doesNotMatch(page, /tops up|withdrawal|on hold/);
   assert.match(page, /pays the creator directly/);
+  // The company pays the 7% platform fee before the deal starts; no separate fee invoices.
+  assert.match(page, /platform service fee/);
+  assert.doesNotMatch(page, /invoice/);
 });

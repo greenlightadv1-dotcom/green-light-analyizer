@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ThemedLogo } from "@/components/brand/ThemedLogo";
 import { useTranslation } from "@/components/LocaleProvider";
-import { COMPANY_COMMISSION, CREATOR_COMMISSION } from "@/lib/plans";
+import { COMPANY_COMMISSION, CREATOR_COMMISSION, PLATFORM_FEE } from "@/lib/plans";
 import { formatCents, splitDeal } from "@/lib/wallet/money";
 
 /** The worked example: a $500 deal. */
@@ -14,14 +14,16 @@ const STEPS = [
   { title: "moneyPage.s2t", body: "moneyPage.s2b" },
   { title: "moneyPage.s3t", body: "moneyPage.s3b" },
   { title: "moneyPage.s4t", body: "moneyPage.s4b" },
+  { title: "moneyPage.s5t", body: "moneyPage.s5b" },
 ] as const;
 
 /**
  * "Where your money is": how a deal is paid, in plain words (the 2026-12-18
  * basics pass, after Ugly Cash's and Pool's honest money pages). Since the
- * legal review of 2026-12-26 the wallet is paused (WALLET_PAUSED): the
- * company pays the creator directly and Green Light bills only its own fees,
- * so the steps describe that. Every figure is computed from the fee
+ * legal review of 2026-12-26 the wallet is paused (WALLET_PAUSED), and the
+ * deal contract (clauses 6.2, 7 and 15.3) sets the flow these steps describe:
+ * the company pays Green Light a 7% platform fee before the deal starts, then
+ * pays the creator the amount minus the creator's 3% directly. Every figure is computed from the fee
  * constants, so this page cannot drift from the fees the Terms state.
  */
 export function MoneyFlowView() {
@@ -29,6 +31,7 @@ export function MoneyFlowView() {
   const params = {
     creatorFee: CREATOR_COMMISSION,
     companyFee: COMPANY_COMMISSION,
+    platformFee: PLATFORM_FEE,
   };
 
   return (
@@ -50,11 +53,12 @@ export function MoneyFlowView() {
         <dl className="mt-3 grid gap-3 sm:grid-cols-3">
           {(
             [
-              // Paid directly by the company to the creator; the two fees are
-              // Green Light's invoices, one to each side.
-              ["moneyPage.exampleCompany", EXAMPLE.amountCents],
-              ["moneyPage.exampleCreator", EXAMPLE.creatorFeeCents],
-              ["moneyPage.exampleKeeps", EXAMPLE.companyFeeCents],
+              // The 7% platform fee goes to Green Light; the amount minus the
+              // creator's 3% goes straight to the creator. Together that is
+              // the amount plus the company's 4%.
+              ["moneyPage.exampleCompany", EXAMPLE.platformKeepsCents],
+              ["moneyPage.exampleCreator", EXAMPLE.creatorGetsCents],
+              ["moneyPage.exampleKeeps", EXAMPLE.companyPaysCents],
             ] as const
           ).map(([label, cents]) => (
             <div key={label} className="rounded-control border border-line bg-surface-soft p-4">

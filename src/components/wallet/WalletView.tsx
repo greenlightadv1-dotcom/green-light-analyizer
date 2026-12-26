@@ -8,7 +8,7 @@ import { useTranslation } from "@/components/LocaleProvider";
 import { requestWithdrawal } from "@/app/(app)/wallet/actions";
 import { DISCORD_INVITE_URL, WHATSAPP_URL } from "@/lib/constants/contact";
 import { MIN_WITHDRAWAL_CENTS, WALLET_PAUSED, WITHDRAWAL_METHODS, formatCents, splitDeal } from "@/lib/wallet/money";
-import { COMPANY_COMMISSION, CREATOR_COMMISSION } from "@/lib/plans";
+import { COMPANY_COMMISSION, CREATOR_COMMISSION, PLATFORM_FEE } from "@/lib/plans";
 import { BTN_PRIMARY, BTN_QUIET, FIELD } from "./classes";
 
 type Entry = { id: number; kind: string; available_delta: number; held_delta: number; created_at: string };
@@ -164,6 +164,7 @@ export function WalletView({
  */
 function WalletComingSoon({ isCreator }: { isCreator: boolean }) {
   const { t } = useTranslation();
+  const fees = { creatorFee: CREATOR_COMMISSION, companyFee: COMPANY_COMMISSION, platformFee: PLATFORM_FEE };
   return (
     <>
       <SectionHeader title={t("wallet.title")} description={t("wallet.soon.title")} />
@@ -171,9 +172,9 @@ function WalletComingSoon({ isCreator }: { isCreator: boolean }) {
         <span className="inline-block rounded-full bg-brand-green/15 px-3 py-1 text-xs font-semibold text-accent">{t("wallet.soon.badge")}</span>
         <h2 className="mt-3 text-base font-semibold text-fg">{t("wallet.soon.title")}</h2>
         <p className="mt-2 text-sm leading-relaxed text-fg-muted">
-          {t("wallet.soon.body", { creatorFee: CREATOR_COMMISSION, companyFee: COMPANY_COMMISSION })}
+          {t("wallet.soon.body", fees)}
         </p>
-        <p className="mt-3 text-sm leading-relaxed text-fg-muted">{t(isCreator ? "wallet.soon.creator" : "wallet.soon.company")}</p>
+        <p className="mt-3 text-sm leading-relaxed text-fg-muted">{t(isCreator ? "wallet.soon.creator" : "wallet.soon.company", fees)}</p>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={BTN_PRIMARY}>{t("wallet.soon.help")}</a>
           <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" className={BTN_QUIET}>Discord</a>
