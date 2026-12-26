@@ -169,20 +169,29 @@ export default function PrivacyPage() {
         application.
       </p>
       <p>
-        Since 26 December 2026 we no longer ask creators or representatives for
-        a selfie, photos of an identity card or passport, or an identity
-        document number: a creator&apos;s connected platform account shows that
-        the channel is theirs. Such images collected before that date are kept
-        in the same private bucket under the same rules and deleted 12 months
-        after the decision on the application.
+        Creators and company representatives also take, with the device
+        camera, a photo of the front and back of an identity card or passport
+        and a selfie. We ask for them to confirm the person is who they say
+        they are: it is required to take deals with companies, and it gives the
+        Verified badge. We ask for your separate consent on that step before
+        the camera opens. Only named reviewers can open these images, in the
+        same private storage. They are deleted as soon as the review is
+        decided, approved or rejected, and we keep only the result (verified or
+        not, and the date). We run no face matching and no biometric
+        processing on them.
       </p>
 
-      <h3>Wallet and payouts</h3>
+      <h3>Deal payments</h3>
       <p>
-        The in-app wallet is paused: companies pay creators directly, and we do
-        not ask for payout details (such as an InstaPay or Vodafone Cash number,
-        a PayPal address or a bank account). If the wallet reopens, we will
-        update this section before it does.
+        Green Light does not receive or hold deal money. For each deal, the
+        creator writes where the company should pay them (for example an
+        InstaPay address, a mobile wallet number or a bank account in their
+        name), and only the company of that deal can see it. The company
+        records the proof of its transfer (amount, reference number, date and,
+        if it chooses, a link to the receipt), and the creator confirms receipt
+        or reports a problem. These records are kept with the deal. The
+        platform fee is paid to Green Light through a licensed payment gateway,
+        which processes the card or wallet details; we do not see them.
       </p>
 
       <h3>Support</h3>
@@ -599,14 +608,16 @@ export default function PrivacyPage() {
           follows the YouTube rules above.
         </li>
         <li>
-          <strong>Verification documents</strong> — deleted 12 months after the
-          decision on the application (or after an abandoned draft was last
-          changed).
+          <strong>Verification documents</strong> — identity card or passport
+          photos and selfies are deleted as soon as the review is decided; other
+          verification documents are deleted 12 months after the decision on the
+          application (or after an abandoned draft was last changed).
         </li>
         <li>
-          <strong>Payout details</strong> — kept with the withdrawal record for{" "}
-          {RETENTION.financialRecordsYears} years, for the same accounting
-          reason as invoices.
+          <strong>Deal payment records</strong> — where the creator is paid, the
+          proof of transfer and the confirmation of receipt are kept with the
+          deal for {RETENTION.financialRecordsYears} years, for the same
+          accounting reason as invoices.
         </li>
         <li>
           <strong>Rate-limit counters</strong> — overwritten continuously; they

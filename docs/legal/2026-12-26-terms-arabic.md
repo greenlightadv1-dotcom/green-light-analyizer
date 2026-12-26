@@ -15,19 +15,25 @@ liability and mutual indemnity, §15 Cairo Economic Court, §16 electronic contr
 new §18–23 (verification and compliance, companies' obligations, third-party platforms, our rights,
 taxes and invoices, confidentiality); contact is now §24.
 
-**Terms, drafted here (owner to approve):** §6 describes the interim direct payment while the wallet
-is paused (the review gives this model in Arabic in "خطة الحل" item 1 but no clause wording; its
-clause 6 replacement needs a licensed provider's name). §7 "The price shown includes any applicable
-taxes" picks one of the review's two bracketed options.
+**Terms §6, from the deal contract (Claude Doc 7sy5kosRYvqYqoaqmvPjuY, clauses 4.2, 6.2, 7.1-7.3
+and 15.3, same day):** the company pays Green Light a 7% platform service fee (4% its own, 3% the
+creator's on the creator's behalf) before the deal starts, then pays the creator directly and
+uploads proof; receipt is deemed after 3 business days; the refund rules of 15.3. Wording follows
+the contract's English and Arabic text, adapted from "the parties" to the Terms.
+
+**Terms, drafted here (owner to approve):** §7 "The price shown includes any applicable taxes" picks
+one of the review's two bracketed options.
 
 **Privacy, from the review:** §1 without "most protective"; §2 verification and support data; §3 PDPL
 Art. 6 bases; §4 Groq wording; §9 Art. 26 / Law 206/2020 and the two retention lines; §10 California
 shortened; §11 notice to users within 3 business days.
 
-**Privacy, adapted:** §2's verification text names only company documents (creators no longer give
-ID photos, see the identity PR) and says what happens to images collected before; "Wallet and
-payouts" says the wallet is paused and no payout details are asked (the review's text described
-the wallet as running and claimed a PDPC licence). The sentence on "explicit written consent" for
+**Privacy, adapted:** §2 says creators and representatives take ID photos and a selfie, why
+(needed for deals and the Verified badge), with a separate consent, and that the images are deleted
+as soon as the review is decided (see the identity PR). "Deal payments" replaces "Wallet and
+payouts": Green Light holds no deal money; the creator's payment details for a deal are seen only
+by that deal's company; proofs and confirmations are kept with the deal (the review's text
+described the wallet as running and claimed a PDPC licence). The sentence on "explicit written consent" for
 sensitive data is left out: no such box exists yet. §8 (transfers) and the DPO line are not changed,
 as the review says, until the PDPC application is filed.
 

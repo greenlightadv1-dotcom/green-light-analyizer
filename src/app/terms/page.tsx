@@ -162,31 +162,54 @@ export default function TermsPage() {
 
       <h2>6. Fees and payments</h2>
       <p>
-        Green Light charges a fee of <strong>{CREATOR_COMMISSION}</strong> of
-        the deal amount on each completed deal, payable by the creator, and a
-        fee of <strong>{COMPANY_COMMISSION}</strong> of the deal amount, payable
-        by the company. For example, on a deal of $500 the company pays the
-        creator $500, and Green Light charges the creator a fee of $15 and the
-        company a fee of $20. Every creator is on the same Creator Plan, so the
-        rates are the same for every account and are also shown on the pricing
-        page inside the product. Companies browse and contact creators without
-        a subscription fee.
+        <strong>Platform service fee.</strong> When a company and a creator
+        agree a deal, the company pays Green Light directly, through a payment
+        link from a licensed payment gateway (such as Kashier), a platform
+        service fee of 7% of the deal value, of which{" "}
+        <strong>{COMPANY_COMMISSION}</strong> is the company&apos;s fee and{" "}
+        <strong>{CREATOR_COMMISSION}</strong> is the creator&apos;s fee paid by
+        the company on the creator&apos;s behalf. The creator authorises the
+        company to pay that share to Green Light and deduct it from the deal
+        amount, so the company pays the creator the deal value less{" "}
+        {CREATOR_COMMISSION}. For example, on a deal of $500 the company pays
+        Green Light $35 and pays the creator $485. This fee is Green
+        Light&apos;s earned remuneration for its service, not a security,
+        deposit or amount held for anyone. The deal is not activated, the brief
+        is not sent and the creator has no obligation until it is paid, and
+        later rate changes do not apply to a deal already agreed. Every creator
+        is on the same Creator Plan, so the rates are the same for every
+        account and are also shown on the pricing page inside the product.
+        Companies browse and contact creators without a subscription fee.
       </p>
       <p>
-        The company pays the deal amount directly to the creator, by InstaPay
-        or by a bank transfer to an account in the creator&apos;s name, on the
-        terms the two sides agree in the deal room. They may agree to pay in
-        stages, for example part before the work starts and the rest after
-        delivery. <strong>Green Light does not receive, hold or transfer deal
-        funds.</strong> It invoices the creator and the company separately for
-        its own fees, and only those fees and the Creator Plan subscription are
-        paid to Green Light. A deal is marked as paid by Green Light once both
-        sides confirm the payment, not by either party directly.
+        <strong>Direct payment and proof of receipt.</strong> The company pays
+        the deal value less the creator&apos;s share of the platform fee
+        directly into the creator&apos;s account (bank account, InstaPay or
+        mobile wallet in the creator&apos;s name), within the period agreed for
+        the deal and before publication.{" "}
+        <strong>Green Light does not receive, hold, transfer or guarantee any
+        deal funds</strong>; it only records proof of transfer and confirmation
+        of receipt in the deal room. After each transfer the company uploads
+        proof (receipt, reference number and date); the creator confirms
+        receipt, or objects that the amount did not arrive or arrived short,
+        within 3 business days. If that period passes with no confirmation or
+        objection, the amount is deemed received. A draft the company does not
+        approve or comment on within 3 business days counts as approved.
       </p>
       <p>
-        The in-app wallet is paused. If deal payments are later collected, held
-        and paid out by a payment service provider licensed by the Central Bank
-        of Egypt, we will update this clause under section 14 before that
+        <strong>Refund of the platform fee.</strong> If the creator breaches or
+        cancels without lawful cause, refuses before work starts, or
+        performance becomes impossible by force majeure before work starts,
+        Green Light refunds the full 7% to the company or credits it to a future
+        deal, at the company&apos;s choice, within 10 business days of its
+        request. If the company cancels after activation without fault of the
+        creator, the fee is not refunded.
+      </p>
+      <p>
+        The in-app wallet shows each deal&apos;s payments so both sides can
+        follow them; it holds no balance. If deal payments are later collected,
+        held and paid out by a payment service provider licensed by the Central
+        Bank of Egypt, we will update this clause under section 14 before that
         starts.
       </p>
 
