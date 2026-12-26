@@ -66,7 +66,7 @@ test("invitation actions mirror the database state machine", () => {
 });
 
 test("collaboration actions: confirm only real terms once per side; complete only when all approved", () => {
-  const base = { status: "negotiating" as const, proposed_terms: null, proposed_amount_usd: null, company_confirmed_at: null, creator_confirmed_at: null };
+  const base = { status: "negotiating" as const, proposed_terms: null, proposed_amount_usd: null, company_confirmed_at: null, creator_confirmed_at: null, payment_received_at: null as string | null };
   assert.equal(collaborationActions("company", base, []).confirmTerms, false);
   const proposed = { ...base, proposed_terms: "One video", proposed_amount_usd: 800 };
   assert.equal(collaborationActions("creator", proposed, []).confirmTerms, true);
@@ -75,14 +75,18 @@ test("collaboration actions: confirm only real terms once per side; complete onl
   const active = { ...proposed, status: "active" as const };
   assert.equal(collaborationActions("company", active, []).complete, false, "no deliverables");
   assert.equal(collaborationActions("company", active, [{ status: "approved" }, { status: "submitted" }]).complete, false);
-  assert.equal(collaborationActions("company", active, [{ status: "approved" }]).complete, true);
+  assert.equal(collaborationActions("company", active, [{ status: "approved" }]).complete, false, "creator not paid yet (0062)");
+  const paid = { ...active, payment_received_at: "2026-12-26T10:00:00Z" };
+  assert.equal(collaborationActions("company", paid, [{ status: "approved" }]).complete, true);
+  assert.equal(collaborationActions("company", paid, []).cancel, false, "settled once the creator has the money");
   assert.equal(collaborationActions("creator", active, [{ status: "approved" }]).complete, false);
   assert.equal(collaborationActions("company", { ...active, status: "completed" }, []).cancel, false);
 });
 
 test("deliverable actions", () => {
-  assert.deepEqual(deliverableActions("creator", "negotiating", { status: "pending", submitted_at: null }), { submit: false, review: false, remove: false });
-  assert.deepEqual(deliverableActions("creator", "active", { status: "revision_requested", submitted_at: "x" }), { submit: true, review: false, remove: false });
-  assert.deepEqual(deliverableActions("company", "active", { status: "submitted", submitted_at: "x" }), { submit: false, review: true, remove: false });
-  assert.deepEqual(deliverableActions("company", "active", { status: "pending", submitted_at: null }), { submit: false, review: false, remove: true });
+  assert.deepEqual(deliverableActions("creator", "negotiating", { status: "pending", submitted_at: null }, false), { submit: false, review: false, remove: false });
+  assert.deepEqual(deliverableActions("creator", "active", { status: "revision_requested", submitted_at: "x" }, true), { submit: true, review: false, remove: false });
+  assert.deepEqual(deliverableActions("creator", "active", { status: "pending", submitted_at: null }, false), { submit: false, review: false, remove: false }, "no work before the platform fee (0062)");
+  assert.deepEqual(deliverableActions("company", "active", { status: "submitted", submitted_at: "x" }, true), { submit: false, review: true, remove: false });
+  assert.deepEqual(deliverableActions("company", "active", { status: "pending", submitted_at: null }, true), { submit: false, review: false, remove: true });
 });

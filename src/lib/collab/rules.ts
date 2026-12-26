@@ -36,6 +36,8 @@ const KNOWN = new Set([
   "not_found", "brief_not_published", "creator_not_found", "already_invited", "invalid_state",
   "note_required", "invalid_input", "no_terms", "not_active", "too_many", "no_deliverables",
   "deliverables_open",
+  // 0062, the deal's money steps.
+  "fee_unpaid", "payment_open", "not_allowed",
 ]);
 export function collabErrorKey(message: string | null | undefined): string {
   const m = /collab:([a-z_]+)/.exec(message ?? "");
@@ -152,6 +154,8 @@ export function collaborationActions(
     proposed_amount_usd: number | null;
     company_confirmed_at: string | null;
     creator_confirmed_at: string | null;
+    /** 0062: the creator has the company's direct payment (confirmed or deemed). */
+    payment_received_at: string | null;
   },
   deliverables: { status: DeliverableStatus }[],
 ) {
@@ -163,16 +167,26 @@ export function collaborationActions(
     confirmTerms: negotiating && hasTerms && !confirmedBySide,
     addDeliverable: side === "company" && (negotiating || c.status === "active"),
     complete:
-      side === "company" && c.status === "active" && deliverables.length > 0 && deliverables.every((d) => d.status === "approved"),
-    cancel: negotiating || c.status === "active",
+      side === "company" && c.status === "active" && deliverables.length > 0 && deliverables.every((d) => d.status === "approved") &&
+      c.payment_received_at !== null,
+    // 0062: once the creator has the money the deal is settled; a problem goes to support.
+    cancel: negotiating || (c.status === "active" && c.payment_received_at === null),
   };
 }
 
-/** Deliverable-level actions (mirrors 0026). */
-export function deliverableActions(side: Side, collab: CollaborationStatus, d: { status: DeliverableStatus; submitted_at: string | null }) {
+/**
+ * Deliverable-level actions (mirrors 0026 and 0062). `feePaid`: the company
+ * has paid the platform fee, without which the creator owes no work (clause 6.2).
+ */
+export function deliverableActions(
+  side: Side,
+  collab: CollaborationStatus,
+  d: { status: DeliverableStatus; submitted_at: string | null },
+  feePaid: boolean,
+) {
   const active = collab === "active";
   return {
-    submit: side === "creator" && active && (d.status === "pending" || d.status === "revision_requested"),
+    submit: side === "creator" && active && feePaid && (d.status === "pending" || d.status === "revision_requested"),
     review: side === "company" && active && d.status === "submitted",
     remove: side === "company" && (collab === "negotiating" || active) && d.status === "pending" && d.submitted_at === null,
   };

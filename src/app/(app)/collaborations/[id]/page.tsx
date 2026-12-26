@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { CollaborationDetailView } from "@/components/collab/CollaborationDetailView";
 import { requireRole } from "@/lib/auth";
 import { trackingLinkFor } from "@/lib/campaign/server";
-import { briefTitlesFor, displayNames, getBrief, getCollaboration } from "@/lib/collab/queries";
+import { applyDeadlines, briefTitlesFor, displayNames, getBrief, getCollaboration } from "@/lib/collab/queries";
 
 export const metadata: Metadata = { title: "Collaboration" };
 
@@ -14,6 +14,11 @@ export const metadata: Metadata = { title: "Collaboration" };
 export default async function CollaborationPage({ params }: { params: Promise<{ id: string }> }) {
   const profile = await requireRole("creator", "company", "admin");
   const { id } = await params;
+  // Deemed approvals and receipts (0062) are settled before anyone reads the
+  // page, so both sides see the same state. The function only acts on a
+  // deadline that has passed; it is a no-op for a non-party's id because the
+  // RLS read below still decides what is shown.
+  await applyDeadlines(id);
   const found = await getCollaboration(id);
   if (!found) notFound();
   const { collaboration: c, deliverables, events } = found;
@@ -33,6 +38,7 @@ export default async function CollaborationPage({ params }: { params: Promise<{ 
   return (
     <CollaborationDetailView
       side={side}
+      isAdmin={profile.role === "admin"}
       viewerId={profile.id}
       collaboration={c}
       deliverables={deliverables}

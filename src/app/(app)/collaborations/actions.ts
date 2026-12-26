@@ -456,3 +456,130 @@ export async function cancelCollaboration(_prev: ActionResult | null, fd: FormDa
   refresh(`/collaborations/${collabId}`);
   return OK;
 }
+
+// ---------------------------------------------------------------------------
+// The deal's money steps (migration 0062, deal contract of 2026-12-26).
+// Green Light never receives deal money: the company pays Green Light only
+// the platform fee, then pays the creator directly and records the proof.
+// ---------------------------------------------------------------------------
+
+/** Admin, until Kashier is wired: the payment link for the platform fee. */
+export async function setFeeLink(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const profile = await requireRole("admin");
+  const collabId = id(fd, "collaboration_id");
+  const link = httpsUrl(str(fd, "link"));
+  if (!collabId) return fail("ui.errors.invalid");
+  if (!link) return fail("collab.errors.url");
+  const r = await transition("collab_fee_set_link", () =>
+    createAdminClient().rpc("collab_fee_set_link", { p_admin: profile.id, p_collab: collabId, p_link: link }),
+  );
+  if (!r.ok) return r.result;
+  refresh(`/collaborations/${collabId}`, "/wallet");
+  return OK;
+}
+
+/** Admin, until Kashier's webhook does it: the platform fee arrived. */
+export async function markFeePaid(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const profile = await requireRole("admin");
+  const collabId = id(fd, "collaboration_id");
+  if (!collabId) return fail("ui.errors.invalid");
+  const r = await transition("collab_fee_mark_paid", () =>
+    createAdminClient().rpc("collab_fee_mark_paid", { p_admin: profile.id, p_collab: collabId }),
+  );
+  if (!r.ok) return r.result;
+  refresh(`/collaborations/${collabId}`, "/wallet");
+  return OK;
+}
+
+/** Admin, after a cancellation: the fee was refunded, credited or kept (clause 15.3). */
+export async function setFeeOutcome(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const profile = await requireRole("admin");
+  const collabId = id(fd, "collaboration_id");
+  const outcome = str(fd, "outcome");
+  if (!collabId || !["refunded", "credited", "kept"].includes(outcome)) return fail("ui.errors.invalid");
+  const r = await transition("collab_fee_set_outcome", () =>
+    createAdminClient().rpc("collab_fee_set_outcome", { p_admin: profile.id, p_collab: collabId, p_outcome: outcome }),
+  );
+  if (!r.ok) return r.result;
+  refresh(`/collaborations/${collabId}`, "/wallet");
+  return OK;
+}
+
+/** Creator: where the company pays them, for this deal only. */
+export async function setPayoutDetails(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const profile = await requireRole("creator");
+  const collabId = id(fd, "collaboration_id");
+  if (!collabId) return fail("ui.errors.invalid");
+  const details = str(fd, "details").trim();
+  if (details.length < 3 || details.length > 300) return fail("collab.errors.payout_details");
+  const blocked = (await consumeRateLimit("collab_write", profile.id)).allowed ? null : fail("collab.errors.rate_limited");
+  if (blocked) return blocked;
+  // Not masked: this is the one place the creator is asked for a payment
+  // handle, and only the company of this deal can read it (0026 RLS).
+  const r = await transition("collab_set_payout_details", () =>
+    createAdminClient().rpc("collab_set_payout_details", { p_creator: profile.id, p_collab: collabId, p_details: details }),
+  );
+  if (!r.ok) return r.result;
+  refresh(`/collaborations/${collabId}`, "/wallet");
+  return OK;
+}
+
+/** Company: proof of the direct transfer to the creator (clause 7.3). */
+export async function submitPaymentProof(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const profile = await requireRole("company");
+  const collabId = id(fd, "collaboration_id");
+  if (!collabId) return fail("ui.errors.invalid");
+  const reference = str(fd, "reference").trim();
+  if (reference.length < 2 || reference.length > 120) return fail("collab.errors.reference");
+  const date = parseDay(fd.get("date"));
+  if (!date.ok || !date.value) return fail("collab.errors.date");
+  const amount = parseAmount(fd.get("amount"), { required: true });
+  if (!amount.ok || !amount.value) return fail("collab.errors.amount");
+  const url = httpsUrl(str(fd, "url"));
+  if (url === false) return fail("collab.errors.url");
+  const blocked = (await consumeRateLimit("collab_write", profile.id)).allowed ? null : fail("collab.errors.rate_limited");
+  if (blocked) return blocked;
+  const r = await transition("collab_submit_payment_proof", () =>
+    createAdminClient().rpc("collab_submit_payment_proof", {
+      p_company: profile.id, p_collab: collabId, p_reference: reference, p_date: date.value as string,
+      p_amount: amount.value as number, p_url: url,
+    }),
+  );
+  if (!r.ok) return r.result;
+  refresh(`/collaborations/${collabId}`, "/wallet", "/inbox");
+  return OK;
+}
+
+/** Creator: the money arrived, or it did not (clause 7.3). */
+export async function respondPayment(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const profile = await requireRole("creator");
+  const collabId = id(fd, "collaboration_id");
+  const decision = str(fd, "decision");
+  if (!collabId || !["confirm", "dispute"].includes(decision)) return fail("ui.errors.invalid");
+  const rawNote = str(fd, "note").trim();
+  if (decision === "dispute" && (rawNote.length < 3 || rawNote.length > 1000)) return fail("collab.errors.note_required");
+  const blocked = (await consumeRateLimit("collab_write", profile.id)).allowed ? null : fail("collab.errors.rate_limited");
+  if (blocked) return blocked;
+  const note = decision === "dispute" ? (await cleanText(profile.id, rawNote)) ?? rawNote : null;
+  const r = await transition("collab_respond_payment", () =>
+    createAdminClient().rpc("collab_respond_payment", { p_creator: profile.id, p_collab: collabId, p_decision: decision, p_note: note }),
+  );
+  if (!r.ok) return r.result;
+  refresh(`/collaborations/${collabId}`, "/wallet", "/inbox");
+  return OK;
+}
+
+/** Creator: the content is live (only after the money arrived). */
+export async function markPublished(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const profile = await requireRole("creator");
+  const collabId = id(fd, "collaboration_id");
+  if (!collabId) return fail("ui.errors.invalid");
+  const url = httpsUrl(str(fd, "url"));
+  if (!url) return fail("collab.errors.url");
+  const r = await transition("collab_mark_published", () =>
+    createAdminClient().rpc("collab_mark_published", { p_creator: profile.id, p_collab: collabId, p_url: url }),
+  );
+  if (!r.ok) return r.result;
+  refresh(`/collaborations/${collabId}`, "/wallet");
+  return OK;
+}

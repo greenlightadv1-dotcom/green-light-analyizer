@@ -7,6 +7,7 @@ import { rateCardEn } from "./rate-card.ts";
 import { invitesEn } from "./invites.ts";
 import { worthEn } from "./worth.ts";
 import { campaignEn } from "./campaign.ts";
+import { dealPayEn } from "./deal-pay.ts";
 import { forecastEn } from "./forecast.ts";
 import { inviteRepliesEn } from "./invite-replies.ts";
 import { legalConsentEn } from "./legal-consent.ts";
@@ -31,7 +32,7 @@ const fr: Dictionary = {
     pricing: "Tarifs",
     knowWorth: "Know your worth",
     support: "Aide et support",
-    wallet: "Wallet (bientôt)",
+    wallet: "Wallet",
     download: "Get the app",
     subscription: "Subscription",
     adminWallet: "Wallets",
@@ -1772,6 +1773,15 @@ const fr: Dictionary = {
       collaboration_completed: "Collaboration terminée",
       collaboration_cancelled: "Collaboration annulée",
       message_received: "Nouveau message",
+      fee_link_set: "Platform fee payment link added",
+      fee_paid: "Platform fee paid: the deal started",
+      deliverable_deemed_approved: "Draft counted as approved (no answer in 3 working days)",
+      payment_proof_uploaded: "Company recorded the transfer to the creator",
+      payment_confirmed: "Creator confirmed the money arrived",
+      payment_deemed_received: "Transfer counted as received (no answer in 3 working days)",
+      payment_disputed: "Creator reported a problem with the transfer",
+      content_published: "Creator published the content",
+      fee_outcome_set: "Platform fee settled after cancellation",
     },
     errors: {
       not_found: "Cet élément ne vous est pas accessible. Actualisez la page.",
@@ -1786,6 +1796,10 @@ const fr: Dictionary = {
       too_many: "Une collaboration peut compter au plus 30 livrables.",
       no_deliverables: "Ajoutez au moins un livrable avant de terminer.",
       deliverables_open: "Tous les livrables doivent être approuvés avant de terminer la collaboration.",
+      fee_unpaid: "The company hasn't paid the platform fee yet, so the deal hasn't started.",
+      payment_open: "The creator hasn't confirmed the payment yet.",
+      payout_details: "Write 3 to 300 characters: an InstaPay address, wallet number or bank account in your name.",
+      reference: "Enter the transfer reference (2 to 120 characters).",
       title: "Le titre doit contenir de 3 à 120 caractères.",
       description: "La description doit contenir de 10 à 5 000 caractères.",
       amount: "Saisissez un montant en dollars US, par exemple 1500 ou 1500.50.",
@@ -2665,6 +2679,7 @@ const fr: Dictionary = {
   ...invitesEn,
   ...worthEn,
   ...campaignEn,
+  ...dealPayEn,
   ...forecastEn,
   ...inviteRepliesEn,
   ...legalConsentEn,

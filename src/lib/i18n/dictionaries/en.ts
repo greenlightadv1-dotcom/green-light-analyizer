@@ -6,6 +6,7 @@ import { rateCardEn } from "./rate-card.ts";
 import { invitesEn } from "./invites.ts";
 import { worthEn } from "./worth.ts";
 import { campaignEn } from "./campaign.ts";
+import { dealPayEn } from "./deal-pay.ts";
 import { forecastEn } from "./forecast.ts";
 import { inviteRepliesEn } from "./invite-replies.ts";
 import { legalConsentEn } from "./legal-consent.ts";
@@ -43,7 +44,7 @@ const en = {
     pricing: "Pricing",
     knowWorth: "Know your worth",
     support: "Support & Help",
-    wallet: "Wallet (soon)",
+    wallet: "Wallet",
     download: "Get the app",
     subscription: "Subscription",
     adminWallet: "Wallets",
@@ -1784,6 +1785,15 @@ const en = {
       collaboration_completed: "Collaboration completed",
       collaboration_cancelled: "Collaboration cancelled",
       message_received: "New message",
+      fee_link_set: "Platform fee payment link added",
+      fee_paid: "Platform fee paid: the deal started",
+      deliverable_deemed_approved: "Draft counted as approved (no answer in 3 working days)",
+      payment_proof_uploaded: "Company recorded the transfer to the creator",
+      payment_confirmed: "Creator confirmed the money arrived",
+      payment_deemed_received: "Transfer counted as received (no answer in 3 working days)",
+      payment_disputed: "Creator reported a problem with the transfer",
+      content_published: "Creator published the content",
+      fee_outcome_set: "Platform fee settled after cancellation",
     },
     errors: {
       not_found: "That item isn't available to you. Refresh the page.",
@@ -1798,6 +1808,10 @@ const en = {
       too_many: "A collaboration can have at most 30 deliverables.",
       no_deliverables: "Add at least one deliverable before completing.",
       deliverables_open: "Every deliverable must be approved before the collaboration is completed.",
+      fee_unpaid: "The company hasn't paid the platform fee yet, so the deal hasn't started.",
+      payment_open: "The creator hasn't confirmed the payment yet.",
+      payout_details: "Write 3 to 300 characters: an InstaPay address, wallet number or bank account in your name.",
+      reference: "Enter the transfer reference (2 to 120 characters).",
       title: "The title must be 3 to 120 characters.",
       description: "The description must be 10 to 5,000 characters.",
       amount: "Enter an amount in US dollars, like 1500 or 1500.50.",
@@ -2677,6 +2691,7 @@ const en = {
   ...invitesEn,
   ...worthEn,
   ...campaignEn,
+  ...dealPayEn,
   ...forecastEn,
   ...inviteRepliesEn,
   ...legalConsentEn,

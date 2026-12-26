@@ -131,3 +131,57 @@ export async function getCollaboration(collabId: string): Promise<{
   ]);
   return { collaboration, deliverables: deliverables ?? [], events: events ?? [] };
 }
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Settle the deal's working-day deadlines (0062): a draft the company did not
+ * answer in 3 working days counts as approved, and a transfer the creator did
+ * not answer in 3 working days counts as received. Service role, because only
+ * the server may call it; it changes nothing before a deadline has passed.
+ */
+export async function applyDeadlines(collabId: string): Promise<void> {
+  if (!UUID_RE.test(collabId)) return;
+  const { error } = await createAdminClient().rpc("collab_apply_deadlines", { p_collab: collabId });
+  if (error) log.error("collab.deadlines_failed", { error });
+}
+
+export type LedgerRow = {
+  collaboration: Collaboration;
+  deliverables: { status: Deliverable["status"] }[];
+  briefTitle: string;
+  counterpart: string;
+};
+
+/**
+ * The wallet's deal ledger: every agreed collaboration the caller is a party
+ * to (RLS decides), with what each one's money steps need. Nothing here is a
+ * balance: Green Light holds no deal money.
+ */
+export async function listDealLedger(viewerId: string): Promise<LedgerRow[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("collaborations")
+    .select("*")
+    .neq("status", "negotiating")
+    .not("agreed_at", "is", null)
+    .order("agreed_at", { ascending: false })
+    .limit(100);
+  const rows = data ?? [];
+  if (!rows.length) return [];
+  const ids = rows.map((r) => r.id);
+  const [{ data: deliverables }, titles, names] = await Promise.all([
+    supabase.from("deliverables").select("collaboration_id, status").in("collaboration_id", ids),
+    briefTitlesFor(rows),
+    displayNames(rows.flatMap((r) => [r.company_id, r.creator_id])),
+  ]);
+  return rows.map((c) => ({
+    collaboration: c,
+    deliverables: (deliverables ?? []).filter((d) => d.collaboration_id === c.id).map((d) => ({ status: d.status })),
+    briefTitle: titles.get(c.brief_id) ?? "",
+    counterpart:
+      c.company_id === viewerId ? names.get(c.creator_id) ?? "—"
+      : c.creator_id === viewerId ? names.get(c.company_id) ?? "—"
+      : `${names.get(c.company_id) ?? "—"} · ${names.get(c.creator_id) ?? "—"}`,
+  }));
+}
