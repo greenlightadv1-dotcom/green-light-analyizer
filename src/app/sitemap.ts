@@ -41,7 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
-    // How to add Green Light to Claude as a connector (§44).
+    // How to add Green Light to Claude as a connector (§46).
     {
       url: `${base}/claude`,
       lastModified: new Date(),

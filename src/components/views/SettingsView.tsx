@@ -40,7 +40,7 @@ export function SettingsView({
   recoveryLeft?: number | null;
   /** Arrived here after a recovery code turned two-factor off. */
   recovered?: boolean;
-  /** Claude connector connections (§44); null when 0063 is not applied, undefined on /preview. */
+  /** Claude connector connections (§46); null when 0063 is not applied, undefined on /preview. */
   claudeConnections?: ConnectionItem[] | null;
   demo?: boolean;
 }) {

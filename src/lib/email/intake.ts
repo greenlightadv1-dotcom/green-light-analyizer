@@ -18,7 +18,7 @@ import { runSecurityCheck } from "@/lib/security/check";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { escapeLikePattern } from "@/lib/supabase/like";
 import { notifyNewDeal } from "@/lib/whatsapp";
-import { pushNewDeal, pushNewMessage } from "@/lib/push/notify";
+import { pushForwardingConfirmation, pushNewDeal, pushNewMessage } from "@/lib/push/notify";
 import { log } from "@/lib/log";
 import type { CountryShare, SponsorshipType } from "@/lib/types/database";
 import { isVerifiedGeoFresh } from "@/lib/oauth/youtube-freshness";
@@ -464,8 +464,9 @@ export async function processInboundEmail(
   email = mergeReceivedEmail(meta, fetched.email);
 
   // Gmail's forwarding confirmation is setup mail, not an offer (D4): no room,
-  // no evaluation, no alert, and its link is never visited by the server. The held
-  // panel shows the creator the code or the link (gmail-confirmation.ts).
+  // no evaluation, no deal alert, and its link is never visited by the server.
+  // The held panel shows the creator the code or the link
+  // (gmail-confirmation.ts), and a push tells them it is there.
   if (
     isGmailForwardingConfirmation({
       from: sender,
@@ -475,7 +476,7 @@ export async function processInboundEmail(
       authentication: fetched.email.authentication,
     })
   ) {
-    return finish({
+    const outcome = await finish({
       status: "rejected",
       // The link's path (host fixed in code) and the requesting address ride
       // in `detail` so the held panel can offer "Approve in Gmail".
@@ -485,6 +486,8 @@ export async function processInboundEmail(
       ),
       creatorId: creator.id,
     });
+    pushForwardingConfirmation(creator.id);
+    return outcome;
   }
 
   // A sign-in code, password reset or security alert is never an offer, and

@@ -1,7 +1,7 @@
 import { revokeByToken } from "@/lib/mcp/oauth-server";
 import { json, preflight, readBody } from "@/lib/mcp/http";
 
-/** RFC 7009 token revocation for the Claude connector (§44). Always 200, as the RFC asks. */
+/** RFC 7009 token revocation for the Claude connector (§46). Always 200, as the RFC asks. */
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {

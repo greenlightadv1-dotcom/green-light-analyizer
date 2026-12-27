@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { createECDH, randomBytes } from "node:crypto";
 import { beforeEach, test } from "node:test";
 
 // Loaded through ./register.mjs (see the "test" script): the real intake.ts,
@@ -333,6 +334,42 @@ test("a link-format Gmail confirmation (no code in the subject) opens no room an
   assert.equal(db.deal_chats.length, 0);
   assert.equal(state.evaluations.length, 0);
   assert.equal(inbound().detail, `gmail forwarding confirmation|${path}|creator@mail.example`);
+});
+
+test("a Gmail confirmation pushes to the creator's own devices, and never contacts Google", async () => {
+  const p256 = () => {
+    const ecdh = createECDH("prime256v1");
+    ecdh.generateKeys();
+    return ecdh;
+  };
+  const realFetch = globalThis.fetch;
+  const realKey = process.env.VAPID_PRIVATE_KEY;
+  const device = (profile_id: string) => ({
+    id: `sub-${profile_id}`,
+    profile_id,
+    endpoint: `https://fcm.googleapis.com/fcm/send/${profile_id}`,
+    p256dh: p256().getPublicKey().toString("base64url"),
+    auth: randomBytes(16).toString("base64url"),
+  });
+  const called: string[] = [];
+  process.env.VAPID_PRIVATE_KEY = p256().getPrivateKey().toString("base64url").padStart(43, "A");
+  db.push_subscriptions = [device("creator-1"), device("creator-2")];
+  globalThis.fetch = (async (url: unknown) => {
+    called.push(String(url));
+    return new Response(null, { status: 201 });
+  }) as typeof fetch;
+  try {
+    const gmail = { from: "forwarding-noreply@google.com", subject: GMAIL_SUBJECT };
+    await processInboundEmail(meta(gmail), { fetchContent: content({ ...gmail, text: GMAIL_BODY, headers: {} }) });
+    for (let i = 0; i < 100 && called.length === 0; i++) await new Promise((r) => setTimeout(r, 5));
+    assert.deepEqual(called, ["https://fcm.googleapis.com/fcm/send/creator-1"]);
+    assert.equal(state.notifications, 0, "no deal alert");
+  } finally {
+    globalThis.fetch = realFetch;
+    if (realKey === undefined) delete process.env.VAPID_PRIVATE_KEY;
+    else process.env.VAPID_PRIVATE_KEY = realKey;
+    delete db.push_subscriptions;
+  }
 });
 
 test("a 'confirmation' that failed DKIM is not trusted and goes through the normal screen", async () => {

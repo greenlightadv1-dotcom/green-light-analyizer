@@ -482,11 +482,13 @@ export default function PrivacyPage() {
       <h2>6. Meta and Instagram data</h2>
       <p>
         If you connect an Instagram professional account, we request access to
-        its insights to retrieve your audience&apos;s country breakdown, and to
-        recent post captions if you ask us to detect your content niche.
+        its follower count, post count, the view counts of your recent posts
+        (we keep only their median) and your audience&apos;s country breakdown,
+        and to recent post captions if you ask us to detect your content niche.
       </p>
       <p>
-        We use it only for those two features, we do not use it for advertising,
+        We use it only for your media kit, pricing suggestions and niche detection,
+        we do not use it for advertising,
         and we do not sell or transfer it. Disconnecting in your media kit
         settings deletes the tokens and clears the derived figures immediately.
         You can also remove Green Light from your Instagram or Facebook apps

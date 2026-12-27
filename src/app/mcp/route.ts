@@ -7,7 +7,7 @@ import { MCP_TOOLS } from "@/lib/mcp/tools";
 import { json, originFor, preflight, readBody } from "@/lib/mcp/http";
 
 /**
- * Green Light's MCP server, the Claude connector (CLAUDE.md §44):
+ * Green Light's MCP server, the Claude connector (CLAUDE.md §46):
  * https://greenlightadvs.com/mcp, Streamable HTTP, stateless, plain JSON
  * answers. Every request needs a Bearer access token from the connector's own
  * OAuth (oauth-server.ts); without one it answers 401 with the

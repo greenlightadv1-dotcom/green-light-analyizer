@@ -5,6 +5,7 @@ import { growthPagesEn } from "./growth-pages.ts";
 import { appRedesignEn } from "./app-redesign.ts";
 import { rateCardEn } from "./rate-card.ts";
 import { invitesEn } from "./invites.ts";
+import { firstEmailEn } from "./first-email.ts";
 import { worthEn } from "./worth.ts";
 import { campaignEn } from "./campaign.ts";
 import { claudeConnectorEn } from "./claude-connector.ts";
@@ -616,7 +617,7 @@ const de: Dictionary = {
     showSetupGuide: "So richtest du die Weiterleitung ein",
     step1: "Öffne Gmail auf einem Computer und gehe zu Einstellungen → Alle Einstellungen anzeigen → Weiterleitung und POP/IMAP.",
     step2: "Klicke auf „Weiterleitungsadresse hinzufügen“, füge die obige Adresse ein und bestätige.",
-    step3: "Gmail sendet einen Bestätigungscode an deine Green-Light-Adresse. Öffne hier deinen Deal-Posteingang: Der Code erscheint oben unter „Vom Filter zurückgehaltene E-Mails“. Gib ihn in den Weiterleitungseinstellungen von Gmail ein und klicke auf Bestätigen. Green Light bestätigt die Weiterleitung nie für dich.",
+    step3: "Gmail sendet eine Bestätigungsanfrage an deine Green-Light-Adresse. Öffne hier deinen Deal-Posteingang: Die Anfrage erscheint oben. Klicke auf „In Gmail freigeben“ und bestätige auf der Google-Seite. Siehst du statt der Schaltfläche einen Code, gib ihn in den Weiterleitungseinstellungen von Gmail ein. Green Light bestätigt die Weiterleitung nie für dich.",
     step4: "Wähle zurück in Gmail „Kopie eingehender Nachrichten weiterleiten an“ und wähle diese Adresse aus.",
     step5: "Optional, aber empfohlen: Verwende stattdessen Filter, sodass nur geschäftliche Anfragen weitergeleitet werden statt deines gesamten Posteingangs.",
     privacyFooter:
@@ -2680,6 +2681,7 @@ const de: Dictionary = {
   ...appRedesignEn,
   ...rateCardEn,
   ...invitesEn,
+  ...firstEmailEn,
   ...worthEn,
   ...campaignEn,
   ...claudeConnectorEn,

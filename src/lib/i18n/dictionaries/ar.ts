@@ -5,6 +5,7 @@ import { growthPagesAr } from "./growth-pages.ts";
 import { appRedesignAr } from "./app-redesign.ts";
 import { rateCardAr } from "./rate-card.ts";
 import { invitesAr } from "./invites.ts";
+import { firstEmailAr } from "./first-email.ts";
 import { worthAr } from "./worth.ts";
 import { campaignAr } from "./campaign.ts";
 import { claudeConnectorAr } from "./claude-connector.ts";
@@ -608,7 +609,7 @@ const ar: Dictionary = {
     showSetupGuide: "كيفية إعداد إعادة التوجيه",
     step1: "افتح Gmail على جهاز كمبيوتر واذهب إلى الإعدادات ← عرض جميع الإعدادات ← إعادة التوجيه وPOP/IMAP.",
     step2: "انقر على «إضافة عنوان إعادة توجيه»، الصق العنوان أعلاه، وأكِّد.",
-    step3: "يرسل Gmail رمز تأكيد إلى عنوانك في Green Light. افتح صندوق الصفقات هنا: يظهر الرمز في الأعلى ضمن «الرسائل التي حجبها الفلتر». أدخله في إعدادات إعادة التوجيه في Gmail ثم انقر «تحقق». لا يؤكد Green Light إعادة التوجيه نيابةً عنك أبدًا.",
+    step3: "يرسل Gmail طلب تأكيد إلى عنوانك في Green Light. افتح صندوق الصفقات هنا: يظهر الطلب في الأعلى. اضغط «وافق من Gmail» وأكِّد في صفحة Google. إن ظهر لك رمز بدلًا من الزر، فأدخله في إعدادات إعادة التوجيه في Gmail. لا يؤكد Green Light إعادة التوجيه نيابةً عنك أبدًا.",
     step4: "عد إلى Gmail، اختر «إعادة توجيه نسخة من البريد الوارد إلى» واختر ذلك العنوان.",
     step5: "اختياري لكن مُوصى به: استخدم المرشِّحات بدلاً من ذلك، بحيث تُعاد توجيه استفسارات العمل فقط بدلاً من صندوق واردك بالكامل.",
     privacyFooter:
@@ -2672,6 +2673,7 @@ const ar: Dictionary = {
   ...appRedesignAr,
   ...rateCardAr,
   ...invitesAr,
+  ...firstEmailAr,
   ...worthAr,
   ...campaignAr,
   ...claudeConnectorAr,

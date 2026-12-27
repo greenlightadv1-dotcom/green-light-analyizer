@@ -18,7 +18,7 @@ const TOOLS = [
   "get_my_content_plan",
 ] as const;
 
-/** "Use Green Light inside Claude" (§44): how to add the connector, what it can read, and what it cannot do. */
+/** "Use Green Light inside Claude" (§46): how to add the connector, what it can read, and what it cannot do. */
 export function ClaudeConnectorView({ url }: { url: string }) {
   const { t, locale } = useTranslation();
   const privacyHref = locale === "ar" ? "/privacy/ar" : "/privacy";

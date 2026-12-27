@@ -148,7 +148,7 @@ async function writeKickExtras(kitId: string, stats: AccountStats, now: string):
 }
 
 /** Disconnecting removes the synced counts too: they were only true while connected. */
-export async function clearAccountStats(creatorId: string, platform: ConnectPlatform): Promise<void> {
+export async function clearAccountStats(creatorId: string, platform: ConnectPlatform | "instagram"): Promise<void> {
   const service = createAdminClient();
   const { error } = await service
     .from("media_kits")

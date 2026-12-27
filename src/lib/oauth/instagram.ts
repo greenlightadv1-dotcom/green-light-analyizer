@@ -3,6 +3,7 @@ import "server-only";
 import { fetchManagedPages } from "./meta-pages";
 import { getOAuthConnection } from "./tokens";
 import { parseFollowerCountries } from "./instagram-demographics";
+import { parseMediaViews } from "./instagram-views";
 import type { CountryShare } from "@/lib/types/database";
 
 /**
@@ -154,6 +155,38 @@ export async function fetchBasicMetrics(
   } catch {
     return null;
   }
+}
+
+/**
+ * View counts of the latest 20 posts (`views` insight, one call per post). A
+ * post without it (an album, or one older than the professional account) is
+ * left out. Null when the post list itself cannot be read.
+ */
+export async function fetchRecentViews(
+  accessToken: string,
+  igUserId: string,
+): Promise<number[] | null> {
+  const get = async (path: string, params: Record<string, string>): Promise<unknown> => {
+    try {
+      const query = new URLSearchParams({ ...params, access_token: accessToken });
+      const response = await fetch(`${GRAPH}/${path}?${query.toString()}`, {
+        signal: AbortSignal.timeout(10_000),
+      });
+      return response.ok ? await response.json() : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const list = (await get(`${igUserId}/media`, { fields: "id", limit: "20" })) as
+    | { data?: { id?: string }[] }
+    | null;
+  if (!list) return null;
+  const ids = (list.data ?? []).map((m) => m.id).filter((id): id is string => Boolean(id));
+  const views = await Promise.all(
+    ids.map(async (id) => parseMediaViews(await get(`${encodeURIComponent(id)}/insights`, { metric: "views" }))),
+  );
+  return views.filter((v): v is number => v !== null);
 }
 
 export type InstagramRecentPost = {

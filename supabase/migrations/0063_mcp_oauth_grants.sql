@@ -3,7 +3,7 @@
 --
 -- WHAT
 --   Green Light can be added to Claude as a connector (a remote MCP server at
---   /mcp, CLAUDE.md §44). A person adds it in Claude, signs in with their own
+--   /mcp, CLAUDE.md §46). A person adds it in Claude, signs in with their own
 --   Green Light account and presses Allow; Claude then reads that person's
 --   own data through read-only tools. This table is the record of each Allow:
 --   one row per connection (a "grant").

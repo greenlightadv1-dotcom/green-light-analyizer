@@ -3,7 +3,7 @@ import { PENDING_COOKIE, PENDING_TTL_SECONDS, checkAuthorizeRequest, redirectWit
 import { clientKey, serverOrigins } from "@/lib/mcp/oauth-server";
 
 /**
- * Start of the Claude connector's sign-in (§44). Checks the request, keeps it
+ * Start of the Claude connector's sign-in (§46). Checks the request, keeps it
  * in a short signed cookie, then sends the person to /oauth/consent, which
  * asks them to sign in to Green Light first if they are not. An unknown
  * client or return address is shown on the consent page and never redirected

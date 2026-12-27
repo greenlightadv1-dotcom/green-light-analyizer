@@ -135,7 +135,10 @@ export function PlatformCard({
   // recent uploads, never typed. Without a connection the field stays manual.
   const now = new Date();
   const youtubeSynced = youtubeStatsSynced(platform, kit?.youtube_stats_synced_at, now);
-  const viewsAuto = platform === "youtube" && (oauthManaged || youtubeSynced);
+  const viewsAuto =
+    platform === "youtube"
+      ? oauthManaged || youtubeSynced
+      : isFresh(kit?.stats_synced_at, now) && kit?.recent_median_views != null;
   // The sync writes engagement too, so once it has, the field is not typed.
   const engagementAuto = youtubeSynced && kit?.engagement_rate != null;
   // Header label: verified over an analytics connection; synced when the

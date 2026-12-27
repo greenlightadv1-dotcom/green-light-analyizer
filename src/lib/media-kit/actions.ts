@@ -10,6 +10,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchYoutubeChannelStats, fetchYoutubeRecentVideos, type ChannelRef } from "@/lib/youtube/client";
 import { persistYoutubeStats } from "./youtube-sync";
+import { syncInstagramKit } from "./instagram-sync";
+import { clearAccountStats } from "@/lib/connect/kit";
 import { parsePlatformHandle, isYoutubeChannelId } from "./handle";
 import { deleteOAuthConnection } from "@/lib/oauth/tokens";
 import * as youtubeOAuth from "@/lib/oauth/youtube";
@@ -218,6 +220,9 @@ export async function disconnectAnalytics(formData: FormData): Promise<void> {
       })
       .eq("creator_id", profile.id)
       .eq("platform", platform);
+
+    // Synced counts were only true while connected.
+    if (platform === "instagram") await clearAccountStats(profile.id, platform);
 
     if (isRealOAuthPlatform(platform)) {
       await deleteOAuthConnection(profile.id, platform);
@@ -475,52 +480,15 @@ export async function syncInstagramStats(
   const limit = await consumeRateLimit("platform_sync", profile.id);
   if (!limit.allowed) return { error: limit.message, synced: false };
 
-  const accessToken = await instagramOAuth.getValidAccessToken(profile.id);
-  if (!accessToken) {
-    return {
-      error: "Your connection has expired or is missing — reconnect above.",
-      synced: false,
-    };
-  }
-
-  const service = createAdminClient();
-  const { data: connection } = await service
-    .from("oauth_connections")
-    .select("external_account_id")
-    .eq("creator_id", profile.id)
-    .eq("platform", "instagram")
-    .maybeSingle();
-
-  if (!connection?.external_account_id) {
-    return { error: "Reconnect above to sync.", synced: false };
-  }
-
-  const metrics = await instagramOAuth.fetchBasicMetrics(
-    accessToken,
-    connection.external_account_id,
-  );
-  if (!metrics) {
-    return {
-      error: "actionErrors.instagramNoResponse",
-      synced: false,
-    };
-  }
-
-  const { error } = await service
-    .from("media_kits")
-    .update({
-      subscriber_count: metrics.followersCount,
-      media_count: metrics.mediaCount,
-      last_synced_at: new Date().toISOString(),
-    })
-    .eq("creator_id", profile.id)
-    .eq("platform", "instagram");
-
-  if (error) {
-    return {
-      error: "actionErrors.instagramStatsNotSaved",
-      synced: false,
-    };
+  const result = await syncInstagramKit(profile.id);
+  if (result !== "synced") {
+    const error = {
+      expired: "Your connection has expired or is missing — reconnect above.",
+      no_account: "Reconnect above to sync.",
+      no_response: "actionErrors.instagramNoResponse",
+      not_saved: "actionErrors.instagramStatsNotSaved",
+    }[result];
+    return { error, synced: false };
   }
 
   revalidatePath("/media-kit");

@@ -1,7 +1,7 @@
 import { cadence, topContent, type Cadence, type SyncedVideo } from "../youtube/content-analytics.ts";
 
 /**
- * The pure half of the connector's content tools (CLAUDE.md §44): turning
+ * The pure half of the connector's content tools (CLAUDE.md §46): turning
  * what each platform returns into one shape, and summing up a creator's
  * recent uploads so Claude can plan content in their style. Pure, tested in
  * content-core.test.ts.

@@ -7,7 +7,7 @@ import { ConnectorNotReady, accountBlock, clientKey, createGrant } from "@/lib/m
 import { log } from "@/lib/log";
 
 /**
- * The person's answer on /oauth/consent (§44). Both actions return the
+ * The person's answer on /oauth/consent (§46). Both actions return the
  * address to go to rather than redirecting, because the site's CSP has
  * form-action 'self' and the answer goes back to Claude's own address; the
  * page then moves the browser there. The pending request is read from its

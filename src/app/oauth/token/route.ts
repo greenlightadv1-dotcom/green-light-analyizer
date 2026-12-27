@@ -2,7 +2,7 @@ import { exchangeCode, refreshTokens } from "@/lib/mcp/oauth-server";
 import { json, preflight, readBody } from "@/lib/mcp/http";
 
 /**
- * The Claude connector's token endpoint (§44): swaps a one-time code for
+ * The Claude connector's token endpoint (§46): swaps a one-time code for
  * tokens, and rotates a refresh token. Form-encoded, as RFC 6749 and
  * Anthropic's connector docs require. Errors use RFC 6749 codes
  * (invalid_grant for a dead refresh token).

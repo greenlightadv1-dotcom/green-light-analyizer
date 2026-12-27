@@ -10,7 +10,7 @@ import { disconnectClaude } from "@/app/(app)/settings/claude-actions";
 import type { ConnectionItem } from "@/lib/mcp/oauth-server";
 
 /**
- * Settings → Claude (§44): the apps the person allowed through the Claude
+ * Settings → Claude (§46): the apps the person allowed through the Claude
  * connector, with Disconnect. `items` is null when migration 0063 is not
  * applied, which reads as "not switched on yet".
  */

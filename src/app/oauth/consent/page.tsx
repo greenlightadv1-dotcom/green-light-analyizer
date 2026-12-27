@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 const PROBLEMS = new Set(["invalid_client", "invalid_request", "not_configured"]);
 
 /**
- * The Allow page of the Claude connector's sign-in (§44). Not public: the
+ * The Allow page of the Claude connector's sign-in (§46). Not public: the
  * proxy sends a signed-out person to /login and back here. The request itself
  * was checked by /oauth/authorize and waits in a signed cookie.
  */

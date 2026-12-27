@@ -1,6 +1,6 @@
 /**
  * The Model Context Protocol, as much of it as a read-only tool server needs
- * (CLAUDE.md §44): JSON-RPC 2.0 over Streamable HTTP, answered with plain
+ * (CLAUDE.md §46): JSON-RPC 2.0 over Streamable HTTP, answered with plain
  * JSON (no event stream, no session). Pure and transport-free, so it is
  * unit-tested directly (protocol.test.ts); the HTTP route (app/mcp/route.ts)
  * does authentication and hands each message here.

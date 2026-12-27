@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 /**
- * The pure half of the Claude connector's sign-in (CLAUDE.md §44): OAuth 2.1
+ * The pure half of the Claude connector's sign-in (CLAUDE.md §46): OAuth 2.1
  * with PKCE, as Anthropic's connector docs ask for
  * (claude.com/docs/connectors/building/authentication). No network, no
  * database, so every rule here is unit-tested (oauth-core.test.ts).

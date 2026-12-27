@@ -25,7 +25,7 @@ import { aalFromAccessToken, FEDERATED_MARK_COOKIE, isFederatedSession, needsSec
  * "/links" is the "link in bio" page: the address put in Green Light's social
  * bios, opened by people who have no account.
  *
- * The Claude connector (§44): "/mcp" is called by Claude's servers with a
+ * The Claude connector (§46): "/mcp" is called by Claude's servers with a
  * Bearer token and no cookie, and answers 401 itself; "/.well-known" and the
  * OAuth endpoints are read and called signed-out by design; "/claude" is the
  * public setup page. "/oauth/consent" is deliberately NOT public: a signed-out

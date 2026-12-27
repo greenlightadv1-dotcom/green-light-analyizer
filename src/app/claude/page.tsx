@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Public setup page for the Claude connector (CLAUDE.md §44), and the
+ * Public setup page for the Claude connector (CLAUDE.md §46), and the
  * documentation URL a directory listing needs. Public (session.ts
  * PUBLIC_PATHS); reads and writes nothing.
  */

@@ -32,7 +32,7 @@ import {
 } from "./protocol";
 
 /**
- * The connector's tools (CLAUDE.md §44). Phase 1 is read-only by the owner's
+ * The connector's tools (CLAUDE.md §46). Phase 1 is read-only by the owner's
  * decision: nothing here sends, pays, saves or changes anything, and every
  * tool is annotated readOnlyHint. Every read is the service role scoped by
  * ctx.profile.id, which came from a verified access token and a live grant

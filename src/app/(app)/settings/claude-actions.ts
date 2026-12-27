@@ -5,7 +5,7 @@ import { requireProfile } from "@/lib/auth";
 import { disconnect } from "@/lib/mcp/oauth-server";
 
 /**
- * Settings → Claude (§44): disconnect one of the person's own connector
+ * Settings → Claude (§46): disconnect one of the person's own connector
  * connections. Scoped to the session's own profile id; the grant id only
  * picks which of their own rows. Claude's next call then gets a 401.
  */

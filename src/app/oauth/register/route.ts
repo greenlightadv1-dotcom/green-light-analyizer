@@ -3,7 +3,7 @@ import { clientKey } from "@/lib/mcp/oauth-server";
 import { json, preflight, readBody } from "@/lib/mcp/http";
 
 /**
- * RFC 7591 Dynamic Client Registration for the Claude connector (§44).
+ * RFC 7591 Dynamic Client Registration for the Claude connector (§46).
  * Stateless: the client id is the signed registration, so nothing is stored
  * here and the directory's traffic cannot fill a table. Only Claude's own
  * callback and loopback addresses can be registered (oauth-core.ts).

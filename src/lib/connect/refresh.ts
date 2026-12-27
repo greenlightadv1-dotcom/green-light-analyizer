@@ -6,12 +6,13 @@ import { accountConnectAvailable } from "@/lib/media-kit/platforms";
 import { CONNECT_PLATFORMS, isConnectPlatform } from "./providers";
 import { credentials, fetchAccountStats, validAccessToken } from "./server";
 import { writeAccountStats } from "./kit";
+import { syncInstagramKit } from "@/lib/media-kit/instagram-sync";
 
 /** A kit synced more recently than this is left alone by the daily refresh. */
 const REFRESH_AFTER_MS = 2 * 86_400_000;
 
 /**
- * Daily upkeep for connected Twitch, Kick and TikTok accounts (0042): the same
+ * Daily upkeep for connected Instagram, Facebook, Twitch, Kick and TikTok accounts (0042): the same
  * read "Sync now" does, run for every connection whose counts are over two days
  * old, so follower counts and growth snapshots stay current without the creator
  * pressing anything. Best-effort and bounded by `deadlineAt`: a connection whose
@@ -26,7 +27,7 @@ export async function refreshConnectedAccounts(deadlineAt: number): Promise<{ re
     const { data: connections, error } = await service
       .from("oauth_connections")
       .select("creator_id, platform")
-      .in("platform", [...CONNECT_PLATFORMS])
+      .in("platform", [...CONNECT_PLATFORMS, "instagram"])
       .order("updated_at", { ascending: true })
       .limit(200);
     if (error) {
@@ -36,9 +37,8 @@ export async function refreshConnectedAccounts(deadlineAt: number): Promise<{ re
 
     for (const c of connections ?? []) {
       if (Date.now() > deadlineAt) break;
-      if (!isConnectPlatform(c.platform)) continue;
       const p = c.platform;
-      if (!accountConnectAvailable(p)) continue;
+      if (p !== "instagram" && !(isConnectPlatform(p) && accountConnectAvailable(p))) continue;
 
       const { data: kit } = await service
         .from("media_kits")
@@ -48,6 +48,13 @@ export async function refreshConnectedAccounts(deadlineAt: number): Promise<{ re
         .maybeSingle();
       const last = kit?.stats_synced_at ? Date.parse(kit.stats_synced_at) : Number.NaN;
       if (Number.isFinite(last) && Date.now() - last < REFRESH_AFTER_MS) continue;
+
+      if (p === "instagram") {
+        if ((await syncInstagramKit(c.creator_id)) === "synced") refreshed++;
+        else skipped++;
+        continue;
+      }
+      if (!isConnectPlatform(p)) continue;
 
       const creds = credentials(p);
       const access = creds ? await validAccessToken(c.creator_id, p, creds) : null;

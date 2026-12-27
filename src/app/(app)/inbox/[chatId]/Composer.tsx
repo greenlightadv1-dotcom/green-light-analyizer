@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/Button";
+import { ConfirmFirstEmail } from "@/components/deals/ConfirmFirstEmail";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { useTranslation } from "@/components/LocaleProvider";
 import { maskSensitiveData } from "@/lib/mask";
@@ -144,7 +145,11 @@ export function Composer({
   // raw draft into the thread would show the sender something the room does
   // not actually contain.
   useEffect(() => {
-    if (!demo && !state.error) formRef.current?.reset();
+    if (demo) return;
+    if (!state.error) formRef.current?.reset();
+    // Not sent (refused, or waiting for the address to be confirmed): the words go back in the box.
+    const back = state.confirm?.text ?? state.unsentText;
+    if (back && textareaRef.current) textareaRef.current.value = back;
   }, [state, demo]);
 
   if (replyOff) {
@@ -277,6 +282,8 @@ export function Composer({
           </div>
         ) : null}
       </div>
+
+      {state.confirm ? <ConfirmFirstEmail chatId={chatId} pending={state.confirm} action={formAction} /> : null}
 
       <form
         ref={formRef}

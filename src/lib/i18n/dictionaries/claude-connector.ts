@@ -1,5 +1,5 @@
 /**
- * The Claude connector (owner-requested, 2026-12-27, CLAUDE.md §44): the
+ * The Claude connector (owner-requested, 2026-12-27, CLAUDE.md §46): the
  * public setup page /claude, the Allow page /oauth/consent and the Settings
  * card that lists and disconnects connections.
  *

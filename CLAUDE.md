@@ -1371,106 +1371,6 @@ service, company-side new-message notifications, and the §11 roadmap.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-## 17. Marketplace features and G (not yet deployed, 2026-10-31)
-
-Owner-approved development pass: eight features and the G assistant. **None of
-it is deployed yet.** Migration 0024 **was applied to the live project by the
-owner** through the Supabase SQL Editor, and its verification checks
-(`docs/handoff/migration-0024/0024_verify.sql`) passed. This was confirmed by
-the owner on 2026-10-31 and not independently re-checked from this repository.
-A SQL Editor run is not recorded in Supabase's migration history, unlike
-0022/0023, but 0024 is idempotent if a later `supabase db push` reruns it.
-The code still tolerates a database without 0024. In that case Get Started
-says applications aren't open, onboarding saves only what the old schema
-holds, and the uploads and representatives features answer "unavailable".
-
-- **Get Started** (`/get-started`, public): Creator, Company and Company
-  Representative journeys. It replaces the Discord "Request access" link.
-  - It is still admin-gated (§4, Terms §2). An application lands in
-    `access_requests` (service role, honeypot, hashed-IP rate limit
-    `access_request`).
-  - An admin creates the account from `/admin/requests` →
-    `/admin/users?request=<id>`. `createUser` marks the application approved,
-    by compare-and-set on `status='pending'`.
-  - No visitor ever creates an auth user. True self-signup would need a Terms
-    change and is an owner decision.
-- **Representatives**: the `company_members` link table, written by admins
-  only. A representative is a normal `company` account; there is no new role.
-  The link shows them who they represent and grants no access to that
-  company's deals.
-- **Onboarding** (`/onboarding`): the checklist is computed from real data
-  (`src/lib/onboarding.ts`), so it is never stored and never drifts.
-  - A company cannot send a Discover offer until its details are complete.
-  - The company description refuses contact details using the §6.1 masker.
-- **Taxonomy** (`src/lib/taxonomy.ts`): a controlled list of categories, games
-  and formats, with assumptions documented in the file.
-  - Stored in `profiles.creator_categories/creator_games/content_formats`.
-  - These columns are **not** client-writable. Server actions validate first.
-- **Uploads**: `/api/uploads/avatar` (public `avatars` bucket, 2 MB) and
-  `/api/uploads/documents` (private `creator-documents`, 5 MB, 60-second
-  signed links).
-  - The file type is decided by magic bytes, never by name or declared type.
-  - Paths are `<owner uuid>/<file>`, and there are no client storage policies.
-- **Discovery**: filtering, sorting and pagination happen on the server
-  (`src/lib/discovery.ts`), over the `creator_directory()` RPC. 0024 extends
-  it with classification and freshness. Verified geography is returned only
-  when under 30 days old, and the RPC returns no contact or intake columns.
-- **G** (`/api/g`, `src/lib/g/*`, `src/components/g/*`): mounted site-wide.
-  - **Data scope.** G reads only the caller's own data through RLS (never the
-    service role). Companies also get the directory RPC. Admins get
-    navigation help only.
-  - **Prompt-injection defence.** Untrusted text sits in fenced blocks and is
-    masked.
-  - **Actions** are allow-listed navigation only. Parameters must come from the
-    caller's own deal and creator ids.
-  - **Fallback.** NVIDIA via `chatJson`; on failure G shows rules-only cards.
-  - **Limits and storage.** Rate limit `g_chat`. The conversation is kept in
-    sessionStorage per user and role.
-  - **Voice** is browser Web Speech: explicit mic start, stop/interrupt and
-    mute, with text fallback. Green Light stores no audio, but the browser's
-    speech service may process it, and the UI says so. Voice has **not** been
-    tested with real audio.
-  - **Not streaming.** Replies arrive whole, after a loading state.
-  - **Grounding (API readiness pass).** Every figure in an AI reply must match a
-    figure in G's DATA or in the user's own words (`ungroundedFigures`,
-    `src/lib/g/conversation.ts`). Otherwise the reply is discarded and the
-    rule-computed cards answer, so G cannot state an invented metric or
-    price.
-  - **Voice fixes from the same pass:**
-    - `abort()`'s spec-mandated `aborted` error no longer turns Stop or a
-      completed turn into "Voice stopped unexpectedly".
-    - Muting while speaking can no longer silence every later reply.
-    - The mic stays available while G speaks, so you can interrupt it.
-    - Listening gives up after 15s (headless Chromium's engine never fires an
-      event), and speaking has a length-based timeout.
-  - **"Hey G" wake phrases (opt-in, off by default).** Supported phrases:
-    "Hey G", "Hello G", "أهلًا G", "أهلاً يا G", "يا G". They are matched in
-    `src/lib/g/wake.ts`, only at the start of an utterance and as whole words.
-    - **Turning it on.** The panel's switch shows a consent card: the mic is
-      required, the browser's speech service may process audio externally,
-      nothing is stored, how to turn it off, and the limits. It then calls
-      `getUserMedia`.
-    - **Persistence.** The opt-in lives in sessionStorage for this tab and
-      user (`wakeKey`). After a navigation or refresh it resumes only while
-      `permissions.query` reports the mic as granted; otherwise it waits for
-      Resume. A new session starts off.
-    - **While on.** A red indicator with "Turn off" is always visible. The
-      listener (`useWakeWord`) pauses while the tab is hidden or G is in a
-      voice turn. Sign-out (`signOutG`) stops it and clears every `gl:g:`
-      key.
-    - **On a match.** G opens with a wake animation and a chime (the chime
-      only when spoken replies are on). It then listens for the question. A
-      question said in the same breath is sent without the phrase. A 4s
-      cooldown stops the same phrase from re-triggering.
-    - **Privacy and language.** Background speech is never stored, logged or
-      sent. Which language is recognised follows the site language.
-  - **Voice tests.** `scripts/g-voice-e2e.mjs` drives the real panel in
-    Chromium with a spec-faithful fake recognizer: 18 checks. Real-microphone,
-    Edge, Safari and Firefox testing still needs a person.
-- Tests: `src/lib/g/*.test.ts`, `taxonomy`, `discovery`, `onboarding-uploads`
-  and `marketplace-guards` (source-level authorization and isolation guards),
-  plus rate-limit coverage entries.
-
 # This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
@@ -2100,7 +2000,23 @@ Not deployed until the PR merges. **Migration 0060 is not applied anywhere.**
 - **0060:** four integer columns on `media_kits`, written by the server only: the YouTube sync and the TikTok/Twitch/Facebook connect sync (`connect/providers.ts` `recentSpread`), each as its own best-effort write. YouTube's are cleared with the other synced stats at 29 days and on disconnect (`clearedViewsSpread`); a disconnected TikTok/Twitch/Facebook account clears its range with its median. Without 0060 everything runs and the forecast shows medians only.
 - **Known limits:** Instagram and Kick have no synced views, so their forecast is the creator's typed figure. The range is the creator's recent spread, not a promise for a sponsored post.
 
-## 44. Claude connector, read-only (2026-12-27, owner-requested)
+## 44. A push when Gmail's forwarding confirmation arrives (2026-12-27, owner-requested)
+
+The confirmation (§28) was stored and its "Approve in Gmail" button shown in the Deal Inbox, but nothing told the creator, who waited for a notification. The intake now sends a Web Push (`pushForwardingConfirmation`, tag `gmail-forwarding`, opens `/inbox`) once the delivery is recorded. Fixed text, no address or link in it; the server still never visits the link. Only devices with notifications on get it. Setup guide step 3 now describes the button, not a code. No migration, no env change.
+
+## 45. Replies from a Manual Analyzer room are emailed, with limits (2026-12-27, owner decision)
+
+`sendMessage` used to relay only into rooms the email intake opened, so a Manual Analyzer room stored the reply, emailed nobody, and still said "on its way to them". The owner decided to open it with limits. The address there was typed by the creator, so until it has written to them (`hasWrittenToCreator`: an `inbound_emails` row with a room) a message is a **first contact** (`lib/email/first-contact.ts`, `first-contact-server.ts`), settled before anything is stored:
+
+- the creator sees the address and confirms (`ConfirmFirstEmail`, `confirm_email=1`);
+- one message per creator and address, across rooms, until the address replies (a permanent relay failure does not count);
+- 5 a day per creator (`analyzer_first_email`), 50 a day for the platform; a short lock stops two presses passing together;
+- refused for a red or harmful deal, a no-reply/newsletter or platform address, text with a link, or an address on `invite_opt_outs`;
+- the email says why it came and carries the `/invite/stop` link, whose list now covers invitations and first contacts.
+
+A refused message is not stored: the words go back in the box with the reason. Reads fail closed. Masking, BCC and Reply-To are unchanged, so the sponsor's answer reaches the alias and joins the same room without Gmail forwarding; from then on it is an ordinary email room. Messages written before this are not sent afterwards. No migration, no env change.
+
+## 46. Claude connector, read-only (2026-12-27, owner-requested)
 
 Not deployed until the PR merges. **Migration 0063 (`mcp_oauth_grants`) is not applied anywhere.** Green Light can be added to Claude as a connector (a remote MCP server). Built to Anthropic's connector docs (claude.com/docs/connectors/building/authentication, /submission, /review-criteria) so the same server works as a custom connector added by URL and, later, as a directory submission.
 

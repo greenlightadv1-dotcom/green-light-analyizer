@@ -63,7 +63,7 @@ export async function planNegotiation(input: {
   privateMinimumUsd: number | null;
   /**
    * Who reads the media kit. Defaults to the caller's own session (RLS). The
-   * Claude connector (§44) has no cookie session and passes the service-role
+   * Claude connector (§46) has no cookie session and passes the service-role
    * client; it reads only input.profile.id's kit, which it took from a
    * verified access token.
    */

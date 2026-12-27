@@ -13,6 +13,7 @@ import { verifyOAuthState } from "@/lib/oauth/state";
 import { saveOAuthTokens } from "@/lib/oauth/tokens";
 import * as youtube from "@/lib/oauth/youtube";
 import * as instagram from "@/lib/oauth/instagram";
+import { syncInstagramKit } from "@/lib/media-kit/instagram-sync";
 import { missingYouTubeScopes } from "@/lib/oauth/youtube-scopes";
 import { log } from "@/lib/log";
 
@@ -144,7 +145,11 @@ export async function GET(
   // channel id we just resolved to pull stats and verified geography, so the
   // Media Kit already shows data and never asks for a handle. Best-effort —
   // a slow or failed sync here never blocks the redirect (the creator can
-  // still press "Sync now"). Instagram keeps its own on-page sync for now.
+  // still press "Sync now").
+  // Instagram is pulled here too (followers, posts, recent views).
+  if (platform === "instagram") {
+    await Promise.allSettled([syncInstagramKit(profile.id)]);
+  }
   if (platform === "youtube") {
     await Promise.allSettled([
       autoSyncYoutubeOnConnect(profile.id, externalAccountId),

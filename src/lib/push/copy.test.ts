@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dealStatusCopy, newDealCopy, pushLang } from "./copy.ts";
+import { dealStatusCopy, forwardingConfirmationCopy, newDealCopy, pushLang } from "./copy.ts";
 
 test("pushLang picks Arabic for arabic language values, English otherwise", () => {
   assert.equal(pushLang("ar"), "ar");
@@ -16,6 +16,8 @@ test("copy builders return non-empty title and body in both languages", () => {
   for (const lang of ["ar", "en"] as const) {
     const d = newDealCopy(lang);
     assert.ok(d.title.length > 0 && d.body.length > 0);
+    const f = forwardingConfirmationCopy(lang);
+    assert.ok(f.title.length > 0 && f.body.length > 0);
     const s = dealStatusCopy(lang, "agreed");
     assert.ok(s.title.length > 0 && s.body.length > 0);
   }

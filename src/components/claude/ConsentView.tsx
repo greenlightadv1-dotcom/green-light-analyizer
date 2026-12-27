@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { allowConnection, denyConnection, type ConsentResult } from "@/app/oauth/consent/actions";
 
 /**
- * The Claude connector's Allow page (§44). Shows who is asking, the account
+ * The Claude connector's Allow page (§46). Shows who is asking, the account
  * they would read, where the browser goes back to (the MCP spec asks for the
  * redirect host to be shown), and what Claude can and cannot do.
  */

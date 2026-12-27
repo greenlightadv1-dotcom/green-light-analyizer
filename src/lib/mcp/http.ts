@@ -4,7 +4,7 @@ import { siteUrl } from "@/lib/constants/site";
 import { publicOrigin } from "./oauth-core";
 
 /**
- * Small helpers shared by the connector's routes (CLAUDE.md §44).
+ * Small helpers shared by the connector's routes (CLAUDE.md §46).
  *
  * The OAuth discovery, registration and token endpoints answer any origin
  * (CORS *) because browser-based MCP clients such as the MCP Inspector call
