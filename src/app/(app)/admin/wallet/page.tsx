@@ -2,11 +2,17 @@ import type { Metadata } from "next";
 import { AdminWalletView, type AdminWalletData } from "@/components/wallet/AdminWalletView";
 import { requireRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { DealLedger } from "@/components/wallet/DealLedger";
+import { listDealLedger } from "@/lib/collab/queries";
+import { WALLET_PAUSED } from "@/lib/wallet/money";
 
 export const metadata: Metadata = { title: "Wallets" };
 
 export default async function AdminWalletPage() {
-  await requireRole("admin");
+  const profile = await requireRole("admin");
+  // While Green Light holds no deal money, admins work from the deal ledger:
+  // each deal's platform fee is set and marked paid on its collaboration page.
+  if (WALLET_PAUSED) return <DealLedger items={await listDealLedger(profile.id)} />;
   const db = createAdminClient();
 
   const [wallets, pending, companies, fees] = await Promise.all([

@@ -11,6 +11,7 @@ import { forecastAr } from "./forecast.ts";
 import { inviteRepliesAr } from "./invite-replies.ts";
 import { legalConsentAr } from "./legal-consent.ts";
 import { authFlowAr } from "./auth-flow.ts";
+import { dealPayAr } from "./deal-pay.ts";
 
 const ar: Dictionary = {
   nav: {
@@ -1764,6 +1765,15 @@ const ar: Dictionary = {
       collaboration_completed: "اكتمل التعاون",
       collaboration_cancelled: "أُلغي التعاون",
       message_received: "رسالة جديدة",
+      fee_link_set: "اتضاف رابط دفع رسوم المنصة",
+      fee_paid: "رسوم المنصة اتدفعت: الصفقة بدأت",
+      deliverable_deemed_approved: "المسودة اعتُبرت معتمدة (مفيش رد خلال 3 أيام عمل)",
+      payment_proof_uploaded: "الشركة سجّلت التحويل لصانع المحتوى",
+      payment_confirmed: "صانع المحتوى أكّد إن الفلوس وصلت",
+      payment_deemed_received: "التحويل اعتُبر مستلم (مفيش رد خلال 3 أيام عمل)",
+      payment_disputed: "صانع المحتوى بلّغ عن مشكلة في التحويل",
+      content_published: "صانع المحتوى نشر المحتوى",
+      fee_outcome_set: "رسوم المنصة اتسوّت بعد الإلغاء",
     },
     errors: {
       not_found: "هذا العنصر غير متاح لك. حدّث الصفحة.",
@@ -1778,6 +1788,10 @@ const ar: Dictionary = {
       too_many: "يمكن أن يضم التعاون 30 مُخرجًا كحد أقصى.",
       no_deliverables: "أضف مُخرجًا واحدًا على الأقل قبل الإنجاز.",
       deliverables_open: "يجب اعتماد كل المخرجات قبل إنجاز التعاون.",
+      fee_unpaid: "الشركة لسه مدفعتش رسوم المنصة، فالصفقة لسه مبدأتش.",
+      payment_open: "صانع المحتوى لسه مأكدش الدفع.",
+      payout_details: "اكتب من 3 لـ 300 حرف: عنوان إنستاباي أو رقم محفظة أو حساب بنكي باسمك.",
+      reference: "اكتب الرقم المرجعي للتحويل (من 2 لـ 120 حرف).",
       title: "يجب أن يكون العنوان من 3 إلى 120 حرفًا.",
       description: "يجب أن يكون الوصف من 10 إلى 5000 حرف.",
       amount: "أدخل مبلغًا بالدولار الأمريكي، مثل 1500 أو 1500.50.",
@@ -2661,6 +2675,7 @@ const ar: Dictionary = {
   ...inviteRepliesAr,
   ...legalConsentAr,
   ...authFlowAr,
+  ...dealPayAr,
 };
 
 export default ar;

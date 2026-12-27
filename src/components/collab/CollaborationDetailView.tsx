@@ -22,6 +22,7 @@ import { CREATOR_COMMISSION } from "@/lib/plans";
 import { creatorNetFromDollars } from "@/lib/wallet/money";
 import type { Brief, Collaboration, CollaborationEvent, Deliverable } from "@/lib/types/database";
 import { BriefSummary } from "./BriefSummary";
+import { DealPaymentPanel } from "./DealPaymentPanel";
 import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, Status, TextArea, TextInput } from "./ui";
 
 /**
@@ -32,6 +33,7 @@ import { BTN_DANGER, BTN_GHOST, BTN_PRIMARY, Status, TextArea, TextInput } from 
  */
 export function CollaborationDetailView({
   side,
+  isAdmin = false,
   viewerId,
   collaboration: c,
   deliverables,
@@ -44,6 +46,8 @@ export function CollaborationDetailView({
   basePath = "",
 }: {
   side: Side | null;
+  /** Admins get the platform-fee controls of the money panel (0062). */
+  isAdmin?: boolean;
   viewerId: string;
   collaboration: Collaboration;
   deliverables: Deliverable[];
@@ -140,6 +144,9 @@ export function CollaborationDetailView({
             ) : null}
           </GlassPanel>
 
+          {/* The deal's money steps (0062) */}
+          <DealPaymentPanel side={side} isAdmin={isAdmin} collaboration={c} deliverables={deliverables} />
+
           {/* Deliverables */}
           <GlassPanel className="overflow-hidden">
             <h2 className="border-b border-line px-5 py-4 text-base font-semibold text-fg">{t("collab.c.deliverables")}</h2>
@@ -148,7 +155,7 @@ export function CollaborationDetailView({
             ) : (
               <ul className="divide-y divide-line">
                 {deliverables.map((d) => {
-                  const a = side ? deliverableActions(side, c.status, d) : null;
+                  const a = side ? deliverableActions(side, c.status, d, c.fee_paid_at !== null) : null;
                   const dh = { collaboration_id: c.id, deliverable_id: d.id };
                   return (
                     <li key={d.id} className="space-y-2 px-5 py-4 text-sm">

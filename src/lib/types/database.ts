@@ -472,6 +472,25 @@ export type Collaboration = {
   cancel_reason: string | null;
   created_at: string;
   updated_at: string;
+  /** 0062: the deal's money steps (deal contract of 2026-12-26). */
+  fee_company_bps: number;
+  fee_creator_bps: number;
+  fee_link: string | null;
+  fee_paid_at: string | null;
+  fee_marked_by: string | null;
+  fee_outcome: "refund_due" | "refunded" | "credited" | "kept" | null;
+  payout_details: string | null;
+  payment_reference: string | null;
+  payment_date: string | null;
+  payment_amount_usd: number | null;
+  payment_proof_url: string | null;
+  payment_proof_at: string | null;
+  payment_disputed_at: string | null;
+  payment_dispute_note: string | null;
+  payment_received_at: string | null;
+  payment_received_deemed: boolean;
+  published_url: string | null;
+  published_at: string | null;
 };
 
 export type Deliverable = {
@@ -488,6 +507,8 @@ export type Deliverable = {
   reviewed_at: string | null;
   approved_at: string | null;
   revision_count: number;
+  /** 0062: approved because the company did not answer in 3 working days. */
+  approved_deemed: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -941,6 +962,18 @@ export type Database = {
       collab_review_deliverable: { Args: { p_company: string; p_deliverable: string; p_decision: string; p_note: string | null }; Returns: undefined };
       collab_complete: { Args: { p_company: string; p_collab: string }; Returns: undefined };
       collab_cancel: { Args: { p_actor: string; p_collab: string; p_reason: string }; Returns: undefined };
+      /** 0062: the deal's money steps. service_role only. */
+      collab_fee_set_link: { Args: { p_admin: string; p_collab: string; p_link: string }; Returns: undefined };
+      collab_fee_mark_paid: { Args: { p_admin: string; p_collab: string }; Returns: undefined };
+      collab_fee_set_outcome: { Args: { p_admin: string; p_collab: string; p_outcome: string }; Returns: undefined };
+      collab_set_payout_details: { Args: { p_creator: string; p_collab: string; p_details: string }; Returns: undefined };
+      collab_mark_published: { Args: { p_creator: string; p_collab: string; p_url: string }; Returns: undefined };
+      collab_submit_payment_proof: {
+        Args: { p_company: string; p_collab: string; p_reference: string; p_date: string; p_amount: number; p_url: string | null };
+        Returns: undefined;
+      };
+      collab_respond_payment: { Args: { p_creator: string; p_collab: string; p_decision: string; p_note: string | null }; Returns: undefined };
+      collab_apply_deadlines: { Args: { p_collab: string }; Returns: number };
       /** service_role-only counter (migration 0019) — see lib/rate-limit.ts. */
       consume_rate_limit: {
         Args: { p_key: string; p_limit: number; p_window_seconds: number };

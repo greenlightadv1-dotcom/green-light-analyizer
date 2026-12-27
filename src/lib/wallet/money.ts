@@ -139,3 +139,43 @@ export function creatorNetFromDollars(amountUsd: number | string | null | undefi
   const split = splitDeal(cents);
   return { amountCents: cents, netCents: split.creatorGetsCents, feeCents: split.creatorFeeCents };
 }
+
+/**
+ * What moves on a deal under the deal contract (2026-12-26, clauses 6.2 and
+ * 7.1): the company pays Green Light the platform fee (its own share plus the
+ * creator's) before the deal starts, then pays the creator the amount minus
+ * the creator's share directly. The rates come from the deal's own row, so a
+ * later change of rates does not touch an agreed deal. The totals are the
+ * same as splitDeal's: the company pays the amount plus its share, the
+ * creator keeps the amount minus theirs.
+ */
+export type DealPayments = {
+  amountCents: number;
+  /** Paid by the company to Green Light, through the payment link. */
+  platformFeeCents: number;
+  companyFeeCents: number;
+  creatorFeeCents: number;
+  /** Paid by the company straight to the creator. */
+  creatorTransferCents: number;
+  /** platformFeeCents + creatorTransferCents. */
+  companyTotalCents: number;
+};
+
+export function dealPayments(
+  amountCents: number,
+  companyBps: number = COMPANY_FEE_BPS,
+  creatorBps: number = CREATOR_FEE_BPS,
+): DealPayments {
+  const companyFeeCents = feeCents(amountCents, companyBps);
+  const creatorFeeCents = feeCents(amountCents, creatorBps);
+  const creatorTransferCents = amountCents - creatorFeeCents;
+  const platformFeeCents = companyFeeCents + creatorFeeCents;
+  return {
+    amountCents,
+    platformFeeCents,
+    companyFeeCents,
+    creatorFeeCents,
+    creatorTransferCents,
+    companyTotalCents: platformFeeCents + creatorTransferCents,
+  };
+}

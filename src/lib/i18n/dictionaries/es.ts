@@ -11,6 +11,7 @@ import { forecastEn } from "./forecast.ts";
 import { inviteRepliesEn } from "./invite-replies.ts";
 import { legalConsentEn } from "./legal-consent.ts";
 import { authFlowEn } from "./auth-flow.ts";
+import { dealPayEn } from "./deal-pay.ts";
 
 const es: Dictionary = {
   nav: {
@@ -1772,6 +1773,15 @@ const es: Dictionary = {
       collaboration_completed: "Colaboración completada",
       collaboration_cancelled: "Colaboración cancelada",
       message_received: "Nuevo mensaje",
+      fee_link_set: "Platform fee payment link added",
+      fee_paid: "Platform fee paid: the deal started",
+      deliverable_deemed_approved: "Draft counted as approved (no answer in 3 working days)",
+      payment_proof_uploaded: "Company recorded the transfer to the creator",
+      payment_confirmed: "Creator confirmed the money arrived",
+      payment_deemed_received: "Transfer counted as received (no answer in 3 working days)",
+      payment_disputed: "Creator reported a problem with the transfer",
+      content_published: "Creator published the content",
+      fee_outcome_set: "Platform fee settled after cancellation",
     },
     errors: {
       not_found: "Este elemento no está disponible para ti. Actualiza la página.",
@@ -1786,6 +1796,10 @@ const es: Dictionary = {
       too_many: "Una colaboración puede tener como máximo 30 entregables.",
       no_deliverables: "Añade al menos un entregable antes de completar.",
       deliverables_open: "Todos los entregables deben estar aprobados antes de completar la colaboración.",
+      fee_unpaid: "The company hasn't paid the platform fee yet, so the deal hasn't started.",
+      payment_open: "The creator hasn't confirmed the payment yet.",
+      payout_details: "Write 3 to 300 characters: an InstaPay address, wallet number or bank account in your name.",
+      reference: "Enter the transfer reference (2 to 120 characters).",
       title: "El título debe tener entre 3 y 120 caracteres.",
       description: "La descripción debe tener entre 10 y 5000 caracteres.",
       amount: "Escribe un importe en dólares, como 1500 o 1500.50.",
@@ -2669,6 +2683,7 @@ const es: Dictionary = {
   ...inviteRepliesEn,
   ...legalConsentEn,
   ...authFlowEn,
+  ...dealPayEn,
 };
 
 export default es;
