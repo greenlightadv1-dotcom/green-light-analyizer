@@ -9,7 +9,7 @@ import { generateInboundAlias } from "@/lib/alias";
 import { log } from "@/lib/log";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { passwordProblems } from "@/lib/registration";
-import { CONSENT_FIELD, consentTicked } from "@/lib/terms-consent";
+import { bothConsentsTicked } from "@/lib/terms-consent";
 import { recordTermsAcceptance } from "@/lib/terms-consent-server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -60,7 +60,7 @@ export async function submitAccessRequest(_prev: ApplyState, formData: FormData)
   if (passwordProblems(password).length) errors.password = "weak";
   else if (password !== confirm) errors.password_confirm = "mismatch";
   // The Terms and Privacy box (2026-12-23): unticked by default, required.
-  if (!consentTicked(formData.get(CONSENT_FIELD))) errors.terms = "required";
+  if (!bothConsentsTicked(formData)) errors.terms = "required";
   if (!parsed.ok || Object.keys(errors).length) return { status: "invalid", errors, values: echo(formData) };
   if (!isSupabaseConfigured()) return { status: "error", code: "unavailable", values: echo(formData) };
 

@@ -76,8 +76,15 @@ export const ENTITY_REGISTRATION =
 /** Governing law. Egypt is the operating jurisdiction and primary market. */
 export const GOVERNING_LAW = "the laws of the Arab Republic of Egypt";
 
-/** The forum for any dispute that is not resolved informally. */
-export const GOVERNING_FORUM = "the competent courts of Cairo, Arab Republic of Egypt";
+/**
+ * The forum for any dispute that is not resolved informally. Since the legal
+ * review of 2026-12-26 it names the Cairo Economic Court, which hears civil
+ * disputes under the Consumer Protection and E-Signature laws (Law 120/2008
+ * art. 6, as amended by Law 146/2019).
+ */
+export const GOVERNING_FORUM = "the courts of Cairo, Arab Republic of Egypt, including the Cairo Economic Court where it is competent";
+export const GOVERNING_FORUM_AR = "محاكم القاهرة، جمهورية مصر العربية، بما فيها المحكمة الاقتصادية بالقاهرة متى كانت مختصة";
+export const GOVERNING_LAW_AR = "قوانين جمهورية مصر العربية";
 
 /**
  * Where data-protection requests go. A support channel alone does not satisfy
@@ -111,7 +118,15 @@ export const LEGAL_LAST_UPDATED = "22 November 2026";
  * LEGAL_LAST_UPDATED), which did not move. Update on every substantive change
  * to the Terms.
  */
-export const TERMS_LAST_UPDATED = "23 December 2026";
+export const TERMS_LAST_UPDATED = "26 December 2026";
+/**
+ * 26 December 2026 (legal review): the Arabic version was published, section
+ * 6 describes the direct payment while the wallet is paused, section 7 the
+ * cancellation and refund rights, sections 8, 11, 13, 15, 16 and 17 took the
+ * review's wording, and sections 18 to 23 were added. The Arabic page shows
+ * the same date in Arabic.
+ */
+export const TERMS_LAST_UPDATED_AR = "26 ديسمبر 2026";
 
 /**
  * The Privacy Policy's own revision date. It moved apart from the Terms on
@@ -121,19 +136,30 @@ export const TERMS_LAST_UPDATED = "23 December 2026";
  * the Privacy Policy (5 December 2026: section 4a, the Content Plan;
  * 22 December 2026: register and tax numbers in section 1).
  */
-export const PRIVACY_LAST_UPDATED = "22 December 2026";
+export const PRIVACY_LAST_UPDATED = "26 December 2026";
+/**
+ * 26 December 2026 (legal review): the Arabic version, data requests answered
+ * within 6 working days, verification, wallet and support data named in
+ * section 2, the PDPL legal bases in section 3, the breach notice in
+ * section 11 and the retention lines in section 9.
+ */
+export const PRIVACY_LAST_UPDATED_AR = "26 ديسمبر 2026";
 
 /** Notice given before a material change takes effect. */
 export const CHANGE_NOTICE_DAYS = 30;
 
-/** Statutory response deadline for a data-subject request. */
-export const DSR_RESPONSE_DAYS = 30;
+/**
+ * Response deadline for a data-subject request, in working days. Was 30
+ * calendar days; the legal review of 2026-12-26 set 6 working days, the
+ * period of the PDPL's Executive Regulations.
+ */
+export const DSR_RESPONSE_WORKING_DAYS = 6;
 
 /** Retention after account closure, stated identically in both documents. */
 export const RETENTION = {
   dealsAndMessagesMonths: 24,
   violationLogsMonths: 24,
-  /** Commercial books, per Egyptian Commercial Code Law 17/1999 Art. 24. */
+  /** Commercial books, per Egyptian Commercial Code Law 17/1999 Art. 26 and Law 206/2020. */
   financialRecordsYears: 5,
 } as const;
 
@@ -162,3 +188,24 @@ export function operatorIdentity(): string {
 
   return identity;
 }
+
+/**
+ * The operator's identity in Arabic, for the Arabic Terms and Privacy Policy.
+ * The name is the founding contract's Arabic title. The legal form, register
+ * and address are translations of the English values above (2026-12-26);
+ * check them against the Arabic commercial register extract.
+ */
+export const ENTITY_LEGAL_FORM_AR = "شركة ذات مسؤولية محدودة مصرية";
+export const ENTITY_REGISTRATION_AR =
+  "مقيدة بمكتب سجل تجاري استثمار القاهرة برقم سجل تجاري 318297، ورقم تسجيل ضريبي 101-446-373";
+export const ENTITY_ADDRESS_AR =
+  "مكتب A1، مبنى رقم 4، عمارات العبور، صلاح سالم، بجوار دار الحرس الجمهوري، الدور السابع، شقة 5، مصر الجديدة، القاهرة، جمهورية مصر العربية";
+
+export function operatorIdentityAr(): string {
+  let identity = `${ENTITY_NAME_AR} (${ENTITY_NAME})`;
+  if (ENTITY_LEGAL_FORM_AR) identity += `، ${ENTITY_LEGAL_FORM_AR}`;
+  if (ENTITY_REGISTRATION_AR) identity += `، ${ENTITY_REGISTRATION_AR}`;
+  if (ENTITY_ADDRESS_AR) identity += `، وعنوانها ${ENTITY_ADDRESS_AR}`;
+  return identity;
+}
+

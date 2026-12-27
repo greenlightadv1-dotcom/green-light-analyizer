@@ -7,28 +7,58 @@ import {
   LEGAL_LAST_UPDATED,
 } from "@/lib/constants/legal";
 
+/** The page's own words that are not part of the document. */
+const CHROME = {
+  en: {
+    updated: "Last updated",
+    terms: "Terms of Service",
+    privacy: "Privacy Policy",
+    home: "Home",
+    other: "اقرأ النسخة العربية",
+    note: "This document is published in Arabic and English. For users who live in Egypt, or who are consumers under Egyptian law, the Arabic text governs; for all other users the English text governs (Terms of Service, section 17).",
+  },
+  ar: {
+    updated: "آخر تحديث",
+    terms: "شروط الاستخدام",
+    privacy: "سياسة الخصوصية",
+    home: "الرئيسية",
+    other: "Read in English",
+    note: "هذا المستند منشور باللغتين العربية والإنجليزية. للمستخدمين المقيمين في مصر، أو الذين يُعدّون مستهلكين وفقًا للقانون المصري، يكون النص العربي هو الحاكم؛ ولجميع المستخدمين الآخرين يكون النص الإنجليزي هو الحاكم (شروط الاستخدام، البند 17).",
+  },
+} as const;
+
 /**
- * Shared shell for /terms and /privacy.
+ * Shared shell for /terms and /privacy and their Arabic versions /terms/ar
+ * and /privacy/ar (legal review, 2026-12-26: Consumer Protection Law
+ * 181/2018 art. 5 requires an Arabic text).
  *
- * Server components, deliberately: these are the two pages in the product a
+ * Server components, deliberately: these are the pages in the product a
  * crawler and a compliance reviewer must be able to read with no JavaScript
- * and no session. That also means no `t()` — see the note rendered at the
- * foot of every legal page for why these are English only.
+ * and no session. That also means no `t()`: each language is its own page,
+ * written out in full, so a translated term of art is reviewed as text.
  */
 export function LegalPage({
   title,
   summary,
   lastUpdated = LEGAL_LAST_UPDATED,
+  lang = "en",
+  otherHref,
   children,
 }: {
   title: string;
   summary: string;
   /** Defaults to the Terms' date; the Privacy Policy passes its own. */
   lastUpdated?: string;
+  /** The document's language. Arabic is laid out right to left. */
+  lang?: "en" | "ar";
+  /** The same document in the other language. */
+  otherHref?: string;
   children: ReactNode;
 }) {
+  const c = CHROME[lang];
+  const base = lang === "ar" ? "/ar" : "";
   return (
-    <div className="mx-auto w-full max-w-3xl px-5 py-10 sm:py-14">
+    <div lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className="mx-auto w-full max-w-3xl px-5 py-10 sm:py-14">
       <header className="mb-8">
         <Link href="/" className="inline-block">
           <ThemedLogo size={36} />
@@ -41,8 +71,15 @@ export function LegalPage({
           {summary}
         </p>
         <p className="mt-4 font-mono text-xs text-fg-muted">
-          Last updated {lastUpdated}
+          {c.updated} {lastUpdated}
         </p>
+        {otherHref ? (
+          <p className="mt-3 text-sm">
+            <Link href={otherHref} hrefLang={lang === "ar" ? "en" : "ar"} className="font-semibold text-accent underline underline-offset-2">
+              {c.other}
+            </Link>
+          </p>
+        ) : null}
       </header>
 
       <GlassPanel className="p-6 sm:p-9">
@@ -68,14 +105,14 @@ export function LegalPage({
 
       <footer className="mt-8 flex flex-wrap items-center justify-between gap-4 text-xs text-fg-muted">
         <div className="flex flex-wrap gap-4">
-          <Link href="/terms" className="transition hover:text-fg/70">
-            Terms of Service
+          <Link href={`/terms${base}`} className="transition hover:text-fg/70">
+            {c.terms}
           </Link>
-          <Link href="/privacy" className="transition hover:text-fg/70">
-            Privacy Policy
+          <Link href={`/privacy${base}`} className="transition hover:text-fg/70">
+            {c.privacy}
           </Link>
           <Link href="/" className="transition hover:text-fg/70">
-            Home
+            {c.home}
           </Link>
         </div>
         <p>
@@ -83,12 +120,7 @@ export function LegalPage({
         </p>
       </footer>
 
-      <p className="mt-6 text-xs leading-relaxed text-fg-muted">
-        This document is published in English only. Green Light&apos;s interface
-        is available in five languages, but the legal documents are not
-        translated: a mistranslated term of art changes what the parties agreed
-        to, so the English text is the single authoritative version.
-      </p>
+      <p className="mt-6 text-xs leading-relaxed text-fg-muted">{c.note}</p>
     </div>
   );
 }

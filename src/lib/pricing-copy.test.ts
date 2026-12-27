@@ -187,12 +187,21 @@ test("Terms §14 keeps its 30-day notice and no-retroactivity rule, with no exce
   assert.match(s14, /including any change to the fees in clause 6, is given\s+the full notice/);
 });
 
-test("Terms §6 describes the wallet hold, release and refund", () => {
+test("Terms §6 describes the 7% platform fee and the direct payment (deal contract 6.2, 7, 15.3)", () => {
+  // Legal review, 2026-12-26: Green Light does not receive, hold or transfer deal money.
   const terms = readFileSync(new URL("../app/terms/page.tsx", import.meta.url), "utf8");
-  const s6 = terms.slice(terms.indexOf("<h2>6. Fees, wallet and payment protection</h2>"), terms.indexOf("<h2>7."));
-  assert.match(s6, /on a deal of \$500 the company pays \$520 and\s+the creator receives \$485/);
-  assert.match(s6, /released to\s+the creator/);
-  assert.match(s6, /does not hold funds\s+in a regulated escrow/);
+  const s6 = terms.slice(terms.indexOf("<h2>6. Fees and payments</h2>"), terms.indexOf("<h2>7."));
+  assert.ok(s6.length > 100);
+  assert.match(s6, /service fee of 7% of the deal value/);
+  assert.match(s6, /on a deal of \$500 the company pays\s+Green Light \$35 and pays the creator \$485/);
+  assert.match(s6, /Green Light does not receive, hold, transfer or guarantee any\s+deal funds/);
+  assert.match(s6, /deemed received/);
+  assert.match(s6, /If the company cancels after activation without fault of the\s+creator, the fee is not refunded\./);
+  assert.doesNotMatch(s6, /invoices|place its\s+amount on hold|released to\s+the creator/);
+  const ar = readFileSync(new URL("../app/terms/ar/page.tsx", import.meta.url), "utf8");
+  const a6 = ar.slice(ar.indexOf("<h2>6. "), ar.indexOf("<h2>7. "));
+  assert.match(a6, /رسوم\s+خدمة المنصة بنسبة 7% من قيمة الصفقة/);
+  assert.match(a6, /لا تتسلم Green Light أي مبالغ خاصة بالصفقة ولا تحتفظ بها ولا تحولها ولا تضمن سدادها/);
 });
 
 /** A4: the sign-in note offers access or account help, not a "plan change". */

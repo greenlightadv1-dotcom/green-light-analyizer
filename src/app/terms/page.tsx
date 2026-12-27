@@ -28,6 +28,7 @@ export default function TermsPage() {
       lastUpdated={TERMS_LAST_UPDATED}
       title="Terms of Service"
       summary="The agreement between you and Green Light. It covers who may hold an account, how commission works, what happens to a deal, and the one rule that ends an account permanently."
+      otherHref="/terms/ar"
     >
       <h2>1. Who these terms are between</h2>
       <p>
@@ -159,39 +160,57 @@ export default function TermsPage() {
         price is a breach of these terms and may result in account closure.
       </p>
 
-      <h2>6. Fees, wallet and payment protection</h2>
+      <h2>6. Fees and payments</h2>
       <p>
-        Green Light charges a fee of <strong>{CREATOR_COMMISSION}</strong> on
-        each completed deal, deducted from the amount the creator receives, and
-        a fee of <strong>{COMPANY_COMMISSION}</strong>, added to the amount the
-        company pays. For example, on a deal of $500 the company pays $520 and
-        the creator receives $485. Every creator is on the same Creator Plan, so
-        the rates are the same for every account and are also shown on the
-        pricing page inside the product. Companies browse and contact creators
-        without a subscription fee.
+        <strong>Platform service fee.</strong> When a company and a creator
+        agree a deal, the company pays Green Light directly, through a payment
+        link from a licensed payment gateway (such as Kashier), a platform
+        service fee of 7% of the deal value, of which{" "}
+        <strong>{COMPANY_COMMISSION}</strong> is the company&apos;s fee and{" "}
+        <strong>{CREATOR_COMMISSION}</strong> is the creator&apos;s fee paid by
+        the company on the creator&apos;s behalf. The creator authorises the
+        company to pay that share to Green Light and deduct it from the deal
+        amount, so the company pays the creator the deal value less{" "}
+        {CREATOR_COMMISSION}. For example, on a deal of $500 the company pays
+        Green Light $35 and pays the creator $485. This fee is Green
+        Light&apos;s earned remuneration for its service, not a security,
+        deposit or amount held for anyone. The deal is not activated, the brief
+        is not sent and the creator has no obligation until it is paid, and
+        later rate changes do not apply to a deal already agreed. Every creator
+        is on the same Creator Plan, so the rates are the same for every
+        account and are also shown on the pricing page inside the product.
+        Companies browse and contact creators without a subscription fee.
       </p>
       <p>
-        Deals agreed inside Green Light can be paid through the in-app wallet.
-        A company adds money to its wallet; our team records the top-up once the
-        payment has reached us. When a deal is agreed, the company may place its
-        amount on hold. The held amount is not available to either side until
-        the deal is completed or cancelled. The creator confirms when work has
-        started; until then the company may cancel and the full amount, fees
-        included, returns to the company&apos;s wallet. After work has started a
-        cancellation opens a dispute and the amount stays on hold until our team
-        decides. When the company confirms delivery, the amount is released to
-        the creator&apos;s wallet and the deal is marked paid. A creator may
-        request a withdrawal of their available balance, which our team pays out
-        manually through the payment methods offered in the product.
+        <strong>Direct payment and proof of receipt.</strong> The company pays
+        the deal value less the creator&apos;s share of the platform fee
+        directly into the creator&apos;s account (bank account, InstaPay or
+        mobile wallet in the creator&apos;s name), within the period agreed for
+        the deal and before publication.{" "}
+        <strong>Green Light does not receive, hold, transfer or guarantee any
+        deal funds</strong>; it only records proof of transfer and confirmation
+        of receipt in the deal room. After each transfer the company uploads
+        proof (receipt, reference number and date); the creator confirms
+        receipt, or objects that the amount did not arrive or arrived short,
+        within 3 business days. If that period passes with no confirmation or
+        objection, the amount is deemed received. A draft the company does not
+        approve or comment on within 3 business days counts as approved.
       </p>
       <p>
-        Green Light does not operate a card processor and does not hold funds
-        in a regulated escrow or bank account of its own for this purpose: the
-        wallet is an internal record of balances, and top-ups and withdrawals
-        are processed by our team. Offers that are negotiated outside the
-        in-app wallet are settled manually through the support channel, and a
-        deal is marked as paid by Green Light once that reconciliation
-        completes, not by either party directly.
+        <strong>Refund of the platform fee.</strong> If the creator breaches or
+        cancels without lawful cause, refuses before work starts, or
+        performance becomes impossible by force majeure before work starts,
+        Green Light refunds the full 7% to the company or credits it to a future
+        deal, at the company&apos;s choice, within 10 business days of its
+        request. If the company cancels after activation without fault of the
+        creator, the fee is not refunded.
+      </p>
+      <p>
+        The in-app wallet shows each deal&apos;s payments so both sides can
+        follow them; it holds no balance. If deal payments are later collected,
+        held and paid out by a payment service provider licensed by the Central
+        Bank of Egypt, we will update this clause under section 14 before that
+        starts.
       </p>
 
       <h2>7. The Creator Plan and promotional codes</h2>
@@ -214,9 +233,18 @@ export default function TermsPage() {
         through that offer. We may change or end the offer at any time; that
         does not affect a free month already started. Prices are in US dollars; you pay in your
         own currency and the conversion is made at the time of payment. A creator&apos;s features stay
-        locked until the subscription is activated. Once activated, it cannot be
-        cancelled or refunded, except where the law requires it or as set out in
-        section 14. See the <Link href="/plans">plans page</Link>.
+        locked until the subscription is activated. See the{" "}
+        <Link href="/plans">plans page</Link>.
+      </p>
+      <p>
+        <strong>Cancellation and refunds.</strong> You may stop your
+        subscription from renewing at any time; it then ends at the close of the
+        month you paid for. If you are a consumer, you may withdraw within 14
+        days of activation and we will refund you within 7 days, unless you have
+        already used the paid features in full during that period (Articles 40
+        and 41 of Consumer Protection Law No. 181 of 2018). Apart from that, a
+        month already started is not refunded, except as set out in section 14.
+        The price shown includes any applicable taxes.
       </p>
       <p>
         Promotional codes are no longer issued or redeemed. Codes issued before
@@ -239,14 +267,17 @@ export default function TermsPage() {
       </p>
       <p>
         <strong>
-          Deliberately attempting to exchange direct contact details, or to move
-          a deal off Green Light in order to avoid commission, results in
-          permanent closure of the account.
+          Deliberately exchanging direct contact details, or moving a deal off
+          Green Light to avoid commission, is a serious breach.
         </strong>{" "}
-        This is not a warning system. There is no first offence. When the filter
-        detects an attempt, the attempt is recorded — including which rule
-        matched and a redacted extract of the message — so an administrator can
-        review it.
+        When the filter flags an attempt, the attempt is recorded — including
+        which rule matched and a redacted extract of the message — and an
+        administrator reviews the record before any action and tells you what
+        was found; you have 5 business days to respond. If the breach is
+        confirmed, we may close the account permanently. Deals already funded
+        are completed or refunded under section 6, and any available balance is
+        paid out after deducting the commission that would have been due on the
+        diverted deal.
       </p>
       <p>
         If you believe your account was closed in error, you may appeal through
@@ -297,7 +328,7 @@ export default function TermsPage() {
       </p>
 
       <p>
-        <strong>Content Plan.</strong> The Content Plan&apos;s AI features write
+        <strong>Content Plan feature.</strong> The Content Plan feature&apos;s AI tools write
         suggestions for titles, ideas, scripts and thumbnail descriptions. They
         are suggestions only: they may be inaccurate, repetitive or similar to
         suggestions given to others, and we do not promise that they are
@@ -311,7 +342,7 @@ export default function TermsPage() {
 
       <h2>11. Availability</h2>
       <p>
-        Green Light is provided as it is. We do not promise it will be
+        Green Light is provided as it is, to the extent the law allows. We do not promise it will be
         uninterrupted or error-free, and several features depend on third-party
         services — email delivery, platform APIs, the automated analysis engine
         — that can be unavailable or change without notice. Where one of those
@@ -340,9 +371,10 @@ export default function TermsPage() {
 
       <h2>13. Liability</h2>
       <p>
-        Nothing in these terms limits liability that cannot lawfully be limited,
-        including for death or personal injury caused by negligence, or for
-        fraud.
+        Nothing in these terms excludes or limits our liability for our fraud or
+        gross fault, for liability in tort that Egyptian law does not allow to
+        be excluded, or for any right a consumer has under Consumer Protection
+        Law No. 181 of 2018.
       </p>
       <p>Subject to that, Green Light is not liable for:</p>
       <ul>
@@ -361,30 +393,25 @@ export default function TermsPage() {
       </ul>
       <p>
         Subject only to the first paragraph of this clause, our total aggregate
-        liability to you — in contract, tort (including negligence), breach of
-        statutory duty, restitution or otherwise — arising out of or in
-        connection with the service is limited to the greater of (a) the total
-        commission and subscription fees you paid us in the twelve months
-        immediately before the event giving rise to the claim, and (b) one
-        hundred United States dollars (USD 100).
+        liability to you arising out of or in connection with the service is
+        limited to the greater of (a) the commission and subscription fees you
+        paid us in the twelve months before the event giving rise to the claim
+        and (b) USD 100. This cap does not apply to any amount we hold or are
+        instructed to pay on your behalf.
       </p>
       <p>
         The exclusions and the cap in this clause are an agreed allocation of
-        risk that is reflected in the fees, and they apply even if a limited
-        remedy fails of its essential purpose. If mandatory law in your
+        risk that is reflected in the fees. If mandatory law in your
         jurisdiction does not permit an exclusion or limitation set out above,
         that exclusion or limitation does not apply to you and the remainder of
         this clause stands.
       </p>
       <p>
-        <strong>Indemnity.</strong> You will indemnify us against any
-        third-party claim, and against any loss, liability or reasonable legal
-        cost we incur, arising from content you submit, from a sponsorship you
-        agreed through the service, from your breach of these terms, or from
-        your breach of any advertising-disclosure, tax or consumer-protection
-        obligation. We will notify you of any such claim without undue delay,
-        give you conduct of the defence where the law permits, and not settle
-        it without your consent, which you will not unreasonably withhold.
+        <strong>Indemnity.</strong> Each party will compensate the other for
+        losses caused by its own breach of these terms or of the law, including,
+        for you, unlawful content you submit and breach of
+        advertising-disclosure or tax obligations, to the extent that party is
+        at fault.
       </p>
 
       <h2>14. Changes to these terms</h2>
@@ -443,11 +470,11 @@ export default function TermsPage() {
 
       <h2>16. Electronic contracting and notices</h2>
       <p>
-        You agree that accepting these terms electronically, and any action
-        taken through your account, constitutes a valid electronic signature and
-        a binding expression of intent under Egyptian E-Signature Law No. 15 of
-        2004 and Law No. 175 of 2018 on Combating Information Technology Crimes.
-        Our records of those actions are admissible evidence of them.
+        By ticking the acceptance box you express your consent to these terms,
+        and a contract is formed electronically. Our electronic records of that
+        acceptance and of actions taken through your account (with their date,
+        time and account) may be used as evidence, in accordance with Law No. 15
+        of 2004 on Electronic Signature and the Law of Evidence.
       </p>
       <p>
         We give notice to the email address on your account, or by a notice
@@ -494,16 +521,70 @@ export default function TermsPage() {
         rules in every market you publish to.
       </p>
       <p>
-        <strong>Language.</strong> These terms are issued in English. Any
-        translation is for convenience; the English text governs, except where
-        mandatory local law requires otherwise.
+        <strong>Language.</strong> These terms are issued in Arabic and
+        English. For users who live in Egypt, or who are consumers under
+        Egyptian law, the Arabic text governs; for all other users the English
+        text governs. The Arabic text is at{" "}
+        <Link href="/terms/ar">greenlightadvs.com/terms/ar</Link>.
       </p>
       <p>
         <strong>Survival.</strong> Clauses 6, 8, 10, 13, 15, 16 and 17 survive
         termination of your account.
       </p>
 
-      <h2>18. Contact</h2>
+      <h2>18. Verification and compliance</h2>
+      <p>
+        We may ask you for identity or business documents before approving your
+        account, before a withdrawal, or at any time the law or our payment
+        provider requires it. We may delay a payout, hold a balance or close an
+        account where we reasonably suspect fraud, money laundering, sanctions
+        breaches or misuse of the wallet, and we may report it to the competent
+        authorities as the law requires. We will tell you of the hold unless the
+        law forbids it.
+      </p>
+
+      <h2>19. Companies&apos; obligations</h2>
+      <p>
+        A company confirms that the products, services and claims it asks a
+        creator to promote are lawful in every market where the content will be
+        published, that its claims are true and can be substantiated, and that
+        it holds any licence or approval its product requires. The company is
+        responsible for the accuracy of the brief it gives the creator.
+      </p>
+
+      <h2>20. Third-party platforms</h2>
+      <p>
+        When you connect a TikTok, Twitch, Kick, Instagram or Facebook account,
+        you remain bound by that platform&apos;s own terms and privacy policy,
+        and you may revoke Green Light&apos;s access at any time in that
+        platform&apos;s settings.
+      </p>
+
+      <h2>21. Our rights</h2>
+      <p>
+        The Green Light name, logo, software, price models and the design of the
+        service belong to Green Light Catalyst. We grant you a personal,
+        non-transferable licence to use the service under these terms; you may
+        not copy, resell or reverse-engineer it.
+      </p>
+
+      <h2>22. Taxes and invoices</h2>
+      <p>
+        Our fees and the Creator Plan price are subject to value added tax where
+        the law requires it. We issue an electronic invoice or receipt for our
+        fees only. The deal amount is paid by the company to the creator and is
+        not Green Light&apos;s revenue; each party is responsible for invoicing
+        and declaring it.
+      </p>
+
+      <h2>23. Confidentiality</h2>
+      <p>
+        Each party will keep the terms of a deal and the content of the deal
+        room confidential, except where disclosure is needed to perform the
+        deal, is required by law, or the other party agrees.
+      </p>
+
+      <h2>24. Contact</h2>
       <p>
         General questions:{" "}
         <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>, or our{" "}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal/LegalPage";
 import {
-  DSR_RESPONSE_DAYS,
+  DSR_RESPONSE_WORKING_DAYS,
   SECURITY_EMAIL,
   operatorIdentity,
   PRIVACY_EMAIL,
@@ -23,6 +23,7 @@ export default function PrivacyPage() {
       title="Privacy Policy"
       lastUpdated={PRIVACY_LAST_UPDATED}
       summary="What we collect, why we collect it, who processes it on our behalf, how long we keep it, and how to get it deleted. Written to describe what the software actually does rather than to reserve every right we could."
+      otherHref="/privacy/ar"
     >
       <h2>1. Who is responsible for your data</h2>
       <p>
@@ -57,18 +58,14 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        Where these instruments differ, we apply the standard most protective of
-        you for the processing in question.
-      </p>
-      <p>
         For anything concerning your personal data — a copy of it, a correction,
         deletion, restriction, objection, portability, or a complaint — write to{" "}
         <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>. That address
         reaches a person, not a queue. We acknowledge without undue delay and
-        respond substantively within {DSR_RESPONSE_DAYS} days. Where a request
-        is complex we may extend that period once, by no more than a further{" "}
-        {DSR_RESPONSE_DAYS} days, and we will tell you why within the original
-        period.
+        respond substantively within {DSR_RESPONSE_WORKING_DAYS} working days.
+        Where a request is complex we may extend that period once, by no more
+        than a further {DSR_RESPONSE_WORKING_DAYS} working days, and we will
+        tell you why within the original period.
       </p>
       <p>
         We do not charge for exercising these rights. We will not refuse,
@@ -161,6 +158,48 @@ export default function PrivacyPage() {
         number removes it.
       </p>
 
+      <h3>Identity and business verification</h3>
+      <p>
+        Before an account is created, our team reviews: for companies, the
+        commercial register extract, the tax card and, for representatives, an
+        authorisation letter. A person reviews them by hand; we run no face
+        matching and no biometric processing. The files are kept in a private
+        storage bucket that only named reviewers can open, every view is
+        logged, and they are deleted 12 months after the decision on the
+        application.
+      </p>
+      <p>
+        Creators and company representatives also take, with the device
+        camera, a photo of the front and back of an identity card or passport
+        and a selfie. We ask for them to confirm the person is who they say
+        they are: it is required to take deals with companies, and it gives the
+        Verified badge. We ask for your separate consent on that step before
+        the camera opens. Only named reviewers can open these images, in the
+        same private storage. They are deleted as soon as the review is
+        decided, approved or rejected, and we keep only the result (verified or
+        not, and the date). We run no face matching and no biometric
+        processing on them.
+      </p>
+
+      <h3>Deal payments</h3>
+      <p>
+        Green Light does not receive or hold deal money. For each deal, the
+        creator writes where the company should pay them (for example an
+        InstaPay address, a mobile wallet number or a bank account in their
+        name), and only the company of that deal can see it. The company
+        records the proof of its transfer (amount, reference number, date and,
+        if it chooses, a link to the receipt), and the creator confirms receipt
+        or reports a problem. These records are kept with the deal. The
+        platform fee is paid to Green Light through a licensed payment gateway,
+        which processes the card or wallet details; we do not see them.
+      </p>
+
+      <h3>Support</h3>
+      <p>
+        What you tell us on our Discord server or by WhatsApp, and the phone
+        number you use there.
+      </p>
+
       <h3>Technical records</h3>
       <p>
         Counters recording how many times an account has used the automated
@@ -200,6 +239,15 @@ export default function PrivacyPage() {
           obligation.
         </li>
       </ul>
+      <p>
+        Under Article 6 of Law 151/2020, these correspond to: performance of our
+        contract with you (Art. 6(2)); our legitimate rights and obligations,
+        where they do not override your fundamental rights (Art. 6(4)); your
+        consent (Art. 6(1)); and legal obligation (Art. 6(3)). When we process
+        the details of a sponsor&apos;s employee from a forwarded email, we rely
+        on our legitimate interest in delivering the service the creator
+        requested (Art. 6(4)).
+      </p>
 
       <h2>4. Automated analysis of offer text</h2>
       <p>
@@ -210,8 +258,8 @@ export default function PrivacyPage() {
       <p>
         We instruct that this content is used for that evaluation only. We do
         not sell it, do not use it to train models, and do not send it anywhere
-        else. Our AI provider, Groq, does not retain the content it is sent,
-        and we have turned on its Zero Data Retention setting, so it keeps no
+        else. Under our agreement with Groq, and with its Zero Data Retention
+        setting turned on, Groq does not retain the content it is sent, so it keeps no
         copy for its own monitoring either: the content exists there only while
         the result is produced.
       </p>
@@ -560,14 +608,26 @@ export default function PrivacyPage() {
           follows the YouTube rules above.
         </li>
         <li>
+          <strong>Verification documents</strong> — identity card or passport
+          photos and selfies are deleted as soon as the review is decided; other
+          verification documents are deleted 12 months after the decision on the
+          application (or after an abandoned draft was last changed).
+        </li>
+        <li>
+          <strong>Deal payment records</strong> — where the creator is paid, the
+          proof of transfer and the confirmation of receipt are kept with the
+          deal for {RETENTION.financialRecordsYears} years, for the same
+          accounting reason as invoices.
+        </li>
+        <li>
           <strong>Rate-limit counters</strong> — overwritten continuously; they
           hold only a count and a timestamp, never message content.
         </li>
         <li>
           <strong>Invoices and commission records</strong> — kept for{" "}
-          {RETENTION.financialRecordsYears} years, because Article 24 of the
-          Egyptian Commercial Code (Law 17/1999) and the Income Tax Law require
-          commercial books to be retained for that period. This is a legal
+          {RETENTION.financialRecordsYears} years, because Article 26 of the
+          Commercial Code (Law 17/1999) and the Unified Tax Procedures Law (Law
+          206/2020) require commercial books to be retained for that period. This is a legal
           obligation, so it survives a deletion request; the records hold the
           amount, the date and the parties, not message content.
         </li>
@@ -639,29 +699,10 @@ export default function PrivacyPage() {
 
       <h3>If you are a California resident</h3>
       <p>
-        In the twelve months before the date at the top of this page we
-        collected the categories of personal information described in section 2:
-        identifiers, commercial information, internet activity, professional
-        information and inferences drawn from offer text. Section 3 states the
-        business purpose for each, and section 7 lists every service provider we
-        disclose it to.
-      </p>
-      <p>
-        <strong>
-          We do not sell personal information, and we do not share it for
-          cross-context behavioural advertising.
-        </strong>{" "}
-        We have never done so, including for anyone under 16. There is therefore
-        no &ldquo;Do Not Sell or Share My Personal Information&rdquo; mechanism
-        to offer, because there is nothing for it to stop.
-      </p>
-      <p>
-        You have the right to know, to delete, to correct, to limit the use of
-        sensitive personal information, and not to be discriminated against for
-        exercising any of them. We do not use or disclose sensitive personal
-        information beyond the purposes permitted by CCPA § 7027(m). An
-        authorised agent may act for you on written proof of authority; we may
-        ask you to verify the request directly.
+        We do not sell personal information or share it for cross-context
+        behavioural advertising. California residents may exercise the rights to
+        know, delete and correct by writing to{" "}
+        <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>.
       </p>
 
       <h2>11. Keeping it safe</h2>
@@ -691,10 +732,12 @@ export default function PrivacyPage() {
           Article 7 of Law 151/2020 and its Executive Regulations;
         </li>
         <li>
-          notify you directly, without undue delay, where the breach is likely
-          to result in a high risk to your rights and freedoms (GDPR Art. 34),
-          describing in plain language what happened, what data was involved,
-          what we have done, and what you should do;
+          notify you directly within three (3) business days of notifying the
+          Personal Data Protection Center, as Article 5 of the Executive
+          Regulations requires (and, where the GDPR applies, without undue delay
+          where the breach is likely to result in a high risk to you),
+          describing what happened, what data was involved, what we have done
+          and what you should do;
         </li>
         <li>
           document the facts, effects and remedial action taken for every

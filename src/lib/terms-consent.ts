@@ -9,11 +9,17 @@
  * change, with the notice in lib/constants/legal.ts). Every account is then
  * asked once more. A typo fix to the page needs no new version.
  */
-export const TERMS_CONSENT_VERSION = "2026-12-23";
-export const PRIVACY_CONSENT_VERSION = "2026-12-22";
+export const TERMS_CONSENT_VERSION = "2026-12-26";
+export const PRIVACY_CONSENT_VERSION = "2026-12-26";
 
-/** The checkbox's form field. A ticked checkbox posts "on". */
+/**
+ * The two checkboxes' form fields (legal review, 2026-12-26: one box for the
+ * Terms and a separate one for the Privacy Policy). A ticked checkbox posts
+ * "on". Both are required; each acceptance row records the version of each
+ * document, so the two consents are kept apart.
+ */
 export const CONSENT_FIELD = "accept_terms";
+export const PRIVACY_CONSENT_FIELD = "accept_privacy";
 
 export const CONSENT_METHODS = ["signup_email", "signup_google", "signup_apple", "activation", "prompt"] as const;
 export type ConsentMethod = (typeof CONSENT_METHODS)[number];
@@ -21,6 +27,11 @@ export type ConsentMethod = (typeof CONSENT_METHODS)[number];
 /** True only for a ticked box. */
 export function consentTicked(value: unknown): boolean {
   return value === "on";
+}
+
+/** True only when both boxes, the Terms and the Privacy Policy, are ticked. */
+export function bothConsentsTicked(form: { get(name: string): unknown }): boolean {
+  return consentTicked(form.get(CONSENT_FIELD)) && consentTicked(form.get(PRIVACY_CONSENT_FIELD));
 }
 
 export type ConsentColumns = {
