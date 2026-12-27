@@ -136,14 +136,14 @@ export const TERMS_LAST_UPDATED_AR = "26 ديسمبر 2026";
  * the Privacy Policy (5 December 2026: section 4a, the Content Plan;
  * 22 December 2026: register and tax numbers in section 1).
  */
-export const PRIVACY_LAST_UPDATED = "26 December 2026";
+export const PRIVACY_LAST_UPDATED = "27 December 2026";
 /**
  * 26 December 2026 (legal review): the Arabic version, data requests answered
  * within 6 working days, verification, wallet and support data named in
  * section 2, the PDPL legal bases in section 3, the breach notice in
  * section 11 and the retention lines in section 9.
  */
-export const PRIVACY_LAST_UPDATED_AR = "26 ديسمبر 2026";
+export const PRIVACY_LAST_UPDATED_AR = "27 ديسمبر 2026";
 
 /** Notice given before a material change takes effect. */
 export const CHANGE_NOTICE_DAYS = 30;

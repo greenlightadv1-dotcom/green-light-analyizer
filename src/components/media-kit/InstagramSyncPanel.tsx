@@ -65,6 +65,16 @@ export function InstagramSyncPanel({ kit }: { kit: MediaKit }) {
                 {kit.media_count?.toLocaleString("en-US") ?? "—"}
               </dd>
             </div>
+            {kit.recent_median_views != null && kit.recent_views_sample ? (
+              <div className="col-span-2">
+                <dt className="text-xs text-fg-muted">
+                  {t("mediaKit.connect.recentMedian", { count: kit.recent_views_sample })}
+                </dt>
+                <dd className="text-sm text-fg tabular-nums">
+                  {kit.recent_median_views.toLocaleString("en-US")}
+                </dd>
+              </div>
+            ) : null}
           </dl>
         ) : (
           <p className="mt-2 text-xs leading-relaxed text-fg-muted">
