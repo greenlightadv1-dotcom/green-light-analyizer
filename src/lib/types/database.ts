@@ -842,6 +842,11 @@ export type Database = {
           views: number | null; fetched_at?: string;
         }
       >;
+      /** 0064: creator content style profile, newest row is current; service role only. */
+      creator_style_profiles: Table<
+        { id: number; user_id: string; source: "claude" | "manual"; style: unknown; created_at: string },
+        { user_id: string; source: "claude" | "manual"; style: unknown }
+      >;
       /** 0063: Claude connector sign-ins (hashes only); service role only. */
       mcp_oauth_grants: Table<
         {

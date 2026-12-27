@@ -319,8 +319,8 @@ export default function PrivacyPage() {
         Light, or by removing the connector in Claude.
       </p>
       <p>
-        <strong>What Claude can read.</strong> The connector is read-only and
-        covers only your own account. When you ask Claude something and it uses
+        <strong>What Claude can read.</strong> The connector covers only your
+        own account and, apart from your content style below, only reads. When you ask Claude something and it uses
         a Green Light tool, we send Claude the answer to that request: an offer
         analysis (the fair price, the risk rating and the sender check for the
         offer text you gave it), your fair prices and the stats they rest on
@@ -335,7 +335,22 @@ export default function PrivacyPage() {
         address, other people&apos;s accounts, or the verified country
         percentages we receive from YouTube Analytics (Claude is told only
         whether your audience is verified). Claude cannot send messages, accept
-        deals, pay or change anything on Green Light through the connector.
+        deals, pay or change your deals on Green Light through the connector.
+      </p>
+      <p>
+        <strong>Your content style.</strong> You can keep a short description
+        of how you make content: tone, audience, language and dialect, kinds of
+        content, topics, things you never do, posting times, title style,
+        recurring bits, which sponsors fit you and other style notes. You write
+        it yourself in Settings, or Claude writes it for you through the
+        connector when you ask it to save your style. Green Light&apos;s own AI
+        (the Content Plan, the daily idea and reply drafts in your deal rooms)
+        then uses it next to your channel data, and the connector can send it
+        back to Claude when you ask. It is for content and style only: anything
+        that reads as health, money, family or private life, or beliefs is left
+        out before it is stored, and contact details are hidden. You can see,
+        edit or delete it in Settings at any time. Only you and Green Light&apos;s
+        systems see it; it is never shown to companies.
       </p>
       <p>
         <strong>Who handles it.</strong> Anthropic is not our service provider
@@ -685,6 +700,11 @@ export default function PrivacyPage() {
           connection keeps only which Claude app it was and its dates, for
           security, until your account is
           closed, when every record is deleted.
+        </li>
+        <li>
+          <strong>Content style</strong> — the last five versions you or Claude
+          saved (section 4b), until you delete it in Settings or close your
+          account.
         </li>
         <li>
           <strong>Rate-limit counters</strong> — overwritten continuously; they

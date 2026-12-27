@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isProfileFresh, parseChannelProfile } from "@/lib/ai/channel-profile";
 import { parseRecentIdeas } from "@/lib/ai/content-idea";
 import { fetchNicheNews } from "./news";
+import { loadStyle } from "@/lib/style/server";
 import type { PlanContext } from "./generate";
 
 /**
@@ -27,7 +28,7 @@ export async function loadPlanContext(profileId: string): Promise<{ ctx: PlanCon
   const profile = parseChannelProfile(kit.channel_profile);
   if (!profile) return null;
 
-  const [{ data: videos }, { data: planned }] = await Promise.all([
+  const [{ data: videos }, { data: planned }, saved] = await Promise.all([
     admin
       .from("media_kit_videos")
       .select("title, view_count, published_at")
@@ -35,6 +36,7 @@ export async function loadPlanContext(profileId: string): Promise<{ ctx: PlanCon
       .order("published_at", { ascending: false })
       .limit(50),
     admin.from("content_plan_items").select("title, idea").eq("user_id", profileId).order("plan_date", { ascending: false }).limit(60),
+    loadStyle(profileId),
   ]);
 
   const titled = (videos ?? []).filter((v) => typeof v.title === "string" && v.title);
@@ -52,5 +54,5 @@ export async function loadPlanContext(profileId: string): Promise<{ ctx: PlanCon
   ].filter(Boolean);
 
   const news = await fetchNicheNews(profile);
-  return { ctx: { profile, recentTitles, topTitles, existing, news }, kitId: kit.id as string };
+  return { ctx: { profile, recentTitles, topTitles, existing, news, style: saved?.style ?? null }, kitId: kit.id as string };
 }

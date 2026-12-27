@@ -19,6 +19,8 @@ import { consumeRateLimit } from "@/lib/rate-limit";
 import { runSecurityCheck } from "@/lib/security/check";
 import { creatorNetFromDollars } from "@/lib/wallet/money";
 import { WORTH_AUDIENCES, WORTH_DELIVERABLES, WORTH_NICHES, WORTH_PLATFORMS, worthPrices, type WorthPlatform } from "@/lib/worth/calculator";
+import { LIST_FIELDS, TEXT_FIELDS, readStyle } from "@/lib/style/profile";
+import { loadStyle, saveStyle } from "@/lib/style/server";
 import { parseTikTokVideos, parseTwitchVideos, summarize, youtubeItem, type ContentItem } from "./content-core";
 import {
   ToolError,
@@ -33,8 +35,11 @@ import {
 
 /**
  * The connector's tools (CLAUDE.md §46). Phase 1 is read-only by the owner's
- * decision: nothing here sends, pays, saves or changes anything, and every
- * tool is annotated readOnlyHint. Every read is the service role scoped by
+ * decision: nothing here sends, pays or changes a deal, and every tool is
+ * annotated readOnlyHint, except save_my_style (§47), the one write: it saves
+ * the creator's own content style profile, when they ask Claude to, and
+ * replaces their previous version (annotated readOnlyHint false,
+ * destructiveHint false, idempotentHint true). Every read is the service role scoped by
  * ctx.profile.id, which came from a verified access token and a live grant
  * (oauth-server.authenticateMcp), never from a tool argument.
  *
@@ -60,7 +65,7 @@ function creatorOnly(ctx: McpContext) {
   if (ctx.profile.role !== "creator") throw new ToolError("This tool is for creator accounts. Your Green Light account is a " + ctx.profile.role + " account.");
 }
 
-async function charge(action: "ai_analyze_offer" | "mcp_call", ctx: McpContext) {
+async function charge(action: "ai_analyze_offer" | "mcp_call" | "style_write", ctx: McpContext) {
   const limit = await consumeRateLimit(action, ctx.profile.id);
   if (!limit.allowed) throw new ToolError(limit.message);
 }
@@ -628,6 +633,83 @@ const getMyContentPlan: Tool<McpContext> = {
   },
 };
 
+
+// --- creator style profile (§47) -------------------------------------------------------
+
+const STYLE_SCHEMA_PROPS = {
+  ...Object.fromEntries(Object.entries(TEXT_FIELDS).map(([k, max]) => [k, { type: "string", maxLength: max }])),
+  ...Object.fromEntries(Object.entries(LIST_FIELDS).map(([k, l]) => [k, { type: "array", items: { type: "string", maxLength: l.length }, maxItems: l.items }])),
+};
+
+const saveMyStyle: Tool<McpContext> = {
+  definition: {
+    name: "save_my_style",
+    title: "Save my content style to Green Light",
+    description:
+      "Saves the creator's content style profile to their own Green Light account, so Green Light's Content Plan, daily idea and reply drafts follow their style. " +
+      "Call it only when the creator asks to save or update their style in Green Light. Write it from what the creator told you about how they make content: tone, audience, language and dialect, content types, topics, things they never do, posting times, title style, signature bits, which sponsors fit them, and other style notes. " +
+      "Content and style only: do not include health, money, family or private life, beliefs, or contact details. Green Light drops any such item and reports what it dropped. " +
+      "It replaces the creator's previous style (the last 5 versions are kept). The creator can see, edit or delete it in Settings on greenlightadvs.com. Creator accounts only.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tone: { ...STYLE_SCHEMA_PROPS.tone, description: "How they sound on camera and in titles." },
+        audience: { ...STYLE_SCHEMA_PROPS.audience, description: "Who watches them." },
+        language: { ...STYLE_SCHEMA_PROPS.language, description: "The language they make content in." },
+        dialect: { ...STYLE_SCHEMA_PROPS.dialect, description: "The dialect, e.g. Egyptian Arabic." },
+        content_types: { ...STYLE_SCHEMA_PROPS.content_types, description: "Kinds of videos or posts they make." },
+        topics: { ...STYLE_SCHEMA_PROPS.topics, description: "Topics they cover." },
+        avoid: { ...STYLE_SCHEMA_PROPS.avoid, description: "Things they never do or don't want suggested." },
+        posting_times: { ...STYLE_SCHEMA_PROPS.posting_times, description: "When they usually post." },
+        title_style: { ...STYLE_SCHEMA_PROPS.title_style, description: "How they write titles." },
+        signature: { ...STYLE_SCHEMA_PROPS.signature, description: "Catchphrases, recurring bits, intros and outros." },
+        sponsorship_fit: { ...STYLE_SCHEMA_PROPS.sponsorship_fit, description: "Which sponsors fit them and which don't." },
+        notes: { ...STYLE_SCHEMA_PROPS.notes, description: "Anything else about their content style." },
+      },
+      additionalProperties: false,
+    },
+    annotations: { title: "Save my content style to Green Light", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  async run(args, ctx) {
+    creatorOnly(ctx);
+    const read = readStyle(args);
+    if (!read.ok) throw new ToolError(read.error);
+    await charge("style_write", ctx);
+    const saved = await saveStyle(ctx.profile.id, read.style, "claude");
+    if (!saved.ok) {
+      throw new ToolError(saved.reason === "not_ready" ? "Saving a style is not switched on in Green Light yet." : "Green Light could not save the style. Try again in a minute.");
+    }
+    return {
+      saved: true,
+      style: read.style,
+      dropped: read.dropped.map((d) => ({
+        field: d.field,
+        why: d.reason === "personal" ? "looked like a personal matter (health, money, family, private life or beliefs), not content style" : d.reason === "too_many" ? "too many items; the first ones were kept" : "not text",
+      })),
+      see_and_edit_at: "greenlightadvs.com/settings",
+    };
+  },
+};
+
+const getMyStyle: Tool<McpContext> = {
+  definition: {
+    name: "get_my_style",
+    title: "Get my saved content style",
+    description:
+      "Returns the content style profile the creator saved in Green Light (tone, audience, language, content types, topics, what they avoid, posting times, title style, signature bits, sponsor fit, notes), or says none is saved. " +
+      "Use it before planning content, or before updating the style with save_my_style. Creator accounts only.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { title: "Get my saved content style", readOnlyHint: true, openWorldHint: false },
+  },
+  async run(_args, ctx) {
+    creatorOnly(ctx);
+    await charge("mcp_call", ctx);
+    const saved = await loadStyle(ctx.profile.id);
+    if (!saved) return { saved: false, note: "No style is saved yet. The creator can ask you to save one, or write it in Settings on greenlightadvs.com." };
+    return { saved: true, written_by: saved.source === "claude" ? "claude" : "the_creator", saved_at: saved.savedAt, style: saved.style };
+  },
+};
+
 export const MCP_TOOLS: readonly Tool<McpContext>[] = [
   analyzeOffer,
   getMyRates,
@@ -637,4 +719,6 @@ export const MCP_TOOLS: readonly Tool<McpContext>[] = [
   suggestReply,
   getMyContentStats,
   getMyContentPlan,
+  getMyStyle,
+  saveMyStyle,
 ];

@@ -3,6 +3,7 @@ import { isAuthorizedCron } from "@/lib/cron-auth";
 import { log } from "@/lib/log";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generateDailyIdea, parseRecentIdeas, withSentIdea } from "@/lib/ai/content-idea";
+import { loadStyle } from "@/lib/style/server";
 import { isProfileDue, isProfileFresh, parseChannelProfile, type ChannelProfile } from "@/lib/ai/channel-profile";
 import { buildAndStoreChannelProfile } from "@/lib/media-kit/channel-profile-sync";
 import { getValidAccessToken } from "@/lib/oauth/youtube";
@@ -164,7 +165,8 @@ export async function GET(request: NextRequest) {
       .slice(0, 5)
       .map((v) => ({ title: v.title as string, views: v.view_count as number }));
 
-    const outcome = await generateDailyIdea({ profile, recentTitles, topTitles, recentIdeas }, { deadlineAt });
+    const style = (await loadStyle(creatorId))?.style ?? null;
+    const outcome = await generateDailyIdea({ profile, recentTitles, topTitles, recentIdeas, style }, { deadlineAt });
     if (!outcome.ok) {
       skip(creatorId, outcome.reason, { attempts: outcome.attempts });
       continue;

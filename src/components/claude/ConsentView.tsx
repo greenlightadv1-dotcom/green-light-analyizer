@@ -73,6 +73,7 @@ export function ConsentView({
             <li>{t("claudeConnector.consent.can1")}</li>
             <li>{t("claudeConnector.consent.can2")}</li>
             <li>{t("claudeConnector.consent.can3")}</li>
+            <li>{t("claudeConnector.consent.can4")}</li>
           </ul>
         </div>
         <div className="rounded-control border border-line bg-surface-soft p-4">
