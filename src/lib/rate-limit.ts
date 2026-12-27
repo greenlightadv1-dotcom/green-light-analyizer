@@ -65,7 +65,8 @@ export type RateLimitAction =
   | "content_plan_write"
   | "wallet_write"
   | "join_invite"
-  | "mcp_call";
+  | "mcp_call"
+  | "style_write";
 
 type Rule = { limit: number; windowSeconds: number; label: "minute" | "hour" | "day" };
 
@@ -302,6 +303,11 @@ const RULES: Record<RateLimitAction, Rule[]> = {
   mcp_call: [
     { limit: 300, windowSeconds: HOUR, label: "hour" },
     { limit: 2000, windowSeconds: DAY, label: "day" },
+  ],
+  // Saving the creator style profile (§47), from the site or through Claude.
+  style_write: [
+    { limit: 30, windowSeconds: HOUR, label: "hour" },
+    { limit: 100, windowSeconds: DAY, label: "day" },
   ],
   portfolio_write: [
     { limit: 60, windowSeconds: HOUR, label: "hour" },

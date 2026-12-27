@@ -77,10 +77,11 @@ test("argument readers give actionable messages", () => {
   assert.throws(() => readCountries({ c: ["Egypt"] }, "c"), /two-letter/);
 });
 
-// The directory review needs every tool to carry a title and readOnlyHint, and
-// phase 1 is read-only by the owner's decision. tools.ts imports server-only
-// modules, so this reads its source.
-test("every connector tool is annotated read-only and has a title", () => {
+// The directory review needs every tool to carry a title and a readOnlyHint or
+// destructiveHint. Phase 1 is read-only by the owner's decision, with one
+// write (§47): save_my_style, which saves the creator's own style profile.
+// tools.ts imports server-only modules, so this reads its source.
+test("every connector tool has a title and the right hint; the one write is save_my_style", () => {
   const src = readFileSync(new URL("./tools.ts", import.meta.url), "utf8");
   const names = [...src.matchAll(/^\s+name: "([a-z_]+)",$/gm)].map((m) => m[1]);
   assert.deepEqual(names, [
@@ -92,10 +93,15 @@ test("every connector tool is annotated read-only and has a title", () => {
     "suggest_reply",
     "get_my_content_stats",
     "get_my_content_plan",
+    "save_my_style",
+    "get_my_style",
   ]);
-  const annotations = [...src.matchAll(/annotations: \{ title: "[^"]+", readOnlyHint: true/g)];
-  assert.equal(annotations.length, names.length);
-  assert.doesNotMatch(src, /readOnlyHint: false|destructiveHint: true/);
+  const readOnly = [...src.matchAll(/annotations: \{ title: "[^"]+", readOnlyHint: true/g)];
+  assert.equal(readOnly.length, names.length - 1);
+  const writes = [...src.matchAll(/annotations: \{ title: "[^"]+", readOnlyHint: false, destructiveHint: false/g)];
+  assert.equal(writes.length, 1);
+  assert.match(src, /annotations: \{ title: "Save my content style to Green Light", readOnlyHint: false, destructiveHint: false/);
+  assert.doesNotMatch(src, /destructiveHint: true/);
   for (const name of names) assert.ok(name.length <= 64);
   // Nothing a tool receives or returns is logged.
   assert.doesNotMatch(src, /\blog\./);

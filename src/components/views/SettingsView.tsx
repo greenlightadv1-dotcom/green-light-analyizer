@@ -9,6 +9,8 @@ import { TwoFactorCard } from "@/components/settings/TwoFactorCard";
 import { PasskeysCard } from "@/components/settings/PasskeysCard";
 import { ClaudeConnectionsCard } from "@/components/settings/ClaudeConnectionsCard";
 import type { ConnectionItem } from "@/lib/mcp/oauth-server";
+import { StyleProfileCard } from "@/components/settings/StyleProfileCard";
+import type { SavedStyle } from "@/lib/style/server";
 import { Alert } from "@/components/ui/Alert";
 import { passkeysEnabled } from "@/lib/auth/passkeys";
 import { useTranslation } from "@/components/LocaleProvider";
@@ -31,6 +33,7 @@ export function SettingsView({
   recoveryLeft = null,
   recovered = false,
   claudeConnections,
+  style,
   demo = false,
 }: {
   profile: Profile;
@@ -42,6 +45,8 @@ export function SettingsView({
   recovered?: boolean;
   /** Claude connector connections (§46); null when 0063 is not applied, undefined on /preview. */
   claudeConnections?: ConnectionItem[] | null;
+  /** The creator's content style (§47): undefined when 0064 is absent or not a creator, null when none saved. */
+  style?: SavedStyle | null;
   demo?: boolean;
 }) {
   const { t } = useTranslation();
@@ -76,6 +81,12 @@ export function SettingsView({
         {demo || passkeysEnabled() ? (
           <div className="lg:col-span-2">
             <PasskeysCard demo={demo} />
+          </div>
+        ) : null}
+
+        {profile.role === "creator" ? (
+          <div className="lg:col-span-2">
+            <StyleProfileCard saved={demo ? null : style} demo={demo} />
           </div>
         ) : null}
 
