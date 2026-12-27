@@ -7,6 +7,8 @@ import { InboundAliasCard } from "@/components/settings/InboundAliasCard";
 import { WhatsAppSettingsCard } from "@/components/settings/WhatsAppSettingsCard";
 import { TwoFactorCard } from "@/components/settings/TwoFactorCard";
 import { PasskeysCard } from "@/components/settings/PasskeysCard";
+import { ClaudeConnectionsCard } from "@/components/settings/ClaudeConnectionsCard";
+import type { ConnectionItem } from "@/lib/mcp/oauth-server";
 import { Alert } from "@/components/ui/Alert";
 import { passkeysEnabled } from "@/lib/auth/passkeys";
 import { useTranslation } from "@/components/LocaleProvider";
@@ -28,6 +30,7 @@ export function SettingsView({
   twoFactor = false,
   recoveryLeft = null,
   recovered = false,
+  claudeConnections,
   demo = false,
 }: {
   profile: Profile;
@@ -37,6 +40,8 @@ export function SettingsView({
   recoveryLeft?: number | null;
   /** Arrived here after a recovery code turned two-factor off. */
   recovered?: boolean;
+  /** Claude connector connections (§46); null when 0063 is not applied, undefined on /preview. */
+  claudeConnections?: ConnectionItem[] | null;
   demo?: boolean;
 }) {
   const { t } = useTranslation();
@@ -73,6 +78,10 @@ export function SettingsView({
             <PasskeysCard demo={demo} />
           </div>
         ) : null}
+
+        <div className="lg:col-span-2">
+          <ClaudeConnectionsCard items={demo ? [] : (claudeConnections ?? null)} demo={demo} />
+        </div>
 
         <div className="lg:col-span-2">
           <InboundAliasCard alias={profile.inbound_alias} />

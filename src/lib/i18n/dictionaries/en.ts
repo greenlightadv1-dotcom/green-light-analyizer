@@ -7,6 +7,7 @@ import { invitesEn } from "./invites.ts";
 import { firstEmailEn } from "./first-email.ts";
 import { worthEn } from "./worth.ts";
 import { campaignEn } from "./campaign.ts";
+import { claudeConnectorEn } from "./claude-connector.ts";
 import { identityConsentEn } from "./identity-consent.ts";
 import { forecastEn } from "./forecast.ts";
 import { inviteRepliesEn } from "./invite-replies.ts";
@@ -2695,6 +2696,7 @@ const en = {
   ...firstEmailEn,
   ...worthEn,
   ...campaignEn,
+  ...claudeConnectorEn,
   ...identityConsentEn,
   ...forecastEn,
   ...inviteRepliesEn,
