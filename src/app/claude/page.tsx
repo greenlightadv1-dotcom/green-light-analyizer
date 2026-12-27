@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { ClaudeConnectorView } from "@/components/claude/ClaudeConnectorView";
+import { headers } from "next/headers";
 import { siteUrl } from "@/lib/constants/site";
+import { MCP_PATH, connectorOrigin } from "@/lib/mcp/oauth-core";
 
 export const metadata: Metadata = {
   title: "Green Light for Claude · Green Light في Claude",
@@ -12,8 +14,11 @@ export const metadata: Metadata = {
 /**
  * Public setup page for the Claude connector (CLAUDE.md §46), and the
  * documentation URL a directory listing needs. Public (session.ts
- * PUBLIC_PATHS); reads and writes nothing.
+ * PUBLIC_PATHS); reads and writes nothing. The address shown is the host the
+ * page was served on (connectorOrigin), because the apex domain redirects to
+ * www and Claude's connector check refuses a redirect.
  */
-export default function ClaudePage() {
-  return <ClaudeConnectorView url={`${siteUrl()}/mcp`} />;
+export default async function ClaudePage() {
+  const host = (await headers()).get("host");
+  return <ClaudeConnectorView url={`${connectorOrigin(host, siteUrl())}${MCP_PATH}`} />;
 }

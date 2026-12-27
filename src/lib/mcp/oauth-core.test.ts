@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 import {
+  connectorOrigin,
   allowedOrigins,
   authorizationServerMetadata,
   b64url,
@@ -180,4 +181,15 @@ test("the pending request cookie is signed and short-lived", () => {
   const flipped = cookie.slice(0, -1) + (cookie.endsWith("A") ? "B" : "A");
   assert.equal(verifyPending(KEY, flipped, now), null);
   assert.equal(verifyPending(KEY, undefined, now), null);
+});
+
+test("the connector address shown is the host the site is served on, never a stranger's", () => {
+  // Production: NEXT_PUBLIC_APP_URL is the apex, which redirects to www at the edge.
+  assert.equal(connectorOrigin("www.greenlightadvs.com", "https://greenlightadvs.com"), "https://www.greenlightadvs.com");
+  assert.equal(connectorOrigin("WWW.GreenLightAdvs.com", "https://greenlightadvs.com"), "https://www.greenlightadvs.com");
+  assert.equal(connectorOrigin("greenlightadvs.com", "https://greenlightadvs.com"), "https://greenlightadvs.com");
+  assert.equal(connectorOrigin("evil.example", "https://greenlightadvs.com"), "https://greenlightadvs.com");
+  assert.equal(connectorOrigin("green-light-mu.vercel.app", "https://greenlightadvs.com"), "https://greenlightadvs.com");
+  assert.equal(connectorOrigin(null, "https://greenlightadvs.com"), "https://greenlightadvs.com");
+  assert.equal(connectorOrigin("localhost:3000", "http://localhost:3000"), "http://localhost:3000");
 });

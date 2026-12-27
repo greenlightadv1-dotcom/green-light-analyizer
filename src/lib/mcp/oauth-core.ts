@@ -98,6 +98,21 @@ export function publicOrigin(requestOrigin: string, siteUrl: string): string {
   return allowed.includes(requestOrigin) ? requestOrigin : allowed[0];
 }
 
+/**
+ * The connector address to show people: the origin this site is actually
+ * served on, read from the request's host. One of the two twins redirects to
+ * the other at the edge (greenlightadvs.com → www), and Claude's connector
+ * check does not follow a redirect, so the address must be the serving one.
+ * A host that is not one of ours falls back to the configured origin.
+ */
+export function connectorOrigin(host: string | null, siteUrl: string): string {
+  const allowed = allowedOrigins(siteUrl);
+  if (!host) return allowed[0];
+  const local = /^(localhost|\d+\.\d+\.\d+\.\d+)(:\d+)?$/.test(host);
+  const candidate = `${local ? "http" : "https"}://${host.toLowerCase()}`;
+  return allowed.includes(candidate) ? candidate : allowed[0];
+}
+
 /** RFC 9728 protected resource metadata. `resource` is exactly the URL a person enters in Claude. */
 export function protectedResourceMetadata(origin: string) {
   return {
