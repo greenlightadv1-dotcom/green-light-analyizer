@@ -12,6 +12,7 @@ import { siteUrl } from "@/lib/constants/site";
 import { verificationErrorKey } from "@/lib/verification/rules";
 import { activationWhatsAppText, whatsappDigits } from "@/lib/verification/whatsapp";
 import { carryOverPublicProfile } from "@/lib/verification/carry-over";
+import { purgeIdentityImages } from "@/lib/verification/identity-purge";
 import { grantFirstFreeMonth } from "@/lib/billing/free-month";
 import { OK, fail, type ActionResult } from "@/lib/ui/action-result";
 
@@ -119,6 +120,10 @@ export async function reviewVerification(_prev: ActionResult | null, fd: FormDat
       freeMonthUntil,
     );
   }
+  // 0061: once the case is decided, approved or rejected, its ID and selfie
+  // images are deleted and only the result is kept. After everything above,
+  // which may still read the case's other documents.
+  if (action === "approve" || action === "reject") await purgeIdentityImages(caseId);
   revalidatePath("/admin/verification");
   revalidatePath(`/admin/verification/${caseId}`);
   // The decision is recorded either way; say so if the email did not go out.

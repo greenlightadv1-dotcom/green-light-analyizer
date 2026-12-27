@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { IDENTITY_CONSENT_FIELD } from "@/lib/verification/identity-consent";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { consumeRateLimit } from "@/lib/rate-limit";
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
   const caseRow = await ownCase(profile.id, String(form?.get("case_id") ?? ""));
   if (!caseRow) return NextResponse.json({ error: "not_editable" }, { status: 403 });
-  const r = await storeDocument(caseRow, String(form?.get("doc_type") ?? ""), form?.get("file"), String(form?.get("capture") ?? ""), profile.id);
+  const r = await storeDocument(caseRow, String(form?.get("doc_type") ?? ""), form?.get("file"), String(form?.get("capture") ?? ""), profile.id, form?.get(IDENTITY_CONSENT_FIELD));
   return NextResponse.json(r.body, { status: r.status });
 }
 

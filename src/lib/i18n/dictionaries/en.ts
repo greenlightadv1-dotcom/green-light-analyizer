@@ -6,6 +6,7 @@ import { rateCardEn } from "./rate-card.ts";
 import { invitesEn } from "./invites.ts";
 import { worthEn } from "./worth.ts";
 import { campaignEn } from "./campaign.ts";
+import { identityConsentEn } from "./identity-consent.ts";
 import { forecastEn } from "./forecast.ts";
 import { inviteRepliesEn } from "./invite-replies.ts";
 import { legalConsentEn } from "./legal-consent.ts";
@@ -2156,6 +2157,7 @@ const en = {
       profile_photo: "Public profile photo",
     },
     uploadErrors: {
+      consent: "Tick the consent box above the camera first.",
       type: "Only PDF, JPG, PNG and WebP files are accepted.",
       too_large: "The file is larger than 5 MB.",
       empty: "The file is empty.",
@@ -2691,6 +2693,7 @@ const en = {
   ...invitesEn,
   ...worthEn,
   ...campaignEn,
+  ...identityConsentEn,
   ...forecastEn,
   ...inviteRepliesEn,
   ...legalConsentEn,

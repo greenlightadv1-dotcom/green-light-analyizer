@@ -7,6 +7,7 @@ import { rateCardAr } from "./rate-card.ts";
 import { invitesAr } from "./invites.ts";
 import { worthAr } from "./worth.ts";
 import { campaignAr } from "./campaign.ts";
+import { identityConsentAr } from "./identity-consent.ts";
 import { forecastAr } from "./forecast.ts";
 import { inviteRepliesAr } from "./invite-replies.ts";
 import { legalConsentAr } from "./legal-consent.ts";
@@ -2136,6 +2137,7 @@ const ar: Dictionary = {
       profile_photo: "الصورة الشخصية العامة",
     },
     uploadErrors: {
+      consent: "علّم على مربع الموافقة اللي فوق الكاميرا الأول.",
       type: "تُقبل ملفات PDF وJPG وPNG وWebP فقط.",
       too_large: "الملف أكبر من 5 ميجابايت.",
       empty: "الملف فارغ.",
@@ -2671,6 +2673,7 @@ const ar: Dictionary = {
   ...invitesAr,
   ...worthAr,
   ...campaignAr,
+  ...identityConsentAr,
   ...forecastAr,
   ...inviteRepliesAr,
   ...legalConsentAr,

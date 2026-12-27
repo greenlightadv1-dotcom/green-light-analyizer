@@ -7,6 +7,7 @@ import { rateCardEn } from "./rate-card.ts";
 import { invitesEn } from "./invites.ts";
 import { worthEn } from "./worth.ts";
 import { campaignEn } from "./campaign.ts";
+import { identityConsentEn } from "./identity-consent.ts";
 import { forecastEn } from "./forecast.ts";
 import { inviteRepliesEn } from "./invite-replies.ts";
 import { legalConsentEn } from "./legal-consent.ts";
@@ -2144,6 +2145,7 @@ const de: Dictionary = {
       profile_photo: "Öffentliches Profilbild",
     },
     uploadErrors: {
+      consent: "Setze zuerst das Häkchen für die Einwilligung über der Kamera.",
       type: "Nur PDF-, JPG-, PNG- und WebP-Dateien werden akzeptiert.",
       too_large: "Die Datei ist größer als 5 MB.",
       empty: "Die Datei ist leer.",
@@ -2679,6 +2681,7 @@ const de: Dictionary = {
   ...invitesEn,
   ...worthEn,
   ...campaignEn,
+  ...identityConsentEn,
   ...forecastEn,
   ...inviteRepliesEn,
   ...legalConsentEn,
