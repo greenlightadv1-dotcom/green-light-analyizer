@@ -5,6 +5,7 @@ import { growthPagesEn } from "./growth-pages.ts";
 import { appRedesignEn } from "./app-redesign.ts";
 import { rateCardEn } from "./rate-card.ts";
 import { invitesEn } from "./invites.ts";
+import { firstEmailEn } from "./first-email.ts";
 import { worthEn } from "./worth.ts";
 import { campaignEn } from "./campaign.ts";
 import { identityConsentEn } from "./identity-consent.ts";
@@ -615,7 +616,7 @@ const fr: Dictionary = {
     showSetupGuide: "Comment configurer le transfert",
     step1: "Ouvrez Gmail sur un ordinateur et allez dans Paramètres → Tous les paramètres → Transfert et POP/IMAP.",
     step2: "Cliquez sur « Ajouter une adresse de transfert », collez l'adresse ci-dessus et confirmez.",
-    step3: "Gmail envoie un code de confirmation à votre adresse Green Light. Ouvrez ici votre boîte de deals : le code apparaît en haut, sous « E-mails retenus par le filtre ». Saisissez-le dans les paramètres de transfert de Gmail, puis cliquez sur Valider. Green Light ne confirme jamais le transfert à votre place.",
+    step3: "Gmail envoie une demande de confirmation à votre adresse Green Light. Ouvrez ici votre boîte de deals : la demande apparaît en haut. Cliquez sur « Approuver dans Gmail » et confirmez sur la page Google. Si un code s’affiche à la place du bouton, saisissez-le dans les paramètres de transfert de Gmail. Green Light ne confirme jamais le transfert à votre place.",
     step4: "De retour dans Gmail, choisissez « Transférer une copie des messages reçus à » et sélectionnez cette adresse.",
     step5: "Facultatif mais recommandé : utilisez plutôt des filtres, afin que seules les demandes professionnelles soient transférées plutôt que toute votre boîte de réception.",
     privacyFooter:
@@ -2679,6 +2680,7 @@ const fr: Dictionary = {
   ...appRedesignEn,
   ...rateCardEn,
   ...invitesEn,
+  ...firstEmailEn,
   ...worthEn,
   ...campaignEn,
   ...identityConsentEn,

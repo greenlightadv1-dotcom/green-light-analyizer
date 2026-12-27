@@ -25,6 +25,7 @@ const GUARDED: [file: string, fn: string, action: string][] = [
   ["app/(app)/discover/actions.ts", "previewOfferToCreator", "ai_offer_preview"],
   ["app/(app)/discover/actions.ts", "sendOfferToCreator", "offer_send"],
   ["app/(app)/inbox/[chatId]/actions.ts", "sendMessage", "message_send"],
+  ["app/(app)/inbox/[chatId]/actions.ts", "sendMessage", "analyzer_first_email"],
   ["app/(app)/inbox/[chatId]/actions.ts", "analyzeCompany", "ai_company_intel"],
   ["app/(app)/pricing/actions.ts", "redeemCode", "promo_redeem"],
   ["lib/invites/actions.ts", "sendJoinInvite", "join_invite"],

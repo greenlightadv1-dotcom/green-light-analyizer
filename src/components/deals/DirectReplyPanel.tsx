@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { ConfirmFirstEmail } from "@/components/deals/ConfirmFirstEmail";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { useTranslation } from "@/components/LocaleProvider";
@@ -127,6 +128,11 @@ export function DirectReplyPanel({
           {t("inbox.directReplyFrom")}
         </p>
       </form>
+      {state.confirm ? (
+        <div className="mt-3">
+          <ConfirmFirstEmail chatId={chatId} pending={state.confirm} action={formAction} />
+        </div>
+      ) : null}
     </GlassPanel>
   );
 }

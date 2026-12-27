@@ -42,6 +42,7 @@ export async function relayMessageToCompany({
   creatorAlias,
   creatorCopyTo,
   idempotencyKey,
+  firstContactNote,
 }: {
   /** The company's address, from deal_chats.sender_email. */
   to: string;
@@ -60,14 +61,17 @@ export async function relayMessageToCompany({
   creatorCopyTo?: string | null;
   /** Resend Idempotency-Key: the same key never sends a second email (0036). */
   idempotencyKey?: string;
+  /** Why this came and how to stop it, for an address that never wrote to us. */
+  firstContactNote?: string | null;
 }): Promise<RelayResult> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     return { ok: false, error: "RESEND_API_KEY is not configured" };
   }
 
-  const footer =
+  const relayNote =
     "You are corresponding through Green Light. Replying to this email keeps the conversation, and the payment protection, on the platform.";
+  const footer = firstContactNote ? `${relayNote}\n\n${firstContactNote}` : relayNote;
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15_000);
@@ -89,7 +93,7 @@ export async function relayMessageToCompany({
         reply_to: creatorAlias ?? fromAddress(),
         subject,
         text: `${creatorDisplayName} replied:\n\n${body}\n\n—\n${footer}`,
-        html: `<p><strong>${escapeHtml(creatorDisplayName)}</strong> replied:</p><p style="white-space:pre-wrap">${escapeHtml(body)}</p><hr><p style="color:#666;font-size:12px">${escapeHtml(footer)}</p>`,
+        html: `<p><strong>${escapeHtml(creatorDisplayName)}</strong> replied:</p><p style="white-space:pre-wrap">${escapeHtml(body)}</p><hr><p style="color:#666;font-size:12px;white-space:pre-wrap">${escapeHtml(footer)}</p>`,
       }),
       signal: controller.signal,
     });
