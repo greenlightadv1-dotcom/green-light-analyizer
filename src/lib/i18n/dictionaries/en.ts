@@ -44,7 +44,7 @@ const en = {
     pricing: "Pricing",
     knowWorth: "Know your worth",
     support: "Support & Help",
-    wallet: "Wallet",
+    wallet: "Wallet (soon)",
     download: "Get the app",
     subscription: "Subscription",
     adminWallet: "Wallets",

@@ -32,7 +32,7 @@ const ar: Dictionary = {
     pricing: "الأسعار",
     knowWorth: "اعرف قيمتك",
     support: "الدعم والمساعدة",
-    wallet: "المحفظة",
+    wallet: "المحفظة (قريبًا)",
     download: "حمّل التطبيق",
     subscription: "الاشتراك",
     adminWallet: "المحافظ",

@@ -32,7 +32,7 @@ const es: Dictionary = {
     pricing: "Precios",
     knowWorth: "Know your worth",
     support: "Soporte y ayuda",
-    wallet: "Wallet",
+    wallet: "Wallet (pronto)",
     download: "Get the app",
     subscription: "Subscription",
     adminWallet: "Wallets",
