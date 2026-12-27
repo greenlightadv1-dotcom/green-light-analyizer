@@ -17,13 +17,14 @@ import { json, originFor, preflight, readBody } from "@/lib/mcp/http";
  */
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-// analyze_offer waits on the AI engine (50 s deadline) and the sender check.
+// TikTok and Twitch reads can be slow; no tool waits on the AI engine.
 export const maxDuration = 60;
 
 const INSTRUCTIONS =
-  "Green Light is a sponsorship platform for content creators and companies. These read-only tools show the signed-in person's own data: " +
-  "offer analysis and fair prices from their connected platform stats, their deal rooms and a suggested reply, and their recent content and Content Plan for planning new content in their own style. " +
-  "Nothing is sent, paid or saved through these tools: replies are sent from the deal room on greenlightadvs.com.";
+  "Green Light is a sponsorship platform for content creators and companies. These tools show the signed-in person's own data: " +
+  "their deal rooms and a suggested reply, and their recent content, Content Plan and saved content style for planning new content in their own style. " +
+  "Green Light analyzes offers and sets fair prices only on greenlightadvs.com: analyze_on_green_light gives the links. " +
+  "Nothing is sent or paid through these tools, and the only thing saved is the creator's content style when they ask: replies are sent from the deal room on greenlightadvs.com.";
 
 const SERVER_INFO = { name: "green-light", title: "Green Light", version: "1.0.0", instructions: INSTRUCTIONS };
 

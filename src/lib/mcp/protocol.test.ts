@@ -85,9 +85,7 @@ test("every connector tool has a title and the right hint; the one write is save
   const src = readFileSync(new URL("./tools.ts", import.meta.url), "utf8");
   const names = [...src.matchAll(/^\s+name: "([a-z_]+)",$/gm)].map((m) => m[1]);
   assert.deepEqual(names, [
-    "analyze_offer",
-    "get_my_rates",
-    "calculate_worth",
+    "analyze_on_green_light",
     "list_my_deals",
     "get_deal",
     "suggest_reply",
@@ -107,4 +105,7 @@ test("every connector tool has a title and the right hint; the one write is save
   assert.doesNotMatch(src, /\blog\./);
   // Verified YouTube Analytics country percentages never leave through a tool.
   assert.doesNotMatch(src, /verified_top_countries/);
+  // Offer analysis and pricing stay on the site (owner's decision, 2026-12-27):
+  // no tool computes a price or returns the factors behind one.
+  assert.doesNotMatch(src, /evaluateOffer|offerForecast|worthPrices|runSecurityCheck|analysis\.factors|analysis\.assumptions|analysis\.rangeUsd|analysis\.targetUsd/);
 });

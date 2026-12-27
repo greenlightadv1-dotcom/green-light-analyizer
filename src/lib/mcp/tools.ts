@@ -2,33 +2,23 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "@/lib/auth";
-import type { Database, SponsorshipType } from "@/lib/types/database";
-import { evaluateOffer } from "@/lib/ai/evaluate";
+import type { Database } from "@/lib/types/database";
 import { isProfileFresh, parseChannelProfile } from "@/lib/ai/channel-profile";
 import { credentials, validAccessToken } from "@/lib/connect/server";
-import { SPONSORSHIP_TYPES } from "@/lib/deals/analysis-quote";
-import { dealHarm } from "@/lib/deals/harm";
 import { planNegotiation } from "@/lib/deals/negotiation-context";
 import { readPrivateMinimum } from "@/lib/deals/negotiation";
-import { evaluationInputFromKit, offerForecast, pickOfferKit, type ForecastKit } from "@/lib/deals/offer-forecast";
 import { senderLabel } from "@/lib/deals/sender-label";
-import { withSponsorVerdict } from "@/lib/deals/sponsor-check";
-import { extractOfferedAmount } from "@/lib/email/parse";
+import { siteUrl } from "@/lib/constants/site";
 import { maskSensitiveData } from "@/lib/mask";
 import { consumeRateLimit } from "@/lib/rate-limit";
-import { runSecurityCheck } from "@/lib/security/check";
-import { creatorNetFromDollars } from "@/lib/wallet/money";
-import { WORTH_AUDIENCES, WORTH_DELIVERABLES, WORTH_NICHES, WORTH_PLATFORMS, worthPrices, type WorthPlatform } from "@/lib/worth/calculator";
 import { LIST_FIELDS, TEXT_FIELDS, readStyle } from "@/lib/style/profile";
 import { loadStyle, saveStyle } from "@/lib/style/server";
 import { parseTikTokVideos, parseTwitchVideos, summarize, youtubeItem, type ContentItem } from "./content-core";
 import {
   ToolError,
-  readCountries,
   readDate,
   readEnum,
   readNumber,
-  readString,
   readUuid,
   type Tool,
 } from "./protocol";
@@ -43,9 +33,10 @@ import {
  * ctx.profile.id, which came from a verified access token and a live grant
  * (oauth-server.authenticateMcp), never from a tool argument.
  *
- * Every price comes from the functions the site itself uses (fixedPrice via
- * offerForecast / evaluateOffer / worthPrices), so Claude and the site cannot
- * show two different numbers for the same thing.
+ * Offer analysis, fair prices and "Know your worth" are not computed here
+ * (owner's decision, 2026-12-27): analyze_on_green_light returns links to the
+ * site, and no tool returns the factors, weights or ranges behind a price or
+ * a risk rating. Deal tools return only the results the deal room shows.
  *
  * Privacy (Privacy Policy §4b): verified audience-country percentages from
  * YouTube Analytics are never returned, only whether the audience is
@@ -58,225 +49,45 @@ export type McpContext = {
   admin: SupabaseClient<Database>;
 };
 
-const DELIVERABLE_NOTE =
-  "integration = a 60–90 s mention inside a video; video_dedicated = a whole video about the brand; post = a post or short video (a Short on YouTube); story_share = a story; live_mention = a mention during a live stream; other = anything else.";
-
 function creatorOnly(ctx: McpContext) {
   if (ctx.profile.role !== "creator") throw new ToolError("This tool is for creator accounts. Your Green Light account is a " + ctx.profile.role + " account.");
 }
 
-async function charge(action: "ai_analyze_offer" | "mcp_call" | "style_write", ctx: McpContext) {
+async function charge(action: "mcp_call" | "style_write", ctx: McpContext) {
   const limit = await consumeRateLimit(action, ctx.profile.id);
   if (!limit.allowed) throw new ToolError(limit.message);
-}
-
-async function loadKits(ctx: McpContext): Promise<(ForecastKit & { id: string; platform: string; platform_handle?: string | null; channel_handle?: string | null })[]> {
-  const { data } = await ctx.admin
-    .from("media_kits")
-    .select("*")
-    .eq("creator_id", ctx.profile.id)
-    .order("avg_views", { ascending: false, nullsFirst: false })
-    .order("platform");
-  return (data ?? []) as unknown as (ForecastKit & { id: string; platform: string })[];
 }
 
 function iso(v: unknown): string | null {
   return typeof v === "string" && v ? v : null;
 }
 
-// --- analyze_offer -----------------------------------------------------------------
+// --- analyze on Green Light ------------------------------------------------------------
 
-const analyzeOffer: Tool<McpContext> = {
+/**
+ * Offer analysis, fair prices and "Know your worth" stay on the site (owner's
+ * decision, 2026-12-27, CLAUDE.md §46): the connector computes no price and
+ * returns no part of Green Light's pricing or risk method, only where to do it.
+ */
+const analyzeOnGreenLight: Tool<McpContext> = {
   definition: {
-    name: "analyze_offer",
-    title: "Analyze a sponsorship offer",
+    name: "analyze_on_green_light",
+    title: "Analyze an offer on Green Light",
     description:
-      "Prices a sponsorship offer the creator received and rates its risk (green, yellow or red) with Green Light's Deal Co-Pilot, the same analysis as the Analyzer page on greenlightadvs.com. " +
-      "Use it when the creator pastes or describes an offer. The fair price comes from the creator's own connected platform stats. " +
-      "When a sender email is given, the sender's domain is checked (domain age, Google Safe Browsing, known scam patterns). " +
-      "Nothing is saved and no deal room is opened. Creator accounts only. " + DELIVERABLE_NOTE,
-    inputSchema: {
-      type: "object",
-      properties: {
-        offer_text: { type: "string", description: "The offer as the sponsor wrote it.", maxLength: 20000 },
-        sponsorship_type: { type: "string", enum: [...SPONSORSHIP_TYPES], description: "What the sponsor is asking for." },
-        sender_email: { type: "string", description: "The sponsor's email address, if known. Used only for the sender check.", maxLength: 320 },
-        target_countries: { type: "array", items: { type: "string", pattern: "^[A-Za-z]{2}$" }, maxItems: 20, description: "Countries the sponsor wants to reach, as two-letter codes (EG, SA, US)." },
-        offered_amount_usd: { type: "number", minimum: 1, maximum: 1000000, description: "The amount offered in US dollars, if the text does not state it clearly." },
-        language: { type: "string", enum: ["en", "ar"], description: "Language of the written explanation. Default en." },
-      },
-      required: ["offer_text", "sponsorship_type"],
-      additionalProperties: false,
-    },
-    annotations: { title: "Analyze a sponsorship offer", readOnlyHint: true, openWorldHint: true },
+      "Returns the links to Green Light's own pages for analyzing a sponsorship offer, seeing the creator's fair prices, and the public \"Know your worth\" calculator. " +
+      "Green Light does offer analysis and pricing only on greenlightadvs.com, so this tool computes nothing and receives no offer text: give the person the right link. " +
+      "Use it when someone asks Green Light to analyze an offer, rate its risk, or say what they should charge.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { title: "Analyze an offer on Green Light", readOnlyHint: true, openWorldHint: false },
   },
-  async run(args, ctx) {
-    creatorOnly(ctx);
-    const offerText = readString(args, "offer_text", { required: true, max: 20000 }) as string;
-    const type = readEnum(args, "sponsorship_type", SPONSORSHIP_TYPES, { required: true }) as SponsorshipType;
-    const sender = readString(args, "sender_email", { max: 320 });
-    if (sender && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sender)) throw new ToolError('"sender_email" must be an email address.');
-    const countries = readCountries(args, "target_countries");
-    const typedAmount = readNumber(args, "offered_amount_usd", { min: 1, max: 1_000_000 });
-    const language = readEnum(args, "language", ["en", "ar"] as const, { fallback: "en" }) as "en" | "ar";
-    // The same quota as the Analyzer page: one analysis is one analysis, wherever it is asked for.
-    await charge("ai_analyze_offer", ctx);
-
-    const kit = pickOfferKit(await loadKits(ctx));
-    const input = evaluationInputFromKit(kit, { sponsorship_type: type, target_countries: countries.length ? countries : null, offer_text: offerText });
-    const offered = typedAmount ?? extractOfferedAmount(offerText) ?? null;
-    const [evaluated, security] = await Promise.all([
-      evaluateOffer({ ...input, offered_amount_usd: offered, locale: language }),
-      sender ? runSecurityCheck(sender, offerText).catch(() => null) : Promise.resolve(null),
-    ]);
-    const checked = sender ? withSponsorVerdict({ sender, offerText, security }) : null;
-    const risk = checked?.sponsorVerdict?.verdict === "avoid" ? "red" : evaluated.risk;
-    const harm = checked ? dealHarm({ ai_evaluation: risk, security_check: checked }) : null;
-    const position =
-      offered === null ? null : offered < evaluated.price_range_usd.low ? "below_fair_range" : offered > evaluated.price_range_usd.high ? "above_fair_range" : "within_fair_range";
-    const net = creatorNetFromDollars(offered ?? evaluated.recommended_price_usd);
-
-    return {
-      risk,
-      recommended_price_usd: evaluated.recommended_price_usd,
-      fair_range_usd: evaluated.price_range_usd,
-      offered_amount_usd: offered,
-      offer_vs_fair_range: position,
-      creator_keeps_usd_after_green_light_fee: net ? net.netCents / 100 : null,
-      fee_note: "Green Light's creator fee is 3% on deals agreed through Green Light (see greenlightadvs.com/how-money-works).",
-      // A verified-audience explanation can quote shares derived from YouTube
-      // Analytics (e.g. "70% of the audience sits in the target countries"),
-      // which never leave Green Light (Privacy Policy §4b, §5).
-      explanation:
-        evaluated.geo_basis === "verified"
-          ? "Priced from your verified audience and Green Light's market rate table (views, niche, deliverable, platform, audience countries, size and engagement). The full explanation is on the Analyzer page on greenlightadvs.com, because it quotes your YouTube Analytics audience figures."
-          : evaluated.reasoning,
-      priced_on_platform: kit?.platform ?? null,
-      audience_geography_basis: evaluated.geo_basis,
-      rating_capped_for_unverified_audience: evaluated.risk_capped,
-      engine: evaluated.engine === "heuristic" ? "rules (the AI engine was not reachable)" : "ai",
-      sender_check: security
-        ? {
-            domain: security.domain,
-            trust_score_0_100: security.trustScore,
-            domain_created_at: security.whois?.createdAt ?? null,
-            flagged_by_google_safe_browsing: security.safeBrowsing ? security.safeBrowsing.flagged : null,
-            verdict: checked?.sponsorVerdict?.verdict ?? null,
-            reasons: [...security.reasons, ...(checked?.sponsorVerdict?.reasons ?? []).map((r) => r.detail)].slice(0, 10),
-          }
-        : null,
-      warning: harm ? { level: harm.level, reasons: harm.reasons } : null,
-      saved: false,
-    };
-  },
-};
-
-// --- get_my_rates --------------------------------------------------------------------
-
-const getMyRates: Tool<McpContext> = {
-  definition: {
-    name: "get_my_rates",
-    title: "Get my fair sponsorship prices",
-    description:
-      "Returns the creator's fair price for each kind of sponsorship on each connected platform, with the expected views per post, computed from their own Green Light media kit with the same pricing the site uses. " +
-      "Use it to answer what the creator should charge, or to place sponsorship slots in a content plan. Creator accounts only. " + DELIVERABLE_NOTE,
-    inputSchema: {
-      type: "object",
-      properties: {
-        target_countries: { type: "array", items: { type: "string", pattern: "^[A-Za-z]{2}$" }, maxItems: 20, description: "Optional: price for a sponsor targeting these countries (two-letter codes)." },
-      },
-      additionalProperties: false,
-    },
-    annotations: { title: "Get my fair sponsorship prices", readOnlyHint: true, openWorldHint: false },
-  },
-  async run(args, ctx) {
-    creatorOnly(ctx);
-    const countries = readCountries(args, "target_countries");
+  async run(_args, ctx) {
     await charge("mcp_call", ctx);
-    const kits = await loadKits(ctx);
-    if (!kits.length) {
-      return { platforms: [], note: "No platform is set up in your Green Light media kit yet. Connect a platform at greenlightadvs.com/media-kit." };
-    }
+    const site = siteUrl();
     return {
-      currency: "USD",
-      platforms: kits.map((kit) => {
-        const platform = kit.platform as WorthPlatform;
-        const types = (WORTH_DELIVERABLES[platform] ?? SPONSORSHIP_TYPES.filter((t) => t !== "other")) as readonly SponsorshipType[];
-        return {
-          platform: kit.platform,
-          handle: kit.platform_handle ?? kit.channel_handle ?? null,
-          stats: {
-            average_views: kit.avg_views ?? null,
-            followers: kit.subscriber_count ?? kit.public_follower_count ?? kit.declared_follower_count ?? null,
-            shorts_median_views: kit.shorts_median_views ?? null,
-            average_live_viewers: kit.avg_ccv ?? null,
-            category: kit.content_category ?? null,
-            audience_verified: kit.audience_verified === true,
-            synced_at: iso(kit.platform === "youtube" ? kit.youtube_stats_synced_at : kit.stats_synced_at),
-          },
-          prices: types.map((type) => {
-            const f = offerForecast({ kit, type, targetCountries: countries });
-            return {
-              deliverable: type,
-              recommended_usd: f.price?.recommendedUsd ?? null,
-              fair_range_usd: f.price ? { low: f.price.lowUsd, high: f.price.highUsd } : null,
-              price_set_by: f.price ? (f.price.basis === "creator" ? "your own rate card" : f.price.statsBasis ?? "stats") : null,
-              expected_views: f.views.available
-                ? { kind: f.views.kind, typical: f.views.typical, low: f.views.low, high: f.views.high, source: f.views.source }
-                : { unavailable_reason: f.views.reason },
-            };
-          }),
-        };
-      }),
-    };
-  },
-};
-
-// --- calculate_worth --------------------------------------------------------------------
-
-const calculateWorth: Tool<McpContext> = {
-  definition: {
-    name: "calculate_worth",
-    title: "Know your worth calculator",
-    description:
-      "Green Light's \"Know your worth\" calculator: a fair price range per sponsorship type from numbers the person types (platform, followers, average views, niche, audience region). " +
-      "Use it for a channel that is not connected to Green Light, or to compare scenarios. Numbers are treated as self-reported. " + DELIVERABLE_NOTE,
-    inputSchema: {
-      type: "object",
-      properties: {
-        platform: { type: "string", enum: [...WORTH_PLATFORMS] },
-        followers: { type: "number", minimum: 0, maximum: 2000000000 },
-        average_views: { type: "number", minimum: 0, maximum: 2000000000, description: "Average views per video or post. On Twitch and Kick: average live viewers." },
-        shorts_views: { type: "number", minimum: 0, maximum: 2000000000, description: "YouTube only: average views of recent Shorts." },
-        niche: { type: "string", enum: [...WORTH_NICHES], description: "What the content is about." },
-        audience: { type: "string", enum: [...WORTH_AUDIENCES], description: "Where most of the audience is." },
-      },
-      required: ["platform", "niche", "audience"],
-      additionalProperties: false,
-    },
-    annotations: { title: "Know your worth calculator", readOnlyHint: true, openWorldHint: false },
-  },
-  async run(args, ctx) {
-    const platform = readEnum(args, "platform", WORTH_PLATFORMS, { required: true }) as WorthPlatform;
-    const niche = readEnum(args, "niche", WORTH_NICHES, { required: true }) as string;
-    const audience = readEnum(args, "audience", WORTH_AUDIENCES, { required: true }) as (typeof WORTH_AUDIENCES)[number];
-    const followers = readNumber(args, "followers", { min: 0, max: 2_000_000_000 });
-    const avgViews = readNumber(args, "average_views", { min: 0, max: 2_000_000_000 });
-    const shorts = readNumber(args, "shorts_views", { min: 0, max: 2_000_000_000 });
-    await charge("mcp_call", ctx);
-    const prices = worthPrices({ platform, followers, avgViews, shortsViews: shorts, niche, audience });
-    if (!prices.length) throw new ToolError("Give at least followers or average_views to price on.");
-    return {
-      currency: "USD",
-      platform,
-      prices: prices.map((p) => ({
-        deliverable: p.type,
-        recommended_usd: p.recommendedUsd,
-        fair_range_usd: { low: p.lowUsd, high: p.highUsd },
-        set_by: p.basis,
-        shorts_priced_on_usual_views: p.shortsFallback,
-      })),
-      note: "Prices are for one deliverable and come from published market data adjusted for niche, region and size. A real offer also depends on the brand, its target countries and what it asks for.",
+      analyze_an_offer: `${site}/analyzer`,
+      your_fair_prices: `${site}/media-kit`,
+      know_your_worth: `${site}/know-your-worth`,
+      note: "Paste the offer on the Analyzer page: Green Light shows the fair price, the risk rating and the sender check there. Your fair price for each kind of sponsorship is on your Media Kit.",
     };
   },
 };
@@ -408,7 +219,7 @@ const getDeal: Tool<McpContext> = {
           text: maskSensitiveData(String(m.message_text ?? "").slice(0, 2000)).maskedText,
         }));
     }
-    return { deal: dealRow(deal, me, names), messages, note: "Green Light hides phone numbers, emails and outside links in messages. Replies are sent only from the deal room on greenlightadvs.com." };
+    return { deal: dealRow(deal, me, names), messages, open_deal_room: `${siteUrl()}/inbox/${dealId}`, note: "Green Light hides phone numbers, emails and outside links in messages. Replies are sent only from the deal room on greenlightadvs.com." };
   },
 };
 
@@ -419,7 +230,7 @@ const suggestReply: Tool<McpContext> = {
     name: "suggest_reply",
     title: "Suggest a reply to a sponsor",
     description:
-      "Returns Green Light's negotiation plan for one of the creator's deals: the stage (discovery, proposal, counter, hold, accept_ready, agreed), the target price and range from the creator's own stats, the figures that are safe to state, the sponsor's latest words, and a ready draft reply. " +
+      "Returns a ready draft reply for one of the creator's deals, as the deal room on Green Light suggests it: the negotiation stage (discovery, proposal, counter, hold, accept_ready, agreed), the figures that are safe to state, the sponsor's latest words, and the draft. " +
       "Nothing is sent: the creator copies the reply into the deal room themselves. Creator accounts only. " +
       "private_minimum_usd, if given, only keeps the draft above it; it is never stored, logged or returned.",
     inputSchema: {
@@ -452,18 +263,16 @@ const suggestReply: Tool<McpContext> = {
       privateMinimumUsd: minimumRaw === null ? null : readPrivateMinimum(String(minimumRaw)),
       client: ctx.admin,
     });
+    // Plain results only, as the deal room shows them: never the factors,
+    // assumptions or ranges behind the rate (the method stays on the site).
     return {
       stage: plan.analysis.stage,
-      target_usd: plan.analysis.targetUsd,
-      quoted_range_usd: plan.analysis.rangeUsd,
       sponsor_offer_usd: plan.analysis.sponsorOfferUsd,
       figures_safe_to_state: [...new Set(plan.allowedFigures)].sort((a, b) => a - b),
-      how_the_rate_was_set: plan.analysis.factors.map((f) => ({ factor: f.label, value: f.value, source: f.provenance })),
-      assumptions: plan.analysis.assumptions,
-      missing_information: plan.analysis.missing,
       sponsor_latest_message: maskSensitiveData(plan.latestSponsorText.slice(0, 3000)).maskedText,
       draft_reply: plan.template,
       sent: false,
+      open_deal_room: `${siteUrl()}/inbox/${dealId}`,
       rules: "State no price other than figures_safe_to_state. Keep contact details out: Green Light bans moving a deal off the platform. The creator sends the reply from the deal room.",
     };
   },
@@ -711,9 +520,7 @@ const getMyStyle: Tool<McpContext> = {
 };
 
 export const MCP_TOOLS: readonly Tool<McpContext>[] = [
-  analyzeOffer,
-  getMyRates,
-  calculateWorth,
+  analyzeOnGreenLight,
   listMyDeals,
   getDeal,
   suggestReply,

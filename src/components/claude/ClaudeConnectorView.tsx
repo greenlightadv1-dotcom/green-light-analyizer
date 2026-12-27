@@ -8,9 +8,7 @@ import { DISCORD_INVITE_URL } from "@/lib/constants/contact";
 
 const STEPS = ["s1", "s2", "s3", "s4"] as const;
 const TOOLS = [
-  "analyze_offer",
-  "get_my_rates",
-  "calculate_worth",
+  "analyze_on_green_light",
   "list_my_deals",
   "get_deal",
   "suggest_reply",
