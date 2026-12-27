@@ -297,8 +297,7 @@ const RULES: Record<RateLimitAction, Rule[]> = {
     { limit: 30, windowSeconds: DAY, label: "day" },
   ],
   // Portfolio and public-profile visibility (0028).
-  // Claude connector (§46): every tool call. No AI cost (analyze_offer also
-  // spends ai_analyze_offer, the Analyzer page's own quota); this stops a
+  // Claude connector (§46): every tool call. No AI cost; this stops a
   // runaway loop from hammering the database and the platforms' APIs.
   mcp_call: [
     { limit: 300, windowSeconds: HOUR, label: "hour" },

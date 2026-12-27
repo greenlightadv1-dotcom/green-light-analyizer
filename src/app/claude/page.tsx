@@ -5,7 +5,7 @@ import { siteUrl } from "@/lib/constants/site";
 export const metadata: Metadata = {
   title: "Green Light for Claude · Green Light في Claude",
   description:
-    "Add Green Light to Claude as a connector: analyze sponsorship offers, see your fair prices, follow your deals and plan content in your own style, read-only.",
+    "Add Green Light to Claude as a connector: follow your deals, draft replies to sponsors and plan content in your own style.",
   alternates: { canonical: "/claude" },
 };
 
