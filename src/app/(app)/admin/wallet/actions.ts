@@ -6,13 +6,15 @@ import { requireRole } from "@/lib/auth";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { OK, fail, type ActionResult } from "@/lib/ui/action-result";
-import { parseAmountToCents, walletErrorKey } from "@/lib/wallet/money";
+import { WALLET_PAUSED, parseAmountToCents, walletErrorKey } from "@/lib/wallet/money";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Admin: record a company's top-up after the money has actually arrived. */
 export async function creditCompany(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const admin = await requireRole("admin");
+  // Paused (lib/wallet/money.ts): Green Light takes no company money in.
+  if (WALLET_PAUSED) return fail("wallet.errors.paused");
   const companyId = String(fd.get("company_id") ?? "");
   const cents = parseAmountToCents(String(fd.get("amount") ?? ""));
   const note = String(fd.get("note") ?? "").trim().slice(0, 500);

@@ -19,6 +19,22 @@
 export const COMPANY_FEE_BPS = 400;
 export const CREATOR_FEE_BPS = 300;
 
+/**
+ * The wallet is paused (legal review, 2026-12-26). Taking a company's money,
+ * holding it for a deal and paying it out to a creator is a payment service
+ * under Egyptian law (Central Bank Law 194/2020, art. 184), and Green Light
+ * holds no such licence. Until a licensed payment provider (Kashier's
+ * platforms model) collects, holds and pays out deal money, the company pays
+ * the creator directly and Green Light collects only its own fees.
+ *
+ * While this is true: no top-up is recorded, no deal amount is put on hold
+ * and no withdrawal is requested (the server actions refuse, not only the
+ * buttons), and the wallet page says "coming soon". The tables and the
+ * database functions of migration 0050 are left as they are; nothing stored
+ * is deleted. The live database held no wallet money on the day this was set.
+ */
+export const WALLET_PAUSED = true;
+
 /** Smallest withdrawal, in cents. Mirrored in 0050's wallet_request_withdrawal. */
 export const MIN_WITHDRAWAL_CENTS = 1000;
 /** Smallest and largest amount in one move. Mirrored in 0050. */
@@ -94,6 +110,7 @@ export function dollarsToCents(amount: number | null | undefined): number | null
 const KNOWN = new Set([
   "not_allowed", "bad_amount", "bad_fee", "bad_method", "bad_details", "bad_outcome",
   "deal_not_agreed", "already_funded", "not_funded", "insufficient_funds", "already_resolved", "not_found",
+  "paused",
 ]);
 export function walletErrorKey(message: string | null | undefined): string {
   const code = /wallet:([a-z_]+)/.exec(message ?? "")?.[1];

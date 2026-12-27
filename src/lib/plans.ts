@@ -22,6 +22,14 @@ export const CREATOR_COMMISSION = "3%";
 export const COMPANY_COMMISSION = "4%";
 
 /**
+ * Green Light's platform service fee on a deal (deal contract clause 6.2,
+ * 2026-12-26): the company pays it to Green Light before the deal starts. It
+ * is the two commissions together, COMPANY_COMMISSION + CREATOR_COMMISSION;
+ * the company deducts the creator's share from what it pays the creator.
+ */
+export const PLATFORM_FEE = "7%";
+
+/**
  * The day the single 10% rate took effect (owner decision, 2026-10-31):
  * immediately, with no 30-day wait, for every creator, including deals that
  * were open but not yet agreed on that day. Deals agreed, and commission

@@ -8,7 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { pushDealStatus } from "@/lib/push/notify";
 import { OK, fail, type ActionResult } from "@/lib/ui/action-result";
 import {
-  COMPANY_FEE_BPS, CREATOR_FEE_BPS, WITHDRAWAL_METHODS, parseAmountToCents, walletErrorKey,
+  COMPANY_FEE_BPS, CREATOR_FEE_BPS, WALLET_PAUSED, WITHDRAWAL_METHODS, parseAmountToCents, walletErrorKey,
   type WithdrawalMethod,
 } from "@/lib/wallet/money";
 
@@ -34,6 +34,8 @@ function revalidateDeal(chatId: string) {
 export async function fundDeal(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const profile = await requireProfile();
   if (profile.role !== "company") return fail("wallet.errors.not_allowed");
+  // Paused (lib/wallet/money.ts): Green Light does not hold deal money.
+  if (WALLET_PAUSED) return fail("wallet.errors.paused");
   const chatId = String(fd.get("chat_id") ?? "");
   const cents = parseAmountToCents(String(fd.get("amount") ?? ""));
   if (!UUID.test(chatId)) return fail("ui.errors.invalid");
@@ -124,6 +126,8 @@ export async function cancelEscrow(_prev: ActionResult | null, fd: FormData): Pr
 export async function requestWithdrawal(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const profile = await requireProfile();
   if (profile.role !== "creator") return fail("wallet.errors.not_allowed");
+  // Paused (lib/wallet/money.ts): no payout details are taken while it is.
+  if (WALLET_PAUSED) return fail("wallet.errors.paused");
   const cents = parseAmountToCents(String(fd.get("amount") ?? ""));
   const method = String(fd.get("method") ?? "") as WithdrawalMethod;
   const details = String(fd.get("details") ?? "").trim();

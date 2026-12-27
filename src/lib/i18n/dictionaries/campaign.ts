@@ -44,7 +44,7 @@ export const campaignEn = {
     },
     cost: {
       wallet: "Put in escrow from your wallet",
-      agreed: "Agreed amount, not paid through the wallet yet",
+      agreed: "Agreed amount plus the company's 4% fee (the 7% platform fee plus the creator's payment)",
     },
     tracking: {
       title: "Tracking links",
@@ -115,7 +115,7 @@ export const campaignAr: typeof campaignEn = {
     },
     cost: {
       wallet: "اتحجز في الضمان من محفظتك",
-      agreed: "المبلغ المتفق عليه، لسه متدفعش من المحفظة",
+      agreed: "المبلغ المتفق عليه + رسوم الشركة 4% (رسوم المنصة 7% + اللي اتدفع لصانع المحتوى)",
     },
     tracking: {
       title: "لينكات التتبع",

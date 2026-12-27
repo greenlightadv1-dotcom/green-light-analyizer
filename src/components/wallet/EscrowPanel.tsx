@@ -5,7 +5,7 @@ import { ConfirmActionForm } from "@/components/ui/ConfirmActionForm";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { useTranslation } from "@/components/LocaleProvider";
 import { cancelEscrow, fundDeal, releaseDeal, startWork } from "@/app/(app)/wallet/actions";
-import { formatCents, splitDeal, escrowStage } from "@/lib/wallet/money";
+import { WALLET_PAUSED, formatCents, splitDeal, escrowStage } from "@/lib/wallet/money";
 import { BTN_DANGER, BTN_PRIMARY, FIELD } from "./classes";
 
 type Escrow = {
@@ -43,6 +43,11 @@ export function EscrowPanel({
     if (stage === "refunded") return <p className="text-sm text-fg-muted">{t(`${e}refunded`)}</p>;
 
     if (stage === "none") {
+      // Paused (lib/wallet/money.ts): the company pays the creator directly.
+      if (WALLET_PAUSED) {
+        const key = role === "company" ? "directCompany" : role === "creator" ? "directCreator" : "directOther";
+        return <p className="text-sm text-fg-muted">{t(`${e}${key}`)}</p>;
+      }
       if (role !== "company") {
         return <p className="text-sm text-fg-muted">{role === "creator" ? t(`${e}creatorWaiting`) : t(`${e}notAgreed`)}</p>;
       }
@@ -93,7 +98,7 @@ export function EscrowPanel({
 
   return (
     <GlassPanel className="p-5">
-      <h2 className="text-base font-semibold text-fg">{t(`${e}title`)}</h2>
+      <h2 className="text-base font-semibold text-fg">{t(WALLET_PAUSED && stage === "none" ? `${e}directTitle` : `${e}title`)}</h2>
       <div className="mt-3">{body}</div>
     </GlassPanel>
   );
