@@ -5,6 +5,7 @@ import { growthPagesEn } from "./growth-pages.ts";
 import { appRedesignEn } from "./app-redesign.ts";
 import { rateCardEn } from "./rate-card.ts";
 import { invitesEn } from "./invites.ts";
+import { firstEmailEn } from "./first-email.ts";
 import { worthEn } from "./worth.ts";
 import { campaignEn } from "./campaign.ts";
 import { identityConsentEn } from "./identity-consent.ts";
@@ -615,7 +616,7 @@ const es: Dictionary = {
     showSetupGuide: "Cómo configurar el reenvío",
     step1: "Abre Gmail en un ordenador y ve a Configuración → Ver toda la configuración → Reenvío y POP/IMAP.",
     step2: "Haz clic en «Añadir una dirección de reenvío», pega la dirección de arriba y confirma.",
-    step3: "Gmail envía un código de confirmación a tu dirección de Green Light. Abre aquí tu bandeja de acuerdos: el código aparece arriba, en «Correos retenidos por el filtro». Escríbelo en la configuración de reenvío de Gmail y haz clic en Verificar. Green Light nunca confirma el reenvío por ti.",
+    step3: "Gmail envía una solicitud de confirmación a tu dirección de Green Light. Abre aquí tu bandeja de acuerdos: la solicitud aparece arriba. Haz clic en «Aprobar en Gmail» y confirma en la página de Google. Si ves un código en lugar del botón, escríbelo en la configuración de reenvío de Gmail. Green Light nunca confirma el reenvío por ti.",
     step4: "De vuelta en Gmail, elige «Reenviar una copia del correo entrante a» y selecciona esa dirección.",
     step5: "Opcional pero recomendado: usa Filtros en su lugar, para que solo se reenvíen las consultas comerciales en vez de toda tu bandeja de entrada.",
     privacyFooter:
@@ -2679,6 +2680,7 @@ const es: Dictionary = {
   ...appRedesignEn,
   ...rateCardEn,
   ...invitesEn,
+  ...firstEmailEn,
   ...worthEn,
   ...campaignEn,
   ...identityConsentEn,

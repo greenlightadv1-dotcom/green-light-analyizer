@@ -14,7 +14,7 @@ import { normalizeSecurityCheck } from "@/lib/deals/intel-shape";
 import { buildReplyTemplate } from "@/lib/deals/reply-template";
 import { isFreeEmailDomain } from "@/lib/deals/company-intelligence";
 import { extractDomain } from "@/lib/security/check";
-import { consumeRateLimit } from "@/lib/rate-limit";
+import { consumeGlobalBudget, consumeRateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireProfile } from "@/lib/auth";
 import { markChatRead } from "@/lib/notifications/badges";
@@ -25,6 +25,9 @@ import type { DealStatus } from "@/lib/types/database";
 import { OK, fail as failWith, type ActionResult } from "@/lib/ui/action-result";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { serverText } from "@/lib/i18n/request-locale";
+import { firstContactBlock } from "@/lib/email/first-contact";
+import { firstContactHistory, hasWrittenToCreator } from "@/lib/email/first-contact-server";
+import { dealHarm } from "@/lib/deals/harm";
 import { unreplyableReason } from "@/lib/email/newsletter-filter";
 
 export type SendMessageState = {
@@ -39,6 +42,13 @@ export type SendMessageState = {
    * company that never heard from them, is how a deal dies unexplained.
    */
   relayFailed: boolean;
+  /**
+   * Set when nothing was stored or sent yet: this would be the first email to
+   * an address the creator typed (Manual Analyzer), so they confirm it first.
+   */
+  confirm?: { address: string; text: string } | null;
+  /** The words back, when a first email was refused, so they are not lost. */
+  unsentText?: string;
 };
 
 const MAX_MESSAGE_LENGTH = 4000;
@@ -102,6 +112,39 @@ export async function sendMessage(
 
   const admin = createAdminClient();
 
+  // A Manual Analyzer room's address is whatever the creator typed. Until it
+  // has written to them, the platform sends it one confirmed, limited email
+  // (lib/email/first-contact.ts). Decided before anything is stored, so a
+  // message in the thread is always one that was meant to leave.
+  const shouldRelay = chat.creator_id === profile.id && !chat.company_id;
+  let firstContact = false;
+  if (shouldRelay) {
+    const refuse = (reason: string): SendMessageState => ({ ...fail(`firstEmail.${reason}`), unsentText: raw });
+    const known = await hasWrittenToCreator(admin, profile.id, chatId, chat.sender_email);
+    if (known === null) return refuse("unavailable");
+    if (!known) {
+      firstContact = true;
+      const lookUp = async () => {
+        const history = await firstContactHistory(admin, profile.id, chat.sender_email);
+        return history
+          ? firstContactBlock({ address: chat.sender_email, risky: dealHarm(chat) !== null, text: maskedText, ...history })
+          : "unavailable";
+      };
+      const block = await lookUp();
+      if (block) return refuse(block);
+      if (formData.get("confirm_email") !== "1") {
+        return { sent: false, error: null, violation: null, relayFailed: false, confirm: { address: chat.sender_email, text: raw } };
+      }
+      // One at a time per creator: two presses at once cannot both pass the
+      // "nothing sent yet" check, which is read again once the lock is held.
+      if (!(await consumeRateLimit("analyzer_first_email_lock", profile.id)).allowed) return refuse("busy");
+      const again = await lookUp();
+      if (again) return refuse(again);
+      if (!(await consumeRateLimit("analyzer_first_email", profile.id)).allowed) return refuse("limit");
+      if (!(await consumeGlobalBudget("analyzer_first_email_global", 50))) return refuse("unavailable");
+    }
+  }
+
   const { data: inserted, error } = await admin
     .from("messages")
     .insert({
@@ -142,16 +185,7 @@ export async function sendMessage(
   // case real; before it, every room's company_id was always null, and this
   // branch always ran — this is a change in *when* it fires, not the relay
   // logic itself.
-  // Audit fix: a Manual Analyzer room's sender_email is whatever the creator
-  // typed, so relaying to it would let a creator have the platform email any
-  // address. Relay only into rooms the email intake opened, where the address
-  // really wrote to the creator's alias (an inbound_emails row points at the room).
-  let shouldRelay = chat.creator_id === profile.id && !chat.company_id;
-  if (shouldRelay) {
-    const { data: inbound } = await admin.from("inbound_emails").select("id").eq("chat_id", chatId).limit(1);
-    shouldRelay = Boolean(inbound?.length);
-  }
-
+  // Whether it may be emailed at all was settled above, before it was stored.
   let relayFailed = false;
   if (shouldRelay) {
     // 0036: the message enters the relay lifecycle (queued → sent / retryable
@@ -160,6 +194,9 @@ export async function sendMessage(
     if (!queueError) {
       const outcome = await processRelay(inserted.id);
       relayFailed = outcome !== "sent";
+    } else if (firstContact) {
+      // Only the relay queue adds the stop link a first email must carry.
+      relayFailed = true;
     } else {
       // A database without 0036: the single attempt from before, still recorded.
       const relay = await relayMessageToCompany({

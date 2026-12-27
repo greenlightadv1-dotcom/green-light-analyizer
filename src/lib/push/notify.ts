@@ -8,6 +8,7 @@ import { pushConfigured, sendPush } from "./send";
 import {
   dailySuggestionCopy,
   dealStatusCopy,
+  forwardingConfirmationCopy,
   newDealCopy,
   newMessageCopy,
   pushLang,
@@ -97,6 +98,15 @@ function defer(task: () => Promise<void>): void {
 
 export function pushNewDeal(creatorId: string): void {
   defer(() => pushToProfile(creatorId, (lang) => ({ ...newDealCopy(lang), url: "/inbox", tag: "deal" })));
+}
+
+/** One tag, so Gmail's repeated confirmations replace each other instead of piling up. */
+export function pushForwardingConfirmation(creatorId: string): void {
+  defer(() => pushToProfile(creatorId, (lang) => ({
+    ...forwardingConfirmationCopy(lang),
+    url: "/inbox",
+    tag: "gmail-forwarding",
+  })));
 }
 
 export function pushNewMessage(recipientId: string, chatId: string): void {

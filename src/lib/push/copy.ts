@@ -20,6 +20,13 @@ export function newDealCopy(lang: PushLang): PushCopy {
     : { title: "New sponsorship offer 🎯", body: "A new offer just landed — open your inbox." };
 }
 
+/** Gmail is waiting for the creator to approve forwarding. Names no address: the text is fixed. */
+export function forwardingConfirmationCopy(lang: PushLang): PushCopy {
+  return lang === "ar"
+    ? { title: "خطوة أخيرة لربط Gmail ✉️", body: "وصل طلب تأكيد إعادة التوجيه. افتح صندوق الصفقات ووافق عليه." }
+    : { title: "One last step to link Gmail ✉️", body: "Your forwarding request arrived. Open your Deal Inbox to approve it." };
+}
+
 export function newMessageCopy(lang: PushLang): PushCopy {
   return lang === "ar"
     ? { title: "رسالة جديدة 💬", body: "وصلتك رسالة جديدة في إحدى صفقاتك." }

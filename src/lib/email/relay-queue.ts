@@ -2,6 +2,8 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
+import { firstContactFooter } from "./first-contact";
+import { firstContactStopLink, hasWrittenToCreator } from "./first-contact-server";
 import { relayMessageToCompany, relaySubject } from "./outbound";
 import { runRelay, type RelayOutcome } from "./relay-lifecycle";
 
@@ -26,14 +28,21 @@ export async function processRelay(messageId: string): Promise<RelayOutcome> {
         // Only email rooms relay; an in-app room's company reads the thread here.
         if (!chat || chat.company_id || !chat.creator_id) return { ok: false, error: "not an email room", status: 400 };
         const { data: creator } = await service.from("profiles").select("full_name, inbound_alias, primary_email").eq("id", chat.creator_id).maybeSingle();
+        const creatorName = creator?.full_name ?? "Green Light creator";
+        // An address that never wrote to this creator is told why it got this and how to stop it.
+        const known = await hasWrittenToCreator(service, chat.creator_id, chat.id, chat.sender_email);
+        if (known === null) return { ok: false, error: "could not check the sender's history" };
+        const stopLink = known ? null : firstContactStopLink(chat.sender_email);
+        if (!known && !stopLink) return { ok: false, error: "no stop link for a first email" };
         return relayMessageToCompany({
           to: chat.sender_email,
           subject: relaySubject(chat.id),
           body: msg.message_text,
-          creatorDisplayName: creator?.full_name ?? "Green Light creator",
+          creatorDisplayName: creatorName,
           creatorAlias: creator?.inbound_alias ?? null,
           creatorCopyTo: creator?.primary_email ?? null,
           idempotencyKey,
+          firstContactNote: stopLink ? firstContactFooter(creatorName, stopLink) : null,
         });
       },
       async record(id, r) {

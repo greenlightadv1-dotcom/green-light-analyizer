@@ -29,6 +29,8 @@ export type RateLimitAction =
   | "offer_send"
   | "analyzer_create_deal"
   | "message_send"
+  | "analyzer_first_email"
+  | "analyzer_first_email_lock"
   | "promo_redeem"
   | "platform_sync"
   | "ai_reply_draft"
@@ -104,6 +106,11 @@ const RULES: Record<RateLimitAction, Rule[]> = {
     { limit: 60, windowSeconds: HOUR, label: "hour" },
     { limit: 300, windowSeconds: DAY, label: "day" },
   ],
+  // First email to an address the creator typed in the Manual Analyzer: it goes
+  // from the platform's own domain to someone who may never have written.
+  analyzer_first_email: [{ limit: 5, windowSeconds: DAY, label: "day" }],
+  // Not a quota: serialises the check-then-send above for one creator.
+  analyzer_first_email_lock: [{ limit: 1, windowSeconds: 20, label: "minute" }],
   // Codes are unguessable, but redemption should still not be free to spray.
   promo_redeem: [
     { limit: 10, windowSeconds: HOUR, label: "hour" },
