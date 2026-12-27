@@ -309,6 +309,54 @@ export default function PrivacyPage() {
         affected.
       </p>
 
+      <h2>4b. Claude connector</h2>
+      <p>
+        You can choose to add Green Light to Claude, an AI assistant made by
+        Anthropic, as a &ldquo;connector&rdquo; (see{" "}
+        <Link href="/claude">greenlightadvs.com/claude</Link>). Nothing is
+        shared with Claude unless you add the connector, sign in to Green Light
+        and press Allow. You can disconnect at any time in Settings on Green
+        Light, or by removing the connector in Claude.
+      </p>
+      <p>
+        <strong>What Claude can read.</strong> The connector is read-only and
+        covers only your own account. When you ask Claude something and it uses
+        a Green Light tool, we send Claude the answer to that request: an offer
+        analysis (the fair price, the risk rating and the sender check for the
+        offer text you gave it), your fair prices and the stats they rest on
+        (average views, followers, Shorts and live figures, your niche and
+        whether your audience is verified), your deal rooms (the other party,
+        status, amounts, our recommendation and the latest messages, with phone
+        numbers, email addresses and links already hidden), our negotiation plan
+        and a draft reply, the titles, dates and public counts of your recent
+        uploads on the platforms you connected, the channel profile described in
+        section 4a, and the items in your Content Plan. We never send your
+        password, your payment or verification documents, your email forwarding
+        address, other people&apos;s accounts, or the verified country
+        percentages we receive from YouTube Analytics (Claude is told only
+        whether your audience is verified). Claude cannot send messages, accept
+        deals, pay or change anything on Green Light through the connector.
+      </p>
+      <p>
+        <strong>Who handles it.</strong> Anthropic is not our service provider
+        for this. What Claude receives is handled by Anthropic as part of your
+        own use of Claude, under your agreement with Anthropic and its privacy
+        policy, including how long it keeps your conversations and whether they
+        are used to improve its models. Please read those before you connect. We
+        do not receive your Claude conversations; we see only the tool requests
+        Claude sends us.
+      </p>
+      <p>
+        <strong>What we keep.</strong> For each connection we keep a record of
+        the sign-in: which Claude app you allowed, when, and when it was last
+        used, plus a one-way fingerprint (hash) of the sign-in code and of the
+        current refresh token. Access tokens last one hour and are not stored.
+        We do not store what the tools return or what Claude asks, and our logs
+        record the name of a failed tool at most. An offer you ask Claude to
+        analyze counts toward the same daily analysis limit as the Analyzer
+        page and is not saved.
+      </p>
+
       <h2>5. Google user data and YouTube API Services</h2>
       <p>
         Green Light uses <strong>YouTube API Services</strong>. If you connect
@@ -340,7 +388,11 @@ export default function PrivacyPage() {
         Your verified country percentages are shown to companies browsing
         creators as a &quot;verified&quot; badge and audience breakdown, and are
         processed by our AI price-evaluation provider only to calculate a
-        recommendation (see section 7). They are not shared with anyone else.
+        recommendation (see section 7). They are not shared with anyone else,
+        including Claude through the connector (section 4b). If you connect
+        Green Light to Claude, the titles, dates and public counts of your
+        recent YouTube videos, and the channel profile built from them, are sent
+        to Claude only when you ask it to use a Green Light tool.
       </p>
       <p>
         Data from YouTube is kept only while it is current: verified audience
@@ -520,6 +572,12 @@ export default function PrivacyPage() {
           <strong>IP2WHOIS</strong> — public domain registration lookups for
           sponsor domains.
         </li>
+        <li>
+          <strong>Anthropic (Claude)</strong> — only if you add the Green Light
+          connector to Claude and allow it; Anthropic receives the answers to
+          the requests you make there under your own agreement with Anthropic,
+          not as our provider (section 4b).
+        </li>
       </ul>
       <p>
         We may also disclose data where the law requires it, to establish or
@@ -618,6 +676,13 @@ export default function PrivacyPage() {
           proof of transfer and the confirmation of receipt are kept with the
           deal for {RETENTION.financialRecordsYears} years, for the same
           accounting reason as invoices.
+        </li>
+        <li>
+          <strong>Claude connector sign-ins</strong> — the record of each
+          connection (section 4b) is kept while it is connected; a disconnected
+          connection keeps only which Claude app it was and its dates, for
+          security, until your account is
+          closed, when every record is deleted.
         </li>
         <li>
           <strong>Rate-limit counters</strong> — overwritten continuously; they

@@ -7,6 +7,7 @@ import { rateCardAr } from "./rate-card.ts";
 import { invitesAr } from "./invites.ts";
 import { worthAr } from "./worth.ts";
 import { campaignAr } from "./campaign.ts";
+import { claudeConnectorAr } from "./claude-connector.ts";
 import { identityConsentAr } from "./identity-consent.ts";
 import { forecastAr } from "./forecast.ts";
 import { inviteRepliesAr } from "./invite-replies.ts";
@@ -2673,6 +2674,7 @@ const ar: Dictionary = {
   ...invitesAr,
   ...worthAr,
   ...campaignAr,
+  ...claudeConnectorAr,
   ...identityConsentAr,
   ...forecastAr,
   ...inviteRepliesAr,

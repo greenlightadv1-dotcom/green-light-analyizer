@@ -842,6 +842,21 @@ export type Database = {
           views: number | null; fetched_at?: string;
         }
       >;
+      /** 0063: Claude connector sign-ins (hashes only); service role only. */
+      mcp_oauth_grants: Table<
+        {
+          id: string; user_id: string; client_id: string; client_name: string; redirect_uri: string; scope: string; resource: string;
+          code_hash: string | null; code_challenge: string | null; code_expires_at: string | null; code_used_at: string | null;
+          refresh_hash: string | null; previous_refresh_hash: string | null; refresh_expires_at: string | null;
+          created_at: string; last_used_at: string | null; revoked_at: string | null;
+        },
+        {
+          user_id: string; client_id: string; client_name?: string; redirect_uri: string; scope?: string; resource: string;
+          code_hash?: string | null; code_challenge?: string | null; code_expires_at?: string | null; code_used_at?: string | null;
+          refresh_hash?: string | null; previous_refresh_hash?: string | null; refresh_expires_at?: string | null;
+          last_used_at?: string | null; revoked_at?: string | null;
+        }
+      >;
       /** 0047: owner-only plan items; writes via service role only. */
       content_plan_items: Table<
         {

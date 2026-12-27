@@ -62,7 +62,8 @@ export type RateLimitAction =
   | "content_plan_section"
   | "content_plan_write"
   | "wallet_write"
-  | "join_invite";
+  | "join_invite"
+  | "mcp_call";
 
 type Rule = { limit: number; windowSeconds: number; label: "minute" | "hour" | "day" };
 
@@ -288,6 +289,13 @@ const RULES: Record<RateLimitAction, Rule[]> = {
     { limit: 30, windowSeconds: DAY, label: "day" },
   ],
   // Portfolio and public-profile visibility (0028).
+  // Claude connector (§44): every tool call. No AI cost (analyze_offer also
+  // spends ai_analyze_offer, the Analyzer page's own quota); this stops a
+  // runaway loop from hammering the database and the platforms' APIs.
+  mcp_call: [
+    { limit: 300, windowSeconds: HOUR, label: "hour" },
+    { limit: 2000, windowSeconds: DAY, label: "day" },
+  ],
   portfolio_write: [
     { limit: 60, windowSeconds: HOUR, label: "hour" },
     { limit: 300, windowSeconds: DAY, label: "day" },

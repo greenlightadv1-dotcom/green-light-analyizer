@@ -33,6 +33,8 @@ export default function robots(): MetadataRoute.Robots {
         "/support",
         "/onboarding",
         "/go/",
+        "/oauth/",
+        "/mcp",
       ],
     },
     sitemap: `${siteUrl()}/sitemap.xml`,

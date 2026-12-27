@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/types/database";
 import {
@@ -60,8 +61,15 @@ export async function planNegotiation(input: {
   profile: Pick<Profile, "id" | "base_rate_usd">;
   messages: Pick<Message, "sender_id" | "message_text">[];
   privateMinimumUsd: number | null;
+  /**
+   * Who reads the media kit. Defaults to the caller's own session (RLS). The
+   * Claude connector (§44) has no cookie session and passes the service-role
+   * client; it reads only input.profile.id's kit, which it took from a
+   * verified access token.
+   */
+  client?: SupabaseClient<Database>;
 }): Promise<NegotiationPlan> {
-  const supabase = await createClient();
+  const supabase = input.client ?? (await createClient());
   const { data: kits } = await supabase
     .from("media_kits")
     .select("*")
