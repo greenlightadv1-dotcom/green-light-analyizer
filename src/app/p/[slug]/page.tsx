@@ -63,7 +63,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!profile) return { title: "Profile not found" };
   const description = stripContact(profile.bio).slice(0, 160) || `${profile.full_name} · Media kit on Green Light`;
   return {
-    title: `${profile.full_name} — Media kit · Green Light`,
+    // The root layout adds "· Green Light".
+    title: `${profile.full_name} — Media kit`,
     description,
     openGraph: { title: `${profile.full_name} · Green Light`, description, ...(profile.avatar_url ? { images: [profile.avatar_url] } : {}) },
   };

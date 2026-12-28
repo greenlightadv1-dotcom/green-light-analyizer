@@ -47,3 +47,13 @@ test("growth, totals and number formatting", () => {
   assert.equal(youtubeThumb("dQw4w9WgXcQ"), "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg");
   assert.equal(youtubeWatch("dQw4w9WgXcQ"), "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
 });
+
+import { cleanVideoTitle } from "./public-kit.ts";
+
+test("a list the model stored as one string is split back; video titles lose their hashtags", () => {
+  const kit = parsePublicKit({ content: { niche: "gaming", formats: ['shorts","long-form gameplay","challenge videos","shorts'] } });
+  assert.deepEqual(kit.content?.formats, ["shorts", "long-form gameplay", "challenge videos"]);
+  assert.equal(cleanVideoTitle("منك لله يا دونجا 😂  #freefire #فري_فاير #shorts"), "منك لله يا دونجا 😂");
+  assert.equal(cleanVideoTitle("#freefire #shorts"), "#freefire #shorts", "a title that is only hashtags stays");
+  assert.equal(cleanVideoTitle("Top 10 C# tips"), "Top 10 C# tips");
+});

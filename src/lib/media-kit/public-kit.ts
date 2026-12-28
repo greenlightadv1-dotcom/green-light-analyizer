@@ -48,8 +48,31 @@ export const EMPTY_KIT: PublicKit = { platforms: [], topVideos: [], recentVideos
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
 const str = (v: unknown, max = 300): string | null => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
-const strList = (v: unknown, max = 8): string[] =>
-  Array.isArray(v) ? v.map((x) => str(x, 80)).filter((x): x is string => !!x).slice(0, max) : [];
+/**
+ * A list of short labels. The channel profile is written by a model and has
+ * stored a whole list as one string ('shorts","long-form gameplay",...'), so
+ * such a string is split back into its items, quotes stripped, duplicates and
+ * empties dropped.
+ */
+const strList = (v: unknown, max = 8): string[] => {
+  if (!Array.isArray(v)) return [];
+  const out: string[] = [];
+  for (const raw of v) {
+    if (typeof raw !== "string") continue;
+    for (const piece of raw.split(/"\s*,\s*"|\s*[|;]\s*/)) {
+      const item = piece.replace(/^[\s"'[\]]+|[\s"'[\]]+$/g, "").replace(/\s+/g, " ").slice(0, 60);
+      if (item.length >= 2 && !out.some((o) => o.toLowerCase() === item.toLowerCase())) out.push(item);
+      if (out.length >= max) return out;
+    }
+  }
+  return out;
+};
+
+/** A video title without its trailing hashtags, for display; the title itself when it is only hashtags. */
+export function cleanVideoTitle(title: string): string {
+  const bare = title.replace(/(^|\s)#[^\s#]+/g, " ").replace(/\s{2,}/g, " ").trim();
+  return bare || title.trim();
+}
 
 /** A YouTube video id: 11 characters of [A-Za-z0-9_-]. Anything else is dropped. */
 export const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;

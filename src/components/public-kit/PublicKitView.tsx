@@ -7,7 +7,7 @@ import { GLamp } from "@/components/g/GLamp";
 import { PLATFORM_LABELS } from "@/lib/media-kit/platforms";
 import { socialUrl } from "@/lib/media-kit/social-url";
 import { KIT_COPY, type KitLang } from "@/lib/media-kit/public-kit-copy";
-import { compact, flagOf, growthPct, kitTotals, youtubeThumb, youtubeWatch, type KitPlatform, type KitVideo, type PublicKit } from "@/lib/media-kit/public-kit";
+import { cleanVideoTitle, compact, flagOf, growthPct, kitTotals, youtubeThumb, youtubeWatch, type KitPlatform, type KitVideo, type PublicKit } from "@/lib/media-kit/public-kit";
 import type { Platform, PublicPortfolioItem } from "@/lib/types/database";
 import { ArrowIcon, CheckBadgeIcon, PlatformMark, ShareIcon } from "./icons";
 import "./public-kit.css";
@@ -162,7 +162,7 @@ function VideoGrid({ videos, lang, date }: { videos: KitVideo[]; lang: KitLang; 
     <motion.ul className="kit-videos" variants={list} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-40px" }}>
       {videos.map((v) => (
         <motion.li key={v.id} variants={item}>
-          <a href={youtubeWatch(v.id)} target="_blank" rel="noopener noreferrer" className="kit-video" onPointerMove={spotlight} aria-label={`${v.title} · ${c.watchOn}`}>
+          <a href={youtubeWatch(v.id)} target="_blank" rel="noopener noreferrer" className="kit-video" onPointerMove={spotlight} aria-label={`${cleanVideoTitle(v.title)} · ${c.watchOn}`}>
             <span className="thumb">
               {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own thumbnail for the creator's video */}
               <img src={youtubeThumb(v.id)} alt="" loading="lazy" referrerPolicy="no-referrer" />
@@ -171,7 +171,7 @@ function VideoGrid({ videos, lang, date }: { videos: KitVideo[]; lang: KitLang; 
               </span>
             </span>
             <span className="meta">
-              <span className="title" dir="auto">{v.title}</span>
+              <span className="title" dir="auto">{cleanVideoTitle(v.title)}</span>
               <span className="sub">
                 {v.views !== null ? c.views(compact(v.views)) : ""}
                 {v.publishedAt ? ` · ${date(v.publishedAt)}` : ""}

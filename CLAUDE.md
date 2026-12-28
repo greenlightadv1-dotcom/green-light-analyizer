@@ -2138,4 +2138,5 @@ Live since 2026-12-28 (PR #119); migration 0070 (`public_media_kit`) applied to 
 - **Bio:** `stripContact` removes phone numbers, emails and messaging links (the platform's `maskSensitiveData` rules) on save (`saveCreatorProfile`) and again on render, so bios saved before §55 are clean too.
 - **Work with me:** `/p/<slug>/hire` (route): signed out → `/login?next=/p/<slug>/hire`; a company or admin → `/discover?creator=<id>` to send an offer; anyone else → back to the kit. The page shows no email, phone or account id.
 - **Privacy:** "Creator profile" (both languages) describes what the public kit shows and that anyone with the link can open it. `PRIVACY_LAST_UPDATED` unchanged (28 December 2026).
+- **Polish (PR after #119):** model-written lists stored as one string are split back (`strList`); video titles show without their hashtags (`cleanVideoTitle`); the page title no longer repeats "Green Light".
 - **Not checked:** the page in a browser (phone or desktop), the RPC against the live database (checked on a local Postgres 16 with stub tables: values, hidden sections, a non-creator slug), the hire redirect for a signed-in company.
