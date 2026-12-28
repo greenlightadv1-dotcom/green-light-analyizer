@@ -14,7 +14,7 @@
 --
 -- ACCESS unchanged (news_items: signed-in read; suggestions: service role).
 -- PREREQUISITES 0037 (news_items), 0065 (creator_news_suggestions).
--- IDEMPOTENT. NOT APPLIED until the owner says yes.
+-- IDEMPOTENT. Applied to the live database on 2026-12-28 on the owner's yes.
 --
 -- ROLLBACK (drops the pictures and summaries only; ask first):
 --   alter table public.creator_news_suggestions drop column if exists summary;
