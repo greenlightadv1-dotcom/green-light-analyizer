@@ -25,7 +25,10 @@ export function escapeHtml(text: string): string {
 }
 
 /**
- * Subject line for a deal thread.
+ * Subject line for a deal thread — now the fallback only. A room opened by
+ * an inbound email answers that email's own subject (relay-thread.ts), so the
+ * reply stays in the company's conversation; this is used when no inbound
+ * email is known.
  *
  * Stable across the conversation so a mail client threads the replies, and
  * carrying no creator identity — the company learns nothing from it that the

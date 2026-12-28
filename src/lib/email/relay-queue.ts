@@ -4,7 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
 import { firstContactFooter } from "./first-contact";
 import { firstContactStopLink, hasWrittenToCreator } from "./first-contact-server";
-import { relayMessageToCompany, relaySubject } from "./outbound";
+import { relayMessageToCompany } from "./outbound";
+import { loadRelayThread } from "./relay-thread";
 import { runRelay, type RelayOutcome } from "./relay-lifecycle";
 
 /**
@@ -34,9 +35,12 @@ export async function processRelay(messageId: string): Promise<RelayOutcome> {
         if (known === null) return { ok: false, error: "could not check the sender's history" };
         const stopLink = known ? null : firstContactStopLink(chat.sender_email);
         if (!known && !stopLink) return { ok: false, error: "no stop link for a first email" };
+        // Same conversation as the company's own email (threading.ts).
+        const thread = await loadRelayThread(service, chat.id);
         return relayMessageToCompany({
           to: chat.sender_email,
-          subject: relaySubject(chat.id),
+          subject: thread.subject,
+          threadHeaders: thread.headers,
           body: msg.message_text,
           creatorDisplayName: creatorName,
           creatorAlias: creator?.inbound_alias ?? null,

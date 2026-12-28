@@ -30,6 +30,7 @@ import {
   summarizeAttachments,
   type NormalizedEmail,
 } from "./parse";
+import { threadAnchorFromHeaders } from "./threading";
 import { fetchReceivedEmail } from "./received";
 import { buildForward, forwardTarget, roleMailboxIn, type RoleMailbox } from "./role-mailbox";
 import { fromAddress, isPlatformSender } from "./from";
@@ -462,6 +463,18 @@ export async function processInboundEmail(
     );
   }
   email = mergeReceivedEmail(meta, fetched.email);
+
+  // 0068: keep the email's Message-ID so the creator's in-app answer threads
+  // onto it in the company's inbox (threading.ts). Best-effort: a database
+  // without 0068 rejects the columns, and that must never stop an offer.
+  const anchor = threadAnchorFromHeaders(email.headers, email.rfcMessageId);
+  if (anchor.messageId) {
+    const { error: anchorError } = await admin
+      .from("inbound_emails")
+      .update({ rfc_message_id: anchor.messageId, rfc_references: anchor.references })
+      .eq("provider_message_id", key);
+    if (anchorError) log.warn("inbound.thread_anchor_not_saved", { email_id: key, code: anchorError.code ?? null });
+  }
 
   // Gmail's forwarding confirmation is setup mail, not an offer (D4): no room,
   // no evaluation, no deal alert, and its link is never visited by the server.

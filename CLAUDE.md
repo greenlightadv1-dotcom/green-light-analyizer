@@ -343,6 +343,18 @@ function as step 4 above.
   logged (which regex matched, redacted) for admin review, in addition to
   being blocked in real time.
 
+> **Update — reply in the same email conversation (2026-12-28, owner-requested).**
+> A relayed reply now lands in the conversation the company started, in the
+> company's inbox and in the creator's BCC copy. Intake keeps each delivery's
+> RFC Message-ID and earlier ids (`inbound_emails.rfc_message_id` /
+> `rfc_references`, migration 0068, written best-effort). The relay
+> (`lib/email/relay-thread.ts`) answers with `Re: <the company's subject>` and
+> `In-Reply-To` / `References` (`lib/email/threading.ts`). Without 0068, or for
+> an older room, only the subject is matched; a room with no inbound email
+> keeps `relaySubject()`. The sender reads `"<creator> via Green Light"`, still
+> on the platform's own address: the owner wants replies to carry Green
+> Light's identity, and the creator's real address is still never shown.
+
 ### 6.1 Masking utility (reference implementation — port faithfully)
 ```typescript
 // mask.ts

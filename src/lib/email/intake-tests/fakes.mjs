@@ -13,6 +13,7 @@
  *   classify: null | ((input: unknown) => unknown),
  *   notifications: number,
  *   killWhen: null | ((table: string, op: string, row: Record<string, unknown> | undefined) => boolean),
+ *   rejectUpdate: null | ((table: string, patch: Record<string, unknown>) => boolean),
  *   seq: number,
  * }}
  */
@@ -25,6 +26,8 @@ export const state = {
   notifications: 0,
   /** (table, op, row) => boolean. Returning true throws, like a killed function. */
   killWhen: null,
+  /** (table, patch) => boolean. Returning true answers the update with an error, like a missing column. */
+  rejectUpdate: null,
   seq: 0,
 };
 
@@ -35,6 +38,7 @@ export function reset() {
   state.classify = null;
   state.notifications = 0;
   state.killWhen = null;
+  state.rejectUpdate = null;
   state.seq = 0;
 }
 
@@ -96,6 +100,9 @@ class Query {
     }
     const hit = rows.filter((r) => this.filters.every((f) => f(r)));
     if (this.op === "update") {
+      if (state.rejectUpdate?.(this.table, this.patch)) {
+        return { data: null, error: { code: "42703", message: "column does not exist" } };
+      }
       for (const r of hit) Object.assign(r, this.patch);
       return { data: this.returning ? hit.map((r) => ({ id: r.id })) : null, error: null };
     }

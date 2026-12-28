@@ -54,6 +54,13 @@ export type NormalizedEmail = {
    * says so in the offer itself, so nobody reads a cut-off message as whole.
    */
   bodyTruncated: boolean;
+  /**
+   * The RFC `Message-ID` header as the webhook reports it (`data.message_id`).
+   * Never an idempotency key (every copy shares it, claim.ts) — only the
+   * anchor a relayed reply threads onto (threading.ts), kept as a fallback for
+   * when the fetched headers lack it.
+   */
+  rfcMessageId?: string | null;
 };
 
 // --- address helpers --------------------------------------------------------
@@ -499,6 +506,7 @@ export function normalizeInboundEmail(payload: unknown): NormalizedEmail {
     attachments: normalizeAttachments(data.attachments),
     headers: normalizeHeaders(data.headers),
     bodyTruncated: body.truncated,
+    rfcMessageId: typeof data.message_id === "string" && data.message_id ? data.message_id.slice(0, 300) : null,
   };
 }
 
@@ -526,5 +534,6 @@ export function mergeReceivedEmail(
     attachments: fetched.attachments.length ? fetched.attachments : meta.attachments,
     headers: fetched.headers,
     bodyTruncated: fetched.bodyTruncated,
+    rfcMessageId: meta.rfcMessageId ?? fetched.rfcMessageId ?? null,
   };
 }

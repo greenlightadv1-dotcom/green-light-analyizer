@@ -2,6 +2,7 @@ import "server-only";
 
 import { escapeHtml, relaySubject } from "./format";
 import { fromAddress } from "./from";
+import { relayFromAddress } from "./threading";
 
 /**
  * Outbound relay — CLAUDE.md §6.
@@ -43,6 +44,7 @@ export async function relayMessageToCompany({
   creatorCopyTo,
   idempotencyKey,
   firstContactNote,
+  threadHeaders,
 }: {
   /** The company's address, from deal_chats.sender_email. */
   to: string;
@@ -63,6 +65,11 @@ export async function relayMessageToCompany({
   idempotencyKey?: string;
   /** Why this came and how to stop it, for an address that never wrote to us. */
   firstContactNote?: string | null;
+  /**
+   * In-Reply-To / References from relay-thread.ts, so the reply lands in the
+   * conversation the company started. Only these two names are ever sent.
+   */
+  threadHeaders?: Record<string, string>;
 }): Promise<RelayResult> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -72,6 +79,12 @@ export async function relayMessageToCompany({
   const relayNote =
     "You are corresponding through Green Light. Replying to this email keeps the conversation, and the payment protection, on the platform.";
   const footer = firstContactNote ? `${relayNote}\n\n${firstContactNote}` : relayNote;
+
+  const headers: Record<string, string> = {};
+  for (const name of ["In-Reply-To", "References"] as const) {
+    const value = threadHeaders?.[name];
+    if (value && !/[\r\n]/.test(value)) headers[name] = value;
+  }
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15_000);
@@ -85,13 +98,15 @@ export async function relayMessageToCompany({
         ...(idempotencyKey ? { "idempotency-key": idempotencyKey } : {}),
       },
       body: JSON.stringify({
-        from: fromAddress(),
+        // "<creator> via Green Light" on the platform's own address (§6).
+        from: relayFromAddress(fromAddress(), creatorDisplayName),
         to: [to],
         ...(creatorCopyTo && creatorCopyTo.toLowerCase() !== to.toLowerCase() ? { bcc: [creatorCopyTo] } : {}),
         // Falls back to the platform address rather than omitting reply_to:
         // a reply that bounces is better than one routed somewhere unintended.
         reply_to: creatorAlias ?? fromAddress(),
         subject,
+        ...(Object.keys(headers).length ? { headers } : {}),
         text: `${creatorDisplayName} replied:\n\n${body}\n\n—\n${footer}`,
         html: `<p><strong>${escapeHtml(creatorDisplayName)}</strong> replied:</p><p style="white-space:pre-wrap">${escapeHtml(body)}</p><hr><p style="color:#666;font-size:12px;white-space:pre-wrap">${escapeHtml(footer)}</p>`,
       }),
