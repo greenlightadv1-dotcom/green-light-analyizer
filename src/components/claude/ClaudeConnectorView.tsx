@@ -16,6 +16,7 @@ const TOOLS = [
   "get_my_content_plan",
   "add_to_content_plan",
   "update_content_plan_item",
+  "delete_content_plan_item",
   "save_my_style",
   "get_my_style",
 ] as const;

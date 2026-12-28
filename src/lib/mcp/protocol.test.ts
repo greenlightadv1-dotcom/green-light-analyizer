@@ -95,17 +95,20 @@ test("every connector tool has a title and the right hint; the only writes are t
     "get_my_style",
     "add_to_content_plan",
     "update_content_plan_item",
+    "delete_content_plan_item",
   ]);
   const readOnly = [...src.matchAll(/annotations: \{ title: "[^"]+", readOnlyHint: true/g)];
-  assert.equal(readOnly.length, names.length - 3);
+  assert.equal(readOnly.length, names.length - 4);
   const writes = [...src.matchAll(/annotations: \{ title: "[^"]+", readOnlyHint: false, destructiveHint: false/g)];
   assert.equal(writes.length, 2);
   assert.match(src, /annotations: \{ title: "Add to my content plan", readOnlyHint: false, destructiveHint: false/);
   assert.match(src, /annotations: \{ title: "Save my content style to Green Light", readOnlyHint: false, destructiveHint: false/);
-  // The one tool that can overwrite the creator's text says so, and nothing deletes.
+  // The tools that can overwrite or delete the creator's plan say so, and the
+  // only delete is of one plan item the creator confirmed.
   const destructive = [...src.matchAll(/annotations: \{ title: "([^"]+)", readOnlyHint: false, destructiveHint: true/g)].map((m) => m[1]);
-  assert.deepEqual(destructive, ["Edit an item in my content plan"]);
-  assert.doesNotMatch(src, /\.delete\(/);
+  assert.deepEqual(destructive, ["Edit an item in my content plan", "Delete an item from my content plan"]);
+  assert.equal([...src.matchAll(/\.delete\(\)/g)].length, 1);
+  assert.match(src, /args\.confirmed_by_creator !== true/);
   for (const name of names) assert.ok(name.length <= 64);
   // Nothing a tool receives or returns is logged.
   assert.doesNotMatch(src, /\blog\./);

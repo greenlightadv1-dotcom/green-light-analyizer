@@ -55,3 +55,19 @@ test("an edit changes only what is sent, masked, and refuses an empty title", as
   assert.ok(moved.ok);
   assert.equal(moved.patch.plan_date, "2027-01-05");
 });
+
+test("an item is found by its day, narrowed by title, and never guessed", async () => {
+  const { pickPlanItem } = await import("./plan-input.ts");
+  const a = { id: "a", plan_date: "2026-12-30", title: "5 Free Fire tricks" };
+  const b = { id: "b", plan_date: "2026-12-30", title: "Free Fire squad challenge" };
+  assert.deepEqual(pickPlanItem([a], null), { ok: true, item: a });
+  assert.equal(pickPlanItem([], null).ok, false);
+  const several = pickPlanItem([a, b], null);
+  assert.ok(!several.ok && several.reason === "several" && several.candidates.length === 2);
+  assert.deepEqual(pickPlanItem([a, b], "squad"), { ok: true, item: b });
+  assert.deepEqual(pickPlanItem([a, b], "  5 FREE fire tricks "), { ok: true, item: a });
+  const both = pickPlanItem([a, b], "free fire");
+  assert.ok(!both.ok && both.reason === "several");
+  const none = pickPlanItem([a, b], "cooking");
+  assert.ok(!none.ok && none.reason === "none" && none.candidates.length === 2);
+});

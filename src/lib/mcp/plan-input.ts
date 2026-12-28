@@ -124,3 +124,26 @@ export function readPlanEdit(input: unknown, today: Date): PlanEditResult {
   if (Object.keys(patch).length === 0) return { ok: false, error: "Send at least one field to change." };
   return { ok: true, patch };
 }
+
+export type PlanRow = { id: string; plan_date: string; title: string; status?: string };
+export type PickResult =
+  | { ok: true; item: PlanRow }
+  | { ok: false; reason: "none" | "several"; candidates: PlanRow[] };
+
+const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+
+/**
+ * Finds the one item the creator means by its day ("the idea on Friday"),
+ * narrowed by words of its title when the day has several. Never guesses:
+ * none, or more than one left, comes back for Claude to ask the creator.
+ * An exact title wins over a partial one.
+ */
+export function pickPlanItem(rows: PlanRow[], titleHint: string | null): PickResult {
+  if (!titleHint) return rows.length === 1 ? { ok: true, item: rows[0] } : { ok: false, reason: rows.length ? "several" : "none", candidates: rows };
+  const hint = norm(titleHint);
+  const exact = rows.filter((r) => norm(r.title) === hint);
+  if (exact.length === 1) return { ok: true, item: exact[0] };
+  const partial = rows.filter((r) => norm(r.title).includes(hint));
+  if (partial.length === 1) return { ok: true, item: partial[0] };
+  return { ok: false, reason: partial.length ? "several" : "none", candidates: partial.length ? partial : rows };
+}

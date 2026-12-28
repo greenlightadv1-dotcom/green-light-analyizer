@@ -13,13 +13,14 @@ import { maskSensitiveData } from "@/lib/mask";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { LIST_FIELDS, TEXT_FIELDS, readStyle } from "@/lib/style/profile";
 import { loadStyle, saveStyle } from "@/lib/style/server";
-import { EDITABLE_STATUSES, MAX_ITEMS_PER_CALL, planKey, readPlanEdit, readPlanItems } from "./plan-input";
+import { EDITABLE_STATUSES, MAX_ITEMS_PER_CALL, pickPlanItem, planKey, readPlanEdit, readPlanItems, type PlanRow } from "./plan-input";
 import { parseTikTokVideos, parseTwitchVideos, summarize, youtubeItem, type ContentItem } from "./content-core";
 import {
   ToolError,
   readDate,
   readEnum,
   readNumber,
+  readString,
   readUuid,
   type Tool,
 } from "./protocol";
@@ -32,8 +33,10 @@ import {
  * add_to_content_plan (2026-12-28), which adds ideas to their own Content
  * Plan and skips any already planned (both readOnlyHint false,
  * destructiveHint false, idempotentHint true), and update_content_plan_item,
- * which edits one of their own plan items (destructiveHint true: it can
- * overwrite their text; it never deletes). None of them changes a deal. Every read is the service role scoped by
+ * which edits one of their own plan items, and delete_content_plan_item
+ * (2026-12-28), which deletes one only when the creator explicitly asks and
+ * confirms (both destructiveHint true). Items can be named by their day.
+ * None of them changes a deal. Every read is the service role scoped by
  * ctx.profile.id, which came from a verified access token and a live grant
  * (oauth-server.authenticateMcp), never from a tool argument.
  *
@@ -622,6 +625,51 @@ const addToContentPlan: Tool<McpContext> = {
 };
 
 
+// --- finding a plan item --------------------------------------------------------------
+
+const ITEM_LOOKUP_PROPS = {
+  item_id: { type: "string", description: "The item_id from get_my_content_plan. Or give day instead." },
+  day: { type: "string", description: "The day the item is planned for, YYYY-MM-DD, when the creator names a day instead of an item." },
+  title_contains: { type: "string", maxLength: 160, description: "Words from the item's title, when that day has more than one item." },
+} as const;
+
+/**
+ * The one item of the caller's own plan that the creator means: by item_id,
+ * or by its day (and title words when the day has several). Never guesses:
+ * when none or several match, the error lists that day's items so Claude
+ * can ask the creator which one.
+ */
+async function findPlanItem(args: Record<string, unknown>, ctx: McpContext): Promise<PlanRow> {
+  const hasId = typeof args.item_id === "string" && args.item_id !== "";
+  if (hasId) {
+    const id = readUuid(args, "item_id");
+    const { data } = await ctx.admin.from("content_plan_items").select("id, plan_date, title, status").eq("id", id).eq("user_id", ctx.profile.id).maybeSingle();
+    if (!data) throw new ToolError("No item with that id in your Content Plan. Use get_my_content_plan to see your items.");
+    return { id: data.id as string, plan_date: String(data.plan_date), title: String(data.title ?? ""), status: String(data.status) };
+  }
+  const day = readDate(args, "day");
+  if (!day) throw new ToolError('Give "item_id", or the "day" the item is planned for (YYYY-MM-DD).');
+  const hint = readString(args, "title_contains", { max: 160 });
+  const { data, error } = await ctx.admin
+    .from("content_plan_items")
+    .select("id, plan_date, title, status")
+    .eq("user_id", ctx.profile.id)
+    .eq("plan_date", day)
+    .order("created_at", { ascending: true })
+    .limit(50);
+  if (error) throw new ToolError("Your Content Plan could not be read right now. Try again later.");
+  const rows: PlanRow[] = (data ?? []).map((r) => ({ id: r.id as string, plan_date: String(r.plan_date), title: String(r.title ?? ""), status: String(r.status) }));
+  const picked = pickPlanItem(rows, hint);
+  if (picked.ok) return picked.item;
+  if (!rows.length) throw new ToolError(`Nothing is planned on ${day}. Use get_my_content_plan to see the planned days.`);
+  const list = picked.candidates.map((c) => `"${c.title}" (item_id ${c.id})`).join("; ");
+  throw new ToolError(
+    picked.reason === "several"
+      ? `${day} has more than one item: ${list}. Ask the creator which one they mean, then call again with its item_id.`
+      : `No item on ${day} matches "${hint}". That day has: ${list}. Ask the creator which one they mean.`,
+  );
+}
+
 // --- update_content_plan_item ---------------------------------------------------------
 
 const updateContentPlanItem: Tool<McpContext> = {
@@ -630,13 +678,13 @@ const updateContentPlanItem: Tool<McpContext> = {
     title: "Edit an item in my content plan",
     description:
       "Edits one item of the creator's own Content Plan on greenlightadvs.com: its title, idea, hook, scenes, script, thumbnail brief, status (idea, drafting, ready, published) or day. Only the fields sent change; the rest stay as they are. " +
-      "Call it when the creator asks to change, improve, move or finish an item they already planned. Get item_id from get_my_content_plan, and show the creator what you will change before you change a script or hook they wrote themselves. " +
-      "It cannot delete an item: the creator deletes on the Content Plan page. Creator accounts only.",
+      "Call it when the creator asks to change, improve, move or finish an item they already planned, for example \"edit the idea on Friday\". Name the item by item_id from get_my_content_plan, or by its day (plus title_contains when that day has several); if more than one fits, ask the creator which one. Show the creator what you will change before you change a script or hook they wrote themselves. " +
+      "To remove an item, use delete_content_plan_item instead. Creator accounts only.",
     inputSchema: {
       type: "object",
       properties: {
-        item_id: { type: "string", description: "The item_id from get_my_content_plan." },
-        title: { type: "string", maxLength: 160 },
+        ...ITEM_LOOKUP_PROPS,
+        title: { type: "string", maxLength: 160, description: "The new title." },
         idea: { type: "string", maxLength: 1000 },
         hook: { type: "string", maxLength: 2000 },
         script: { type: "string", maxLength: 20000 },
@@ -658,21 +706,18 @@ const updateContentPlanItem: Tool<McpContext> = {
         status: { type: "string", enum: [...EDITABLE_STATUSES] },
         date: { type: "string", description: "Move it to this day, YYYY-MM-DD." },
       },
-      required: ["item_id"],
       additionalProperties: false,
     },
     annotations: { title: "Edit an item in my content plan", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
   },
   async run(args, ctx) {
     creatorOnly(ctx);
-    const itemId = readUuid(args, "item_id");
     const edit = readPlanEdit(args, new Date());
     if (!edit.ok) throw new ToolError(edit.error);
     await charge("mcp_call", ctx);
     await charge("content_plan_write", ctx);
-    // Scoped to the caller twice: the read and the write both match user_id.
-    const { data: item } = await ctx.admin.from("content_plan_items").select("id").eq("id", itemId).eq("user_id", ctx.profile.id).maybeSingle();
-    if (!item) throw new ToolError("No item with that id in your Content Plan. Use get_my_content_plan to see your items.");
+    const item = await findPlanItem(args, ctx);
+    const itemId = item.id;
     const { data, error } = await ctx.admin
       .from("content_plan_items")
       .update(edit.patch)
@@ -690,6 +735,53 @@ const updateContentPlanItem: Tool<McpContext> = {
   },
 };
 
+
+// --- delete_content_plan_item ---------------------------------------------------------
+
+const deleteContentPlanItem: Tool<McpContext> = {
+  definition: {
+    name: "delete_content_plan_item",
+    title: "Delete an item from my content plan",
+    description:
+      "Deletes one item from the creator's own Content Plan on greenlightadvs.com. It cannot be undone. " +
+      "Call it only when the creator explicitly asks to delete or remove that item, for example \"delete the idea on Friday\". Never call it to tidy up, to replace an item (edit it with update_content_plan_item instead) or on your own idea. " +
+      "Name the item by item_id from get_my_content_plan, or by its day (plus title_contains when that day has several); if more than one fits, ask the creator which one. Before calling, tell the creator the item's day and title and get their yes, then pass confirmed_by_creator: true. " +
+      "One item per call. Creator accounts only.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...ITEM_LOOKUP_PROPS,
+        confirmed_by_creator: { type: "boolean", description: "true only after the creator said yes to deleting this exact item." },
+      },
+      required: ["confirmed_by_creator"],
+      additionalProperties: false,
+    },
+    annotations: { title: "Delete an item from my content plan", readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+  },
+  async run(args, ctx) {
+    creatorOnly(ctx);
+    if (args.confirmed_by_creator !== true) {
+      throw new ToolError("Ask the creator to confirm deleting this item first (say its day and title), then call again with confirmed_by_creator: true.");
+    }
+    await charge("mcp_call", ctx);
+    await charge("content_plan_write", ctx);
+    const item = await findPlanItem(args, ctx);
+    // Scoped to the caller twice: the lookup and the delete both match user_id.
+    const { data, error } = await ctx.admin
+      .from("content_plan_items")
+      .delete()
+      .eq("id", item.id)
+      .eq("user_id", ctx.profile.id)
+      .select("id");
+    if (error || !data?.length) throw new ToolError("Green Light could not delete this item. Try again in a minute.");
+    return {
+      deleted: true,
+      item: { date: item.plan_date, title: item.title },
+      see_plan_at: `${siteUrl()}/content-plan`,
+    };
+  },
+};
+
 export const MCP_TOOLS: readonly Tool<McpContext>[] = [
   analyzeOnGreenLight,
   listMyDeals,
@@ -699,6 +791,7 @@ export const MCP_TOOLS: readonly Tool<McpContext>[] = [
   getMyContentPlan,
   addToContentPlan,
   updateContentPlanItem,
+  deleteContentPlanItem,
   getMyStyle,
   saveMyStyle,
 ];
