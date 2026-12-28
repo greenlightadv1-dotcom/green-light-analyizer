@@ -7,8 +7,9 @@
  * every place that shows its headlines does (GDELT_ATTRIBUTION). Google News'
  * RSS, used before, is licensed for personal, non-commercial use only.
  *
- * Only a headline, its link, the publisher's domain, the time GDELT saw it
- * and the topic are stored. No article text is fetched or kept.
+ * Only a headline, its link, the publisher's domain, the time GDELT saw it,
+ * the topic and the link to the article's own share picture ("socialimage")
+ * are stored. No article text or picture is fetched or kept here.
  *
  * GDELT asks for at most one request every 5 seconds per address and answers
  * 429 otherwise (it did so to a shared address on 2026-12-28), so the caller
@@ -22,7 +23,9 @@ import type { NewsItem } from "./sources.ts";
 
 export const GDELT_ENDPOINT = "https://api.gdeltproject.org/api/v2/doc/doc";
 export const GDELT_ATTRIBUTION = { name: "The GDELT Project", url: "https://www.gdeltproject.org/" } as const;
-export const GDELT_LIMITS = { maxRecords: 75, keepPerTopic: 12, gapMs: 5_500, timeoutMs: 10_000, titleMax: 300 } as const;
+// GDELT often takes 10-20 s to answer from a data centre (every request
+// timed out at 10 s on 2026-12-28), so a request gets 25 s.
+export const GDELT_LIMITS = { maxRecords: 50, keepPerTopic: 12, gapMs: 5_500, timeoutMs: 25_000, titleMax: 300 } as const;
 
 export function gdeltUrl(topic: NewsTopic, timespan = "2d"): string | null {
   const query = gdeltQuery(topic);
@@ -79,9 +82,9 @@ export function cleanLink(raw: unknown): { url: string; host: string } | null {
   }
 }
 
-export type GdeltItem = NewsItem & { publisher: string };
+export type GdeltItem = NewsItem & { publisher: string; image_url: string | null };
 
-type GdeltArticle = { url?: unknown; title?: unknown; seendate?: unknown; domain?: unknown; language?: unknown };
+type GdeltArticle = { url?: unknown; title?: unknown; seendate?: unknown; domain?: unknown; language?: unknown; socialimage?: unknown };
 
 /**
  * Articles whose own title names the topic, newest first, at most
@@ -109,6 +112,7 @@ export function parseGdelt(json: unknown, termId: string, topic: NewsTopic): Gde
       published_at: seenAt.toISOString(),
       tags: [termId, lang],
       publisher: link.host,
+      image_url: cleanLink(raw.socialimage)?.url ?? null,
     });
     if (out.length >= GDELT_LIMITS.keepPerTopic) break;
   }

@@ -7,6 +7,7 @@ import { PLAN_LIMITS } from "@/lib/content-plan/rules";
 import { headlinesFor } from "./queries";
 import { interestsFor } from "./interests";
 import { NEWS_SCRIPT_CANDIDATES, nearestFreeDay, writeNewsScript } from "./script";
+import { ARTICLE_LIMITS, fetchableArticle, parseArticleMeta, type ArticleMeta } from "./article";
 
 /**
  * G's daily "video from today's news" (0065, CLAUDE.md §51). Service role,
@@ -24,6 +25,10 @@ export type NewsSuggestion = {
   idea: string;
   hook: string;
   script: string;
+  /** The article's own share picture (GDELT's or its og:image), shown by link. */
+  image_url: string | null;
+  /** G's 1-2 lines on what the news says, from the headline and description only. */
+  summary: string;
 };
 
 /** The card's starting state on the Content Plan page. */
@@ -35,9 +40,51 @@ export type NewsCardState =
   | { kind: "can_generate" };
 
 const TABLE = "creator_news_suggestions";
-const COLUMNS = "id, headline, url, publisher, published_at, title, idea, hook, script";
+const COLUMNS = "id, headline, url, publisher, published_at, title, idea, hook, script, image_url, summary";
+/** Before 0069 the picture and summary columns do not exist. */
+const COLUMNS_BEFORE_0069 = "id, headline, url, publisher, published_at, title, idea, hook, script";
 /** One new suggestion a day: after an answer, the next comes after this long. */
 export const NEXT_SUGGESTION_AFTER_MS = 20 * 3_600_000;
+
+function missingColumn(error: { code?: string } | null): boolean {
+  return !!error && (error.code === "42703" || error.code === "PGRST204");
+}
+
+const USER_AGENT = "GreenLightNews/1.0 (+https://www.greenlightadvs.com)";
+const NO_META: ArticleMeta = { image: null, description: "" };
+
+/**
+ * The article's share picture and description, from its <head> only: a public
+ * https page, 5 seconds, at most 400 KB read, HTML only. Anything else, or any
+ * failure, gives nothing (the card then shows its plain picture).
+ */
+async function readArticle(url: string): Promise<ArticleMeta> {
+  if (!fetchableArticle(url)) return NO_META;
+  try {
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(ARTICLE_LIMITS.timeoutMs),
+      redirect: "follow",
+      headers: { "user-agent": USER_AGENT, accept: "text/html" },
+    });
+    if (!res.ok || !res.body || !fetchableArticle(res.url) || !/html/i.test(res.headers.get("content-type") ?? "")) {
+      await res.body?.cancel().catch(() => {});
+      return NO_META;
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let html = "";
+    while (html.length < ARTICLE_LIMITS.maxBytes) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      html += decoder.decode(value, { stream: true });
+      if (/<\/head>/i.test(html)) break;
+    }
+    await reader.cancel().catch(() => {});
+    return parseArticleMeta(html, res.url);
+  } catch {
+    return NO_META;
+  }
+}
 
 function missingTable(error: { code?: string; message?: string } | null): boolean {
   return !!error && (error.code === "42P01" || error.code === "PGRST205" || /creator_news_/.test(error.message ?? ""));
@@ -45,16 +92,19 @@ function missingTable(error: { code?: string; message?: string } | null): boolea
 
 export async function newsCardState(userId: string, hasProfile: boolean): Promise<NewsCardState> {
   const admin = createAdminClient();
-  const { data, error } = await admin.from(TABLE).select(`${COLUMNS}, status, created_at`).eq("user_id", userId).order("created_at", { ascending: false }).limit(1);
+  const load = (columns: string) => admin.from(TABLE).select(`${columns}, status, created_at`).eq("user_id", userId).order("created_at", { ascending: false }).limit(1);
+  let { data, error } = await load(COLUMNS);
+  if (missingColumn(error)) ({ data, error } = await load(COLUMNS_BEFORE_0069));
   if (error) {
     if (!missingTable(error)) log.error("news.suggestion_load_failed", { code: error.code });
     return { kind: "off" };
   }
-  const latest = data?.[0];
+  const latest = data?.[0] as (Omit<NewsSuggestion, "image_url" | "summary"> & { image_url?: string | null; summary?: string; status: string; created_at: string }) | undefined;
   if (latest?.status === "pending") {
     const suggestion: NewsSuggestion = {
       id: latest.id, headline: latest.headline, url: latest.url, publisher: latest.publisher, published_at: latest.published_at,
       title: latest.title, idea: latest.idea, hook: latest.hook, script: latest.script,
+      image_url: latest.image_url ?? null, summary: latest.summary ?? "",
     };
     return { kind: "ready", suggestion };
   }
@@ -81,32 +131,45 @@ export async function createSuggestion(userId: string, deadlineAt: number): Prom
   const loaded = await loadPlanContext(userId);
   if (!loaded) return { ok: false, reason: "no_profile" };
 
-  const written = await writeNewsScript(loaded.ctx, candidates.map((c) => ({ title: c.title, publisher: c.publisher })), { deadlineAt });
+  // Each candidate's own description gives G more than a headline to go on, and its picture goes on the card.
+  const metas = await Promise.all(candidates.map((c) => readArticle(c.url)));
+  const written = await writeNewsScript(
+    loaded.ctx,
+    candidates.map((c, i) => ({ title: c.title, publisher: c.publisher, description: metas[i].description })),
+    { deadlineAt },
+  );
   if (!written.ok) return { ok: false, reason: written.reason };
-  const chosen = candidates[written.script.pick - 1];
+  const index = written.script.pick - 1;
+  const chosen = candidates[index];
+  const extra = { image_url: chosen.image_url ?? metas[index].image, summary: written.script.summary };
 
-  const { data: row, error: insertError } = await admin
-    .from(TABLE)
-    .insert({
-      user_id: userId,
-      news_item_id: chosen.id,
-      headline: chosen.title,
-      url: chosen.url,
-      publisher: chosen.publisher,
-      published_at: chosen.published_at,
-      term: chosen.term,
-      title: written.script.title,
-      idea: written.script.idea,
-      hook: written.script.hook,
-      script: written.script.script,
-    })
-    .select(COLUMNS)
-    .single();
+  const insert = (withExtra: boolean) =>
+    admin
+      .from(TABLE)
+      .insert({
+        user_id: userId,
+        news_item_id: chosen.id,
+        headline: chosen.title,
+        url: chosen.url,
+        publisher: chosen.publisher,
+        published_at: chosen.published_at,
+        term: chosen.term,
+        title: written.script.title,
+        idea: written.script.idea,
+        hook: written.script.hook,
+        script: written.script.script,
+        ...(withExtra ? extra : {}),
+      })
+      .select(withExtra ? COLUMNS : COLUMNS_BEFORE_0069)
+      .single();
+  let { data: row, error: insertError } = await insert(true);
+  if (missingColumn(insertError)) ({ data: row, error: insertError } = await insert(false));
   if (insertError || !row) {
     log.error("news.suggestion_insert_failed", { code: insertError?.code });
     return { ok: false, reason: "save_failed" };
   }
-  return { ok: true, suggestion: row };
+  const saved = row as unknown as Omit<NewsSuggestion, "image_url" | "summary"> & { image_url?: string | null; summary?: string };
+  return { ok: true, suggestion: { ...saved, image_url: saved.image_url ?? null, summary: saved.summary ?? "" } };
 }
 
 export type AnswerResult = { ok: true; planDate?: string } | { ok: false; reason: "not_found" | "too_many" | "save_failed" };

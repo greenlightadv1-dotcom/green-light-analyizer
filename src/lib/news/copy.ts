@@ -10,6 +10,9 @@ export const newsLang = (locale: string): NewsLang => (locale === "ar" ? "ar" : 
 type CardCopy = {
   label: string;
   from: string;
+  readAt: (source: string) => string;
+  pictureFrom: (source: string) => string;
+  videoLabel: string;
   readFull: string;
   hideFull: string;
   hook: string;
@@ -54,6 +57,9 @@ const ar: { card: CardCopy; settings: SettingsCopy } = {
   card: {
     label: "فيديو من أخبار النهارده",
     from: "الخبر",
+    readAt: (source) => `اقرا الخبر كامل من ${source}`,
+    pictureFrom: (source) => `الصورة من ${source}`,
+    videoLabel: "الفيديو اللي G كتبهولك من الخبر ده",
     readFull: "اقرا السكريبت كله",
     hideFull: "اخفي السكريبت",
     hook: "أول 15 ثانية",
@@ -68,7 +74,7 @@ const ar: { card: CardCopy; settings: SettingsCopy } = {
     noProfile: "G يقدر يكتبلك كل يوم فيديو جاهز من أخبار مجالك. اربط قناة يوتيوب الأول.",
     connect: "اربط قناتك",
     doneToday: "خلاص كده النهارده. G هيجيبلك خبر جديد من مجالك بكرة.",
-    aiNote: "G كتب السكريبت من عنوان الخبر بس. راجع التفاصيل من الخبر نفسه قبل ما تصوّر.",
+    aiNote: "G كتب الملخص والسكريبت من عنوان الخبر ووصفه بس. راجع التفاصيل من الخبر نفسه قبل ما تصوّر.",
     openPlan: "افتح الخطة",
     errors: {
       no_niche: "G لسه مش عارف مجالك. اختاره من صفحة \"أسلوبي\" تحت \"أخبار مجالك\".",
@@ -108,6 +114,9 @@ const en: { card: CardCopy; settings: SettingsCopy } = {
   card: {
     label: "A video from today's news",
     from: "The news",
+    readAt: (source) => `Read the full story at ${source}`,
+    pictureFrom: (source) => `Picture: ${source}`,
+    videoLabel: "The video G wrote you from this story",
     readFull: "Read the full script",
     hideFull: "Hide the script",
     hook: "First 15 seconds",
@@ -122,7 +131,7 @@ const en: { card: CardCopy; settings: SettingsCopy } = {
     noProfile: "Every day G can write you a ready video from your niche's news. Connect a YouTube channel first.",
     connect: "Connect your channel",
     doneToday: "That's it for today. G will bring fresh news from your niche tomorrow.",
-    aiNote: "G wrote this from the headline only. Check the details in the article before you film.",
+    aiNote: "G wrote the summary and script from the headline and its description only. Check the details in the article before you film.",
     openPlan: "Open the plan",
     errors: {
       no_niche: "G doesn't know your niche yet. Pick it on the My style page under \"News for your niche\".",

@@ -1965,11 +1965,6 @@ const es: Dictionary = {
     },
   },
   content: {
-    news: {
-      title: "Noticias oficiales de tus temas",
-      intro: "Titulares solo de fuentes oficiales (blog oficial de YouTube; anuncios de los desarrolladores en Steam), según tus categorías y juegos. Abre el enlace para leer la fuente.",
-      empty: "Aún no hay titulares para tus categorías y juegos.",
-    },
     title: "Plan de contenido",
     description: "Tus ideas y borradores privados: guiones, ganchos, títulos y descripciones. Solo tú puedes verlos.",
     new: "Nuevo elemento",

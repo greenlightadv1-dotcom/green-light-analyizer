@@ -1977,11 +1977,6 @@ const en = {
     },
   },
   content: {
-    news: {
-      title: "Official news for your topics",
-      intro: "Headlines from official sources only (YouTube Official Blog; game developers' Steam announcements), matched to your categories and games. Open the link to read the source.",
-      empty: "No headlines yet for your categories and games.",
-    },
     title: "Content plan",
     description: "Your private ideas and drafts: scripts, hooks, titles and descriptions. Only you can see them.",
     new: "New item",

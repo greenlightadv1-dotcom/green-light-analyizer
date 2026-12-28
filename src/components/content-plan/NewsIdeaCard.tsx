@@ -18,7 +18,44 @@ import { answerNewsSuggestion, generateNewsSuggestion } from "@/app/(app)/conten
  * in the channel's style, and two answers: add it to the plan (nearest free
  * day) or not interested (gone for good). When nothing was offered in the
  * last 20 hours, the card asks G for one as it opens.
+ *
+ * The news shows as a card: the article's own share picture (by link, from
+ * the publisher, no referrer), its source and date, the headline, G's two
+ * lines on what it says, and a link to read it at the source. A picture that
+ * is missing or will not load gives way to a plain panel with the source's
+ * name, never a picture from anywhere else.
  */
+
+/** The article's picture, or a plain panel with the source's name. */
+function NewsPicture({ src, publisher, caption }: { src: string | null; publisher: string; caption: string }) {
+  const [failed, setFailed] = useState(false);
+  const show = !!src && !failed;
+  return (
+    <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden bg-surface-hover sm:aspect-auto sm:w-56 sm:min-h-40">
+      {show ? (
+        // eslint-disable-next-line @next/next/no-img-element -- the publisher's own share picture, loaded by link from any https host
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      ) : (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-brand-green/25 via-transparent to-forest/30 p-4 text-center">
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-8 w-8 text-fg-muted" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5Z" />
+            <path d="M19 9h1a1 1 0 0 1 1 1v8a1 1 0 0 1-2 0" />
+            <path d="M8 9h7M8 13h7M8 17h4" />
+          </svg>
+          <span className="text-xs font-semibold text-fg-muted" dir="auto">{publisher}</span>
+        </div>
+      )}
+      {show ? <span className="absolute bottom-0 start-0 rounded-se-lg bg-black/55 px-2 py-0.5 text-[10px] text-white" dir="auto">{caption}</span> : null}
+    </div>
+  );
+}
 
 type View =
   | { kind: "ready"; suggestion: NewsSuggestion }
@@ -97,21 +134,33 @@ export function NewsIdeaCard({ state }: { state: NewsCardState }) {
 
           {view.kind === "ready" ? (
             <>
-              <h3 className="mt-2 text-lg font-semibold text-fg" dir="auto">{view.suggestion.title}</h3>
+              <article className="mt-3 overflow-hidden rounded-2xl border border-line bg-surface-hover/40 sm:flex">
+                <NewsPicture src={view.suggestion.image_url} publisher={view.suggestion.publisher ?? "GDELT"} caption={c.pictureFrom(view.suggestion.publisher ?? "GDELT")} />
+                <div className="min-w-0 flex-1 p-4">
+                  <p className="text-xs text-fg-muted">
+                    {view.suggestion.publisher ?? "GDELT"}
+                    {view.suggestion.published_at ? ` · ${df.format(new Date(view.suggestion.published_at))}` : ""}
+                  </p>
+                  <h3 className="mt-1 text-base font-semibold leading-snug text-fg" dir="auto">{view.suggestion.headline}</h3>
+                  {view.suggestion.summary ? (
+                    <p className="mt-2 text-sm leading-relaxed text-fg-muted" dir="auto">{view.suggestion.summary}</p>
+                  ) : null}
+                  <a
+                    href={view.suggestion.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-block text-sm font-semibold text-accent underline underline-offset-2"
+                  >
+                    {c.readAt(view.suggestion.publisher ?? "GDELT")}
+                  </a>
+                </div>
+              </article>
+
+              <p className="mt-4 text-xs font-semibold text-fg-muted">{c.videoLabel}</p>
+              <h4 className="mt-1 text-lg font-semibold text-fg" dir="auto">{view.suggestion.title}</h4>
               <p className="mt-1 text-sm text-fg-muted" dir="auto">{view.suggestion.idea}</p>
 
-              <div className="mt-3 rounded-2xl border border-line bg-surface-hover/40 p-3">
-                <p className="text-xs text-fg-muted">{c.from}</p>
-                <a href={view.suggestion.url} target="_blank" rel="noopener noreferrer" dir="auto" className="mt-0.5 block text-sm font-medium text-fg underline-offset-2 hover:underline">
-                  {view.suggestion.headline}
-                </a>
-                <p className="mt-0.5 text-xs text-fg-muted">
-                  {view.suggestion.publisher ?? "GDELT"}
-                  {view.suggestion.published_at ? ` · ${df.format(new Date(view.suggestion.published_at))}` : ""}
-                </p>
-              </div>
-
-              <div className="mt-3">
+              <div className="mt-3 rounded-2xl border border-line p-3">
                 <p className="text-xs font-semibold text-fg">{c.hook}</p>
                 <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-fg" dir="auto">{view.suggestion.hook}</p>
               </div>

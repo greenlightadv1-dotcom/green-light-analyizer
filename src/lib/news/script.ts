@@ -20,8 +20,10 @@ import { PLAN_LIMITS, cleanLine, cleanLong } from "../content-plan/rules.ts";
  * Pure apart from the injected model call — tested in news.test.ts.
  */
 
-export type ScriptHeadline = { title: string; publisher: string };
-export type NewsScript = { pick: number; title: string; idea: string; hook: string; script: string };
+export type ScriptHeadline = { title: string; publisher: string; description?: string };
+export type NewsScript = { pick: number; title: string; idea: string; hook: string; script: string; summary: string };
+
+export const NEWS_SUMMARY_MAX = 600;
 
 export const NEWS_SCRIPT_TOKENS = 9000;
 export const NEWS_SCRIPT_CANDIDATES = 6;
@@ -29,11 +31,14 @@ export const NEWS_SCRIPT_CANDIDATES = 6;
 const fence = (text: string, max: number) => text.replace(/<<<|>>>/g, "").replace(/\s+/g, " ").trim().slice(0, max);
 
 export function buildNewsScriptPrompt(ctx: PlanContext, headlines: ScriptHeadline[]): string {
-  const list = headlines.slice(0, NEWS_SCRIPT_CANDIDATES).map((h, i) => `${i + 1}. ${fence(h.title, 300)} (${fence(h.publisher, 60)})`);
+  const list = headlines.slice(0, NEWS_SCRIPT_CANDIDATES).map((h, i) => {
+    const about = h.description ? fence(h.description, 400) : "";
+    return `${i + 1}. ${fence(h.title, 300)} (${fence(h.publisher, 60)})${about ? `\n   The article's own description: ${about}` : ""}`;
+  });
   const lang = langOf(ctx.profile);
   return [
     "You are G, a content coach for ONE specific YouTube channel. Below are today's news headlines from the channel's own niche.",
-    "Pick the ONE headline that gives THIS channel the most timely video its audience would watch, the kind of video that already works for it. If none truly fits the channel, answer pick 0. Never invent news and never add facts the headline does not state; say what is known and react to it the way this creator would.",
+    "Pick the ONE headline that gives THIS channel the most timely video its audience would watch, the kind of video that already works for it. If none truly fits the channel, answer pick 0. Never invent news and never add facts the headline or its description does not state; say what is known and react to it the way this creator would.",
     "",
     ...channelData(ctx),
     "",
@@ -43,11 +48,12 @@ export function buildNewsScriptPrompt(ctx: PlanContext, headlines: ScriptHeadlin
     "NEWS",
     "",
     `Write everything in ${lang}, exactly the way this creator talks and titles videos (same dialect, slang, emoji and length as their real titles above), never formal or generic.`,
+    `- summary: what the picked news says, in 1-2 short plain sentences of everyday ${lang}, using ONLY its headline and description above (no opinion, no slang, nothing they do not state).`,
     '- title: one line in the channel\'s title style.',
     "- idea: 1-2 lines saying what the video is and why now.",
     "- hook: the first 15 seconds, spoken, ready to read aloud.",
     "- script: the full script in order, ready to record, sized to the channel's typical length, ending the way the channel ends videos.",
-    'Respond with ONLY JSON: {"pick": number, "title": string, "idea": string, "hook": string, "script": string}. With pick 0 the other fields may be empty.',
+    'Respond with ONLY JSON: {"pick": number, "summary": string, "title": string, "idea": string, "hook": string, "script": string}. With pick 0 the other fields may be empty.',
   ].join("\n");
 }
 
@@ -62,7 +68,9 @@ export function parseNewsScript(parsed: unknown, count: number): NewsScript | nu
   const hook = cleanLong(p.hook, PLAN_LIMITS.hook);
   const script = cleanLong(p.script, PLAN_LIMITS.script);
   if (title.length < 3 || idea.length < 10 || hook.length < 10 || script.length < 40) throw new Error("missing fields");
-  return { pick: pick as number, title, idea, hook, script };
+  // The summary is a nice-to-have: a missing or too-short one leaves the card without it.
+  const summary = cleanLong(p.summary, NEWS_SUMMARY_MAX);
+  return { pick: pick as number, title, idea, hook, script, summary: summary.length >= 10 ? summary : "" };
 }
 
 export type NewsScriptResult = { ok: true; script: NewsScript } | { ok: false; reason: "none_fits" | "ai_unavailable" };
@@ -98,7 +106,7 @@ export async function writeNewsScript(
   // A script in the wrong language is not this creator's video.
   if (!scriptMatches(ctx.profile.language, `${value.hook} ${value.script}`)) return { ok: false, reason: "ai_unavailable" };
   const mask = (s: string) => maskSensitiveData(s).maskedText;
-  return { ok: true, script: { ...value, title: mask(value.title), idea: mask(value.idea), hook: mask(value.hook), script: mask(value.script) } };
+  return { ok: true, script: { ...value, title: mask(value.title), idea: mask(value.idea), hook: mask(value.hook), script: mask(value.script), summary: mask(value.summary) } };
 }
 
 /** The first free day from tomorrow, within 30 days, or null. */
