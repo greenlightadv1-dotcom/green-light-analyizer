@@ -9,7 +9,7 @@ import { MOBILE_TABS, NAV, isActivePath, navItemsForRole, navSectionsForRole, pa
 const hrefs = (role: "creator" | "company" | "admin") => navItemsForRole(role).map((i) => i.href);
 
 test("creator sees exactly the creator links, in order", () => {
-  assert.deepEqual(hrefs("creator"), ["/dashboard", "/onboarding", "/inbox", "/opportunities", "/collaborations", "/analyzer", "/know-your-worth", "/media-kit", "/portfolio", "/content-plan", "/content", "/wallet", "/pricing", "/subscription", "/download", "/support", "/settings"]);
+  assert.deepEqual(hrefs("creator"), ["/dashboard", "/onboarding", "/inbox", "/opportunities", "/collaborations", "/analyzer", "/know-your-worth", "/media-kit", "/portfolio", "/content-plan", "/content", "/my-style", "/wallet", "/pricing", "/subscription", "/download", "/support", "/settings"]);
 });
 
 test("company sees exactly the company links, in order", () => {
@@ -17,7 +17,7 @@ test("company sees exactly the company links, in order", () => {
 });
 
 test("admin sees every link but the party-only pages, including the admin pages", () => {
-  assert.deepEqual(hrefs("admin"), NAV.map((i) => i.href).filter((h) => !["/onboarding", "/briefs", "/shortlists", "/team", "/opportunities", "/portfolio", "/content-plan", "/content", "/wallet", "/subscription"].includes(h)));
+  assert.deepEqual(hrefs("admin"), NAV.map((i) => i.href).filter((h) => !["/onboarding", "/briefs", "/shortlists", "/team", "/opportunities", "/portfolio", "/content-plan", "/content", "/my-style", "/wallet", "/subscription"].includes(h)));
   for (const href of ["/admin/users", "/admin/requests", "/admin/verification", "/admin/taxonomy", "/admin/relays", "/admin/replies", "/admin/news", "/admin/broadcast", "/admin/promo-codes", "/admin/violations", "/admin/system", "/admin/wallet"]) {
     assert.ok(hrefs("admin").includes(href), href);
   }
@@ -130,6 +130,13 @@ test("the page heading names the page's sidebar group, per role", () => {
   // No role yet: the page's own name. Pages outside the menu: nothing.
   assert.equal(pageEyebrowKey("/settings", null), "nav.settings");
   assert.equal(pageEyebrowKey("/notifications", "creator"), null);
+});
+
+test("content tools sit together under Content creation (2026-12-28)", () => {
+  const create = navSectionsForRole("creator").find((g) => g.section === "create");
+  assert.deepEqual(create?.items.map((i) => i.href), ["/content-plan", "/content", "/my-style"]);
+  assert.equal(sectionLabelKey("create", "creator"), "nav.sectionCreate");
+  assert.equal(navSectionsForRole("company").some((g) => g.section === "create"), false);
 });
 
 test("rarely used pages sit under More, and money pages together (2026-12-18 tidy-up)", () => {

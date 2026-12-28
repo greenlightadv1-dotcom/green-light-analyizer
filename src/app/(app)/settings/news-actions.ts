@@ -20,7 +20,7 @@ export async function saveNewsInterests(terms: unknown): Promise<NewsInterestsRe
   if (!limit.allowed) return { ok: false, reason: "limited" };
   const saved = await saveInterests(profile.id, cleanInterests(terms));
   if (!saved.ok) return { ok: false, reason: saved.reason };
-  revalidatePath("/settings");
+  revalidatePath("/my-style");
   return { ok: true, interests: await interestsFor(profile.id) };
 }
 
@@ -29,6 +29,6 @@ export async function resetNewsInterests(): Promise<NewsInterestsResult> {
   const limit = await consumeRateLimit("news_write", profile.id);
   if (!limit.allowed) return { ok: false, reason: "limited" };
   if (!(await resetInterests(profile.id))) return { ok: false, reason: "failed" };
-  revalidatePath("/settings");
+  revalidatePath("/my-style");
   return { ok: true, interests: await interestsFor(profile.id) };
 }

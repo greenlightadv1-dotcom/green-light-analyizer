@@ -25,7 +25,7 @@ export async function saveMyStyle(input: unknown): Promise<SaveStyleResult> {
   if (!limit.allowed) return { ok: false, reason: "limited" };
   const saved = await saveStyle(profile.id, read.style, "manual");
   if (!saved.ok) return { ok: false, reason: saved.reason };
-  revalidatePath("/settings");
+  revalidatePath("/my-style");
   return { ok: true, style: read.style, dropped: [...new Set(read.dropped.filter((d) => d.reason === "personal").map((d) => d.field))] };
 }
 
@@ -33,6 +33,6 @@ export async function deleteMyStyle(): Promise<{ ok: boolean }> {
   const profile = await requireProfile();
   if (profile.role !== "creator") return { ok: false };
   const ok = await deleteStyle(profile.id);
-  if (ok) revalidatePath("/settings");
+  if (ok) revalidatePath("/my-style");
   return { ok };
 }

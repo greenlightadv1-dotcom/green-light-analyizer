@@ -466,7 +466,7 @@ const saveMyStyle: Tool<McpContext> = {
       "Saves the creator's content style profile to their own Green Light account, so Green Light's Content Plan, daily idea and reply drafts follow their style. " +
       "Call it only when the creator asks to save or update their style in Green Light. Write it from what the creator told you about how they make content: tone, audience, language and dialect, content types, topics, things they never do, posting times, title style, signature bits, which sponsors fit them, and other style notes. " +
       "Content and style only: do not include health, money, family or private life, beliefs, or contact details. Green Light drops any such item and reports what it dropped. " +
-      "It replaces the creator's previous style (the last 5 versions are kept). The creator can see, edit or delete it in Settings on greenlightadvs.com. Creator accounts only.",
+      "It replaces the creator's previous style (the last 5 versions are kept). The creator can see, edit or delete it at greenlightadvs.com/my-style. Creator accounts only.",
     inputSchema: {
       type: "object",
       properties: {
@@ -522,7 +522,7 @@ const getMyStyle: Tool<McpContext> = {
     creatorOnly(ctx);
     await charge("mcp_call", ctx);
     const saved = await loadStyle(ctx.profile.id);
-    if (!saved) return { saved: false, note: "No style is saved yet. The creator can ask you to save one, or write it in Settings on greenlightadvs.com." };
+    if (!saved) return { saved: false, note: "No style is saved yet. The creator can ask you to save one, or write it at greenlightadvs.com/my-style." };
     return { saved: true, written_by: saved.source === "claude" ? "claude" : "the_creator", saved_at: saved.savedAt, style: saved.style };
   },
 };
