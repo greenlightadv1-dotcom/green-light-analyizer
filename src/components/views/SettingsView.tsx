@@ -11,6 +11,8 @@ import { ClaudeConnectionsCard } from "@/components/settings/ClaudeConnectionsCa
 import type { ConnectionItem } from "@/lib/mcp/oauth-server";
 import { StyleProfileCard } from "@/components/settings/StyleProfileCard";
 import type { SavedStyle } from "@/lib/style/server";
+import { VoiceCard } from "@/components/settings/VoiceCard";
+import type { SavedVoice, VoiceSampleRow } from "@/lib/style/voice-server";
 import { NewsInterestsCard } from "@/components/settings/NewsInterestsCard";
 import type { Interests } from "@/lib/news/interests";
 import { Alert } from "@/components/ui/Alert";
@@ -36,6 +38,7 @@ export function SettingsView({
   recovered = false,
   claudeConnections,
   style,
+  voice,
   newsInterests,
   demo = false,
 }: {
@@ -50,6 +53,8 @@ export function SettingsView({
   claudeConnections?: ConnectionItem[] | null;
   /** The creator's content style (§47): undefined when 0064 is absent or not a creator, null when none saved. */
   style?: SavedStyle | null;
+  /** The creator's voice from their videos (§52): undefined when 0066 is absent, on /preview, or not a creator. */
+  voice?: { voice: SavedVoice | null; samples: VoiceSampleRow[] };
   /** The creator's news niches (§51): undefined when 0065 is absent, on /preview, or not a creator. */
   newsInterests?: Interests;
   demo?: boolean;
@@ -97,6 +102,7 @@ export function SettingsView({
 
         {profile.role === "creator" && !demo ? (
           <div className="lg:col-span-2">
+            <VoiceCard initial={voice} />
             <NewsInterestsCard initial={newsInterests} />
           </div>
         ) : null}

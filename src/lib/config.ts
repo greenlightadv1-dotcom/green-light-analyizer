@@ -72,6 +72,13 @@ export function readConfigReport(): ConfigReport {
         "Optional. Points the one AI call at another OpenAI-compatible host (e.g. Groq: https://api.groq.com/openai/v1/chat/completions); NVIDIA_API_KEY and NVIDIA_MODEL then hold that host's key and model. Unset, or not an https …/chat/completions URL, means NVIDIA.",
     },
     {
+      name: "GROQ_API_KEY",
+      set: Boolean(process.env.GROQ_API_KEY),
+      required: false,
+      impact:
+        "Transcribes the first 90 seconds of the videos a creator uploads under Settings → Your voice in videos (Groq Whisper). Without it, or a Groq AI_ENDPOINT whose key can be reused, the upload says transcription isn't switched on; nothing else changes.",
+    },
+    {
       name: "NVIDIA_MODEL",
       set: Boolean(process.env.NVIDIA_MODEL),
       required: false,

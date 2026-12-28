@@ -264,3 +264,36 @@ test("nothing in the plan code logs a prompt, script or model answer", () => {
     }
   }
 });
+
+// --- §52: the creator's voice -------------------------------------------------
+
+import { readVoice } from "../style/voice.ts";
+
+const egyptianVoice = readVoice({
+  hook_type: "challenge",
+  dialect: "Egyptian Arabic",
+  opening_lines: ["يا جماعة"],
+  words_per_second: 3,
+  examples: ["يا جماعة النهارده عندنا تحدي جامد أوي، اللي هيكسب هياخد ألف جوهرة، يلا بينا نشوف مين هيكسب."],
+});
+const FORMAL = "مرحبًا بكم أعزائي المشاهدين، في هذا الفيديو سوف نتحدث عن التحديث الذي نزل اليوم";
+const EGYPTIAN = "يا جماعة النهارده عندنا تحدي جامد أوي، اللي هيكسب هياخد الجايزة، يلا بينا نشوف مين هيكسب ومين هيخسر";
+
+test("the voice block reaches the plan prompts", () => {
+  const p = buildSectionsPrompt(ctx({ voice: egyptianVoice }), { title: "t", idea: "i", hook: "", scenes: [], script: "", thumbnail_brief: "", news_refs: [] }, ["hook"]);
+  assert.ok(p.includes("<<<VOICE") && p.includes("Real opening 1"));
+  assert.ok(!buildSectionsPrompt(ctx(), { title: "t", idea: "i", hook: "", scenes: [], script: "", thumbnail_brief: "", news_refs: [] }, ["hook"]).includes("<<<VOICE"));
+});
+
+test("a hook that does not sound like the creator is retried once, then never shown", async () => {
+  const item = { title: "t", idea: "i", hook: "", scenes: [], script: "", thumbnail_brief: "", news_refs: [] };
+  const answers = (hooks: string[]): ModelCall => {
+    let n = 0;
+    return (async (_req: unknown, validate: (p: unknown) => unknown) => ({ value: validate({ hook: hooks[Math.min(n++, hooks.length - 1)] }) })) as unknown as ModelCall;
+  };
+  const fixed = await generateSections(ctx({ voice: egyptianVoice }), item, ["hook"], { chat: answers([FORMAL, EGYPTIAN]) });
+  assert.ok(fixed.ok && fixed.sections.hook === EGYPTIAN);
+  assert.deepEqual(await generateSections(ctx({ voice: egyptianVoice }), item, ["hook"], { chat: answers([FORMAL, FORMAL]) }), { ok: false, reason: "ai_unavailable" });
+  const noVoice = await generateSections(ctx(), item, ["hook"], { chat: answers([FORMAL]) });
+  assert.ok(noVoice.ok, "with no voice learnt there is nothing to compare");
+});

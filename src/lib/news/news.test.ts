@@ -181,3 +181,33 @@ test("nothing in the news code logs a headline, a prompt or a script", () => {
     }
   }
 });
+
+test("a news script that does not sound like the creator is retried once, then no card (§52)", async () => {
+  const { readVoice } = await import("../style/voice.ts");
+  const voice = readVoice({
+    hook_type: "challenge",
+    dialect: "Egyptian Arabic",
+    opening_lines: ["يا جماعة"],
+    words_per_second: 3,
+    examples: ["يا جماعة النهارده عندنا تحدي جامد أوي، اللي هيكسب هياخد ألف جوهرة، يلا بينا نشوف مين هيكسب."],
+  });
+  const FORMAL = "مرحبًا بكم أعزائي المشاهدين، في هذا الفيديو سوف نتحدث عن التحديث الذي نزل اليوم";
+  const EGYPTIAN = "يا جماعة النهارده عندنا تحدي جامد أوي، اللي هيكسب هياخد الجايزة، يلا بينا نشوف مين هيكسب ومين هيخسر";
+  const answers = (hooks: string[]) => {
+    let n = 0;
+    const prompts: string[] = [];
+    const call = (async (req: { prompt: string }, validate: (p: unknown) => unknown) => {
+      prompts.push(req.prompt);
+      const hook = hooks[Math.min(n++, hooks.length - 1)];
+      return { value: validate({ pick: 1, title: "ماب جديدة 😱", idea: "نجرب الماب الجديدة كلها", hook, script: hook }) };
+    }) as never;
+    return { call, prompts };
+  };
+  const headlines = [{ title: "Free Fire new map", publisher: "example.com" }];
+  const fixed = answers([FORMAL, EGYPTIAN]);
+  const r = await writeNewsScript({ ...ctxFor(), voice }, headlines, { chat: fixed.call });
+  assert.ok(r.ok && r.script.hook === EGYPTIAN);
+  assert.equal(fixed.prompts.length, 2);
+  assert.match(fixed.prompts[1], /formal Arabic/);
+  assert.deepEqual(await writeNewsScript({ ...ctxFor(), voice }, headlines, { chat: answers([FORMAL, FORMAL]).call }), { ok: false, reason: "ai_unavailable" });
+});

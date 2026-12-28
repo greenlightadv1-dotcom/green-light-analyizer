@@ -1,7 +1,8 @@
 import { maskSensitiveData } from "../mask.ts";
 import { defaultModelCall, type ModelCall } from "../ai/channel-profile.ts";
 import { scriptMatches } from "../ai/content-idea.ts";
-import { channelData, langOf, type PlanContext } from "../content-plan/generate.ts";
+import { channelData, langOf, voiceOf, type PlanContext } from "../content-plan/generate.ts";
+import { voiceRetryNote } from "../style/voice.ts";
 import { PLAN_LIMITS, cleanLine, cleanLong } from "../content-plan/rules.ts";
 
 /**
@@ -74,14 +75,24 @@ export async function writeNewsScript(
   const chat = options.chat ?? defaultModelCall;
   const list = headlines.slice(0, NEWS_SCRIPT_CANDIDATES);
   if (!list.length) return { ok: false, reason: "none_fits" };
-  let value: NewsScript | null;
-  try {
-    ({ value } = await chat(
-      { prompt: buildNewsScriptPrompt(ctx, list), temperature: 0.7, maxTokens: NEWS_SCRIPT_TOKENS, deadlineAt: options.deadlineAt },
-      (parsed) => parseNewsScript(parsed, list.length),
-    ));
-  } catch {
-    return { ok: false, reason: "ai_unavailable" };
+  let value: NewsScript | null = null;
+  let note = "";
+  // A script that does not sound like the creator (§52) gets one more try, then no card.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const prompt = buildNewsScriptPrompt(ctx, list) + (note ? `\n\n${note}` : "");
+      ({ value } = await chat(
+        { prompt, temperature: 0.7, maxTokens: NEWS_SCRIPT_TOKENS, deadlineAt: options.deadlineAt },
+        (parsed) => parseNewsScript(parsed, list.length),
+      ));
+    } catch {
+      return { ok: false, reason: "ai_unavailable" };
+    }
+    if (!value) return { ok: false, reason: "none_fits" };
+    const check = voiceOf({ hook: value.hook, script: value.script }, ctx.voice);
+    if (check.ok) break;
+    if (attempt === 1) return { ok: false, reason: "ai_unavailable" };
+    note = voiceRetryNote(check);
   }
   if (!value) return { ok: false, reason: "none_fits" };
   // A script in the wrong language is not this creator's video.

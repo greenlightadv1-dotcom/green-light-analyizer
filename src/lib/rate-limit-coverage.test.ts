@@ -38,6 +38,8 @@ const GUARDED: [file: string, fn: string, action: string][] = [
   ["app/(app)/admin/users/actions.ts", "resetUserPassword", "admin_account_write"],
   ["app/(app)/admin/users/actions.ts", "deleteUserAccount", "admin_account_write"],
   ["app/api/g/applicant/route.ts", "POST", "g_applicant"],
+  ["app/api/style/voice-sample/route.ts", "POST", "voice_transcribe"],
+  ["app/(app)/settings/voice-actions.ts", "learnMyVoice", "voice_learn"],
   ["app/(app)/content-plan/news-actions.ts", "generateNewsSuggestion", "news_script"],
   ["app/(app)/content-plan/news-actions.ts", "answerNewsSuggestion", "news_write"],
   ["app/(app)/settings/news-actions.ts", "saveNewsInterests", "news_write"],
