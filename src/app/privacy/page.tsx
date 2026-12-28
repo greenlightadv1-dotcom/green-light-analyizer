@@ -90,6 +90,22 @@ export default function PrivacyPage() {
         rate, social media handles, and a URL slug for your public profile. All
         of it is optional and all of it is entered by you.
       </p>
+      <p>
+        Your public media kit (greenlightadvs.com/p/your-link) can be opened by
+        anyone who has the link, without signing in. Besides your name and
+        picture, it shows only the sections you leave switched on, on the Media
+        kit page: your bio (with any phone number or email address removed
+        automatically), country and language, social handles, starting price,
+        public portfolio items, and, from the accounts you connected, each
+        platform&apos;s followers and their growth over 30 days, typical views of
+        long videos and of Shorts, live viewers, engagement rate and number of
+        posts; your most-watched and latest YouTube videos (title, views, date
+        and YouTube&apos;s own thumbnail, linking to YouTube); your audience&apos;s
+        top countries when they come from YouTube&apos;s own analytics; and the
+        niche, formats and language G worked out from your channel. It never
+        shows your email address, phone number, detailed rates, deals or
+        verification documents. Companies reach you through Green Light.
+      </p>
 
       <h3>Audience figures</h3>
       <p>

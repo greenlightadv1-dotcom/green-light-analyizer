@@ -1,24 +1,23 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { GlassPanel } from "@/components/ui/GlassPanel";
-import { PrintButton } from "@/components/ui/PrintButton";
-import { ThemedLogo } from "@/components/brand/ThemedLogo";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
-import { PLATFORM_LABELS } from "@/lib/media-kit/platforms";
-import { socialUrl } from "@/lib/media-kit/social-url";
 import type { CreatorPublicProfile, PublicPortfolioItem } from "@/lib/types/database";
-import { T } from "@/components/ui/T";
-import { VerifiedBadge } from "@/components/verified/VerifiedBadge";
 import { loadVerifiedBySlug } from "@/lib/verified/server";
+import { getRequestLocale } from "@/lib/i18n/request-locale";
+import { EMPTY_KIT, parsePublicKit, stripContact, type PublicKit } from "@/lib/media-kit/public-kit";
+import { kitLang } from "@/lib/media-kit/public-kit-copy";
+import { PublicKitView } from "@/components/public-kit/PublicKitView";
 
 /**
- * Public shareable profile — greenlightadvs.com/p/<slug> (§ Media Kit's
- * "Shareable Profile Link generator"). Reachable signed-out, on purpose: this
- * is what a creator sends a sponsor. Reads exclusively through
- * public.creator_public_profile() (migration 0017), a SECURITY DEFINER RPC
- * whose column list is fixed in its own SQL — there is no query shape here
- * that could reach primary_email, inbound_alias, role or subscription data.
+ * Public media kit — greenlightadvs.com/p/<slug> (CLAUDE.md §55). Reachable
+ * signed-out, on purpose: this is what a creator sends a sponsor. Reads only
+ * through SECURITY DEFINER RPCs with fixed field lists:
+ * creator_public_profile (0017), creator_public_portfolio (0028) and
+ * creator_public_media_kit (0070). None can reach primary_email,
+ * inbound_alias, role, subscription, rate card or deal data, and each honours
+ * the creator's own section switches. The bio is shown with phone numbers and
+ * emails taken out, whatever was saved before §55.
  */
 
 async function fetchProfile(slug: string): Promise<CreatorPublicProfile | null> {
@@ -32,12 +31,7 @@ async function fetchProfile(slug: string): Promise<CreatorPublicProfile | null> 
   }
 }
 
-/**
- * Public portfolio items (migration 0028): only items the creator marked
- * public, only when they turned the section on, and a brand name only where
- * they recorded the brand's consent. Before 0028 is applied the RPC does not
- * exist and the section is simply absent.
- */
+/** Only items the creator marked public, only when they turned the section on (0028). */
 async function fetchPortfolio(slug: string): Promise<PublicPortfolioItem[]> {
   if (!isSupabaseConfigured()) return [];
   try {
@@ -49,141 +43,61 @@ async function fetchPortfolio(slug: string): Promise<PublicPortfolioItem[]> {
   }
 }
 
-const WORK_PLATFORM: Record<string, string> = { youtube: "YouTube", twitch: "Twitch", kick: "Kick", instagram: "Instagram", tiktok: "TikTok", x: "X", other: "" };
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const profile = await fetchProfile(slug);
-  return { title: profile ? `${profile.full_name} — Green Light` : "Profile not found" };
+/** The numbers, videos and content profile (0070). Before 0070 the RPC does not exist: the page shows the rest. */
+async function fetchKit(slug: string): Promise<PublicKit> {
+  if (!isSupabaseConfigured()) return EMPTY_KIT;
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("creator_public_media_kit", { p_slug: slug });
+    return error ? EMPTY_KIT : parsePublicKit(data);
+  } catch {
+    return EMPTY_KIT;
+  }
 }
 
-const SOCIAL_ORDER = ["youtube", "instagram", "tiktok", "x", "twitch"] as const;
-const SOCIAL_LABELS: Record<(typeof SOCIAL_ORDER)[number], string> = {
-  youtube: "YouTube",
-  instagram: "Instagram",
-  tiktok: "TikTok",
-  x: "X",
-  twitch: "Twitch",
-};
+export const viewport: Viewport = { themeColor: "#050B08" };
 
-export default async function PublicProfilePage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const profile = await fetchProfile(slug);
+  if (!profile) return { title: "Profile not found" };
+  const description = stripContact(profile.bio).slice(0, 160) || `${profile.full_name} · Media kit on Green Light`;
+  return {
+    title: `${profile.full_name} — Media kit · Green Light`,
+    description,
+    openGraph: { title: `${profile.full_name} · Green Light`, description, ...(profile.avatar_url ? { images: [profile.avatar_url] } : {}) },
+  };
+}
+
+export default async function PublicProfilePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const profile = await fetchProfile(slug);
   if (!profile) notFound();
-  const [portfolio, verified] = await Promise.all([
+  const [portfolio, verified, kit, locale] = await Promise.all([
     fetchPortfolio(slug),
     // "Verified by Green Light" (v0.1.1): worked out from the rows on every visit.
     loadVerifiedBySlug(slug).catch(() => null),
+    fetchKit(slug),
+    getRequestLocale(),
   ]);
 
-  const socialEntries = SOCIAL_ORDER.filter((key) => profile.social_links?.[key]);
-
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-xl flex-col items-center justify-center px-4 py-12">
-      <ThemedLogo size={40} />
-
-      <GlassPanel className="mt-8 w-full p-8 text-center">
-        <div className="mx-auto h-20 w-20 overflow-hidden rounded-full border border-fg/10 bg-fg/5">
-          {profile.avatar_url ? (
-            // eslint-disable-next-line @next/next/no-img-element -- arbitrary external URL, see CreatorProfileCard.
-            <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-2xl font-semibold text-fg-muted">
-              {profile.full_name.charAt(0).toUpperCase()}
-            </div>
-          )}
-        </div>
-
-        <h1 className="mt-4 text-xl font-semibold text-fg">{profile.full_name}</h1>
-
-        {verified?.status.verified ? (
-          <div className="mt-2 flex justify-center">
-            <VerifiedBadge href={`/p/${slug}/verified`} />
-          </div>
-        ) : null}
-
-        <p className="mt-1 text-xs text-fg-muted">
-          {[profile.country, profile.primary_language].filter(Boolean).join(" · ") || null}
-        </p>
-
-        {profile.bio ? (
-          <p className="mt-4 text-sm leading-relaxed text-fg/70">{profile.bio}</p>
-        ) : null}
-
-        {profile.platforms?.length ? (
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
-            {profile.platforms.map((platform) => (
-              <span
-                key={platform}
-                className="rounded-md border border-fg/10 bg-fg/5 px-2.5 py-1 text-xs text-fg/60"
-              >
-                {PLATFORM_LABELS[platform]}
-              </span>
-            ))}
-          </div>
-        ) : null}
-
-        {socialEntries.length ? (
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
-            {socialEntries.map((key) => {
-              const label = `${SOCIAL_LABELS[key]}: ${profile.social_links?.[key]}`;
-              const href = socialUrl(key, profile.social_links?.[key]);
-              const cls = "rounded-lg border border-fg/10 bg-fg/5 px-3 py-1.5 text-xs text-fg/70";
-              return href ? (
-                <a key={key} href={href} target="_blank" rel="noopener noreferrer nofollow" className={`${cls} underline-offset-2 hover:underline`}>
-                  {label}
-                </a>
-              ) : (
-                <span key={key} className={cls}>{label}</span>
-              );
-            })}
-          </div>
-        ) : null}
-
-        {profile.base_rate_usd !== null ? (
-          <p className="mt-6 rounded-control border border-brand-green/25 bg-brand-green/8 px-4 py-2.5 text-sm font-semibold text-accent">
-            ${profile.base_rate_usd.toLocaleString("en-US")}+
-          </p>
-        ) : null}
-      </GlassPanel>
-
-      {portfolio.length ? (
-        <GlassPanel className="mt-4 w-full p-6">
-          <h2 className="text-base font-semibold text-fg"><T k="authPages.publicProfile.selectedWork" /></h2>
-          <ul className="mt-3 divide-y divide-fg/5">
-            {portfolio.map((item, i) => (
-              <li key={i} className="py-3 text-sm">
-                <p dir="auto" className="font-medium [overflow-wrap:anywhere] text-fg">{item.title}</p>
-                <p className="text-xs text-fg-muted">
-                  {[item.platform ? WORK_PLATFORM[item.platform] : "", item.brand_name ?? "", item.published_on ?? ""].filter(Boolean).join(" · ")}
-                </p>
-                {item.description ? <p dir="auto" className="mt-1 text-fg/70 [overflow-wrap:anywhere]">{item.description}</p> : null}
-                {item.url ? (
-                  <a href={item.url} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 block text-xs break-all text-fg-muted underline">
-                    {item.url}
-                  </a>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </GlassPanel>
-      ) : null}
-
-      <div className="mt-6">
-        <PrintButton />
-      </div>
-
-      <p className="mt-6 text-center text-xs leading-relaxed text-fg-muted">
-        <T k="authPages.publicProfile.footer" vars={{ name: profile.full_name }} />
-      </p>
-    </div>
+    <PublicKitView
+      lang={kitLang(locale)}
+      slug={slug}
+      profile={{
+        full_name: profile.full_name,
+        avatar_url: profile.avatar_url,
+        bio: stripContact(profile.bio),
+        country: profile.country,
+        primary_language: profile.primary_language,
+        social_links: profile.social_links,
+        base_rate_usd: profile.base_rate_usd === null ? null : Number(profile.base_rate_usd),
+        platforms: profile.platforms ?? [],
+      }}
+      kit={kit}
+      portfolio={portfolio}
+      verified={!!verified?.status.verified}
+    />
   );
 }

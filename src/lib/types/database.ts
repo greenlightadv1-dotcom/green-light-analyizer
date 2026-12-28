@@ -629,6 +629,10 @@ export type PublicProfileSettings = {
   show_rate: boolean;
   show_platforms: boolean;
   show_portfolio: boolean;
+  /** 0070: the full public media kit's sections. */
+  show_stats: boolean;
+  show_videos: boolean;
+  show_audience: boolean;
   updated_at: string;
 };
 export type PublicPortfolioItem = Pick<PortfolioItem, "title" | "description" | "url" | "platform" | "brand_name" | "published_on">;
@@ -1016,6 +1020,11 @@ export type Database = {
       creator_public_portfolio: {
         Args: { p_slug: string };
         Returns: PublicPortfolioItem[];
+      };
+      /** 0070: the full public media kit as one JSON object (read with parsePublicKit). */
+      creator_public_media_kit: {
+        Args: { p_slug: string };
+        Returns: unknown;
       };
       /* 0026 transitions: service_role only. Each raises 'collab:<code>' on refusal. */
       collab_create_invitation: { Args: { p_company: string; p_brief: string; p_creator: string; p_message: string; p_amount: number | null }; Returns: string };

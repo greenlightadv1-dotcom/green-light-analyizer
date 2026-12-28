@@ -6,6 +6,8 @@ import { CreatorProfileCard } from "@/components/media-kit/CreatorProfileCard";
 import { ClassificationForm } from "@/components/onboarding/ClassificationForm";
 import { DocumentsUpload } from "@/components/uploads/DocumentsUpload";
 import { PlatformCard } from "@/components/media-kit/PlatformCard";
+import { PublicSectionsCard } from "@/components/public-kit/PublicSectionsCard";
+import type { VisibilityField } from "@/lib/portfolio/rules";
 import { ShareableLinkCard } from "@/components/media-kit/ShareableLinkCard";
 import { VerificationPanel } from "@/components/media-kit/VerificationPanel";
 import { YoutubeSyncPanel } from "@/components/media-kit/YoutubeSyncPanel";
@@ -47,7 +49,10 @@ export function MediaKitView({
   accountConnectConfigured = {},
   demo = false,
   verified = null,
+  visibility = null,
 }: {
+  /** The public media kit's section switches (§55); null hides the card (preview). */
+  visibility?: Record<VisibilityField, boolean> | null;
   /** "Verified by Green Light" status, worked out on the server (v0.1.1). Null: the card is not shown (preview). */
   verified?: VerifiedStatus | null;
   profile: Profile;
@@ -140,7 +145,10 @@ export function MediaKitView({
           <div className="lg:col-span-2">
             <CreatorProfileCard profile={profile} />
           </div>
-          <ShareableLinkCard slug={profile.shareable_slug} />
+          <div className="space-y-4">
+            <ShareableLinkCard slug={profile.shareable_slug} />
+            {visibility ? <PublicSectionsCard visibility={visibility} publicPath={`/p/${profile.shareable_slug}`} demo={demo} /> : null}
+          </div>
         </div>
       ) : (
         <div className="mb-4">

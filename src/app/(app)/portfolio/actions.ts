@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { log } from "@/lib/log";
 import { cleanText } from "@/lib/collab/text";
-import { p3ErrorKey, parsePortfolioItem, parseVisibility, reorder, VISIBILITY_FIELDS } from "@/lib/portfolio/rules";
+import { p3ErrorKey, parsePortfolioItem, parseVisibility, reorder, VISIBILITY_FIELDS, VISIBILITY_FIELDS_0070 } from "@/lib/portfolio/rules";
 import { OK, fail, type ActionResult } from "@/lib/ui/action-result";
 
 /**
@@ -117,9 +117,14 @@ export async function savePublicVisibility(_prev: ActionResult | null, fd: FormD
   if (!(await consumeRateLimit("portfolio_write", profile.id)).allowed) return fail("portfolio.errors.rate_limited");
   const on = new Set(fd.getAll("show").map(String));
   const settings = parseVisibility((k) => on.has(k) && (VISIBILITY_FIELDS as readonly string[]).includes(k));
-  const { error } = await createAdminClient()
-    .from("public_profile_settings")
-    .upsert({ profile_id: profile.id, ...settings, updated_at: new Date().toISOString() });
+  const admin = createAdminClient();
+  const now = new Date().toISOString();
+  let { error } = await admin.from("public_profile_settings").upsert({ profile_id: profile.id, ...settings, updated_at: now });
+  // Before 0070 the media kit's three switches have no column: save the rest.
+  if (error && (error.code === "42703" || error.code === "PGRST204")) {
+    const older = Object.fromEntries(Object.entries(settings).filter(([k]) => !(VISIBILITY_FIELDS_0070 as readonly string[]).includes(k)));
+    ({ error } = await admin.from("public_profile_settings").upsert({ profile_id: profile.id, ...older, updated_at: now }));
+  }
   if (error) {
     log.error("portfolio.visibility_failed", { error });
     return fail("ui.errors.generic");

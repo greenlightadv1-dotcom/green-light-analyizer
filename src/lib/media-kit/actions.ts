@@ -25,6 +25,7 @@ import { consumeRateLimit } from "@/lib/rate-limit";
 import type { CountryShare, Database, Platform, SocialLinks } from "@/lib/types/database";
 import { parseCountryShares } from "./countries";
 import { normalizeSocial } from "./social-url";
+import { stripContact } from "./public-kit";
 import { MAX_CONNECTIONS, PLATFORMS, canAddConnection } from "./platforms";
 import { isRealOAuthPlatform } from "@/lib/oauth/platforms";
 import { formHasRateCard, readFollowerForm, readRateCardForm } from "@/lib/deals/rate-card";
@@ -686,7 +687,8 @@ export async function saveCreatorProfile(
   // Creator-only on the server, not just hidden in the nav (lib/access.ts).
   if (!canUseCreatorFeatures(profile.role)) return { error: CREATOR_ONLY_ERROR, saved: false };
 
-  const bio = String(formData.get("bio") ?? "").trim().slice(0, 1000) || null;
+  // The bio goes on the public media kit: phone numbers and emails never do (§55).
+  const bio = stripContact(String(formData.get("bio") ?? "").slice(0, 1000)) || null;
   const country = String(formData.get("country") ?? "").trim().slice(0, 100) || null;
   const primaryLanguage = String(formData.get("primary_language") ?? "").trim().slice(0, 100) || null;
   const baseRateRaw = String(formData.get("base_rate_usd") ?? "").trim();
