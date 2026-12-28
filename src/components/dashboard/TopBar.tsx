@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { ThemedLogo } from "@/components/brand/ThemedLogo";
+import { UserAvatar } from "./UserAvatar";
 import { SendInviteModal } from "@/components/outreach/SendInviteModal";
 import { InviteButton } from "@/components/invites/InviteButton";
 import { ThemeMenu } from "@/components/ui/ThemeMenu";
@@ -30,7 +31,6 @@ export function TopBar({
   demo?: boolean;
 }) {
   const { t } = useTranslation();
-  const initial = profile.full_name?.trim().charAt(0).toUpperCase() || "G";
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -74,7 +74,7 @@ export function TopBar({
         {profile.role !== "admin" ? <NotificationBell basePath={basePath} demoCount={demo ? 2 : undefined} /> : null}
         <LanguageMenu />
         <ThemeMenu />
-        <span className="app-avatar is-top" title={profile.full_name ?? undefined} aria-hidden>{initial}</span>
+        <UserAvatar name={profile.full_name} avatarUrl={profile.avatar_url} className="app-avatar is-top" title={profile.full_name ?? undefined} />
         <form action={demo ? undefined : "/auth/signout"} method="post" onSubmit={signOutG}>
           <button
             type={demo ? "button" : "submit"}
