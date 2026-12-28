@@ -1,5 +1,6 @@
 "use server";
 
+import { purgeVideoCurves } from "@/lib/g-room/purge";
 import { revalidatePath } from "next/cache";
 import { requireProfile } from "@/lib/auth";
 import { CREATOR_ONLY_ERROR, canUseCreatorFeatures } from "@/lib/access";
@@ -63,5 +64,6 @@ export async function disconnectConnectedAccount(formData: FormData): Promise<vo
 
   await deleteOAuthConnection(profile.id, platform);
   await clearAccountStats(profile.id, platform);
+  if (platform === "tiktok" || platform === "twitch") await purgeVideoCurves(profile.id, platform);
   revalidatePath("/media-kit");
 }

@@ -66,7 +66,9 @@ export type RateLimitAction =
   | "wallet_write"
   | "join_invite"
   | "mcp_call"
-  | "style_write";
+  | "style_write"
+  | "g_room_refresh"
+  | "g_room_write";
 
 type Rule = { limit: number; windowSeconds: number; label: "minute" | "hour" | "day" };
 
@@ -305,6 +307,18 @@ const RULES: Record<RateLimitAction, Rule[]> = {
   ],
   // Saving the creator style profile (§47), from the site or through Claude.
   style_write: [
+    { limit: 30, windowSeconds: HOUR, label: "hour" },
+    { limit: 100, windowSeconds: DAY, label: "day" },
+  ],
+  // G room (§50): reading the creator's own video numbers from YouTube,
+  // TikTok and Twitch when the cached ones are stale. No AI cost; this keeps a
+  // reload loop off the platforms' APIs.
+  g_room_refresh: [
+    { limit: 20, windowSeconds: HOUR, label: "hour" },
+    { limit: 120, windowSeconds: DAY, label: "day" },
+  ],
+  // G room: trying a lesson in the Content Plan.
+  g_room_write: [
     { limit: 30, windowSeconds: HOUR, label: "hour" },
     { limit: 100, windowSeconds: DAY, label: "day" },
   ],
