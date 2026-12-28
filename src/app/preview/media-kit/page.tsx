@@ -26,6 +26,12 @@ export default function PreviewMediaKit() {
       videos={mockKitVideos}
       oauthConfigured={{ youtube: true, instagram: true }}
       demo
+      verified={{
+        verified: true,
+        identityReviewedAt: "2026-12-20T09:00:00Z",
+        connections: [{ platform: "youtube", syncedAt: new Date().toISOString() }],
+        missing: [],
+      }}
     />
   );
 }

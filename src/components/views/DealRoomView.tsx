@@ -17,7 +17,9 @@ import { StatusControl } from "@/app/(app)/inbox/[chatId]/StatusControl";
 import { useTranslation } from "@/components/LocaleProvider";
 import { usd } from "@/lib/collab/display";
 import { CREATOR_COMMISSION } from "@/lib/plans";
-import { creatorNetFromDollars } from "@/lib/wallet/money";
+import { WALLET_PAUSED, creatorNetFromDollars } from "@/lib/wallet/money";
+import { DealProgressCard } from "@/components/deals/DealProgressCard";
+import type { DealProgress } from "@/lib/deals/progress";
 import type { OwnDomainHistory } from "@/lib/deals/company-intelligence";
 import type { DealChat, Message } from "@/lib/deals/queries";
 
@@ -51,7 +53,10 @@ export function DealRoomView({
   escrow = null,
   role = "creator",
   availableCents = 0,
+  progress = null,
 }: {
+  /** The progress line and money status, built on the server (v0.1.1). Null: not shown (preview). */
+  progress?: DealProgress | null;
   /** In-app deal: show payment protection (0050). Off for emailed offers and the preview. */
   showEscrow?: boolean;
   escrow?: ComponentProps<typeof EscrowPanel>["escrow"];
@@ -116,6 +121,8 @@ export function DealRoomView({
 
       <HarmWarning harm={harm} />
 
+      {progress ? <DealProgressCard progress={progress} basePath={basePath} /> : null}
+
       <div className="app-seg mb-4" role="tablist" aria-label={t("inbox.deal")}>
         {TABS.map((which) => (
           <button
@@ -146,7 +153,9 @@ export function DealRoomView({
               agreeNet={agreeNet}
             />
 
-            {showEscrow && !demo ? (
+            {/* While the wallet is paused its panel only repeats the money line
+                the progress card above already shows (v0.1.1). */}
+            {showEscrow && !demo && !(WALLET_PAUSED && progress) ? (
               <EscrowPanel
                 chatId={chatId}
                 role={role}

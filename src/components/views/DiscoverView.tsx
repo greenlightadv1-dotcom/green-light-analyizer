@@ -20,6 +20,7 @@ import { knownCategories, knownGames, termsOf } from "@/lib/taxonomy";
 import { useTaxonomy } from "@/components/TaxonomyProvider";
 import type { CountryShare, CreatorDirectoryEntry, Platform } from "@/lib/types/database";
 import type { RateRow } from "@/lib/deals/rate-card";
+import { VerifiedBadge } from "@/components/verified/VerifiedBadge";
 
 const INPUT =
   "h-10 w-full rounded-control border border-line-strong bg-surface px-3 text-sm text-fg placeholder:text-fg-subtle focus:border-forest focus:ring-3 focus:ring-brand-green/30 focus:outline-none dark:focus:border-brand-green";
@@ -105,7 +106,10 @@ export function DiscoverView({
   shortlists = null,
   rates = {},
   forecastKits = {},
+  verifiedIds = [],
 }: {
+  /** Creators verified by Green Light right now, worked out on the server (v0.1.1). */
+  verifiedIds?: string[];
   /** Per creator id: the kit the offer is priced on, for the price-and-views forecast. A missing key forecasts with no data. */
   forecastKits?: Record<string, ForecastKit>;
   /** Per creator id: own price beside stats price (0052). A missing key draws no table. */
@@ -143,7 +147,12 @@ export function DiscoverView({
               </span>
             )}
             <div className="min-w-0">
-              <p className="text-sm font-semibold break-words text-fg">{c.full_name}</p>
+              <p className="flex flex-wrap items-center gap-2 text-sm font-semibold break-words text-fg">
+                {c.full_name}
+                {verifiedIds.includes(c.creator_id) ? (
+                  <VerifiedBadge size="sm" short href={c.shareable_slug ? `/p/${c.shareable_slug}/verified` : undefined} />
+                ) : null}
+              </p>
               <p className="mt-0.5 text-xs text-fg-muted">
                 {c.platforms?.length
                   ? c.platforms.map((p) => PLATFORM_LABELS[p as Platform] ?? p).join(", ")

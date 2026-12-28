@@ -11,6 +11,10 @@ import { planNegotiation } from "@/lib/deals/negotiation-context";
 import { markChatRead } from "@/lib/notifications/badges";
 import { unreplyableReason } from "@/lib/email/newsletter-filter";
 import { getEscrowForDeal, getWallet } from "@/lib/wallet/queries";
+import { createClient } from "@/lib/supabase/server";
+import { applyDeadlines } from "@/lib/collab/queries";
+import { dealProgress } from "@/lib/deals/progress";
+import type { Collaboration, Deliverable } from "@/lib/types/database";
 
 export const metadata: Metadata = { title: "Deal room" };
 /**
@@ -93,8 +97,38 @@ export default async function DealRoomPage({
   const escrow = chat.company_id ? await getEscrowForDeal(chatId) : null;
   const wallet = chat.company_id && profile.role === "company" ? await getWallet(profile.id) : null;
 
+  // The progress line and money status (v0.1.1). A room a collaboration opened
+  // follows the contract's money steps (0062); read with the caller's own
+  // client, so RLS decides who sees it, and settle deemed approvals first,
+  // exactly as opening the collaboration page does.
+  let collaboration: Collaboration | null = null;
+  let deliverables: Deliverable[] = [];
+  if (chat.company_id) {
+    const supabase = await createClient();
+    const first = await supabase.from("collaborations").select("id").eq("deal_chat_id", chatId).maybeSingle();
+    if (first.data?.id) {
+      await applyDeadlines(first.data.id);
+      const [{ data: c }, { data: d }] = await Promise.all([
+        supabase.from("collaborations").select("*").eq("id", first.data.id).maybeSingle(),
+        supabase.from("deliverables").select("*").eq("collaboration_id", first.data.id).order("created_at"),
+      ]);
+      collaboration = (c as Collaboration | null) ?? null;
+      deliverables = (d as Deliverable[] | null) ?? [];
+    }
+  }
+  const viewer: "creator" | "company" | "admin" =
+    chat.creator_id === profile.id ? "creator" : profile.role === "admin" ? "admin" : "company";
+  const progress = dealProgress({
+    dealStatus: chat.deal_status,
+    inApp: !!chat.company_id,
+    viewer,
+    collaboration,
+    deliverables,
+  });
+
   return (
     <DealRoomView
+      progress={progress}
       showEscrow={!!chat.company_id}
       escrow={escrow}
       role={profile.role}
