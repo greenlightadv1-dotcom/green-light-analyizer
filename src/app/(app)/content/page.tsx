@@ -5,6 +5,7 @@ import { briefTitlesFor } from "@/lib/collab/queries";
 import { CONTENT_KINDS, parseMonth } from "@/lib/content/rules";
 import { createClient } from "@/lib/supabase/server";
 import { newsFor, newsTagsFor } from "@/lib/news/queries";
+import { interestsFor } from "@/lib/news/interests";
 import { OfficialNewsPanel } from "@/components/content/OfficialNewsPanel";
 
 export const metadata: Metadata = { title: "Content plan" };
@@ -19,7 +20,8 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
     supabase.from("collaborations").select("id, brief_id, status").eq("creator_id", profile.id).in("status", ["negotiating", "active"]).limit(50),
     supabase.from("media_kits").select("platform").eq("creator_id", profile.id),
   ]);
-  const news = await newsFor(newsTagsFor(profile, (kits ?? []).map((k) => k.platform)));
+  const { terms } = await interestsFor(profile.id);
+  const news = await newsFor(newsTagsFor(terms, (kits ?? []).map((k) => k.platform)));
   const titles = await briefTitlesFor(collabs ?? []);
   const { year, month } = parseMonth(sp.month, new Date().toISOString().slice(0, 10));
   const kind = typeof sp.kind === "string" && (CONTENT_KINDS as string[]).includes(sp.kind) ? sp.kind : null;

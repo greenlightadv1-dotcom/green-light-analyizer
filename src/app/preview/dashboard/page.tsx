@@ -13,6 +13,16 @@ export default function PreviewDashboard() {
   const days = weekDays(today);
   const items = previewPlanItems.map((p, i) => ({ plan_date: days[[1, 3, 3, 4][i] ?? 5], title: p.title, status: p.status }));
   return (
-    <DashboardView profile={mockProfile} chats={mockChats} kits={mockKits} week={{ today, items }} basePath="/preview" />
+    <DashboardView
+      profile={mockProfile}
+      chats={mockChats}
+      kits={mockKits}
+      week={{ today, items }}
+      basePath="/preview"
+      reminders={[
+        { kind: "reply_waiting", href: `/inbox/${mockChats[0]?.id ?? ""}`, label: mockChats[0]?.sender_email ?? "", dueAt: null, since: new Date(Date.parse(`${today}T08:00:00Z`) - 3 * 86_400_000).toISOString(), overdue: false },
+        { kind: "draft_due", href: "/collaborations", label: "Unboxing video", dueAt: new Date(Date.parse(`${today}T21:59:59Z`) + 86_400_000).toISOString(), since: null, overdue: false },
+      ]}
+    />
   );
 }

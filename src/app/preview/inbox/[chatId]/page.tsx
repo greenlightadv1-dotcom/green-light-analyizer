@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { DealRoomView } from "@/components/views/DealRoomView";
 import { buildDirectReply } from "@/lib/deals/reply-template";
 import { mockChats, mockMessages, mockProfile } from "@/lib/preview/mock";
+import { dealProgress } from "@/lib/deals/progress";
+import { priceSteps } from "@/lib/ai/price-steps";
 
 export const metadata: Metadata = { title: "Deal room · Preview" };
 
@@ -36,6 +38,30 @@ export default async function PreviewDealRoom({
 
   return (
     <DealRoomView
+      priceSteps={
+        chat.recommended_price_usd
+          ? {
+              steps: priceSteps({
+                platform: "youtube",
+                avg_views: 18_400,
+                views_source: "synced",
+                followers: 120_000,
+                avg_ccv: null,
+                engagement_rate: 6.2,
+                content_category: "tech",
+                content_language: "ar",
+                declared_top_countries: [{ country: "EG", pct: 60 }, { country: "SA", pct: 40 }],
+                verified_top_countries: null,
+                audience_verified: false,
+                sponsorship_type: chat.sponsorship_type ?? "integration",
+                target_countries: chat.target_countries ?? null,
+                offer_text: "",
+              }),
+              changed: true,
+            }
+          : null
+      }
+      progress={dealProgress({ dealStatus: chat.deal_status, inApp: !!chat.company_id, viewer: "creator", collaboration: null, deliverables: [] })}
       chat={chat}
       chatId={chatId}
       messages={messages}

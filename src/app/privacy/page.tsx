@@ -295,10 +295,25 @@ export default function PrivacyPage() {
         your thumbnails or videos, and we do not generate images.
       </p>
       <p>
-        To find news we send a search for your niche to Google News from our
-        server, with no information about you; it returns headlines and
-        publisher names, which we keep for 12 hours. A plan item that used a
-        headline stores that headline&apos;s title and publisher, not a link.
+        News comes from a daily search that our server runs once for each
+        niche or game that creators follow, with no information about any
+        person: official feeds (the YouTube Official Blog and game developers&apos;
+        announcements on Steam) and The GDELT Project (gdeltproject.org), a
+        free public index of world news. We store only the headline, its link,
+        the publisher&apos;s web address and the date, for up to 60 days. Which
+        niches you get news for is detected from your profile and connected
+        YouTube channel, and you can change them in Settings. A plan item that
+        used a headline stores that headline&apos;s title and publisher, not a
+        link.
+      </p>
+      <p>
+        Once a day the Content Plan can also offer you &ldquo;a video from
+        today&apos;s news&rdquo;: our AI provider receives the same channel
+        information described above and up to six headlines from your niches,
+        picks one and writes a title, idea, opening and script. We keep the
+        suggestion, the headline it came from and your answer (added to your
+        plan or not interested), so a headline you turned down is never offered
+        again. It is deleted when you close your account.
       </p>
       <p>
         AI suggestions can be wrong, repetitive or similar to what others
@@ -351,6 +366,23 @@ export default function PrivacyPage() {
         out before it is stored, and contact details are hidden. You can see,
         edit or delete it in Settings at any time. Only you and Green Light&apos;s
         systems see it; it is never shown to companies.
+      </p>
+      <p>
+        <strong>Your voice in videos.</strong> In Settings you can choose 3 to 5
+        of your own videos so the AI learns how you talk. Only after you tick
+        the consent box, your browser takes the first 90 seconds of sound from
+        each video on your device; the video itself is never uploaded. That
+        sound is sent to <strong>Groq</strong> to be turned into text and is not
+        stored by us. We keep the text (with phone numbers, email addresses and
+        links hidden) and what the AI learnt from it: how you open, the lines
+        and words you use, your dialect, pace, humour, recurring segments, how
+        you end, and three of your openings word for word as examples. The
+        Content Plan, the daily idea and G&apos;s other scripts use them so the
+        writing sounds like you, and a draft that does not is not shown. Lines
+        about health, money, family or private life, or beliefs are left out of
+        what is learnt. You can see, edit or delete all of it in Settings at
+        any time; it is deleted when you close your account, and it is never
+        shown to companies.
       </p>
       <p>
         <strong>Your Content Plan.</strong> When you ask, Claude can add video
@@ -576,14 +608,18 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Groq</strong> — the AI service that produces price
-          recommendations, risk ratings and draft replies (see section 4).
+          recommendations, risk ratings and draft replies (see section 4), and
+          turns the opening seconds of videos you choose into text (section 4b).
           Before 23 November 2026 this was <strong>NVIDIA</strong>.
         </li>
         <li>
           <strong>Google</strong> — YouTube statistics and analytics you have
-          connected, the malicious-URL check applied to links in offers, and
-          Google News, which we query with your niche (and nothing about you)
-          to show headlines in the Content Plan.
+          connected, and the malicious-URL check applied to links in offers.
+        </li>
+        <li>
+          <strong>The GDELT Project</strong> — a public news index that our
+          server searches with a niche or game name (and nothing about you) to
+          show headlines in the Content Plan.
         </li>
         <li>
           <strong>Meta</strong> — Instagram insights and Facebook Page counts you have connected, and
@@ -713,6 +749,12 @@ export default function PrivacyPage() {
           <strong>Content style</strong> — the last five versions you or Claude
           saved (section 4b), until you delete it in Settings or close your
           account.
+        </li>
+        <li>
+          <strong>Voice in videos</strong> — the text of the first 90 seconds of up
+          to 5 videos you chose and what the AI learnt from it (section 4b),
+          until you delete it in Settings or close your account. The sound
+          itself is not kept.
         </li>
         <li>
           <strong>Rate-limit counters</strong> — overwritten continuously; they

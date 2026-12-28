@@ -8,6 +8,11 @@ import { invitesEn } from "./invites.ts";
 import { firstEmailEn } from "./first-email.ts";
 import { worthEn } from "./worth.ts";
 import { campaignEn } from "./campaign.ts";
+import { verifiedEn } from "./verified.ts";
+import { remindersEn } from "./reminders.ts";
+import { draftReviewEn } from "./draft-review.ts";
+import { priceStepsEn } from "./price-steps.ts";
+import { dealProgressEn } from "./deal-progress.ts";
 import { claudeConnectorEn } from "./claude-connector.ts";
 import { identityConsentEn } from "./identity-consent.ts";
 import { forecastEn } from "./forecast.ts";
@@ -481,6 +486,12 @@ const fr: Dictionary = {
     avgViewsAwaiting: "En attente de la première synchronisation YouTube…",
     engagementAuto: "Calculé automatiquement à partir des j'aime et commentaires de tes dernières vidéos et mis à jour chaque jour. Rien à saisir.",
     avgViewsAuto: "Calculé automatiquement à partir de vos dernières vidéos (la médiane, pour qu'une vidéo virale ne fausse pas le chiffre) et actualisé chaque jour. Rien à saisir.",
+    avgViewsLong: "Vues moyennes (vidéos longues)",
+    avgViewsShorts: "Vues moyennes (Shorts)",
+    avgViewsLongAuto: "La médiane de vos dernières vidéos longues, sans les Shorts. Actualisé chaque jour.",
+    avgViewsShortsAuto: "La médiane de vos derniers Shorts, depuis l'onglet Shorts de votre chaîne. Sert au prix des Shorts. Actualisé chaque jour.",
+    noLongVideos: "Pas encore de vidéo longue sur la chaîne",
+    shortsNotEnough: "Pas encore assez de Shorts (3 nécessaires)",
     avgCcv: "CCV moyen",
     avgCcvHint: "Spectateurs simultanés en direct, si vous streamez.",
     engagementPct: "Engagement %",
@@ -2691,6 +2702,11 @@ const fr: Dictionary = {
   ...legalConsentEn,
   ...authFlowEn,
   ...dealPayEn,
+  ...verifiedEn,
+  ...dealProgressEn,
+  ...remindersEn,
+  ...draftReviewEn,
+  ...priceStepsEn,
 };
 
 export default fr;

@@ -2,8 +2,9 @@
 
 import { useTranslation } from "@/components/LocaleProvider";
 import { GlassPanel } from "@/components/ui/GlassPanel";
+import { GdeltCredit } from "@/components/content/GdeltCredit";
 
-export type NewsHeadline = { title: string; url: string; published_at: string; source: string };
+export type NewsHeadline = { title: string; url: string; published_at: string; source: string; gdelt?: boolean };
 
 /**
  * Headlines from allow-listed official feeds that match the creator's
@@ -29,6 +30,7 @@ export function OfficialNewsPanel({ items }: { items: NewsHeadline[] }) {
       ) : (
         <p className="mt-3 text-sm text-fg-muted">{t("content.news.empty")}</p>
       )}
+      {items.some((n) => n.gdelt) ? <GdeltCredit className="mt-3" /> : null}
     </GlassPanel>
   );
 }

@@ -3,8 +3,11 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isProfileFresh, parseChannelProfile } from "@/lib/ai/channel-profile";
 import { parseRecentIdeas } from "@/lib/ai/content-idea";
-import { fetchNicheNews } from "./news";
+import { NEWS_MAX_ITEMS } from "./news";
+import { headlinesFor } from "@/lib/news/queries";
+import { interestsFor } from "@/lib/news/interests";
 import { loadStyle } from "@/lib/style/server";
+import { loadVoice } from "@/lib/style/voice-server";
 import type { PlanContext } from "./generate";
 
 /**
@@ -28,7 +31,7 @@ export async function loadPlanContext(profileId: string): Promise<{ ctx: PlanCon
   const profile = parseChannelProfile(kit.channel_profile);
   if (!profile) return null;
 
-  const [{ data: videos }, { data: planned }, saved] = await Promise.all([
+  const [{ data: videos }, { data: planned }, saved, voice] = await Promise.all([
     admin
       .from("media_kit_videos")
       .select("title, view_count, published_at")
@@ -37,6 +40,7 @@ export async function loadPlanContext(profileId: string): Promise<{ ctx: PlanCon
       .limit(50),
     admin.from("content_plan_items").select("title, idea").eq("user_id", profileId).order("plan_date", { ascending: false }).limit(60),
     loadStyle(profileId),
+    loadVoice(profileId),
   ]);
 
   const titled = (videos ?? []).filter((v) => typeof v.title === "string" && v.title);
@@ -53,6 +57,8 @@ export async function loadPlanContext(profileId: string): Promise<{ ctx: PlanCon
     ...recentTitles,
   ].filter(Boolean);
 
-  const news = await fetchNicheNews(profile);
-  return { ctx: { profile, recentTitles, topTitles, existing, news, style: saved?.style ?? null }, kitId: kit.id as string };
+  // The creator's niches' stored headlines from the last week (§51), title and source only.
+  const { terms } = await interestsFor(profileId);
+  const news = (await headlinesFor(terms, { days: 7, limit: NEWS_MAX_ITEMS })).map((h) => ({ title: h.title, source: h.publisher }));
+  return { ctx: { profile, recentTitles, topTitles, existing, news, style: saved?.style ?? null, voice: voice?.voice ?? null }, kitId: kit.id as string };
 }
