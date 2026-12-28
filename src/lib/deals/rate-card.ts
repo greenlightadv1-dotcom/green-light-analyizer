@@ -182,12 +182,17 @@ export function kitPricingFields(
   followers: number | null;
   creator_rate_usd: number | null;
   views_kind: "shorts" | "all";
+  views_source: "synced" | "typed" | "none";
+  followers_source: "synced" | "typed" | "none";
 } {
   const reach = pricingReach(kit, now, sponsorshipType);
   return {
     platform: kit?.platform ?? null,
     avg_views: reach.avgViews,
     views_kind: reach.viewsKind,
+    // Where the numbers came from, for "G shows the calculation" (v0.1.2). Not used in pricing.
+    views_source: reach.viewsSource,
+    followers_source: reach.followersSource,
     followers: reach.followers,
     creator_rate_usd: creatorRateFor(kit?.rate_card, sponsorshipType),
   };

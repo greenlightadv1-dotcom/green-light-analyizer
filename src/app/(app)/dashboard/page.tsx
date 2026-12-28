@@ -7,6 +7,7 @@ import { listDealChats } from "@/lib/deals/queries";
 import { listMediaKits } from "@/lib/media-kit/queries";
 import { createClient } from "@/lib/supabase/server";
 import { weekDays } from "@/lib/ui/week-plan";
+import { loadReminders } from "@/lib/reminders/server";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -18,8 +19,8 @@ export default async function DashboardPage() {
   // so it gets its own view rather than a version of this one with things
   // hidden.
   if (profile.role === "company") {
-    const chats = await listDealChats();
-    return <CompanyDashboardView profile={profile} chats={chats} />;
+    const [chats, reminders] = await Promise.all([listDealChats(), loadReminders(await createClient(), profile.id)]);
+    return <CompanyDashboardView profile={profile} chats={chats} reminders={reminders} />;
   }
 
   // An admin has no alias, media kit or deals of their own: the admin home
@@ -31,7 +32,7 @@ export default async function DashboardPage() {
   const today = new Date().toISOString().slice(0, 10);
   const days = weekDays(today);
   const supabase = await createClient();
-  const [chats, kits, plan] = await Promise.all([
+  const [chats, kits, plan, reminders] = await Promise.all([
     listDealChats(),
     listMediaKits(profile.id),
     supabase
@@ -41,7 +42,9 @@ export default async function DashboardPage() {
       .gte("plan_date", days[0])
       .lte("plan_date", days[6])
       .order("plan_date"),
+    // "Waiting for you" (v0.1.2): offers to answer and deal dates coming up.
+    loadReminders(supabase, profile.id),
   ]);
 
-  return <DashboardView profile={profile} chats={chats} kits={kits} week={{ today, items: plan.data ?? [] }} />;
+  return <DashboardView profile={profile} chats={chats} kits={kits} week={{ today, items: plan.data ?? [] }} reminders={reminders} />;
 }

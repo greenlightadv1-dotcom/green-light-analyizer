@@ -9,6 +9,9 @@ import { firstEmailEn } from "./first-email.ts";
 import { worthEn } from "./worth.ts";
 import { campaignEn } from "./campaign.ts";
 import { verifiedEn } from "./verified.ts";
+import { remindersEn } from "./reminders.ts";
+import { draftReviewEn } from "./draft-review.ts";
+import { priceStepsEn } from "./price-steps.ts";
 import { dealProgressEn } from "./deal-progress.ts";
 import { claudeConnectorEn } from "./claude-connector.ts";
 import { identityConsentEn } from "./identity-consent.ts";
@@ -2701,6 +2704,9 @@ const fr: Dictionary = {
   ...dealPayEn,
   ...verifiedEn,
   ...dealProgressEn,
+  ...remindersEn,
+  ...draftReviewEn,
+  ...priceStepsEn,
 };
 
 export default fr;

@@ -1,0 +1,88 @@
+/**
+ * "G shows the calculation" (v0.1.2, owner's release plan, 19 January 2027):
+ * the steps behind the fair price, from lib/ai/price-steps.ts. The words say
+ * which way each input moved the price; no rate, multiplier or weight appears
+ * (owner's decision, 27 December 2026). English and Arabic are written out;
+ * French, Spanish and German reuse English.
+ */
+export const priceStepsEn = {
+  priceSteps: {
+    title: "How G got this price",
+    lead: "The steps behind the fair price, in plain words. Green Light's exact rates stay on Green Light.",
+    changed: "Your numbers changed since this offer arrived, so these steps use today's numbers and may end on a different price than the one above.",
+    effect: { up: "raises it", down: "lowers it", same: "no change", info: "" },
+    step: {
+      live: "Your average live viewers: {viewers}.",
+      views: "Your average views: {views}.",
+      viewsSynced: "Your average views on {platform}: {views}, from the platform itself.",
+      viewsTyped: "Your average views on {platform}: {views}, as you typed them. Connect the platform so the number comes from it.",
+      viewsShorts: "Your Shorts' typical views: {views}.",
+      viewsShortsSynced: "Your newest Shorts' typical views: {views}, from YouTube itself.",
+      viewsShortsTyped: "Your Shorts' typical views: {views}, as you typed them.",
+      noViews: "No views are on file for you yet, so there is little to price on.",
+      niche: "Your niche ({niche}): what sponsors usually pay for this kind of audience.",
+      deliverable: "What they're asking for ({type}): bigger asks cost more.",
+      regionVerified: "Where your audience is, from the platform's own analytics.",
+      regionDeclared: "Where your audience is, as you entered it.",
+      regionLanguage: "Your audience, judged from your content's language (no country breakdown on file).",
+      regionUnknown: "Where your audience is isn't on file, so a middle value is used.",
+      size_nano: "Channel size: a small channel. Smaller channels earn more per view.",
+      size_micro: "Channel size: a growing channel. It earns a bit more per view than a big one.",
+      size_mid: "Channel size: mid-sized.",
+      size_macro: "Channel size: large. Big channels earn a bit less per view.",
+      size_mega: "Channel size: very large. The biggest channels earn less per view.",
+      engagementHigh: "Engagement {rate}: above normal for the platform.",
+      engagementLow: "Engagement {rate}: below normal for the platform.",
+      engagementNormal: "Engagement {rate}: about normal for the platform.",
+      engagementUnknown: "Engagement isn't on file, so it's counted as normal.",
+      targetNone: "The sponsor named no target countries, so your whole audience counts.",
+      targetOverlap: "{pct} of your audience is in the countries the sponsor wants.",
+      floor: "Your {followers} followers: real deals pay at least this much for an audience your size, so that floor sets the price.",
+      floorTyped: "Your {followers} followers, as you typed them: real deals pay at least this much for an audience your size.",
+      ownRate: "Your own price for this ({rate}) is higher than the stats price ({stats}), so your price counts.",
+      result: "Fair price: {price}, with a fair range of {low} to {high}.",
+      resultNone: "Without reach on file the price is only Green Light's minimum: {price}.",
+    },
+  },
+};
+
+export const priceStepsAr = {
+  priceSteps: {
+    title: "G وصل للسعر ده إزاي",
+    lead: "الخطوات اللي ورا السعر العادل بكلام بسيط. أرقام الأسعار نفسها بتفضل جوه Green Light.",
+    changed: "أرقامك اتغيرت من ساعة ما العرض ده وصل، فالخطوات دي بأرقام النهارده وممكن تخلص على سعر مختلف عن اللي فوق.",
+    effect: { up: "بيرفعه", down: "بيقلّله", same: "ملوش تأثير", info: "" },
+    step: {
+      live: "متوسط المشاهدين في البث المباشر عندك: {viewers}.",
+      views: "متوسط مشاهداتك: {views}.",
+      viewsSynced: "متوسط مشاهداتك على {platform}: {views}، جاي من المنصة نفسها.",
+      viewsTyped: "متوسط مشاهداتك على {platform}: {views}، زي ما كتبته. اربط المنصة عشان الرقم يجي منها.",
+      viewsShorts: "المشاهدات المعتادة للـ Shorts بتوعك: {views}.",
+      viewsShortsSynced: "المشاهدات المعتادة لأحدث Shorts عندك: {views}، جاية من YouTube نفسه.",
+      viewsShortsTyped: "المشاهدات المعتادة للـ Shorts بتوعك: {views}، زي ما كتبتها.",
+      noViews: "لسه مفيش مشاهدات مسجّلة ليك، فمفيش حاجة كتير السعر يتبني عليها.",
+      niche: "مجالك ({niche}): الرعاة بيدفعوا كام عادةً للجمهور ده.",
+      deliverable: "المطلوب منك ({type}): كل ما الطلب أكبر السعر بيزيد.",
+      regionVerified: "جمهورك فين، من إحصائيات المنصة نفسها.",
+      regionDeclared: "جمهورك فين، زي ما انت كتبته.",
+      regionLanguage: "جمهورك اتحسب من لغة المحتوى (مفيش توزيع دول متسجّل).",
+      regionUnknown: "مفيش معلومة عن جمهورك فين، فاتحسبت قيمة متوسطة.",
+      size_nano: "حجم القناة: صغيرة. القنوات الصغيرة بتاخد أكتر على كل مشاهدة.",
+      size_micro: "حجم القناة: بتكبر. بتاخد على المشاهدة أكتر شوية من القنوات الكبيرة.",
+      size_mid: "حجم القناة: متوسطة.",
+      size_macro: "حجم القناة: كبيرة. القنوات الكبيرة بتاخد أقل شوية على كل مشاهدة.",
+      size_mega: "حجم القناة: كبيرة جدًا. أكبر القنوات بتاخد أقل على كل مشاهدة.",
+      engagementHigh: "التفاعل {rate}: أعلى من الطبيعي على المنصة.",
+      engagementLow: "التفاعل {rate}: أقل من الطبيعي على المنصة.",
+      engagementNormal: "التفاعل {rate}: قريب من الطبيعي على المنصة.",
+      engagementUnknown: "التفاعل مش متسجّل، فاتحسب طبيعي.",
+      targetNone: "الراعي محددش دول، فجمهورك كله محسوب.",
+      targetOverlap: "{pct} من جمهورك في الدول اللي الراعي عايزها.",
+      floor: "متابعينك {followers}: الصفقات الحقيقية بتدفع على الأقل كده لجمهور بحجمك، فالحد الأدنى ده هو اللي حدد السعر.",
+      floorTyped: "متابعينك {followers} زي ما كتبتهم: الصفقات الحقيقية بتدفع على الأقل كده لجمهور بحجمك.",
+      ownRate: "سعرك انت للنوع ده ({rate}) أعلى من سعر الإحصائيات ({stats})، فسعرك هو اللي بيتحسب.",
+      result: "السعر العادل: {price}، والمدى العادل من {low} لـ {high}.",
+      resultNone: "من غير أرقام وصول، السعر هو الحد الأدنى بتاع Green Light بس: {price}.",
+    },
+  },
+};

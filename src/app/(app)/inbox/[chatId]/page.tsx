@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { DealRoomView } from "@/components/views/DealRoomView";
 import { requireProfile } from "@/lib/auth";
 import { getOwnHistoryWithDomain } from "@/lib/deals/company-intelligence";
-import { getDealChat, listMessages } from "@/lib/deals/queries";
+import { buildEvaluationInput, getDealChat, listMessages } from "@/lib/deals/queries";
+import { priceSteps, type PriceStep } from "@/lib/ai/price-steps";
+import { fixedPrice } from "@/lib/ai/heuristic";
 import { buildOfferContextBlock } from "@/lib/deals/reply-template";
 import { buildVerificationReply } from "@/lib/deals/verification-reply";
 import { normalizeSecurityCheck } from "@/lib/deals/intel-shape";
@@ -126,9 +128,29 @@ export default async function DealRoomPage({
     deliverables,
   });
 
+  // "How G got this price" (v0.1.2), for the creator only: the same pricing
+  // input the deal was priced with, read again now.
+  let steps: { steps: PriceStep[]; changed: boolean } | null = null;
+  const stored = chat.recommended_price_usd === null ? null : Number(chat.recommended_price_usd);
+  if (chat.creator_id === profile.id && stored !== null && stored > 0 && chat.sponsorship_type) {
+    try {
+      const input = await buildEvaluationInput(profile.id, {
+        sponsorship_type: chat.sponsorship_type,
+        target_countries: chat.target_countries ?? null,
+        offer_text: "",
+      });
+      steps = { steps: priceSteps(input), changed: fixedPrice(input).recommended_price_usd !== stored };
+    } catch {
+      steps = null;
+    }
+  }
+
   return (
     <DealRoomView
+      priceSteps={steps}
       progress={progress}
+      collaboration={collaboration}
+      deliverables={deliverables}
       showEscrow={!!chat.company_id}
       escrow={escrow}
       role={profile.role}

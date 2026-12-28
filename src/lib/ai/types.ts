@@ -27,6 +27,9 @@ export type EvaluationInput = {
    * is every recent upload's. Absent means "all".
    */
   views_kind?: "shorts" | "all";
+  /** Where avg_views and followers came from (market-rates.pricingReach), for the price steps (v0.1.2). Never used in pricing or sent to the model. */
+  views_source?: "synced" | "typed" | "none";
+  followers_source?: "synced" | "typed" | "none";
   /** Subscribers/followers, for the follower floor (market-rates.followerFloorUsd). */
   followers?: number | null;
   /**
