@@ -9,6 +9,8 @@ import { relayIdempotencyKey } from "@/lib/email/relay-lifecycle";
 import { generateReplyDraft } from "@/lib/ai/reply-draft";
 import { voiceLine } from "@/lib/style/profile";
 import { loadStyle } from "@/lib/style/server";
+import { loadVoice } from "@/lib/style/voice-server";
+import { voiceReplyLine } from "@/lib/style/voice";
 import { pushDealStatus, pushNewMessage } from "@/lib/push/notify";
 import { generateCompanyProfile } from "@/lib/ai/company-intel";
 import type { CompanyProfile } from "@/lib/ai/company-intel-types";
@@ -403,7 +405,8 @@ async function negotiationDraft(
   if (!limit.allowed) return fallback;
 
   // The creator's saved voice (§47), when they have one: tone and language only.
-  const voice = voiceLine((await loadStyle(profile.id))?.style);
+  // Without one, the dialect learnt from their own videos (§49).
+  const voice = voiceLine((await loadStyle(profile.id))?.style) ?? voiceReplyLine((await loadVoice(profile.id))?.voice);
   const result = await generateReplyDraft({
     creatorName: profile.full_name,
     voice,

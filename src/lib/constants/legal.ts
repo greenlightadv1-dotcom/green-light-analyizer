@@ -135,19 +135,21 @@ export const TERMS_LAST_UPDATED_AR = "26 ديسمبر 2026";
  * to describe self-opened accounts. Update on every substantive change to
  * the Privacy Policy (5 December 2026: section 4a, the Content Plan;
  * 22 December 2026: register and tax numbers in section 1; 27 December 2026:
- * section 4b, the Claude connector, with lines in sections 5, 7 and 9).
+ * section 4b, the Claude connector, with lines in sections 5, 7 and 9;
+ * 28 December 2026: section 4b, your voice in videos, with lines in sections
+ * 7 and 9).
  * PRIVACY_CONSENT_VERSION (terms-consent.ts) was left at 2026-12-26: the
  * connector is optional and off until a person adds it, so no one is asked
  * to accept again. Whether to ask is the owner's and the lawyer's call.
  */
-export const PRIVACY_LAST_UPDATED = "27 December 2026";
+export const PRIVACY_LAST_UPDATED = "28 December 2026";
 /**
  * 26 December 2026 (legal review): the Arabic version, data requests answered
  * within 6 working days, verification, wallet and support data named in
  * section 2, the PDPL legal bases in section 3, the breach notice in
  * section 11 and the retention lines in section 9.
  */
-export const PRIVACY_LAST_UPDATED_AR = "27 ديسمبر 2026";
+export const PRIVACY_LAST_UPDATED_AR = "28 ديسمبر 2026";
 
 /** Notice given before a material change takes effect. */
 export const CHANGE_NOTICE_DAYS = 30;

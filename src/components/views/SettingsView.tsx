@@ -11,6 +11,8 @@ import { ClaudeConnectionsCard } from "@/components/settings/ClaudeConnectionsCa
 import type { ConnectionItem } from "@/lib/mcp/oauth-server";
 import { StyleProfileCard } from "@/components/settings/StyleProfileCard";
 import type { SavedStyle } from "@/lib/style/server";
+import { VoiceCard } from "@/components/settings/VoiceCard";
+import type { SavedVoice, VoiceSampleRow } from "@/lib/style/voice-server";
 import { Alert } from "@/components/ui/Alert";
 import { passkeysEnabled } from "@/lib/auth/passkeys";
 import { useTranslation } from "@/components/LocaleProvider";
@@ -34,6 +36,7 @@ export function SettingsView({
   recovered = false,
   claudeConnections,
   style,
+  voice,
   demo = false,
 }: {
   profile: Profile;
@@ -47,6 +50,8 @@ export function SettingsView({
   claudeConnections?: ConnectionItem[] | null;
   /** The creator's content style (§47): undefined when 0064 is absent or not a creator, null when none saved. */
   style?: SavedStyle | null;
+  /** The creator's voice from their videos (§49): undefined when 0066 is absent, on /preview, or not a creator. */
+  voice?: { voice: SavedVoice | null; samples: VoiceSampleRow[] };
   demo?: boolean;
 }) {
   const { t } = useTranslation();
@@ -87,6 +92,12 @@ export function SettingsView({
         {profile.role === "creator" ? (
           <div className="lg:col-span-2">
             <StyleProfileCard saved={demo ? null : style} demo={demo} />
+          </div>
+        ) : null}
+
+        {profile.role === "creator" && !demo ? (
+          <div className="lg:col-span-2">
+            <VoiceCard initial={voice} />
           </div>
         ) : null}
 

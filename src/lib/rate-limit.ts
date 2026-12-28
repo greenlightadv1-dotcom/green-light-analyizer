@@ -66,7 +66,9 @@ export type RateLimitAction =
   | "wallet_write"
   | "join_invite"
   | "mcp_call"
-  | "style_write";
+  | "style_write"
+  | "voice_transcribe"
+  | "voice_learn";
 
 type Rule = { limit: number; windowSeconds: number; label: "minute" | "hour" | "day" };
 
@@ -307,6 +309,17 @@ const RULES: Record<RateLimitAction, Rule[]> = {
   style_write: [
     { limit: 30, windowSeconds: HOUR, label: "hour" },
     { limit: 100, windowSeconds: DAY, label: "day" },
+  ],
+  // Voice from the creator's own videos (§49): each sample is one Groq Whisper
+  // call (a free tier of 100 a day for the whole site, also capped globally),
+  // and learning is one model call over the samples.
+  voice_transcribe: [
+    { limit: 6, windowSeconds: HOUR, label: "hour" },
+    { limit: 12, windowSeconds: DAY, label: "day" },
+  ],
+  voice_learn: [
+    { limit: 3, windowSeconds: HOUR, label: "hour" },
+    { limit: 6, windowSeconds: DAY, label: "day" },
   ],
   portfolio_write: [
     { limit: 60, windowSeconds: HOUR, label: "hour" },

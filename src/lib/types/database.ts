@@ -847,6 +847,16 @@ export type Database = {
         { id: number; user_id: string; source: "claude" | "manual"; style: unknown; created_at: string },
         { user_id: string; source: "claude" | "manual"; style: unknown }
       >;
+      /** 0066: text of the first ~90 s of a creator's own video (never the sound); service role only. */
+      creator_voice_samples: Table<
+        { id: string; user_id: string; label: string; transcript: string; seconds: number | null; language: string | null; consented_at: string; created_at: string },
+        { user_id: string; label?: string; transcript: string; seconds?: number | null; language?: string | null; consented_at: string }
+      >;
+      /** 0066: how a creator talks, learnt from their samples; service role only. */
+      creator_voice_profiles: Table<
+        { user_id: string; voice: unknown; source: "learnt" | "edited"; updated_at: string },
+        { user_id: string; voice: unknown; source?: "learnt" | "edited"; updated_at?: string }
+      >;
       /** 0063: Claude connector sign-ins (hashes only); service role only. */
       mcp_oauth_grants: Table<
         {

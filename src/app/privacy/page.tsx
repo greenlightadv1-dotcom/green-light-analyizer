@@ -353,6 +353,23 @@ export default function PrivacyPage() {
         systems see it; it is never shown to companies.
       </p>
       <p>
+        <strong>Your voice in videos.</strong> In Settings you can choose 3 to 5
+        of your own videos so the AI learns how you talk. Only after you tick
+        the consent box, your browser takes the first 90 seconds of sound from
+        each video on your device; the video itself is never uploaded. That
+        sound is sent to <strong>Groq</strong> to be turned into text and is not
+        stored by us. We keep the text (with phone numbers, email addresses and
+        links hidden) and what the AI learnt from it: how you open, the lines
+        and words you use, your dialect, pace, humour, recurring segments, how
+        you end, and three of your openings word for word as examples. The
+        Content Plan, the daily idea and G&apos;s other scripts use them so the
+        writing sounds like you, and a draft that does not is not shown. Lines
+        about health, money, family or private life, or beliefs are left out of
+        what is learnt. You can see, edit or delete all of it in Settings at
+        any time; it is deleted when you close your account, and it is never
+        shown to companies.
+      </p>
+      <p>
         <strong>Your Content Plan.</strong> When you ask, Claude can add video
         ideas to your Content Plan on Green Light, or edit one you already have
         (its title, idea, hook, scenes, script, thumbnail brief, status or day),
@@ -576,7 +593,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Groq</strong> — the AI service that produces price
-          recommendations, risk ratings and draft replies (see section 4).
+          recommendations, risk ratings and draft replies (see section 4), and
+          turns the opening seconds of videos you choose into text (section 4b).
           Before 23 November 2026 this was <strong>NVIDIA</strong>.
         </li>
         <li>
@@ -713,6 +731,12 @@ export default function PrivacyPage() {
           <strong>Content style</strong> — the last five versions you or Claude
           saved (section 4b), until you delete it in Settings or close your
           account.
+        </li>
+        <li>
+          <strong>Voice in videos</strong> — the text of the first 90 seconds of up
+          to 5 videos you chose and what the AI learnt from it (section 4b),
+          until you delete it in Settings or close your account. The sound
+          itself is not kept.
         </li>
         <li>
           <strong>Rate-limit counters</strong> — overwritten continuously; they
