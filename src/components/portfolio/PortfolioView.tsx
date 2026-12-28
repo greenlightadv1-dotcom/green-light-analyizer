@@ -7,8 +7,9 @@ import { ConfirmActionForm } from "@/components/ui/ConfirmActionForm";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { deletePortfolioItem, movePortfolioItem, savePortfolioItem, savePublicVisibility } from "@/app/(app)/portfolio/actions";
-import { PORTFOLIO_LIMITS, PORTFOLIO_PLATFORMS, VISIBILITY_FIELDS, type VisibilityField } from "@/lib/portfolio/rules";
+import { deletePortfolioItem, movePortfolioItem, savePortfolioItem } from "@/app/(app)/portfolio/actions";
+import { PublicSectionsCard } from "@/components/public-kit/PublicSectionsCard";
+import { PORTFOLIO_LIMITS, PORTFOLIO_PLATFORMS, type VisibilityField } from "@/lib/portfolio/rules";
 import { day, PLATFORM_LABEL } from "@/lib/collab/display";
 import type { ActionResult } from "@/lib/ui/action-result";
 import type { PortfolioItem } from "@/lib/types/database";
@@ -93,7 +94,6 @@ export function PortfolioView({
   demo?: boolean;
 }) {
   const { t } = useTranslation();
-  const [visState, saveVis, savingVis] = useActionState<ActionResult | null, FormData>(savePublicVisibility, null);
   return (
     <>
       <SectionHeader title={t("portfolio.title")} description={t("portfolio.description")} />
@@ -163,28 +163,7 @@ export function PortfolioView({
           )}
         </div>
 
-        <GlassPanel className="h-fit space-y-3 p-5">
-          <h2 className="text-base font-semibold text-fg">{t("portfolio.visTitle")}</h2>
-          <p className="text-xs leading-relaxed text-fg-muted">{t("portfolio.visBody")}</p>
-          <form action={saveVis} className="space-y-3">
-            <fieldset className="space-y-2">
-              <legend className="sr-only">{t("portfolio.visTitle")}</legend>
-              {VISIBILITY_FIELDS.map((k) => (
-                <label key={k} className="flex items-center gap-2 text-sm text-fg">
-                  <input type="checkbox" name="show" value={k} defaultChecked={visibility[k]} />
-                  {t(`portfolio.vis.${k}`)}
-                </label>
-              ))}
-            </fieldset>
-            <button type="submit" disabled={savingVis || demo} className={BTN_PRIMARY}>{t("portfolio.visSave")}</button>
-            <Result state={visState} okKey="portfolio.visSaved" />
-          </form>
-          {publicPath ? (
-            <a href={publicPath} target="_blank" rel="noopener noreferrer" className={`${BTN_GHOST} w-full`}>{t("portfolio.viewPublic")}</a>
-          ) : (
-            <p className="text-xs text-fg-muted">{t("portfolio.noSlug")}</p>
-          )}
-        </GlassPanel>
+        <PublicSectionsCard visibility={visibility} publicPath={publicPath} demo={demo} />
       </div>
     </>
   );

@@ -15,7 +15,8 @@ export default async function PortfolioPage() {
     supabase.from("public_profile_settings").select("*").eq("profile_id", profile.id).maybeSingle(),
   ]);
   const visibility = Object.fromEntries(
-    VISIBILITY_FIELDS.map((k) => [k, settings ? settings[k] : DEFAULT_VISIBILITY[k]]),
+    // A switch with no column yet (before 0070) shows its default.
+    VISIBILITY_FIELDS.map((k) => [k, settings?.[k] ?? DEFAULT_VISIBILITY[k]]),
   ) as typeof DEFAULT_VISIBILITY;
   return (
     <PortfolioView

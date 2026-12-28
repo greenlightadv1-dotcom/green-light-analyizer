@@ -140,7 +140,8 @@ export const TERMS_LAST_UPDATED_AR = "26 ديسمبر 2026";
  * the daily "video from today's news", with the list in section 7; and
  * section 4b, your voice in videos, with lines in sections 7 and 9; and
  * section 4c, the G room, with lines in sections 5, 6a and 9; and section
- * 4a again, news pictures and the two-line summary).
+ * 4a again, news pictures and the two-line summary; and "Creator profile",
+ * the full public media kit).
  * PRIVACY_CONSENT_VERSION (terms-consent.ts) was left at 2026-12-26: the
  * connector is optional and off until a person adds it, so no one is asked
  * to accept again. Whether to ask is the owner's and the lawyer's call.

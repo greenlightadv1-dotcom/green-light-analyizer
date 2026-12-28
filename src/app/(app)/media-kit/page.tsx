@@ -5,6 +5,8 @@ import { listKitVideos, listMediaKits, listSnapshots } from "@/lib/media-kit/que
 import { oauthConfigured } from "@/lib/oauth/config";
 import { credentials } from "@/lib/connect/server";
 import { loadVerifiedStatus } from "@/lib/verified/server";
+import { createClient } from "@/lib/supabase/server";
+import { DEFAULT_VISIBILITY, VISIBILITY_FIELDS } from "@/lib/portfolio/rules";
 
 export const metadata: Metadata = { title: "Media kit" };
 /**
@@ -31,12 +33,16 @@ export default async function MediaKitPage({
   searchParams: Promise<{ oauth_connected?: string; oauth_error?: string; account_connected?: string; connect_error?: string }>;
 }) {
   const profile = await requireCreatorFeatures();
-  const [kits, snapshots, videos, verified] = await Promise.all([
+  const supabase = await createClient();
+  const [kits, snapshots, videos, verified, { data: settings }] = await Promise.all([
     listMediaKits(profile.id),
     listSnapshots(profile.id),
     listKitVideos(profile.id),
     loadVerifiedStatus(profile.id),
+    supabase.from("public_profile_settings").select("*").eq("profile_id", profile.id).maybeSingle(),
   ]);
+  // The public media kit's switches (§55), next to its share link; a switch with no column yet shows its default.
+  const visibility = Object.fromEntries(VISIBILITY_FIELDS.map((k) => [k, settings?.[k] ?? DEFAULT_VISIBILITY[k]])) as typeof DEFAULT_VISIBILITY;
   const { oauth_connected, oauth_error, account_connected, connect_error } = await searchParams;
 
   return (
@@ -46,6 +52,7 @@ export default async function MediaKitPage({
       snapshots={snapshots}
       videos={videos}
       verified={verified}
+      visibility={visibility}
       oauthConnected={oauth_connected ?? null}
       oauthError={oauth_error ?? null}
       accountConnected={account_connected ?? null}

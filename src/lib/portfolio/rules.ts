@@ -9,7 +9,9 @@ import type { PortfolioPlatform, PublicProfileSettings } from "../types/database
 export const PORTFOLIO_PLATFORMS: PortfolioPlatform[] = ["youtube", "twitch", "kick", "instagram", "tiktok", "x", "other"];
 export const PORTFOLIO_LIMITS = { title: [2, 120], description: 1000, url: 500, brand: [1, 80], items: 30, shortlistName: [1, 60], note: 500, lists: 20 } as const;
 
-export const VISIBILITY_FIELDS = ["show_bio", "show_location", "show_social_links", "show_rate", "show_platforms", "show_portfolio"] as const;
+export const VISIBILITY_FIELDS = ["show_bio", "show_location", "show_social_links", "show_stats", "show_videos", "show_audience", "show_rate", "show_platforms", "show_portfolio"] as const;
+/** Added by 0070 (the full public media kit); stored only once 0070 is applied. */
+export const VISIBILITY_FIELDS_0070 = ["show_stats", "show_videos", "show_audience"] as const;
 export type VisibilityField = (typeof VISIBILITY_FIELDS)[number];
 
 /** Defaults when a creator has no settings row: the pre-0028 public page, portfolio off. */
@@ -17,6 +19,9 @@ export const DEFAULT_VISIBILITY: Record<VisibilityField, boolean> = {
   show_bio: true,
   show_location: true,
   show_social_links: true,
+  show_stats: true,
+  show_videos: true,
+  show_audience: true,
   show_rate: true,
   show_platforms: true,
   show_portfolio: false,
