@@ -5,10 +5,10 @@ import { newsEnabled } from "@/lib/news/sources";
 import { refreshNews } from "@/lib/news/refresh";
 
 /**
- * Scheduled news refresh (0037). Off unless CRON_SECRET is set AND
- * NEWS_MONITORING_ENABLED=1, and NOT registered in vercel.json: scheduling
- * is a Vercel configuration change that needs approval. No monitoring runs
- * until then; an admin can refresh by hand at /admin/news.
+ * Daily news refresh (0037, 0065; CLAUDE.md §48): official feeds, then GDELT
+ * for every niche a creator follows. Scheduled in vercel.json, so it runs by
+ * itself once a day. Needs CRON_SECRET (Vercel sends it); NEWS_MONITORING_ENABLED=0
+ * switches it off. An admin can also refresh by hand at /admin/news.
  */
 export const maxDuration = 60;
 
@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
   if (!newsEnabled()) return NextResponse.json({ ok: true, enabled: false });
-  const results = await refreshNews();
+  const results = await refreshNews({ deadlineAt: Date.now() + 52_000 });
   log.info("news.refresh_run", { sources: results.length, stored: results.reduce((s, r) => s + r.stored, 0) });
   return NextResponse.json({ ok: true, enabled: true, results });
 }

@@ -66,7 +66,9 @@ export type RateLimitAction =
   | "wallet_write"
   | "join_invite"
   | "mcp_call"
-  | "style_write";
+  | "style_write"
+  | "news_script"
+  | "news_write";
 
 type Rule = { limit: number; windowSeconds: number; label: "minute" | "hour" | "day" };
 
@@ -307,6 +309,18 @@ const RULES: Record<RateLimitAction, Rule[]> = {
   style_write: [
     { limit: 30, windowSeconds: HOUR, label: "hour" },
     { limit: 100, windowSeconds: DAY, label: "day" },
+  ],
+  // G's "video from today's news" (§48): one model call writes a script from a
+  // headline. A creator normally gets one a day; this leaves room for a few
+  // retries after "not interested". The Content Plan's global breaker sits on top.
+  news_script: [
+    { limit: 2, windowSeconds: 60, label: "minute" },
+    { limit: 4, windowSeconds: DAY, label: "day" },
+  ],
+  // Answering a suggestion and choosing news niches in Settings (§48).
+  news_write: [
+    { limit: 30, windowSeconds: HOUR, label: "hour" },
+    { limit: 200, windowSeconds: DAY, label: "day" },
   ],
   portfolio_write: [
     { limit: 60, windowSeconds: HOUR, label: "hour" },

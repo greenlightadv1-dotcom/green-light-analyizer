@@ -10,6 +10,10 @@
       "schedule": "43 2 * * *"
     },
     {
+      "path": "/api/cron/news-refresh",
+      "schedule": "23 5 * * *"
+    },
+    {
       "path": "/api/cron/daily-content-suggestions",
       "schedule": "7 9 * * *"
     }

@@ -3,7 +3,9 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isProfileFresh, parseChannelProfile } from "@/lib/ai/channel-profile";
 import { parseRecentIdeas } from "@/lib/ai/content-idea";
-import { fetchNicheNews } from "./news";
+import { NEWS_MAX_ITEMS } from "./news";
+import { headlinesFor } from "@/lib/news/queries";
+import { interestsFor } from "@/lib/news/interests";
 import { loadStyle } from "@/lib/style/server";
 import type { PlanContext } from "./generate";
 
@@ -53,6 +55,8 @@ export async function loadPlanContext(profileId: string): Promise<{ ctx: PlanCon
     ...recentTitles,
   ].filter(Boolean);
 
-  const news = await fetchNicheNews(profile);
+  // The creator's niches' stored headlines from the last week (§48), title and source only.
+  const { terms } = await interestsFor(profileId);
+  const news = (await headlinesFor(terms, { days: 7, limit: NEWS_MAX_ITEMS })).map((h) => ({ title: h.title, source: h.publisher }));
   return { ctx: { profile, recentTitles, topTitles, existing, news, style: saved?.style ?? null }, kitId: kit.id as string };
 }
