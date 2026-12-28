@@ -320,7 +320,8 @@ export default function PrivacyPage() {
       </p>
       <p>
         <strong>What Claude can read.</strong> The connector covers only your
-        own account and, apart from your content style below, only reads. When you ask Claude something and it uses
+        own account and, apart from your content style and your Content Plan
+        below, only reads. When you ask Claude something and it uses
         a Green Light tool, we send Claude the answer to that request: your deal
         rooms (the other party, status, amounts, our recommendation and the
         latest messages, with phone numbers, email addresses and links already
@@ -350,6 +351,14 @@ export default function PrivacyPage() {
         out before it is stored, and contact details are hidden. You can see,
         edit or delete it in Settings at any time. Only you and Green Light&apos;s
         systems see it; it is never shown to companies.
+      </p>
+      <p>
+        <strong>Your Content Plan.</strong> When you ask, Claude can add video
+        ideas to your Content Plan on Green Light, or edit one you already have
+        (its title, idea, hook, scenes, script, thumbnail brief, status or day).
+        What it writes is saved like an item you write yourself, with contact
+        details hidden, and you can edit or delete it on the Content Plan page.
+        Claude cannot delete an item.
       </p>
       <p>
         <strong>Who handles it.</strong> Anthropic is not our service provider

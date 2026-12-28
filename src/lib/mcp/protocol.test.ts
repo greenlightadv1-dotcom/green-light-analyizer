@@ -81,7 +81,7 @@ test("argument readers give actionable messages", () => {
 // destructiveHint. Phase 1 is read-only by the owner's decision, with one
 // write (§47): save_my_style, which saves the creator's own style profile.
 // tools.ts imports server-only modules, so this reads its source.
-test("every connector tool has a title and the right hint; the one write is save_my_style", () => {
+test("every connector tool has a title and the right hint; the only writes are the style and the creator's own Content Plan", () => {
   const src = readFileSync(new URL("./tools.ts", import.meta.url), "utf8");
   const names = [...src.matchAll(/^\s+name: "([a-z_]+)",$/gm)].map((m) => m[1]);
   assert.deepEqual(names, [
@@ -93,13 +93,19 @@ test("every connector tool has a title and the right hint; the one write is save
     "get_my_content_plan",
     "save_my_style",
     "get_my_style",
+    "add_to_content_plan",
+    "update_content_plan_item",
   ]);
   const readOnly = [...src.matchAll(/annotations: \{ title: "[^"]+", readOnlyHint: true/g)];
-  assert.equal(readOnly.length, names.length - 1);
+  assert.equal(readOnly.length, names.length - 3);
   const writes = [...src.matchAll(/annotations: \{ title: "[^"]+", readOnlyHint: false, destructiveHint: false/g)];
-  assert.equal(writes.length, 1);
+  assert.equal(writes.length, 2);
+  assert.match(src, /annotations: \{ title: "Add to my content plan", readOnlyHint: false, destructiveHint: false/);
   assert.match(src, /annotations: \{ title: "Save my content style to Green Light", readOnlyHint: false, destructiveHint: false/);
-  assert.doesNotMatch(src, /destructiveHint: true/);
+  // The one tool that can overwrite the creator's text says so, and nothing deletes.
+  const destructive = [...src.matchAll(/annotations: \{ title: "([^"]+)", readOnlyHint: false, destructiveHint: true/g)].map((m) => m[1]);
+  assert.deepEqual(destructive, ["Edit an item in my content plan"]);
+  assert.doesNotMatch(src, /\.delete\(/);
   for (const name of names) assert.ok(name.length <= 64);
   // Nothing a tool receives or returns is logged.
   assert.doesNotMatch(src, /\blog\./);
