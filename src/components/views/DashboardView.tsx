@@ -18,6 +18,8 @@ import type { MediaKit } from "@/lib/media-kit/queries";
 import type { Profile } from "@/lib/auth";
 import { isVerifiedGeoFresh } from "@/lib/oauth/youtube-freshness";
 import { dealKpis } from "@/lib/ui/logo-tile";
+import { RemindersPanel } from "@/components/reminders/RemindersPanel";
+import type { Reminder } from "@/lib/reminders/rules";
 
 /**
  * Creator dashboard, presentation only, laid out as in the approved demo:
@@ -35,7 +37,10 @@ export function DashboardView({
   kits,
   week = null,
   basePath = "",
+  reminders = [],
 }: {
+  /** "Waiting for you" (v0.1.2), worked out on the server. */
+  reminders?: Reminder[];
   profile: Profile;
   chats: DealChatListItem[];
   kits: MediaKit[];
@@ -76,6 +81,8 @@ export function DashboardView({
       />
 
       {basePath === "" ? <div className="mb-4"><EnableNotifications /></div> : null}
+
+      <RemindersPanel reminders={reminders} />
 
       <section className="app-kpis" aria-label={t("appShell.kpi.open")}>
         <div className="glass-panel app-kpi is-lime">

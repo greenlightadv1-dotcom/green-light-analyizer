@@ -20,6 +20,7 @@ import {
   type CreateDealState,
 } from "./actions";
 import { NextSteps } from "@/components/analyzer/NextSteps";
+import { PriceSteps } from "@/components/analyzer/PriceSteps";
 
 /** Element ids the "what next" steps point at. */
 const FORM_ID = "analyzer-form";
@@ -182,6 +183,16 @@ const DEMO_RESULT: NonNullable<AnalyzerState["result"]> = {
   quote_token: null,
   harm: null,
   offered_amount_usd: 1200,
+  price_steps: [
+    { key: "viewsSynced", effect: "info", params: { views: "18,400", platform: "youtube" } },
+    { key: "niche", effect: "up", params: { niche: "tech" } },
+    { key: "deliverable", effect: "same", params: { type: "integration" } },
+    { key: "regionDeclared", effect: "down" },
+    { key: "size_mid", effect: "same" },
+    { key: "engagementHigh", effect: "up", params: { rate: "6.2%" } },
+    { key: "targetOverlap", effect: "down", params: { pct: "64%" } },
+    { key: "result", effect: "info", params: { price: "$2,100", low: "$1,700", high: "$2,600" } },
+  ],
   security: {
     domain: "lumenapp.example",
     safeBrowsing: { flagged: false, threatTypes: [] },
@@ -336,6 +347,12 @@ export function AnalyzerForm({ demo = false }: { demo?: boolean }) {
             high={r.price_range_usd.high}
             recommended={r.recommended_price_usd}
           />
+
+          {r.price_steps?.length ? (
+            <div className="mt-4">
+              <PriceSteps steps={r.price_steps} />
+            </div>
+          ) : null}
 
           {/* Feature 6: G explains this result. Only the result itself is
               sent, as the user's own message; the offer text never is. */}

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { evaluateOffer } from "@/lib/ai/evaluate";
 import type { EvaluationResult } from "@/lib/ai/types";
+import { priceSteps, type PriceStep } from "@/lib/ai/price-steps";
 import { requireProfile, requireRole } from "@/lib/auth";
 import {
   SPONSORSHIP_TYPES,
@@ -53,6 +54,8 @@ export type AnalyzerState = {
          * case no deal room can be opened from it.
          */
         quote_token: string | null;
+        /** "How G got this price" (v0.1.2): plain steps, no rates or weights (lib/ai/price-steps.ts). */
+        price_steps?: PriceStep[];
       })
     | null;
 };
@@ -153,6 +156,8 @@ export async function analyzeOffer(
       harm,
       offered_amount_usd: offeredAmountUsd ?? null,
       quote_token: quoteToken,
+      // The same input the price came from, so the steps end on the same number.
+      price_steps: priceSteps(input),
     },
   };
 }

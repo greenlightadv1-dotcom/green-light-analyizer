@@ -12,6 +12,10 @@
     {
       "path": "/api/cron/daily-content-suggestions",
       "schedule": "7 9 * * *"
+    },
+    {
+      "path": "/api/cron/follow-up-reminders",
+      "schedule": "30 6 * * *"
     }
   ]
 }

@@ -9,6 +9,9 @@ import { firstEmailAr } from "./first-email.ts";
 import { worthAr } from "./worth.ts";
 import { campaignAr } from "./campaign.ts";
 import { verifiedAr } from "./verified.ts";
+import { remindersAr } from "./reminders.ts";
+import { draftReviewAr } from "./draft-review.ts";
+import { priceStepsAr } from "./price-steps.ts";
 import { dealProgressAr } from "./deal-progress.ts";
 import { claudeConnectorAr } from "./claude-connector.ts";
 import { identityConsentAr } from "./identity-consent.ts";
@@ -2687,6 +2690,9 @@ const ar: Dictionary = {
   ...dealPayAr,
   ...verifiedAr,
   ...dealProgressAr,
+  ...remindersAr,
+  ...draftReviewAr,
+  ...priceStepsAr,
 };
 
 export default ar;
