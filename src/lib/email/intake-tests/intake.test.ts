@@ -11,7 +11,7 @@ import { normalizeInboundEmail } from "../parse.ts";
 import { CONTENT_FETCH_RETRYABLE_PREFIX, STALE_CLAIM_MS, processingMarker } from "../claim.ts";
 import { webhookResponseFor } from "../webhook-response.ts";
 import type { ReceivedFetchResult } from "../received.ts";
-import { ALIAS, EMAIL_ID, receivedEmail, webhookPayload } from "../fixtures/resend.ts";
+import { ALIAS, EMAIL_ID, RFC_MESSAGE_ID, receivedEmail, webhookPayload } from "../fixtures/resend.ts";
 import { SimulatedKill, reset, state } from "./fakes.mjs";
 
 /** §5.3 intake, end to end through the real orchestration (review Findings 2–3). */
@@ -605,4 +605,36 @@ test("a sponsor with an open thread is not cut off when their follow-up carries 
   assert.equal(second.status, "processed");
   assert.equal(db.deal_chats.length, 1, "continued the same thread");
   assert.equal(state.classifications.length, classifiedBefore, "a continuing thread is not classified again");
+});
+
+/** 0068: the email's Message-ID is kept so the creator's answer threads onto it. */
+
+test("the email's Message-ID and earlier ids are kept for the reply's threading", async () => {
+  const headers = {
+    from: "Brand Team <deals@brand.example>",
+    "message-id": "<reply-2@mail.brand.example>",
+    references: "<first@mail.brand.example> <relay-1@greenlightadvs.com>",
+    "in-reply-to": "<relay-1@greenlightadvs.com>",
+  };
+  const outcome = await processInboundEmail(meta(), { fetchContent: content({ headers }) });
+  assert.equal(outcome.status, "processed");
+  assert.equal(inbound().rfc_message_id, "<reply-2@mail.brand.example>");
+  assert.equal(inbound().rfc_references, "<first@mail.brand.example> <relay-1@greenlightadvs.com>");
+});
+
+test("without a Message-ID header, the webhook's message_id is the anchor", async () => {
+  const outcome = await processInboundEmail(meta(), { fetchContent: content() });
+  assert.equal(outcome.status, "processed");
+  assert.equal(inbound().rfc_message_id, RFC_MESSAGE_ID);
+  assert.equal(inbound().rfc_references ?? null, null);
+});
+
+test("a database without 0068 still takes the offer", async () => {
+  state.rejectUpdate = (table, patch) => table === "inbound_emails" && "rfc_message_id" in patch;
+  const outcome = await processInboundEmail(meta(), { fetchContent: content() });
+  assert.equal(outcome.status, "processed");
+  assert.equal(db.deal_chats.length, 1);
+  assert.equal(inbound().status, "processed");
+  assert.ok(events().includes("inbound.thread_anchor_not_saved"));
+  assertLogsClean();
 });

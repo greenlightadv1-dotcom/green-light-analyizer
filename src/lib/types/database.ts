@@ -200,6 +200,10 @@ type InboundEmail = {
   spam_score: number | null;
   /** The screener rules that fired, in plain language. */
   spam_reasons: string[] | null;
+  /** RFC Message-ID header of this delivery (0068), for threading the reply. */
+  rfc_message_id?: string | null;
+  /** Message ids before this one, space-separated (0068). */
+  rfc_references?: string | null;
   created_at: string | null;
 };
 

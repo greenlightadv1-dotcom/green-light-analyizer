@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { maskSensitiveData } from "@/lib/mask";
 import { log } from "@/lib/log";
-import { relayMessageToCompany, relaySubject } from "@/lib/email/outbound";
+import { relayMessageToCompany } from "@/lib/email/outbound";
+import { loadRelayThread } from "@/lib/email/relay-thread";
 import { processRelay } from "@/lib/email/relay-queue";
 import { relayIdempotencyKey } from "@/lib/email/relay-lifecycle";
 import { generateReplyDraft } from "@/lib/ai/reply-draft";
@@ -203,9 +204,11 @@ export async function sendMessage(
       relayFailed = true;
     } else {
       // A database without 0036: the single attempt from before, still recorded.
+      const thread = await loadRelayThread(admin, chatId);
       const relay = await relayMessageToCompany({
         to: chat.sender_email,
-        subject: relaySubject(chatId),
+        subject: thread.subject,
+        threadHeaders: thread.headers,
         body: maskedText,
         creatorDisplayName: profile.full_name,
         // The reply path back into the platform. Never profile.primary_email.
