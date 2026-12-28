@@ -47,6 +47,7 @@ const en = {
     portfolio: "Portfolio",
     content: "Ideas board",
     contentPlan: "Content Plan",
+    gRoom: "G room",
     analyzer: "Manual analyzer",
     mediaKit: "Media kit",
     pricing: "Pricing",

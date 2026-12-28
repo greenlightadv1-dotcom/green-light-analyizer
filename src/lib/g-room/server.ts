@@ -7,6 +7,8 @@ import { credentials, validAccessToken } from "@/lib/connect/server";
 import { parseTikTokVideos, parseTwitchVideos, type ContentItem } from "@/lib/mcp/content-core";
 import { cadence } from "@/lib/youtube/content-analytics";
 import { consumeRateLimit } from "@/lib/rate-limit";
+import { nearestFreeDay } from "@/lib/news/script";
+import { lessonText } from "./lessons";
 import {
   CURVE_DAYS,
   DAY_MS,
@@ -45,7 +47,7 @@ import {
 } from "./core";
 
 /**
- * The G room's server half (CLAUDE.md §50): reads the creator's own video
+ * The G room's server half (CLAUDE.md §54): reads the creator's own video
  * numbers from the platforms they connected, keeps the per-day views in
  * video_daily_views (0067), and puts together what the page shows. Nothing
  * here calls an AI model; every sentence on the page is built from these
@@ -112,7 +114,9 @@ export function curvesFrom(rows: PointRow[], titles: Map<string, string | null>)
   return out.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 }
 
-async function savePoints(admin: Admin, rows: Record<string, unknown>[]): Promise<boolean> {
+type PointInsert = { user_id: string; platform: GPlatform; video_id: string; published_at: string; kind: VideoKind | null; day_index: number; views: number; avg_view_pct: number | null; captured_at: string };
+
+async function savePoints(admin: Admin, rows: PointInsert[]): Promise<boolean> {
   if (!rows.length) return true;
   const { error } = await admin.from("video_daily_views").upsert(rows, { onConflict: "user_id,platform,video_id,day_index" });
   if (error) {
@@ -179,9 +183,9 @@ async function refreshYouTube(admin: Admin, userId: string, videos: YouTubeVideo
         admin,
         parsed.views.map((views, day) => ({
           user_id: userId,
-          platform: "youtube",
+          platform: "youtube" as const,
           video_id: v.video_id,
-          published_at: v.published_at,
+          published_at: v.published_at as string,
           kind: parsed.kind,
           day_index: day,
           views,
@@ -236,14 +240,14 @@ export async function snapshotUploads(admin: Admin, userId: string, platform: "t
     .filter((i) => i.published_at && i.views !== null)
     .map((i) => ({ i, day: snapshotDay(i.published_at as string, now) }))
     .filter((x): x is { i: ContentItem; day: number } => x.day !== null)
-    .map(({ i, day }) => ({
+    .map(({ i, day }): PointInsert => ({
       user_id: userId,
       platform,
       video_id: i.id.slice(0, 64),
-      published_at: i.published_at,
+      published_at: i.published_at as string,
       kind: platform === "tiktok" ? "short" : twitchKind(i.kind),
       day_index: day,
-      views: i.views,
+      views: i.views as number,
       avg_view_pct: null,
       captured_at: now.toISOString(),
     }));
@@ -512,4 +516,71 @@ export async function buildRoom(userId: string, now: Date = new Date()): Promise
     lesson,
     history,
   };
+}
+
+/* ------------------------------------------------------ try a lesson */
+
+export type TryResult = { ok: true; planDate: string } | { ok: false; reason: "not_found" | "already" | "too_many" | "save_failed" };
+
+/**
+ * "جربها في الخطة": adds the lesson's experiment to the Content Plan on the
+ * nearest free day from tomorrow, as an idea the creator fills in. Once per
+ * lesson.
+ */
+export async function tryLesson(userId: string, lessonId: string, ar: boolean, now: Date = new Date()): Promise<TryResult> {
+  const admin = createAdminClient();
+  const { data: lesson } = await admin
+    .from("g_room_lessons")
+    .select("id, lesson_key, reason, tried_at")
+    .eq("id", lessonId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!lesson) return { ok: false, reason: "not_found" };
+  if (lesson.tried_at) return { ok: false, reason: "already" };
+  const key = lesson.lesson_key as LessonKey;
+  const text = lessonText(key, (lesson.reason ?? {}) as Record<string, number>, ar);
+
+  const today = now.toISOString().slice(0, 10);
+  const [{ data: rows }, { data: kit }] = await Promise.all([
+    admin.from("content_plan_items").select("plan_date").eq("user_id", userId).gte("plan_date", today),
+    admin.from("media_kits").select("id").eq("creator_id", userId).eq("platform", "youtube").maybeSingle(),
+  ]);
+  const day = nearestFreeDay(today, new Set((rows ?? []).map((r) => String(r.plan_date))));
+  if (!day) return { ok: false, reason: "too_many" };
+  const { data: item, error } = await admin
+    .from("content_plan_items")
+    .insert({ user_id: userId, media_kit_id: kit?.id ?? null, plan_date: day, status: "idea", source: "ai", title: text.planTitle.slice(0, 160), idea: text.planIdea.slice(0, 1000) })
+    .select("id")
+    .single();
+  if (error || !item) {
+    log.error("g_room.try_lesson_failed", { code: error?.code });
+    return { ok: false, reason: error?.message?.includes("content_plan:too_many") ? "too_many" : "save_failed" };
+  }
+  const { error: updateError } = await admin.from("g_room_lessons").update({ tried_at: now.toISOString(), plan_item_id: item.id }).eq("id", lessonId).eq("user_id", userId);
+  if (updateError) log.warn("g_room.lesson_mark_failed", { code: updateError.code });
+  return { ok: true, planDate: day };
+}
+
+/* ------------------------------------------------- the daily snapshot job */
+
+/**
+ * Daily: today's view count of every TikTok and Twitch upload in its first 28
+ * days, for every creator who connected one, so the range fills in even when
+ * they don't open the room. Then old rows are deleted.
+ */
+export async function snapshotAll(deadlineAt: number, now: Date = new Date()): Promise<{ creators: number; points: number }> {
+  const admin = createAdminClient();
+  if (!(await gRoomReady(admin))) return { creators: 0, points: 0 };
+  const { data } = await admin.from("oauth_connections").select("creator_id, platform").in("platform", ["tiktok", "twitch"]);
+  let creators = 0;
+  let points = 0;
+  for (const row of (data ?? []) as { creator_id: string; platform: "tiktok" | "twitch" }[]) {
+    if (Date.now() > deadlineAt) break;
+    const items = await liveUploads(row.creator_id, row.platform);
+    if (!items) continue;
+    creators++;
+    points += await snapshotUploads(admin, row.creator_id, row.platform, items, now);
+  }
+  await pruneOldPoints(admin, now);
+  return { creators, points };
 }

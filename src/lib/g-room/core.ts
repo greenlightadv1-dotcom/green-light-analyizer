@@ -1,5 +1,5 @@
 /**
- * G room (CLAUDE.md §50): the maths behind "your last video against your
+ * G room (CLAUDE.md §54): the maths behind "your last video against your
  * usual range", the facts G uses to explain a gap, and the rules that pick
  * the lesson of the week. Pure — no fetch, no server-only — so every branch is
  * unit-tested (core.test.ts).

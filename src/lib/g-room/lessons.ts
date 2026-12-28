@@ -1,7 +1,7 @@
 import type { LessonKey } from "./core.ts";
 
 /**
- * The G room's lesson library (CLAUDE.md §50). Written by us, not by a model:
+ * The G room's lesson library (CLAUDE.md §54). Written by us, not by a model:
  * the numbers pick the lesson, the creator's own videos fill the example, and
  * the words stay the same every time, so nothing here can be made up.
  * Arabic is Egyptian, the way G talks on the rest of the site.

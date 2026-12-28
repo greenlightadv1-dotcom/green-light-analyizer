@@ -4,7 +4,7 @@ import { log } from "@/lib/log";
 
 /**
  * Deletes the G room's stored per-video views for one platform (0067), on
- * disconnect and when a grant is revoked (CLAUDE.md §50, §12). Before 0067 is
+ * disconnect and when a grant is revoked (CLAUDE.md §54, §12). Before 0067 is
  * applied the table does not exist, which is not an error.
  */
 export async function purgeVideoCurves(creatorId: string, platform: "youtube" | "tiktok" | "twitch"): Promise<void> {

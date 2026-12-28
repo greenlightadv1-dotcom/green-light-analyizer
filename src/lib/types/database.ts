@@ -875,6 +875,16 @@ export type Database = {
         { user_id: string; voice: unknown; source: "learnt" | "edited"; updated_at: string },
         { user_id: string; voice: unknown; source?: "learnt" | "edited"; updated_at?: string }
       >;
+      /** 0067: G room per-day views of recent videos; service role only. */
+      video_daily_views: Table<
+        { id: number; user_id: string; platform: "youtube" | "tiktok" | "twitch"; video_id: string; published_at: string; kind: "short" | "long" | "live" | "other" | null; day_index: number; views: number; avg_view_pct: number | null; captured_at: string },
+        { user_id: string; platform: "youtube" | "tiktok" | "twitch"; video_id: string; published_at: string; kind?: "short" | "long" | "live" | "other" | null; day_index: number; views: number; avg_view_pct?: number | null; captured_at?: string }
+      >;
+      /** 0067: G room weekly lessons; service role only. */
+      g_room_lessons: Table<
+        { id: string; user_id: string; platform: "youtube" | "tiktok" | "twitch"; lesson_key: string; reason: Record<string, number>; baseline_median: number | null; tried_at: string | null; plan_item_id: string | null; created_at: string },
+        { user_id: string; platform: "youtube" | "tiktok" | "twitch"; lesson_key: string; reason?: Record<string, number>; baseline_median?: number | null; tried_at?: string | null; plan_item_id?: string | null }
+      >;
       /** 0063: Claude connector sign-ins (hashes only); service role only. */
       mcp_oauth_grants: Table<
         {

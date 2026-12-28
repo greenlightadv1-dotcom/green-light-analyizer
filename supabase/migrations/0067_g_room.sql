@@ -1,5 +1,5 @@
 -- ===========================================================================
--- 0067 — G room (owner-requested, 2026-12-28). CLAUDE.md §50.
+-- 0067 — G room (owner-requested, 2026-12-28). CLAUDE.md §54.
 --
 -- WHAT
 --   1. video_daily_views: how many views each of the creator's recent videos
