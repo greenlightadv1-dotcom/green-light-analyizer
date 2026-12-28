@@ -67,6 +67,8 @@ export type RateLimitAction =
   | "join_invite"
   | "mcp_call"
   | "style_write"
+  | "g_room_refresh"
+  | "g_room_write"
   | "voice_transcribe"
   | "voice_learn"
   | "news_script"
@@ -334,6 +336,18 @@ const RULES: Record<RateLimitAction, Rule[]> = {
   news_write: [
     { limit: 30, windowSeconds: HOUR, label: "hour" },
     { limit: 200, windowSeconds: DAY, label: "day" },
+  ],
+  // G room (§54): reading the creator's own video numbers from YouTube,
+  // TikTok and Twitch when the cached ones are stale. No AI cost; this keeps a
+  // reload loop off the platforms' APIs.
+  g_room_refresh: [
+    { limit: 20, windowSeconds: HOUR, label: "hour" },
+    { limit: 120, windowSeconds: DAY, label: "day" },
+  ],
+  // G room: trying a lesson in the Content Plan.
+  g_room_write: [
+    { limit: 30, windowSeconds: HOUR, label: "hour" },
+    { limit: 100, windowSeconds: DAY, label: "day" },
   ],
   portfolio_write: [
     { limit: 60, windowSeconds: HOUR, label: "hour" },

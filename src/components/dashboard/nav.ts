@@ -39,6 +39,8 @@ export const NAV: readonly NavItem[] = [
   { href: "/dashboard", labelKey: "nav.dashboard", roles: ["creator", "company", "admin"], section: "overview" },
   // Onboarding checklist (feature 2); the page redirects an admin away.
   { href: "/onboarding", labelKey: "nav.onboarding", roles: ["creator", "company"], section: "overview" },
+  // G room (owner-requested 2026-12-28): its own item, not inside Content creation.
+  { href: "/g-room", labelKey: "nav.gRoom", roles: ["creator"], section: "overview" },
   { href: "/inbox", labelKey: "nav.inbox", roles: ["creator", "company", "admin"], section: "work" },
   { href: "/discover", labelKey: "nav.discover", roles: ["company", "admin"], section: "work" },
   // Collaboration lifecycle: companies write briefs, creators see invitations

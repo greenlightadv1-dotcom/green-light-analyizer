@@ -412,6 +412,25 @@ export default function PrivacyPage() {
         record the name of a failed tool at most.
       </p>
 
+      <h2>4c. G room</h2>
+      <p>
+        The G room shows how your latest video is doing against your usual
+        videos, explains the difference with numbers, and picks one lesson a
+        week. It uses only numbers from the platforms you connected: for
+        YouTube, how many views each of your recent videos had on each of its
+        first 28 days and the average percentage viewed, read from YouTube
+        Analytics (section 5); for TikTok and Twitch, a daily reading of your
+        recent videos&apos; view counts (section 6a). No AI model is used in the
+        G room: the sentences are fixed text filled with your numbers.
+      </p>
+      <p>
+        We keep these per-day numbers for at most 60 days, and the lessons G
+        picked for you (which lesson, the numbers behind it, your typical views
+        at the time, and whether you added it to your Content Plan). They are
+        visible only to you, never to companies. Disconnecting a platform deletes
+        its numbers at once; closing your account deletes all of it.
+      </p>
+
       <h2>5. Google user data and YouTube API Services</h2>
       <p>
         Green Light uses <strong>YouTube API Services</strong>. If you connect
@@ -426,7 +445,9 @@ export default function PrivacyPage() {
         <li>
           <strong>View YouTube Analytics reports for your channel</strong> (
           <code>yt-analytics.readonly</code>) — used to retrieve the share of
-          your channel&apos;s views by country over the last 90 days.
+          your channel&apos;s views by country over the last 90 days, and, for
+          the G room (section 4c), the daily views and average percentage viewed
+          of your recent videos over their first 28 days.
         </li>
       </ul>
       <p>
@@ -562,7 +583,8 @@ export default function PrivacyPage() {
         account. With it we read only: your account&apos;s id and handle, and
         where the platform provides them your follower count, your number of
         videos and the view counts of your most recent videos (we store their
-        median). We ask for no permission to post, message or change anything,
+        median, and, for the G room, each recent video&apos;s count once a day
+        during its first 28 days; section 4c). We ask for no permission to post, message or change anything,
         and these platforms give us no information about where your audience
         is, so that part of your media kit stays self-reported.
       </p>
@@ -755,6 +777,11 @@ export default function PrivacyPage() {
           to 5 videos you chose and what the AI learnt from it (section 4b),
           until you delete it on the My style page or close your account. The sound
           itself is not kept.
+        </li>
+        <li>
+          <strong>G room</strong> — your videos&apos; per-day view counts for at
+          most 60 days, deleted at once when you disconnect that platform; the
+          weekly lessons until you close your account (section 4c).
         </li>
         <li>
           <strong>Rate-limit counters</strong> — overwritten continuously; they

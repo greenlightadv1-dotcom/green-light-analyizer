@@ -35,6 +35,7 @@ const ar: Dictionary = {
     portfolio: "معرض الأعمال",
     content: "لوحة الأفكار",
     contentPlan: "خطة المحتوى",
+    gRoom: "غرفة G",
     myStyle: "أسلوبي",
     analyzer: "المحلل اليدوي",
     mediaKit: "الملف الإعلامي",

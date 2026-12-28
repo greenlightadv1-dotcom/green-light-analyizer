@@ -84,6 +84,8 @@ test("invalid_grant deletes the token and every piece of the creator's YouTube A
     [
       ["media_kit_videos", [["creator_id", "creator-1"], ["platform", "youtube"]]],
       ["media_kit_snapshots", [["creator_id", "creator-1"], ["platform", "youtube"]]],
+      // The G room's per-video curves (0067).
+      ["video_daily_views", [["user_id", "creator-1"], ["platform", "youtube"]]],
     ],
   );
   assert.deepEqual(state.saved, [], "no token is saved");

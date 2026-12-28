@@ -1,5 +1,6 @@
 import "server-only";
 
+import { purgeVideoCurves } from "@/lib/g-room/purge";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
 import { deleteOAuthConnection, getOAuthConnection, saveOAuthTokens } from "./tokens";
@@ -180,6 +181,9 @@ export async function purgeYouTubeData(creatorId: string): Promise<void> {
       .eq("platform", "youtube");
     if (deleteError) log.error("youtube_data.purge_rows_failed", { creator_id: creatorId, table, error: deleteError });
   }
+
+  // The G room's per-video curves (0067): YouTube Analytics data too.
+  await purgeVideoCurves(creatorId, "youtube");
 
   await deleteOAuthConnection(creatorId, "youtube");
 }

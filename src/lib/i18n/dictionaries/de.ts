@@ -35,6 +35,7 @@ const de: Dictionary = {
     portfolio: "Portfolio",
     content: "Ideenboard",
     contentPlan: "Content-Plan",
+    gRoom: "G-Raum",
     myStyle: "Mein Stil",
     analyzer: "Manueller Analyzer",
     mediaKit: "Media-Kit",

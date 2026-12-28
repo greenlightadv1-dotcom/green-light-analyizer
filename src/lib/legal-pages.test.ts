@@ -10,7 +10,7 @@ import { DSR_RESPONSE_WORKING_DAYS } from "./constants/legal.ts";
  * the points the review asked for.
  */
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
-const sections = (src: string) => [...src.matchAll(/<h2>([0-9]+[a-zأب]?)\./g)].map((m) => m[1].replace("أ", "a").replace("ب", "b"));
+const sections = (src: string) => [...src.matchAll(/<h2>([0-9]+[a-zأبج]?)\./g)].map((m) => m[1].replace("أ", "a").replace("ب", "b").replace("ج", "c"));
 
 for (const doc of ["terms", "privacy"] as const) {
   test(`${doc}: the Arabic page has the same numbered sections as the English one`, () => {

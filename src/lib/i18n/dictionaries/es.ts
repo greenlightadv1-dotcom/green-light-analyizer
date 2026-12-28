@@ -35,6 +35,7 @@ const es: Dictionary = {
     portfolio: "Portafolio",
     content: "Tablero de ideas",
     contentPlan: "Plan de contenido",
+    gRoom: "Sala G",
     myStyle: "Mi estilo",
     analyzer: "Analizador manual",
     mediaKit: "Kit de medios",
