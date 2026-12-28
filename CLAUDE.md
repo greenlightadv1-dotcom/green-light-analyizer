@@ -2043,7 +2043,14 @@ Not deployed until the PR merges. **Migration 0064 (`creator_style_profiles`) is
 - **Platform AI:** the Content Plan (month plan, batch fit, sections via `channelData`), the daily idea (prompt + fit check) and the creator's negotiation reply draft (`voice`) use it when present; nothing changes without one. It never reaches a company-side view.
 - **Privacy:** §4b "Your content style" and a §9 retention line, both languages.
 
-## 48. v0.1.1: "Verified by Green Light" badge, deal progress and money status in the Deal Room (2026-12-28, owner's release plan, due 12 January 2027)
+## 48. YouTube long videos and Shorts each get their own average (2026-12-28, owner-requested)
+
+- **Why:** `avg_views` / `recent_median_views` were the median of the newest ten uploads of any length, so a channel that posts Shorts had its long-video price mixed with Shorts, and the Shorts median (0058) came only from the Shorts that happened to be among the last 50 uploads, told apart by length. The Media Kit card showed only the mixed number.
+- **Now** (`lib/youtube/client.ts`, `engagement.ts` `splitLongAndShorts`): the sync also reads YouTube's own system playlists, `UULF…` (long videos only) and `UUSH…` (Shorts only), the channel id with `UC` swapped for the prefix, 1 quota unit each, plus one `videos.list` for any of their videos older than the last 50 uploads. `recent_median_views` and `recent_views_low/high` are the newest ten long videos; `shorts_*` the newest ten Shorts (three needed, as before). These lists are not in YouTube's documentation: when either fails for anything but a 404, or both 404, the old length rule (three minutes or less = Short) is used; a 404 on one list with the other read means the channel has none of that kind.
+- **`avg_views`** is the long-video median; a channel with no long video keeps the median of all its recent uploads there, so a video deal is still priced, while `recent_median_views` is null and the card says there are no long videos. Engagement still uses the newest ten uploads of any kind.
+- **Card:** a synced YouTube card shows two read-only boxes, long videos and Shorts. Pricing is unchanged in code: a YouTube "post" (a Short) is priced on `shorts_median_views`, everything else on `avg_views`. No migration.
+
+## 49. v0.1.1: "Verified by Green Light" badge, deal progress and money status in the Deal Room (2026-12-28, owner's release plan, due 12 January 2027)
 
 Not deployed until the PR merges. No migration, no env change.
 
@@ -2053,7 +2060,7 @@ Not deployed until the PR merges. No migration, no env change.
 - **Admin-created creators** (no verification case) get the badge only after they open a creator review at `/verification`, which already works for active accounts.
 - **Deal progress (`lib/deals/progress.ts`, pure, tested; `components/deals/DealProgressCard.tsx`):** at the top of every Deal Room, for both sides. Emailed/analyzer rooms: Offer → Talking → Agreed → Paid, and the sponsor pays the creator directly outside Green Light. Discover rooms: the same steps, with the existing `wallet.escrow.direct*` wording. Rooms a collaboration opened: the contract's steps (terms → platform fee → draft → company pays → creator confirms → published, from `collab/payments.ts paymentStage`), the amounts (fee, what the creator receives) and the deadline that matters now (review 3 working days, payment 5, receipt 3), with a link to the collaboration page, where the buttons stay. The room settles deemed approvals (`applyDeadlines`) before reading, as the collaboration page does. While `WALLET_PAUSED`, the old escrow panel is hidden from the room because the card says the same. Text in `i18n/dictionaries/verified.ts` and `deal-progress.ts` (English and Arabic; fr/es/de reuse English).
 
-## 49. v0.1.2: follow-up reminders, content review in the Deal Room, G shows the calculation (2026-12-28, owner's release plan, due 19 January 2027)
+## 50. v0.1.2: follow-up reminders, content review in the Deal Room, G shows the calculation (2026-12-28, owner's release plan, due 19 January 2027)
 
 Not deployed until the PR merges. No migration. One new cron (`vercel.json`, needs `CRON_SECRET` like the others).
 

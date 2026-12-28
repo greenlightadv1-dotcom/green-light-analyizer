@@ -1,6 +1,18 @@
 import "server-only";
 import { log } from "@/lib/log";
-import { meanEngagementRate, medianViews, shortsMedianViews, shortsViewsSpread, viewsSpread } from "./engagement";
+import {
+  LONG_VIDEOS_PREFIX,
+  SHORTS_PREFIX,
+  meanEngagementRate,
+  medianViews,
+  shortsMedianOf,
+  splitLongAndShorts,
+  systemPlaylistId,
+  viewsSpread,
+  RECENT_LONG_MAX,
+  SHORTS_SAMPLE_MAX,
+  type PlaylistRead,
+} from "./engagement";
 import { parseIsoDuration, splitRecentAndTop, type ChannelInputVideo, type ChannelProfileInput } from "./channel-input";
 
 const CHANNELS_ENDPOINT = "https://www.googleapis.com/youtube/v3/channels";
@@ -17,14 +29,25 @@ export type YoutubeChannelStats = {
   videoCount: number | null;
   /** Mean of (likes + comments) / views * 100 across the RECENT_VIDEO_COUNT most recent uploads. */
   engagementRate: number | null;
-  /** Median views of the recent uploads and the sample size (0031). */
+  /**
+   * Median views of the newest long videos (Shorts left out, 2026-12-28) and
+   * the sample size (0031); null when the channel has no long video.
+   */
   recentViews: { median: number; sample: number } | null;
   /**
-   * Median views of the newest Shorts among the last 50 uploads (0058,
-   * engagement.shortsMedianViews); null with fewer than three Shorts.
+   * Median views of the newest RECENT_VIDEO_COUNT uploads of any kind: the
+   * stand-in for avg_views on a channel with no long video, so a video deal
+   * still has a reach to be priced on (as before 2026-12-28).
+   */
+  allViews: { median: number; sample: number } | null;
+  /**
+   * Median views of the newest Shorts (0058); null with fewer than three.
+   * From YouTube's own Shorts list since 2026-12-28 (engagement.splitLongAndShorts).
    */
   shortsViews: { median: number; sample: number } | null;
-  /** The middle half (25th–75th percentile) of the same recent uploads' views, for the forecast (0060). */
+  /** How long videos and Shorts were told apart: YouTube's own lists, or the length rule. */
+  kindBasis: "playlists" | "length";
+  /** The middle half (25th–75th percentile) of the same long videos' views, for the forecast (0060). */
   recentSpread: { low: number; high: number } | null;
   /** The middle half of the same Shorts' views (0060); null whenever shortsViews is. */
   shortsSpread: { low: number; high: number } | null;
@@ -152,6 +175,34 @@ async function fetchRecentVideoIds(
   }
 }
 
+/**
+ * The newest video ids of one of a channel's system playlists (long videos
+ * "UULF…" or Shorts "UUSH…"), newest first; "missing" on a 404 (YouTube has
+ * no such list for the channel, e.g. no Shorts at all); null on any other
+ * failure, so the caller falls back to the length rule.
+ */
+async function fetchSystemPlaylist(key: string, playlistId: string | null, count: number): Promise<PlaylistRead> {
+  if (!playlistId) return null;
+  try {
+    const url = `${PLAYLIST_ITEMS_ENDPOINT}?part=contentDetails&playlistId=${encodeURIComponent(playlistId)}&maxResults=${count}&key=${encodeURIComponent(key)}`;
+    const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    if (response.status === 404) return "missing";
+    if (!response.ok) {
+      log.warn("youtube.system_playlist_failed", { status: response.status, kind: playlistId.slice(0, 4) });
+      return null;
+    }
+    const body: { items?: { contentDetails?: { videoId?: string; videoPublishedAt?: string } }[] } = await response.json();
+    return (body.items ?? [])
+      .map((item, i) => ({ id: item.contentDetails?.videoId ?? "", at: Date.parse(item.contentDetails?.videoPublishedAt ?? ""), i }))
+      .filter((v) => /^[A-Za-z0-9_-]{6,20}$/.test(v.id))
+      // Newest first by publication time, the list's own order breaking ties.
+      .sort((a, b) => (Number.isFinite(a.at) && Number.isFinite(b.at) && a.at !== b.at ? b.at - a.at : a.i - b.i))
+      .map((v) => v.id);
+  } catch {
+    return null;
+  }
+}
+
 type VideoDetails = {
   id?: string;
   title?: string;
@@ -236,27 +287,55 @@ export async function fetchYoutubeChannelStats(
 
   let engagementRate: number | null = null;
   let recentViews: { median: number; sample: number } | null = null;
+  let allViews: { median: number; sample: number } | null = null;
   let shortsViews: { median: number; sample: number } | null = null;
+  let kindBasis: "playlists" | "length" = "length";
   let recentSpread: { low: number; high: number } | null = null;
   let shortsSpread: { low: number; high: number } | null = null;
   let videos: SyncedVideoRow[] | null = null;
   let videosComplete = false;
   if (channel.uploadsPlaylistId) {
-    const ids = await fetchRecentVideoIds(key, channel.uploadsPlaylistId, ANALYTICS_VIDEO_COUNT);
+    // The uploads list plus YouTube's own long-video and Shorts lists, read
+    // together: a channel whose last 50 uploads hold few Shorts (or few long
+    // videos) still gets both medians, and no length guess is needed.
+    const [ids, longList, shortsList] = await Promise.all([
+      fetchRecentVideoIds(key, channel.uploadsPlaylistId, ANALYTICS_VIDEO_COUNT),
+      fetchSystemPlaylist(key, systemPlaylistId(channel.channelId, LONG_VIDEOS_PREFIX), RECENT_LONG_MAX),
+      fetchSystemPlaylist(key, systemPlaylistId(channel.channelId, SHORTS_PREFIX), SHORTS_SAMPLE_MAX),
+    ]);
     if (ids) {
       const details = await fetchVideoDetails(key, ids.map((v) => v.id));
-      const byId = new Map(details.map((d) => [d.id, d]));
+      // Long videos or Shorts older than the last 50 uploads: one more
+      // videos.list call (at most 20 ids) for their counts.
+      const known = new Set(ids.map((v) => v.id));
+      const extra = [...(Array.isArray(longList) ? longList : []), ...(Array.isArray(shortsList) ? shortsList : [])].filter(
+        (id, i, all) => !known.has(id) && all.indexOf(id) === i,
+      );
+      const extraDetails = extra.length ? await fetchVideoDetails(key, extra.slice(0, 50)) : [];
+      const byId = new Map<string, VideoDetails>(
+        [...details, ...extraDetails].flatMap((d) => (d.id ? [[d.id, d] as const] : [])),
+      );
       // Playlist order (newest first); a video the API did not return is left out.
       const ordered = ids.filter((v) => byId.has(v.id)).map((v) => ({ v, d: byId.get(v.id)! }));
-      // Unchanged inputs for pricing: the newest RECENT_VIDEO_COUNT only.
+      // Engagement keeps its inputs: the newest RECENT_VIDEO_COUNT uploads.
       const newest = ordered.slice(0, RECENT_VIDEO_COUNT).map((x) => x.d);
       engagementRate = meanEngagementRate(newest);
-      recentViews = medianViews(newest);
-      // Shorts are priced on their own reach (v0.0.1): the newest Shorts in the 50.
-      shortsViews = shortsMedianViews(ordered.map((x) => x.d));
+      allViews = medianViews(newest);
+      // Long videos and Shorts each on their own reach (2026-12-28): the
+      // long-video median no longer mixes Shorts in, and Shorts come from
+      // YouTube's own Shorts list.
+      const split = splitLongAndShorts(
+        ordered.map((x) => x.d),
+        byId,
+        longList,
+        shortsList,
+      );
+      kindBasis = split.basis;
+      recentViews = medianViews(split.long);
+      shortsViews = shortsMedianOf(split.shorts);
       // The forecast's range (0060): the middle half of the same two samples.
-      recentSpread = viewsSpread(newest.map((d) => d.viewCount));
-      shortsSpread = shortsViews ? shortsViewsSpread(ordered.map((x) => x.d)) : null;
+      recentSpread = viewsSpread(split.long.map((d) => d.viewCount));
+      shortsSpread = shortsViews ? viewsSpread(split.shorts.map((d) => d.viewCount)) : null;
       if (details.length || !ids.length) {
         videos = ordered.map(({ v, d }) => ({
           video_id: v.id,
@@ -279,7 +358,9 @@ export async function fetchYoutubeChannelStats(
     videoCount: channel.statistics?.videoCount ? Number(channel.statistics.videoCount) : null,
     engagementRate,
     recentViews,
+    allViews,
     shortsViews,
+    kindBasis,
     recentSpread,
     shortsSpread,
     videos,
