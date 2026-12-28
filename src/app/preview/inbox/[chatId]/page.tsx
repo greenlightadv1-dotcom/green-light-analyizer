@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { DealRoomView } from "@/components/views/DealRoomView";
 import { buildDirectReply } from "@/lib/deals/reply-template";
 import { mockChats, mockMessages, mockProfile } from "@/lib/preview/mock";
+import { dealProgress } from "@/lib/deals/progress";
 
 export const metadata: Metadata = { title: "Deal room · Preview" };
 
@@ -36,6 +37,7 @@ export default async function PreviewDealRoom({
 
   return (
     <DealRoomView
+      progress={dealProgress({ dealStatus: chat.deal_status, inApp: !!chat.company_id, viewer: "creator", collaboration: null, deliverables: [] })}
       chat={chat}
       chatId={chatId}
       messages={messages}

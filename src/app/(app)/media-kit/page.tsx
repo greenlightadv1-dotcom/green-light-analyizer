@@ -4,6 +4,7 @@ import { requireCreatorFeatures } from "@/lib/auth";
 import { listKitVideos, listMediaKits, listSnapshots } from "@/lib/media-kit/queries";
 import { oauthConfigured } from "@/lib/oauth/config";
 import { credentials } from "@/lib/connect/server";
+import { loadVerifiedStatus } from "@/lib/verified/server";
 
 export const metadata: Metadata = { title: "Media kit" };
 /**
@@ -30,7 +31,12 @@ export default async function MediaKitPage({
   searchParams: Promise<{ oauth_connected?: string; oauth_error?: string; account_connected?: string; connect_error?: string }>;
 }) {
   const profile = await requireCreatorFeatures();
-  const [kits, snapshots, videos] = await Promise.all([listMediaKits(profile.id), listSnapshots(profile.id), listKitVideos(profile.id)]);
+  const [kits, snapshots, videos, verified] = await Promise.all([
+    listMediaKits(profile.id),
+    listSnapshots(profile.id),
+    listKitVideos(profile.id),
+    loadVerifiedStatus(profile.id),
+  ]);
   const { oauth_connected, oauth_error, account_connected, connect_error } = await searchParams;
 
   return (
@@ -39,6 +45,7 @@ export default async function MediaKitPage({
       kits={kits}
       snapshots={snapshots}
       videos={videos}
+      verified={verified}
       oauthConnected={oauth_connected ?? null}
       oauthError={oauth_error ?? null}
       accountConnected={account_connected ?? null}

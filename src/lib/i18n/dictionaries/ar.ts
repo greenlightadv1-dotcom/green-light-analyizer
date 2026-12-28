@@ -8,6 +8,8 @@ import { invitesAr } from "./invites.ts";
 import { firstEmailAr } from "./first-email.ts";
 import { worthAr } from "./worth.ts";
 import { campaignAr } from "./campaign.ts";
+import { verifiedAr } from "./verified.ts";
+import { dealProgressAr } from "./deal-progress.ts";
 import { claudeConnectorAr } from "./claude-connector.ts";
 import { identityConsentAr } from "./identity-consent.ts";
 import { forecastAr } from "./forecast.ts";
@@ -2683,6 +2685,8 @@ const ar: Dictionary = {
   ...legalConsentAr,
   ...authFlowAr,
   ...dealPayAr,
+  ...verifiedAr,
+  ...dealProgressAr,
 };
 
 export default ar;
