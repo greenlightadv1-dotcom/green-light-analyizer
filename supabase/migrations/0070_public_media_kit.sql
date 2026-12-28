@@ -27,7 +27,7 @@
 --
 -- ACCESS anon + authenticated may execute (the page is public on purpose).
 -- PREREQUISITES 0017, 0028 (public_profile_settings), the media kit tables.
--- IDEMPOTENT. NOT APPLIED until the owner says yes.
+-- IDEMPOTENT. Applied to the live database on 2026-12-28 on the owner's yes.
 --
 -- ROLLBACK (the page falls back to the old card; ask first):
 --   drop function if exists public.creator_public_media_kit(text);
