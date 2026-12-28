@@ -104,3 +104,74 @@ export function shortsViewsSpread(
   if (shorts.filter((v) => typeof v.viewCount === "number").length < SHORTS_SAMPLE_MIN) return null;
   return viewsSpread(shorts.map((v) => v.viewCount));
 }
+
+/**
+ * Long videos and Shorts, told apart (2026-12-28). YouTube keeps two system
+ * playlists beside a channel's uploads list ("UU…"): "UULF…" holds its long
+ * videos only and "UUSH…" its Shorts only, the same lists the channel page's
+ * Videos and Shorts tabs show. They are read with playlistItems.list like the
+ * uploads list (1 quota unit each). They are not in YouTube's documentation,
+ * so when neither can be read the old rule by length (isLikelyShort) is used.
+ */
+export const LONG_VIDEOS_PREFIX = "UULF";
+export const SHORTS_PREFIX = "UUSH";
+
+/** A channel id "UC…" to one of its system playlists ("UULF…", "UUSH…"); null for an id of another shape. */
+export function systemPlaylistId(channelId: string, prefix: string): string | null {
+  return /^UC[A-Za-z0-9_-]{20,}$/.test(channelId) ? prefix + channelId.slice(2) : null;
+}
+
+/**
+ * One system playlist's read: the video ids newest first, "missing" when
+ * YouTube answered 404 (a channel with no Short has no Shorts list), or null
+ * on any other failure (quota, network).
+ */
+export type PlaylistRead = string[] | "missing" | null;
+
+export type KindSplit<T> = {
+  /** Newest long videos, at most RECENT_LONG_MAX. */
+  long: T[];
+  /** Newest Shorts, at most SHORTS_SAMPLE_MAX. */
+  shorts: T[];
+  /** "playlists" when YouTube's own lists told them apart, "length" for the fallback rule. */
+  basis: "playlists" | "length";
+};
+
+/** The newest this many long videos give the long-video median, the same window as before. */
+export const RECENT_LONG_MAX = 10;
+
+/**
+ * Splits the uploads into long videos and Shorts. `byId` holds the details of
+ * every video read (uploads plus the two lists); `uploads` is the uploads list,
+ * newest first. With at least one of the two lists read and neither failing
+ * for another reason, the lists decide and a 404 counts as empty. Otherwise
+ * the uploads are split by length: a Short is three minutes or less, a long
+ * video longer than that (live streams and premieres, of zero length, in
+ * neither).
+ */
+export function splitLongAndShorts<T extends { durationSec?: number | null }>(
+  uploads: T[],
+  byId: Map<string, T>,
+  longList: PlaylistRead,
+  shortsList: PlaylistRead,
+): KindSplit<T> {
+  const usable = longList !== null && shortsList !== null && (Array.isArray(longList) || Array.isArray(shortsList));
+  if (usable) {
+    const pick = (list: PlaylistRead, max: number) =>
+      (Array.isArray(list) ? list : []).map((id) => byId.get(id)).filter((v): v is T => v !== undefined).slice(0, max);
+    return { long: pick(longList, RECENT_LONG_MAX), shorts: pick(shortsList, SHORTS_SAMPLE_MAX), basis: "playlists" };
+  }
+  return {
+    long: uploads
+      .filter((v) => typeof v.durationSec === "number" && Number.isFinite(v.durationSec) && v.durationSec > SHORT_MAX_SECONDS)
+      .slice(0, RECENT_LONG_MAX),
+    shorts: newestShorts(uploads),
+    basis: "length",
+  };
+}
+
+/** Median views of Shorts already chosen (newest first), or null with fewer than SHORTS_SAMPLE_MIN. */
+export function shortsMedianOf(shorts: VideoEngagementInput[]): { median: number; sample: number } | null {
+  const result = medianViews(shorts);
+  return result && result.sample >= SHORTS_SAMPLE_MIN ? result : null;
+}
