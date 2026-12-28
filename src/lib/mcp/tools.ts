@@ -13,6 +13,7 @@ import { maskSensitiveData } from "@/lib/mask";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { LIST_FIELDS, TEXT_FIELDS, readStyle } from "@/lib/style/profile";
 import { loadStyle, saveStyle } from "@/lib/style/server";
+import { EDITABLE_STATUSES, MAX_ITEMS_PER_CALL, planKey, readPlanEdit, readPlanItems } from "./plan-input";
 import { parseTikTokVideos, parseTwitchVideos, summarize, youtubeItem, type ContentItem } from "./content-core";
 import {
   ToolError,
@@ -26,10 +27,13 @@ import {
 /**
  * The connector's tools (CLAUDE.md §46). Phase 1 is read-only by the owner's
  * decision: nothing here sends, pays or changes a deal, and every tool is
- * annotated readOnlyHint, except save_my_style (§47), the one write: it saves
- * the creator's own content style profile, when they ask Claude to, and
- * replaces their previous version (annotated readOnlyHint false,
- * destructiveHint false, idempotentHint true). Every read is the service role scoped by
+ * annotated readOnlyHint, except two writes the creator asks Claude for:
+ * save_my_style (§47), which replaces their content style profile, and
+ * add_to_content_plan (2026-12-28), which adds ideas to their own Content
+ * Plan and skips any already planned (both readOnlyHint false,
+ * destructiveHint false, idempotentHint true), and update_content_plan_item,
+ * which edits one of their own plan items (destructiveHint true: it can
+ * overwrite their text; it never deletes). None of them changes a deal. Every read is the service role scoped by
  * ctx.profile.id, which came from a verified access token and a live grant
  * (oauth-server.authenticateMcp), never from a tool argument.
  *
@@ -53,7 +57,7 @@ function creatorOnly(ctx: McpContext) {
   if (ctx.profile.role !== "creator") throw new ToolError("This tool is for creator accounts. Your Green Light account is a " + ctx.profile.role + " account.");
 }
 
-async function charge(action: "mcp_call" | "style_write", ctx: McpContext) {
+async function charge(action: "mcp_call" | "style_write" | "content_plan_write", ctx: McpContext) {
   const limit = await consumeRateLimit(action, ctx.profile.id);
   if (!limit.allowed) throw new ToolError(limit.message);
 }
@@ -398,7 +402,7 @@ const getMyContentPlan: Tool<McpContext> = {
     title: "Get my content plan",
     description:
       "Returns the creator's Content Plan from greenlightadvs.com for a date range: each planned item's date, status (idea, drafting, ready, published), title, idea and opening hook. " +
-      "Use it to build on what the creator already planned instead of repeating it. Read-only: Claude cannot add to the plan. Creator accounts only.",
+      "Use it to build on what the creator already planned instead of repeating it, before add_to_content_plan, and to get the item_id that update_content_plan_item needs. Creator accounts only.",
     inputSchema: {
       type: "object",
       properties: {
@@ -420,7 +424,7 @@ const getMyContentPlan: Tool<McpContext> = {
     await charge("mcp_call", ctx);
     const { data, error } = await ctx.admin
       .from("content_plan_items")
-      .select("plan_date, status, source, title, idea, hook, scenes, script, thumbnail_brief")
+      .select("id, plan_date, status, source, title, idea, hook, scenes, script, thumbnail_brief")
       .eq("user_id", ctx.profile.id)
       .gte("plan_date", from)
       .lte("plan_date", to)
@@ -428,9 +432,10 @@ const getMyContentPlan: Tool<McpContext> = {
       .limit(150);
     if (error) throw new ToolError("Your Content Plan could not be read right now. Try again later.");
     const items = (data ?? []).map((i) => ({
+      item_id: i.id,
       date: i.plan_date,
       status: i.status,
-      written_by: i.source === "ai" ? "green_light_ai" : "you",
+      written_by: i.source === "ai" ? "ai" : "you",
       title: i.title,
       idea: i.idea,
       hook: String(i.hook ?? "").slice(0, 600),
@@ -519,6 +524,172 @@ const getMyStyle: Tool<McpContext> = {
   },
 };
 
+
+// --- add_to_content_plan --------------------------------------------------------------
+
+const addToContentPlan: Tool<McpContext> = {
+  definition: {
+    name: "add_to_content_plan",
+    title: "Add to my content plan",
+    description:
+      "Adds video ideas to the creator's own Content Plan on greenlightadvs.com, one item per planned video on a day: a title, and optionally the idea, opening hook, scenes, script and thumbnail brief. " +
+      "Call it when the creator asks to add, save or put a plan, a week or a month of ideas into Green Light. Read get_my_content_plan and get_my_style first, so new items follow their style and don't repeat what is planned. " +
+      `Up to ${MAX_ITEMS_PER_CALL} items per call, dated from a week ago to a year ahead. An item with the same day and title as one already planned is skipped. ` +
+      "Items are added as ideas; the creator edits, moves or deletes them on the Content Plan page. Nothing is posted anywhere. Creator accounts only.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        items: {
+          type: "array",
+          minItems: 1,
+          maxItems: MAX_ITEMS_PER_CALL,
+          items: {
+            type: "object",
+            properties: {
+              date: { type: "string", description: "The day to plan it for, YYYY-MM-DD." },
+              title: { type: "string", maxLength: 160, description: "The video's title." },
+              idea: { type: "string", maxLength: 1000, description: "What the video is about." },
+              hook: { type: "string", maxLength: 2000, description: "The opening lines." },
+              script: { type: "string", maxLength: 20000, description: "A full script, if the creator asked for one." },
+              thumbnail_brief: { type: "string", maxLength: 3000, description: "What the thumbnail shows." },
+              scenes: {
+                type: "array",
+                maxItems: 30,
+                items: {
+                  type: "object",
+                  properties: {
+                    see: { type: "string", description: "What is on screen." },
+                    say: { type: "string", description: "What is said." },
+                    seconds: { type: "number", minimum: 0, maximum: 3600 },
+                  },
+                  required: ["see", "say"],
+                  additionalProperties: false,
+                },
+              },
+            },
+            required: ["date", "title"],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ["items"],
+      additionalProperties: false,
+    },
+    annotations: { title: "Add to my content plan", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  async run(args, ctx) {
+    creatorOnly(ctx);
+    const read = readPlanItems(args, new Date());
+    if (!read.ok) throw new ToolError(read.error);
+    await charge("mcp_call", ctx);
+    await charge("content_plan_write", ctx);
+    const dates = [...new Set(read.items.map((i) => i.plan_date))];
+    const { data: existing, error: readError } = await ctx.admin
+      .from("content_plan_items")
+      .select("plan_date, title")
+      .eq("user_id", ctx.profile.id)
+      .in("plan_date", dates);
+    if (readError) throw new ToolError("Your Content Plan could not be read right now. Try again later.");
+    const seen = new Set((existing ?? []).map((e) => planKey(String(e.plan_date), String(e.title ?? ""))));
+    const fresh = read.items.filter((i) => {
+      const key = planKey(i.plan_date, i.title);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    const skipped = read.items.length - fresh.length;
+    if (fresh.length === 0) {
+      return { added: 0, skipped_already_planned: skipped, see_and_edit_at: `${siteUrl()}/content-plan` };
+    }
+    const { data: kit } = await ctx.admin.from("media_kits").select("id").eq("creator_id", ctx.profile.id).eq("platform", "youtube").maybeSingle();
+    const { error } = await ctx.admin.from("content_plan_items").insert(
+      fresh.map((i) => ({ ...i, user_id: ctx.profile.id, media_kit_id: (kit?.id as string | undefined) ?? null, status: "idea" as const, source: "ai" as const })),
+    );
+    if (error) {
+      throw new ToolError(
+        error.message?.includes("content_plan:too_many")
+          ? "The Content Plan is full (400 items). The creator can delete old items on greenlightadvs.com/content-plan first."
+          : "Green Light could not save these items. Try again in a minute.",
+      );
+    }
+    return {
+      added: fresh.length,
+      skipped_already_planned: skipped,
+      days: [...new Set(fresh.map((i) => i.plan_date))].sort(),
+      see_and_edit_at: `${siteUrl()}/content-plan`,
+    };
+  },
+};
+
+
+// --- update_content_plan_item ---------------------------------------------------------
+
+const updateContentPlanItem: Tool<McpContext> = {
+  definition: {
+    name: "update_content_plan_item",
+    title: "Edit an item in my content plan",
+    description:
+      "Edits one item of the creator's own Content Plan on greenlightadvs.com: its title, idea, hook, scenes, script, thumbnail brief, status (idea, drafting, ready, published) or day. Only the fields sent change; the rest stay as they are. " +
+      "Call it when the creator asks to change, improve, move or finish an item they already planned. Get item_id from get_my_content_plan, and show the creator what you will change before you change a script or hook they wrote themselves. " +
+      "It cannot delete an item: the creator deletes on the Content Plan page. Creator accounts only.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        item_id: { type: "string", description: "The item_id from get_my_content_plan." },
+        title: { type: "string", maxLength: 160 },
+        idea: { type: "string", maxLength: 1000 },
+        hook: { type: "string", maxLength: 2000 },
+        script: { type: "string", maxLength: 20000 },
+        thumbnail_brief: { type: "string", maxLength: 3000 },
+        scenes: {
+          type: "array",
+          maxItems: 30,
+          items: {
+            type: "object",
+            properties: {
+              see: { type: "string", description: "What is on screen." },
+              say: { type: "string", description: "What is said." },
+              seconds: { type: "number", minimum: 0, maximum: 3600 },
+            },
+            required: ["see", "say"],
+            additionalProperties: false,
+          },
+        },
+        status: { type: "string", enum: [...EDITABLE_STATUSES] },
+        date: { type: "string", description: "Move it to this day, YYYY-MM-DD." },
+      },
+      required: ["item_id"],
+      additionalProperties: false,
+    },
+    annotations: { title: "Edit an item in my content plan", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  },
+  async run(args, ctx) {
+    creatorOnly(ctx);
+    const itemId = readUuid(args, "item_id");
+    const edit = readPlanEdit(args, new Date());
+    if (!edit.ok) throw new ToolError(edit.error);
+    await charge("mcp_call", ctx);
+    await charge("content_plan_write", ctx);
+    // Scoped to the caller twice: the read and the write both match user_id.
+    const { data: item } = await ctx.admin.from("content_plan_items").select("id").eq("id", itemId).eq("user_id", ctx.profile.id).maybeSingle();
+    if (!item) throw new ToolError("No item with that id in your Content Plan. Use get_my_content_plan to see your items.");
+    const { data, error } = await ctx.admin
+      .from("content_plan_items")
+      .update(edit.patch)
+      .eq("id", itemId)
+      .eq("user_id", ctx.profile.id)
+      .select("id, plan_date, status, title")
+      .maybeSingle();
+    if (error || !data) throw new ToolError("Green Light could not save this change. Try again in a minute.");
+    return {
+      updated: true,
+      changed: Object.keys(edit.patch).map((k) => (k === "plan_date" ? "date" : k)),
+      item: { item_id: data.id, date: data.plan_date, status: data.status, title: data.title },
+      see_and_edit_at: `${siteUrl()}/content-plan/${data.plan_date}`,
+    };
+  },
+};
+
 export const MCP_TOOLS: readonly Tool<McpContext>[] = [
   analyzeOnGreenLight,
   listMyDeals,
@@ -526,6 +697,8 @@ export const MCP_TOOLS: readonly Tool<McpContext>[] = [
   suggestReply,
   getMyContentStats,
   getMyContentPlan,
+  addToContentPlan,
+  updateContentPlanItem,
   getMyStyle,
   saveMyStyle,
 ];
