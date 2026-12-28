@@ -1,6 +1,6 @@
 -- ===========================================================================
 -- 0066 — The creator's voice, learnt from their own videos (owner-requested,
--- 2026-12-28). CLAUDE.md §49.
+-- 2026-12-28). CLAUDE.md §52.
 --
 -- WHAT
 --   * creator_voice_samples: the TEXT of the first ~90 seconds of a video the

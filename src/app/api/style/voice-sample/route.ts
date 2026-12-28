@@ -9,7 +9,7 @@ import { addSample } from "@/lib/style/voice-server";
 import { VOICE_LIMITS } from "@/lib/style/voice";
 
 /**
- * One voice sample (0066, CLAUDE.md §49): the browser sends the first 90
+ * One voice sample (0066, CLAUDE.md §52): the browser sends the first 90
  * seconds of the creator's own video as a small WAV (it never uploads the
  * video), with the consent box ticked. The sound goes to Groq's Whisper for
  * this request only and is never stored; the text is masked and saved.

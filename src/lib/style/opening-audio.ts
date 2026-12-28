@@ -4,7 +4,7 @@ import { WAV_RATE, encodeWav, isSilent } from "./wav";
 
 /**
  * Reads the first `seconds` of sound from a video or audio file the creator
- * picked, entirely in their browser, and returns it as a small WAV (§49).
+ * picked, entirely in their browser, and returns it as a small WAV (§52).
  * The file itself never leaves the device.
  */
 

@@ -8,7 +8,7 @@ import { readVoice, type CreatorVoice } from "@/lib/style/voice";
 import { deleteSample, deleteVoice, learnVoice, saveVoice } from "@/lib/style/voice-server";
 
 /**
- * Settings → Your voice in videos (0066, CLAUDE.md §49). Creator only; always
+ * Settings → Your voice in videos (0066, CLAUDE.md §52). Creator only; always
  * the session's own id. Learning is one model call, so it spends `voice_learn`
  * and the Content Plan's global breaker first.
  */

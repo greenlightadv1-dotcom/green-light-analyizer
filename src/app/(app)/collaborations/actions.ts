@@ -32,6 +32,9 @@ const str = (fd: FormData, name: string) => String(fd.get(name) ?? "");
 
 function refresh(...paths: string[]) {
   for (const p of ["/briefs", "/opportunities", "/collaborations", "/notifications", ...paths]) revalidatePath(p);
+  // The Deal Room shows the same steps (v0.1.1 progress line, v0.1.2 draft review).
+  revalidatePath("/inbox/[chatId]", "page");
+  revalidatePath("/dashboard");
 }
 
 /** Call a 0026 transition; map a refusal to a translated key. */

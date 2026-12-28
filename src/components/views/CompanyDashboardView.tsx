@@ -13,6 +13,8 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 import type { DealChatListItem } from "@/lib/deals/queries";
 import type { Profile } from "@/lib/auth";
 import { useTranslation } from "@/components/LocaleProvider";
+import { RemindersPanel } from "@/components/reminders/RemindersPanel";
+import type { Reminder } from "@/lib/reminders/rules";
 
 const SPONSORSHIP_TYPE_KEYS: Record<string, string> = {
   video_dedicated: "analyzer.typeVideoDedicated",
@@ -32,9 +34,12 @@ const SPONSORSHIP_TYPE_KEYS: Record<string, string> = {
 export function CompanyDashboardView({
   profile,
   chats,
+  reminders = [],
 }: {
   profile: Profile;
   chats: DealChatListItem[];
+  /** "Waiting for you" (v0.1.2), worked out on the server. */
+  reminders?: Reminder[];
 }) {
   const { t } = useTranslation();
   const recent = chats.slice(0, 5);
@@ -56,6 +61,8 @@ export function CompanyDashboardView({
       {profile.role === "company" && !setup.complete ? (
         <SetupBanner done={setup.done} total={setup.required} gatedNote={!companyDetailsComplete(profile)} />
       ) : null}
+
+      <RemindersPanel reminders={reminders} />
 
       <QuickActions actions={COMPANY_ACTIONS} />
 

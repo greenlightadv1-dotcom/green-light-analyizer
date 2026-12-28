@@ -68,7 +68,9 @@ export type RateLimitAction =
   | "mcp_call"
   | "style_write"
   | "voice_transcribe"
-  | "voice_learn";
+  | "voice_learn"
+  | "news_script"
+  | "news_write";
 
 type Rule = { limit: number; windowSeconds: number; label: "minute" | "hour" | "day" };
 
@@ -310,7 +312,7 @@ const RULES: Record<RateLimitAction, Rule[]> = {
     { limit: 30, windowSeconds: HOUR, label: "hour" },
     { limit: 100, windowSeconds: DAY, label: "day" },
   ],
-  // Voice from the creator's own videos (§49): each sample is one Groq Whisper
+  // Voice from the creator's own videos (§52): each sample is one Groq Whisper
   // call (a free tier of 100 a day for the whole site, also capped globally),
   // and learning is one model call over the samples.
   voice_transcribe: [
@@ -320,6 +322,18 @@ const RULES: Record<RateLimitAction, Rule[]> = {
   voice_learn: [
     { limit: 3, windowSeconds: HOUR, label: "hour" },
     { limit: 6, windowSeconds: DAY, label: "day" },
+  ],
+  // G's "video from today's news" (§51): one model call writes a script from a
+  // headline. A creator normally gets one a day; this leaves room for a few
+  // retries after "not interested". The Content Plan's global breaker sits on top.
+  news_script: [
+    { limit: 2, windowSeconds: 60, label: "minute" },
+    { limit: 4, windowSeconds: DAY, label: "day" },
+  ],
+  // Answering a suggestion and choosing news niches in Settings (§51).
+  news_write: [
+    { limit: 30, windowSeconds: HOUR, label: "hour" },
+    { limit: 200, windowSeconds: DAY, label: "day" },
   ],
   portfolio_write: [
     { limit: 60, windowSeconds: HOUR, label: "hour" },

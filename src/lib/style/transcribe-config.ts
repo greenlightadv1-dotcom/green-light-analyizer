@@ -1,5 +1,5 @@
 /**
- * Which key transcribes a creator's video openings (CLAUDE.md §49): Groq's
+ * Which key transcribes a creator's video openings (CLAUDE.md §52): Groq's
  * Whisper, the owner's choice (2026-12-28). GROQ_API_KEY, or, when the one AI
  * call already points at Groq (AI_ENDPOINT on api.groq.com, §9), the same key
  * it uses. Pure; chat.ts's single text provider is unchanged.

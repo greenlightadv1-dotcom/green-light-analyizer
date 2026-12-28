@@ -5,7 +5,7 @@ import { GROQ_TRANSCRIBE_URL, GROQ_WHISPER_MODEL, groqKey } from "./transcribe-c
 
 /**
  * Sends up to 90 seconds of a creator's own video sound to Groq's Whisper and
- * returns the text (CLAUDE.md §49). The sound is held in memory for this one
+ * returns the text (CLAUDE.md §52). The sound is held in memory for this one
  * request and never stored or logged; neither is the text.
  */
 

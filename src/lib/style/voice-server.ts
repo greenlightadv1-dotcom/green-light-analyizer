@@ -6,7 +6,7 @@ import { defaultModelCall, parseChannelProfile } from "@/lib/ai/channel-profile"
 import { VOICE_LIMITS, buildVoicePrompt, cleanTranscript, parseVoiceAnswer, pickExamples, readVoice, wordsPerSecond, type CreatorVoice } from "./voice";
 
 /**
- * Storage and learning for the creator's voice (0066, CLAUDE.md §49). Service
+ * Storage and learning for the creator's voice (0066, CLAUDE.md §52). Service
  * role, always scoped by the session's own profile id. Every function
  * tolerates 0066 being absent. Nothing here logs a transcript or a voice.
  */

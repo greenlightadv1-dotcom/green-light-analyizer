@@ -44,7 +44,7 @@ export type IdeaInput = {
   recentIdeas: RecentIdea[];
   /** The creator's saved style profile (§47), when they have one. */
   style?: CreatorStyle | null;
-  /** How the creator talks, learnt from their own videos (§49). */
+  /** How the creator talks, learnt from their own videos (§52). */
   voice?: CreatorVoice | null;
 };
 

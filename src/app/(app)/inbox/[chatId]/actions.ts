@@ -405,7 +405,7 @@ async function negotiationDraft(
   if (!limit.allowed) return fallback;
 
   // The creator's saved voice (§47), when they have one: tone and language only.
-  // Without one, the dialect learnt from their own videos (§49).
+  // Without one, the dialect learnt from their own videos (§52).
   const voice = voiceLine((await loadStyle(profile.id))?.style) ?? voiceReplyLine((await loadVoice(profile.id))?.voice);
   const result = await generateReplyDraft({
     creatorName: profile.full_name,

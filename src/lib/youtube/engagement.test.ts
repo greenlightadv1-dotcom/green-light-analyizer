@@ -106,3 +106,52 @@ test("shortsViewsSpread: the same newest Shorts shortsMedianViews uses, none wit
   assert.deepEqual(shortsViewsSpread([long, ...shorts, long]), viewsSpread([1000, 2000, 3000, 4000]));
   assert.equal(shortsViewsSpread([long, shorts[0], shorts[1], long]), null);
 });
+
+// Long videos and Shorts told apart by YouTube's own lists (2026-12-28).
+import { splitLongAndShorts, shortsMedianOf, systemPlaylistId } from "./engagement.ts";
+
+type V = { id: string; durationSec: number | null; viewCount?: number };
+const v = (id: string, durationSec: number | null, viewCount: number): V => ({ id, durationSec, viewCount });
+const mapOf = (list: V[]) => new Map(list.map((x) => [x.id, x]));
+
+test("systemPlaylistId swaps the channel id's UC for the list's prefix", () => {
+  assert.equal(systemPlaylistId("UCX6OQ3DkcsbYNE6H8uQQuVA", "UUSH"), "UUSHX6OQ3DkcsbYNE6H8uQQuVA");
+  assert.equal(systemPlaylistId("UCX6OQ3DkcsbYNE6H8uQQuVA", "UULF"), "UULFX6OQ3DkcsbYNE6H8uQQuVA");
+  assert.equal(systemPlaylistId("not-a-channel", "UUSH"), null);
+});
+
+test("YouTube's lists decide, even for a two-minute long video and Shorts older than the last uploads", () => {
+  const uploads = [v("long2min", 120, 500), v("s1", 30, 9000), v("long1", 900, 1000)];
+  const oldShorts = [v("s2", 40, 7000), v("s3", 50, 8000)];
+  const split = splitLongAndShorts(uploads, mapOf([...uploads, ...oldShorts]), ["long2min", "long1"], ["s1", "s2", "s3"]);
+  assert.equal(split.basis, "playlists");
+  assert.deepEqual(split.long.map((x) => x.id), ["long2min", "long1"]);
+  assert.deepEqual(split.shorts.map((x) => x.id), ["s1", "s2", "s3"]);
+  assert.deepEqual(shortsMedianOf(split.shorts), { median: 8000, sample: 3 });
+});
+
+test("a 404 on the Shorts list means no Shorts when the long list was read", () => {
+  const uploads = [v("a", 60, 100), v("b", 600, 200)];
+  const split = splitLongAndShorts(uploads, mapOf(uploads), ["b"], "missing");
+  assert.equal(split.basis, "playlists");
+  assert.deepEqual(split.shorts, []);
+  assert.deepEqual(split.long.map((x) => x.id), ["b"]);
+});
+
+test("falls back to the length rule when a list could not be read", () => {
+  const uploads = [v("s", 45, 10), v("live", 0, 99), v("l", 1200, 20), v("s2", 170, 30)];
+  for (const [longList, shortsList] of [[null, ["s"]], ["missing", "missing"], [["l"], null]] as const) {
+    const split = splitLongAndShorts(uploads, mapOf(uploads), longList as never, shortsList as never);
+    assert.equal(split.basis, "length");
+    assert.deepEqual(split.long.map((x) => x.id), ["l"]);
+    assert.deepEqual(split.shorts.map((x) => x.id), ["s", "s2"]);
+  }
+});
+
+test("takes the newest ten of each and needs three Shorts for a Shorts median", () => {
+  const longs = Array.from({ length: 12 }, (_, i) => v(`l${i}`, 600, i));
+  const split = splitLongAndShorts(longs, mapOf(longs), longs.map((x) => x.id), ["l0"]);
+  assert.equal(split.long.length, 10);
+  assert.equal(split.long[0].id, "l0");
+  assert.equal(shortsMedianOf([v("x", 20, 5), v("y", 20, 6)]), null);
+});

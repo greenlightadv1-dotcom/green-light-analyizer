@@ -12,7 +12,7 @@ import type { SavedVoice, VoiceSampleRow } from "@/lib/style/voice-server";
 import { deleteMyVoice, deleteMyVoiceSample, learnMyVoice, saveMyVoice } from "@/app/(app)/settings/voice-actions";
 
 /**
- * Settings → Your voice in videos (0066, CLAUDE.md §49). The creator ticks the
+ * Settings → Your voice in videos (0066, CLAUDE.md §52). The creator ticks the
  * consent box and picks 3 to 5 of their videos; each video's first 90 seconds
  * of sound is taken in the browser (the video is never uploaded) and sent to
  * be transcribed. Then "Learn my style" has G describe how they talk, with

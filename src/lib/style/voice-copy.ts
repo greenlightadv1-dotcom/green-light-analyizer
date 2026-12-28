@@ -1,5 +1,5 @@
 /**
- * Text for Settings → Your voice in videos (CLAUDE.md §49), Arabic first and
+ * Text for Settings → Your voice in videos (CLAUDE.md §52), Arabic first and
  * English (French, Spanish and German interfaces show the English). Pure data.
  */
 

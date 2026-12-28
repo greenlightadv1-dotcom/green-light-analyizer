@@ -29,7 +29,7 @@ export type PlanContext = {
   news: NewsItem[];
   /** The creator's saved style profile (§47), when they have one. */
   style?: CreatorStyle | null;
-  /** How the creator talks, learnt from their own videos (§49), when they have taught it. */
+  /** How the creator talks, learnt from their own videos (§52), when they have taught it. */
   voice?: CreatorVoice | null;
 };
 
@@ -54,7 +54,7 @@ export function forModel(text: string, max: number): string {
 
 const withGap = (lines: string[]) => (lines.length ? [...lines, ""] : []);
 
-function channelData(ctx: PlanContext): string[] {
+export function channelData(ctx: PlanContext): string[] {
   const recent = ctx.recentTitles.slice(0, 10).map((t, i) => `${i + 1}. ${fence(t, 120)}`);
   const top = ctx.topTitles.slice(0, 5).map((t, i) => `${i + 1}. ${fence(t.title, 120)} (${t.views ?? "?"} views)`);
   return [
@@ -73,7 +73,7 @@ function channelData(ctx: PlanContext): string[] {
   ];
 }
 
-const langOf = (p: ChannelProfile) => p.dialect ?? p.language;
+export const langOf = (p: ChannelProfile) => p.dialect ?? p.language;
 
 // --- month plan --------------------------------------------------------------
 
@@ -313,7 +313,7 @@ export async function generateSections(
   const maxTokens = Math.min(16_000, REASONING_ROOM + keys.reduce((sum, k) => sum + SECTION_TOKENS[k], 0));
   let note = "";
   const prompt = buildSectionsPrompt(ctx, item, keys);
-  // A hook or script that does not sound like the creator (§49) is never shown:
+  // A hook or script that does not sound like the creator (§52) is never shown:
   // one retry with the reason, then the engine reports itself unavailable.
   for (let round = 0; round < 2; round++) {
     let value: SectionsOut;

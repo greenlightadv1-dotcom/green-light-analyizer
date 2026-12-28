@@ -1,5 +1,5 @@
 /**
- * 16-bit mono PCM WAV encoding for a video's opening seconds (CLAUDE.md §49).
+ * 16-bit mono PCM WAV encoding for a video's opening seconds (CLAUDE.md §52).
  * The browser decodes the creator's own file, keeps the first 90 seconds at
  * 16 kHz mono (what Whisper works at) and sends only this, about 2.9 MB,
  * never the video. Pure — tested in voice.test.ts.

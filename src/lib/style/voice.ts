@@ -2,7 +2,7 @@ import { maskSensitiveData } from "../mask.ts";
 import { isSensitive } from "./profile.ts";
 
 /**
- * The creator's spoken voice, learnt from their own videos (CLAUDE.md §49).
+ * The creator's spoken voice, learnt from their own videos (CLAUDE.md §52).
  *
  * The creator uploads 3 to 5 of their videos. The browser keeps only the first
  * 90 seconds of sound, the server has it transcribed (lib/style/transcribe.ts)
