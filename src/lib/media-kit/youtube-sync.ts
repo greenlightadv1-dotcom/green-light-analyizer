@@ -34,11 +34,14 @@ export async function persistYoutubeStats(
       channel_view_count: stats.viewCount,
       media_count: stats.videoCount,
       ...(stats.engagementRate !== null && { engagement_rate: stats.engagementRate }),
-      // Average views is derived, not typed: the median of the recent uploads
-      // (robust to one viral video). Only overwritten when the API returned a
-      // sample, so a failed video fetch never wipes a good value. It is YouTube
-      // API data, so purge/stale cleanup clear it (youtube-freshness.ts).
-      ...(stats.recentViews && { avg_views: stats.recentViews.median }),
+      // Average views is derived, not typed: the median of the newest long
+      // videos (robust to one viral video; Shorts have their own median since
+      // 2026-12-28). A channel with no long video keeps the median of all its
+      // recent uploads here, so a video deal is still priced on something.
+      // Only overwritten when the API returned a sample, so a failed video
+      // fetch never wipes a good value. It is YouTube API data, so
+      // purge/stale cleanup clear it (youtube-freshness.ts).
+      ...((stats.recentViews ?? stats.allViews) && { avg_views: (stats.recentViews ?? stats.allViews)!.median }),
       recent_median_views: stats.recentViews?.median ?? null,
       recent_views_sample: stats.recentViews?.sample ?? null,
       last_synced_at: now.toISOString(),
