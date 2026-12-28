@@ -3,7 +3,9 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { NEWS_SOURCES, relevantNews } from "./sources";
-import type { NewsHeadline } from "@/components/content/OfficialNewsPanel";
+
+/** A stored headline as G's chat reads it. */
+export type NewsHeadline = { title: string; url: string; published_at: string; source: string; gdelt?: boolean };
 
 /** The name shown for a stored headline: an official feed's name, or a GDELT item's publisher. */
 export function sourceName(sourceId: string, publisher: string | null | undefined): string {
@@ -31,7 +33,7 @@ export function newsTagsFor(terms: string[], platforms: string[]): string[] {
   return [...terms, ...(platforms.includes("youtube") ? ["platform_youtube"] : [])];
 }
 
-export type StoredHeadline = { id: number; title: string; url: string; publisher: string; published_at: string; term: string };
+export type StoredHeadline = { id: number; title: string; url: string; publisher: string; published_at: string; term: string; image_url: string | null };
 
 /**
  * Stored headlines in these niches from the last `days` days, newest first,
@@ -64,6 +66,8 @@ export async function headlinesFor(terms: string[], options: { days?: number; li
       publisher: sourceName(n.source_id, n.publisher),
       published_at: n.published_at,
       term: (n.tags ?? []).find((t) => wanted.has(t)) ?? terms[0],
+      // Before 0069 the column does not exist and this is undefined.
+      image_url: n.image_url ?? null,
     });
     if (out.length >= (options.limit ?? 8)) break;
   }

@@ -17,7 +17,7 @@ import { allCreatorInterests } from "./interests";
  *    the time budget is spent or GDELT answers 429 (then the run stops: the
  *    rest are fetched first next time).
  *
- * Polite: a 10-second timeout, an identifying User-Agent, sequential. A
+ * Polite: a 10-second timeout for feeds and 25 seconds for GDELT, an identifying User-Agent, sequential. A
  * failing source is logged and skipped; nothing is invented to fill it.
  * Sends no notification. Items older than 60 days are deleted.
  */
@@ -33,7 +33,17 @@ async function store(items: (NewsItem | GdeltItem)[]): Promise<string | null> {
   const admin = createAdminClient();
   const { error } = await admin.from("news_items").upsert(items.map((i) => ({ ...i, retrieved_at: now })), { onConflict: "source_id,external_id" });
   if (!error) return null;
-  // Before 0065 news_items has no publisher column: store without it.
+  // Before 0069 news_items has no image_url column: store without it.
+  if (error.code === "42703" || error.code === "PGRST204") {
+    const noImage = items.map((i) => {
+      const { image_url: _image, ...rest } = i as GdeltItem;
+      void _image;
+      return { ...rest, retrieved_at: now };
+    });
+    const { error: again } = await admin.from("news_items").upsert(noImage, { onConflict: "source_id,external_id" });
+    if (!again) return null;
+  }
+  // Before 0065 news_items has no publisher column either: store without it.
   if (error.code === "42703" || error.code === "PGRST204") {
     const bare = items.map((i) => ({ source_id: i.source_id, external_id: i.external_id, title: i.title, url: i.url, published_at: i.published_at, tags: i.tags, retrieved_at: now }));
     const { error: again } = await admin.from("news_items").upsert(bare, { onConflict: "source_id,external_id" });

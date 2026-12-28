@@ -300,7 +300,8 @@ export default function PrivacyPage() {
         person: official feeds (the YouTube Official Blog and game developers&apos;
         announcements on Steam) and The GDELT Project (gdeltproject.org), a
         free public index of world news. We store only the headline, its link,
-        the publisher&apos;s web address and the date, for up to 60 days. Which
+        the publisher&apos;s web address, the link to the article&apos;s own
+        share picture and the date, for up to 60 days. Which
         niches you get news for is detected from your profile and connected
         YouTube channel, and you can change them on the My style page. A plan item that
         used a headline stores that headline&apos;s title and publisher, not a
@@ -310,7 +311,13 @@ export default function PrivacyPage() {
         Once a day the Content Plan can also offer you &ldquo;a video from
         today&apos;s news&rdquo;: our AI provider receives the same channel
         information described above and up to six headlines from your niches,
-        picks one and writes a title, idea, opening and script. We keep the
+        each with the short description its publisher gives it, picks one and
+        writes a two-line summary of it, a title, idea, opening and script. To
+        get each description and picture, our server reads the top of each
+        article&apos;s public page, with no information about you. The card
+        shows the article&apos;s own picture, which your browser loads from the
+        publisher&apos;s site like any picture on the web (it sees your IP
+        address, not which page you came from). We keep the
         suggestion, the headline it came from and your answer (added to your
         plan or not interested), so a headline you turned down is never offered
         again. It is deleted when you close your account.

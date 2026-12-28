@@ -1965,11 +1965,6 @@ const de: Dictionary = {
     },
   },
   content: {
-    news: {
-      title: "Offizielle News zu deinen Themen",
-      intro: "Schlagzeilen nur aus offiziellen Quellen (offizieller YouTube-Blog; Ankündigungen der Spieleentwickler auf Steam), passend zu deinen Kategorien und Spielen. Öffne den Link, um die Quelle zu lesen.",
-      empty: "Noch keine Schlagzeilen für deine Kategorien und Spiele.",
-    },
     title: "Content-Plan",
     description: "Deine privaten Ideen und Entwürfe: Skripte, Hooks, Titel und Beschreibungen. Nur du kannst sie sehen.",
     new: "Neuer Eintrag",
