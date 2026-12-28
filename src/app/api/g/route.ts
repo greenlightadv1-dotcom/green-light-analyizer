@@ -1,4 +1,5 @@
 import { newsFor, newsTagsFor } from "@/lib/news/queries";
+import { interestsFor } from "@/lib/news/interests";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { AiUnavailableError, chatJson } from "@/lib/ai/chat";
@@ -164,7 +165,7 @@ export async function POST(request: Request) {
       // Official headlines for content ideas (0037): stored headline, link,
       // source and date only, so an idea can cite real news (prompt rule 9).
       const news = intents.includes("content")
-        ? await newsFor(newsTagsFor(profile, (ctx.assessment.platforms ?? []).map((p) => p.platform)), 5)
+        ? await newsFor(newsTagsFor((await interestsFor(profile.id)).terms, (ctx.assessment.platforms ?? []).map((p) => p.platform)), 5)
         : [];
       fallback = {
         collaborations: collab.collaborations,

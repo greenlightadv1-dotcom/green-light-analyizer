@@ -295,10 +295,25 @@ export default function PrivacyPage() {
         your thumbnails or videos, and we do not generate images.
       </p>
       <p>
-        To find news we send a search for your niche to Google News from our
-        server, with no information about you; it returns headlines and
-        publisher names, which we keep for 12 hours. A plan item that used a
-        headline stores that headline&apos;s title and publisher, not a link.
+        News comes from a daily search that our server runs once for each
+        niche or game that creators follow, with no information about any
+        person: official feeds (the YouTube Official Blog and game developers&apos;
+        announcements on Steam) and The GDELT Project (gdeltproject.org), a
+        free public index of world news. We store only the headline, its link,
+        the publisher&apos;s web address and the date, for up to 60 days. Which
+        niches you get news for is detected from your profile and connected
+        YouTube channel, and you can change them in Settings. A plan item that
+        used a headline stores that headline&apos;s title and publisher, not a
+        link.
+      </p>
+      <p>
+        Once a day the Content Plan can also offer you &ldquo;a video from
+        today&apos;s news&rdquo;: our AI provider receives the same channel
+        information described above and up to six headlines from your niches,
+        picks one and writes a title, idea, opening and script. We keep the
+        suggestion, the headline it came from and your answer (added to your
+        plan or not interested), so a headline you turned down is never offered
+        again. It is deleted when you close your account.
       </p>
       <p>
         AI suggestions can be wrong, repetitive or similar to what others
@@ -581,9 +596,12 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Google</strong> — YouTube statistics and analytics you have
-          connected, the malicious-URL check applied to links in offers, and
-          Google News, which we query with your niche (and nothing about you)
-          to show headlines in the Content Plan.
+          connected, and the malicious-URL check applied to links in offers.
+        </li>
+        <li>
+          <strong>The GDELT Project</strong> — a public news index that our
+          server searches with a niche or game name (and nothing about you) to
+          show headlines in the Content Plan.
         </li>
         <li>
           <strong>Meta</strong> — Instagram insights and Facebook Page counts you have connected, and

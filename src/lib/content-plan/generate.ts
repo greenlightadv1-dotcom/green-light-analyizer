@@ -51,7 +51,7 @@ export function forModel(text: string, max: number): string {
 
 const withGap = (lines: string[]) => (lines.length ? [...lines, ""] : []);
 
-function channelData(ctx: PlanContext): string[] {
+export function channelData(ctx: PlanContext): string[] {
   const recent = ctx.recentTitles.slice(0, 10).map((t, i) => `${i + 1}. ${fence(t, 120)}`);
   const top = ctx.topTitles.slice(0, 5).map((t, i) => `${i + 1}. ${fence(t.title, 120)} (${t.views ?? "?"} views)`);
   return [
@@ -69,7 +69,7 @@ function channelData(ctx: PlanContext): string[] {
   ];
 }
 
-const langOf = (p: ChannelProfile) => p.dialect ?? p.language;
+export const langOf = (p: ChannelProfile) => p.dialect ?? p.language;
 
 // --- month plan --------------------------------------------------------------
 

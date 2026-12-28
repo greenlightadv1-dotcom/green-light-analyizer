@@ -2654,7 +2654,7 @@ const en = {
   adminNews: {
     refresh: "Refresh from official sources now",
     refreshTitle: "Fetch the official feeds now?",
-    refreshBody: "One request per allow-listed source. Headlines, links and dates are stored; nobody is notified.",
+    refreshBody: "One request per allow-listed source, then one GDELT search per niche creators follow, 5.5 seconds apart. Headlines, links and dates are stored; nobody is notified.",
     allFailed: "No source could be reached. Check the server logs (news.source_failed).",
   },
   adminVerification: {

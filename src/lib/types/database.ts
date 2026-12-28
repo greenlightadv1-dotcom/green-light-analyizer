@@ -758,8 +758,26 @@ export type Database = {
         { media_kit_id: string; creator_id: string; platform?: "youtube"; video_id: string; title?: string | null; published_at?: string | null; view_count?: number | null; like_count?: number | null; comment_count?: number | null; synced_at?: string }
       >;
       news_items: Table<
-        { id: number; source_id: string; external_id: string; title: string; url: string; published_at: string; retrieved_at: string; tags: string[] },
-        { source_id: string; external_id: string; title: string; url: string; published_at: string; retrieved_at?: string; tags?: string[] }
+        { id: number; source_id: string; external_id: string; title: string; url: string; published_at: string; retrieved_at: string; tags: string[]; publisher: string | null },
+        { source_id: string; external_id: string; title: string; url: string; published_at: string; retrieved_at?: string; tags?: string[]; publisher?: string | null }
+      >;
+      /** 0065: a creator's chosen news niches (taxonomy ids); service role only. */
+      creator_news_interests: Table<
+        { user_id: string; terms: string[]; updated_at: string },
+        { user_id: string; terms: string[]; updated_at?: string }
+      >;
+      /** 0065: headlines offered to a creator with G's script, and the answer; service role only. */
+      creator_news_suggestions: Table<
+        {
+          id: string; user_id: string; news_item_id: number | null; headline: string; url: string; publisher: string | null;
+          published_at: string | null; term: string | null; title: string; idea: string; hook: string; script: string;
+          status: "pending" | "accepted" | "declined"; plan_item_id: string | null; created_at: string; decided_at: string | null;
+        },
+        {
+          user_id: string; news_item_id?: number | null; headline: string; url: string; publisher?: string | null;
+          published_at?: string | null; term?: string | null; title?: string; idea?: string; hook?: string; script?: string;
+          status?: "pending" | "accepted" | "declined"; plan_item_id?: string | null; decided_at?: string | null;
+        }
       >;
       company_member_scopes: Table<{ member_id: string; company_id: string; scope: string; granted_by: string | null; granted_at: string }, { member_id: string; company_id: string; scope: string; granted_by?: string | null }>;
       company_permission_events: Table<{ id: number; company_id: string; member_id: string; actor_id: string | null; scope: string; action: "grant" | "revoke" | "cleared_on_relink"; created_at: string }, never>;
