@@ -5,7 +5,7 @@ import { newsEnabled } from "@/lib/news/sources";
 import { refreshNews } from "@/lib/news/refresh";
 
 /**
- * Daily news refresh (0037, 0065; CLAUDE.md §48): official feeds, then GDELT
+ * Daily news refresh (0037, 0065; CLAUDE.md §51): official feeds, then GDELT
  * for every niche a creator follows. Scheduled in vercel.json, so it runs by
  * itself once a day. Needs CRON_SECRET (Vercel sends it); NEWS_MONITORING_ENABLED=0
  * switches it off. An admin can also refresh by hand at /admin/news.

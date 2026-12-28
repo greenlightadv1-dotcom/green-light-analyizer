@@ -5,7 +5,7 @@ import { GDELT_ATTRIBUTION } from "@/lib/news/gdelt";
 
 /**
  * GDELT's terms allow commercial use on condition that the GDELT Project is
- * cited with a link (CLAUDE.md §48). Shown wherever a GDELT headline appears.
+ * cited with a link (CLAUDE.md §51). Shown wherever a GDELT headline appears.
  */
 export function GdeltCredit({ className = "" }: { className?: string }) {
   const { locale } = useTranslation();

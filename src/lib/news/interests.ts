@@ -6,7 +6,7 @@ import { parseChannelProfile } from "@/lib/ai/channel-profile";
 import { cleanInterests, detectInterests } from "./topics";
 
 /**
- * Which niches a creator gets news for (0065, CLAUDE.md §48): their own choice
+ * Which niches a creator gets news for (0065, CLAUDE.md §51): their own choice
  * from Settings, or, with none saved, what their profile and YouTube channel
  * profile say. Service role, always scoped by an id from the session (or, for
  * the cron, from the database itself). Tolerates 0065 being absent.

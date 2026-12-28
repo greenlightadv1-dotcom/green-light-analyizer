@@ -9,7 +9,7 @@ import { interestsFor } from "./interests";
 import { NEWS_SCRIPT_CANDIDATES, nearestFreeDay, writeNewsScript } from "./script";
 
 /**
- * G's daily "video from today's news" (0065, CLAUDE.md §48). Service role,
+ * G's daily "video from today's news" (0065, CLAUDE.md §51). Service role,
  * every query scoped by the session's own profile id, which the caller takes
  * from requireRole and never from input. Tolerates 0065 being absent.
  */

@@ -247,7 +247,33 @@ export function PlatformCard({
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
-            {viewsAuto ? (
+            {viewsAuto && platform === "youtube" ? (
+              <>
+                {/* Long videos and Shorts each on their own reach (2026-12-28). */}
+                <div className="space-y-1.5">
+                  <p className="text-sm font-medium text-fg-muted">{t("mediaKit.avgViewsLong")}</p>
+                  <p className="rounded-control border border-line bg-surface-soft px-3.5 py-2.5 text-sm text-fg tabular-nums">
+                    {kit?.recent_median_views != null
+                      ? kit.recent_median_views.toLocaleString("en-US")
+                      : kit?.youtube_stats_synced_at
+                        ? t("mediaKit.noLongVideos")
+                        : t("mediaKit.avgViewsAwaiting")}
+                  </p>
+                  <p className="text-xs text-fg-muted">{t("mediaKit.avgViewsLongAuto")}</p>
+                </div>
+                <div className="space-y-1.5">
+                  <p className="text-sm font-medium text-fg-muted">{t("mediaKit.avgViewsShorts")}</p>
+                  <p className="rounded-control border border-line bg-surface-soft px-3.5 py-2.5 text-sm text-fg tabular-nums">
+                    {kit?.shorts_median_views != null
+                      ? kit.shorts_median_views.toLocaleString("en-US")
+                      : kit?.youtube_stats_synced_at
+                        ? t("mediaKit.shortsNotEnough")
+                        : t("mediaKit.avgViewsAwaiting")}
+                  </p>
+                  <p className="text-xs text-fg-muted">{t("mediaKit.avgViewsShortsAuto")}</p>
+                </div>
+              </>
+            ) : viewsAuto ? (
               <div className="space-y-1.5">
                 <p className="text-sm font-medium text-fg-muted">{t("mediaKit.avgViews")}</p>
                 <p className="rounded-control border border-line bg-surface-soft px-3.5 py-2.5 text-sm text-fg tabular-nums">

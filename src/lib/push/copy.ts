@@ -59,3 +59,20 @@ export function dailySuggestionCopy(lang: PushLang, idea: string): PushCopy {
     body: idea,
   };
 }
+
+/**
+ * The morning follow-up reminder (v0.1.2). Fixed text and a count only: no
+ * name, address, amount or link, because a push shows on a lock screen.
+ */
+export function followUpReminderCopy(lang: PushLang, count: number): PushCopy {
+  if (lang === "ar") {
+    return {
+      title: "فيه حاجات مستنياك ⏰",
+      body: count === 1 ? "حاجة واحدة في صفقاتك مستنية ردك أو ميعادها قرّب. افتح Green Light." : `${count} حاجات في صفقاتك مستنية ردك أو ميعادها قرّب. افتح Green Light.`,
+    };
+  }
+  return {
+    title: "Things are waiting for you ⏰",
+    body: count === 1 ? "One thing in your deals needs an answer or is due soon. Open Green Light." : `${count} things in your deals need an answer or are due soon. Open Green Light.`,
+  };
+}

@@ -12,6 +12,7 @@ import type { DiscoverEntry } from "@/components/views/DiscoverView";
 import { createClient } from "@/lib/supabase/server";
 import { buildRateTable, type RateRow, type RateCardKit } from "@/lib/deals/rate-card";
 import { forecastFields, pickOfferKit, type ForecastKit } from "@/lib/deals/offer-forecast";
+import { loadVerifiedSet } from "@/lib/verified/server";
 
 export const metadata: Metadata = { title: "Discover creators" };
 /**
@@ -112,8 +113,12 @@ export default async function DiscoverPage({
     }
   }
 
+  // "Verified by Green Light" (v0.1.1) for the creators on this page.
+  const verifiedIds = await loadVerifiedSet([...items.map((r) => r.creator_id), ...(selectedRow ? [selectedRow.creator_id] : [])]);
+
   return (
     <DiscoverView
+      verifiedIds={[...verifiedIds]}
       rates={rates}
       forecastKits={forecastKits}
       shortlists={shortlists}

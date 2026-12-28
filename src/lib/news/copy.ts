@@ -1,6 +1,6 @@
 /**
  * Text for G's "video from today's news" card and the Settings niche card
- * (CLAUDE.md §48), Arabic first and English, like the Content Plan's own copy
+ * (CLAUDE.md §51), Arabic first and English, like the Content Plan's own copy
  * (French, Spanish and German interfaces show the English). Pure data.
  */
 

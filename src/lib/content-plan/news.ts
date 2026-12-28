@@ -1,5 +1,5 @@
 /**
- * Headlines about the creator's niche, for the month plan (CLAUDE.md §31, §48).
+ * Headlines about the creator's niche, for the month plan (CLAUDE.md §31, §51).
  *
  * They come from news_items, filled once a day by the news refresh (official
  * feeds and GDELT), matched to the creator's niches (lib/news/interests.ts).

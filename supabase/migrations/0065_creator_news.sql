@@ -1,6 +1,6 @@
 -- ===========================================================================
 -- 0065 — News for every niche, matched to each creator (owner-requested,
--- 2026-12-28). CLAUDE.md §48.
+-- 2026-12-28). CLAUDE.md §51.
 --
 -- WHAT
 --   * news_items.publisher: the outlet's domain for a GDELT headline

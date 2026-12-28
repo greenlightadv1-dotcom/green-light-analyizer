@@ -5,7 +5,7 @@ import { channelData, langOf, type PlanContext } from "../content-plan/generate.
 import { PLAN_LIMITS, cleanLine, cleanLong } from "../content-plan/rules.ts";
 
 /**
- * "A video from today's news" (CLAUDE.md §48): G reads the freshest headlines
+ * "A video from today's news" (CLAUDE.md §51): G reads the freshest headlines
  * in the creator's niches, picks the one that gives THIS channel the most
  * timely video (or none), and writes it ready to record: title, idea, the
  * first 15 seconds, the full script. The creator then adds it to their

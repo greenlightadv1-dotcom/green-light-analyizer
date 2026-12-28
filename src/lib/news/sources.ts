@@ -118,7 +118,7 @@ export function relevantNews<T extends { tags: string[] }>(items: T[], interests
 
 /**
  * On by default since the owner asked for news to run by itself every day
- * (2026-12-28, CLAUDE.md §48). NEWS_MONITORING_ENABLED=0 switches it off.
+ * (2026-12-28, CLAUDE.md §51). NEWS_MONITORING_ENABLED=0 switches it off.
  */
 export function newsEnabled(env: Record<string, string | undefined> = process.env): boolean {
   return (env.NEWS_MONITORING_ENABLED ?? "").trim() !== "0";

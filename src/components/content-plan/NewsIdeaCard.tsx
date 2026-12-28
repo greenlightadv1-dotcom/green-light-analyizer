@@ -13,7 +13,7 @@ import type { NewsCardState, NewsSuggestion } from "@/lib/news/suggestions";
 import { answerNewsSuggestion, generateNewsSuggestion } from "@/app/(app)/content-plan/news-actions";
 
 /**
- * G's "video from today's news" (CLAUDE.md §48), at the top of the Content
+ * G's "video from today's news" (CLAUDE.md §51), at the top of the Content
  * Plan. One headline from the creator's own niches, the video G wrote from it
  * in the channel's style, and two answers: add it to the plan (nearest free
  * day) or not interested (gone for good). When nothing was offered in the

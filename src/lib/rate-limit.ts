@@ -310,14 +310,14 @@ const RULES: Record<RateLimitAction, Rule[]> = {
     { limit: 30, windowSeconds: HOUR, label: "hour" },
     { limit: 100, windowSeconds: DAY, label: "day" },
   ],
-  // G's "video from today's news" (§48): one model call writes a script from a
+  // G's "video from today's news" (§51): one model call writes a script from a
   // headline. A creator normally gets one a day; this leaves room for a few
   // retries after "not interested". The Content Plan's global breaker sits on top.
   news_script: [
     { limit: 2, windowSeconds: 60, label: "minute" },
     { limit: 4, windowSeconds: DAY, label: "day" },
   ],
-  // Answering a suggestion and choosing news niches in Settings (§48).
+  // Answering a suggestion and choosing news niches in Settings (§51).
   news_write: [
     { limit: 30, windowSeconds: HOUR, label: "hour" },
     { limit: 200, windowSeconds: DAY, label: "day" },

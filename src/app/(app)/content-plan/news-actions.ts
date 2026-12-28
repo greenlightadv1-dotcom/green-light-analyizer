@@ -7,7 +7,7 @@ import { globalLimit } from "@/lib/content-plan/limits";
 import { acceptSuggestion, createSuggestion, declineSuggestion, type AnswerResult, type CreateResult } from "@/lib/news/suggestions";
 
 /**
- * G's "video from today's news" on the Content Plan (0065, CLAUDE.md §48).
+ * G's "video from today's news" on the Content Plan (0065, CLAUDE.md §51).
  * Creator only; the actor is always the session's id, never a form field.
  * Writing a script is one model call, so it spends `news_script` and the
  * Content Plan's global daily breaker before the call. Nothing here logs a

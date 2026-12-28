@@ -54,7 +54,7 @@ test("relevance is by shared taxonomy tags only", () => {
   assert.equal(relevantNews(items, []).length, 0);
 });
 
-// --- §48: every niche, matched to each creator --------------------------------
+// --- §51: every niche, matched to each creator --------------------------------
 
 import { NEWS_TOPICS, cleanInterests, detectInterests, gdeltQuery, normalizeText, titleMatches, topicFor } from "./topics.ts";
 import { GDELT_ATTRIBUTION, cleanLink, gdeltUrl, linkId, parseGdelt, parseSeenDate } from "./gdelt.ts";

@@ -8,6 +8,11 @@ import { invitesAr } from "./invites.ts";
 import { firstEmailAr } from "./first-email.ts";
 import { worthAr } from "./worth.ts";
 import { campaignAr } from "./campaign.ts";
+import { verifiedAr } from "./verified.ts";
+import { remindersAr } from "./reminders.ts";
+import { draftReviewAr } from "./draft-review.ts";
+import { priceStepsAr } from "./price-steps.ts";
+import { dealProgressAr } from "./deal-progress.ts";
 import { claudeConnectorAr } from "./claude-connector.ts";
 import { identityConsentAr } from "./identity-consent.ts";
 import { forecastAr } from "./forecast.ts";
@@ -474,6 +479,12 @@ const ar: Dictionary = {
     avgViewsAwaiting: "بانتظار أول مزامنة من يوتيوب…",
     engagementAuto: "بيتحسب تلقائيًا من اللايكات والتعليقات على آخر مقاطعك وبيتحدّث يوميًا. مش محتاج تكتب حاجة.",
     avgViewsAuto: "بيتحسب تلقائيًا من آخر مقاطعك (الوسيط، عشان فيديو واحد منتشر ما يبوّظش الرقم) وبيتحدّث يوميًا. مش محتاج تكتب حاجة.",
+    avgViewsLong: "متوسط المشاهدات (الفيديوهات الطويلة)",
+    avgViewsShorts: "متوسط المشاهدات (الشورتس)",
+    avgViewsLongAuto: "الوسيط لآخر فيديوهاتك الطويلة، من غير الشورتس. بيتحدّث يوميًا.",
+    avgViewsShortsAuto: "الوسيط لآخر الشورتس بتاعتك، من تبويب الشورتس في قناتك. بيتسعّر عليه الشورت. بيتحدّث يوميًا.",
+    noLongVideos: "مفيش فيديوهات طويلة على القناة لسه",
+    shortsNotEnough: "الشورتس لسه مش كفاية (محتاجين 3 على الأقل)",
     avgCcv: "متوسط المشاهدين المتزامنين",
     avgCcvHint: "المشاهدون المباشرون المتزامنون، إذا كنت تبث.",
     engagementPct: "نسبة التفاعل %",
@@ -2683,6 +2694,11 @@ const ar: Dictionary = {
   ...legalConsentAr,
   ...authFlowAr,
   ...dealPayAr,
+  ...verifiedAr,
+  ...dealProgressAr,
+  ...remindersAr,
+  ...draftReviewAr,
+  ...priceStepsAr,
 };
 
 export default ar;

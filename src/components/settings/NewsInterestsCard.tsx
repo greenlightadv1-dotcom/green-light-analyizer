@@ -11,7 +11,7 @@ import type { Interests } from "@/lib/news/interests";
 import { resetNewsInterests, saveNewsInterests } from "@/app/(app)/settings/news-actions";
 
 /**
- * Settings → News for your niche (0065, CLAUDE.md §48). The creator sees the
+ * Settings → News for your niche (0065, CLAUDE.md §51). The creator sees the
  * niches and games G brings news for (detected from their channel until they
  * choose), ticks or unticks them, saves, or goes back to automatic. Creators
  * only (SettingsView decides). `initial` is undefined before 0065 is applied.

@@ -1,6 +1,6 @@
 /**
  * News topics: what each taxonomy id (0033) means as a news search, and how a
- * creator's niche is detected (CLAUDE.md §48).
+ * creator's niche is detected (CLAUDE.md §51).
  *
  * `search` is the English wording sent to GDELT, which matches the machine-
  * translated text of articles in every language. `title` is what a headline's

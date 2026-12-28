@@ -7,7 +7,7 @@ import { cleanInterests } from "@/lib/news/topics";
 import { interestsFor, resetInterests, saveInterests, type Interests } from "@/lib/news/interests";
 
 /**
- * Settings → News for your niche (0065, CLAUDE.md §48): the creator chooses
+ * Settings → News for your niche (0065, CLAUDE.md §51): the creator chooses
  * which niches and games they get news for, or goes back to automatic
  * detection. Creator only; always the session's own id.
  */

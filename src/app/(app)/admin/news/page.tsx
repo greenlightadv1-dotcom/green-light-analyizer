@@ -12,7 +12,7 @@ import { T } from "@/components/ui/T";
 
 export const metadata: Metadata = { title: "Official news" };
 export const dynamic = "force-dynamic";
-// The refresh waits 5.5 s between GDELT requests (§48).
+// The refresh waits 5.5 s between GDELT requests (§51).
 export const maxDuration = 60;
 
 /** Admin-only: the allow-listed official sources, what is stored, and a manual refresh. */

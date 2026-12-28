@@ -8,7 +8,7 @@ import { topicFor } from "./topics";
 import { allCreatorInterests } from "./interests";
 
 /**
- * The daily news refresh (0037, 0065; CLAUDE.md §48), run by Vercel Cron
+ * The daily news refresh (0037, 0065; CLAUDE.md §51), run by Vercel Cron
  * (vercel.json) or by an admin at /admin/news.
  *
  * 1. Every allow-listed official feed, once (YouTube blog, Steam developers).

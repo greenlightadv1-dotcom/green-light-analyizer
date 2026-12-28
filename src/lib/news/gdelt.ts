@@ -1,5 +1,5 @@
 /**
- * GDELT DOC 2.0 article search (CLAUDE.md §48): news from every niche, in
+ * GDELT DOC 2.0 article search (CLAUDE.md §51): news from every niche, in
  * Arabic and English.
  *
  * Why GDELT: free, no key, and its terms allow commercial use without fee

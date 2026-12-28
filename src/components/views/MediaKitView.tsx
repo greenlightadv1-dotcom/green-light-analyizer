@@ -30,6 +30,8 @@ import {
 import type { Profile } from "@/lib/auth";
 import type { CountryShare, OAuthPlatform, Platform } from "@/lib/types/database";
 import { isVerifiedGeoFresh } from "@/lib/oauth/youtube-freshness";
+import { VerifiedCard } from "@/components/verified/VerifiedCard";
+import type { VerifiedStatus } from "@/lib/verified/rules";
 
 /** Media kit (§7), presentation only. Shared with /preview. */
 export function MediaKitView({
@@ -44,7 +46,10 @@ export function MediaKitView({
   oauthConfigured,
   accountConnectConfigured = {},
   demo = false,
+  verified = null,
 }: {
+  /** "Verified by Green Light" status, worked out on the server (v0.1.1). Null: the card is not shown (preview). */
+  verified?: VerifiedStatus | null;
   profile: Profile;
   kits: MediaKit[];
   /** The creator's own growth snapshots (0025); empty means no growth to show. */
@@ -143,6 +148,8 @@ export function MediaKitView({
         </div>
       )}
 
+      {verified ? <VerifiedCard status={verified} slug={profile.shareable_slug ?? null} /> : null}
+
       {/* Feature 3: the controlled classification Discovery and G filter on. */}
       {/* Collapsed: set once in Get set up, edited here only when needed. */}
       <GlassPanel as="details" className="group mb-4 p-5 sm:p-6">
@@ -170,7 +177,7 @@ export function MediaKitView({
         </details>
       </GlassPanel>
 
-      <div className="mb-4 grid gap-4 sm:grid-cols-3">
+      <div id="connections" className="mb-4 grid scroll-mt-24 gap-4 sm:grid-cols-3">
         <GlassPanel className="p-5">
           <p className="text-sm font-medium text-fg-muted">
             {t("mediaKit.platforms")}

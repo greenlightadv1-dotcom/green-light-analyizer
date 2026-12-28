@@ -41,7 +41,7 @@ async function creatorStyle(profileId: string): Promise<SavedStyle | null | unde
   return loadStyle(profileId);
 }
 
-/** The creator's news niches (§48): undefined when 0065 is not applied. */
+/** The creator's news niches (§51): undefined when 0065 is not applied. */
 async function creatorNews(profileId: string): Promise<Interests | undefined> {
   if (!(await newsTablesReady())) return undefined;
   return interestsFor(profileId);

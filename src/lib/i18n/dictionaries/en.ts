@@ -7,6 +7,11 @@ import { invitesEn } from "./invites.ts";
 import { firstEmailEn } from "./first-email.ts";
 import { worthEn } from "./worth.ts";
 import { campaignEn } from "./campaign.ts";
+import { verifiedEn } from "./verified.ts";
+import { remindersEn } from "./reminders.ts";
+import { draftReviewEn } from "./draft-review.ts";
+import { priceStepsEn } from "./price-steps.ts";
+import { dealProgressEn } from "./deal-progress.ts";
 import { claudeConnectorEn } from "./claude-connector.ts";
 import { identityConsentEn } from "./identity-consent.ts";
 import { forecastEn } from "./forecast.ts";
@@ -492,6 +497,12 @@ const en = {
     avgViews: "Average views",
     avgViewsAwaiting: "Waiting for the first sync from YouTube…",
     avgViewsAuto: "Calculated automatically from your recent uploads (the median, so one viral video doesn't skew it) and refreshed daily. Nothing to enter.",
+    avgViewsLong: "Average views (long videos)",
+    avgViewsShorts: "Average views (Shorts)",
+    avgViewsLongAuto: "The median of your newest long videos, Shorts left out. Refreshed daily.",
+    avgViewsShortsAuto: "The median of your newest Shorts, from your channel's Shorts tab. Used to price Shorts. Refreshed daily.",
+    noLongVideos: "No long videos on the channel yet",
+    shortsNotEnough: "Not enough Shorts yet (3 needed)",
     engagementAuto: "Calculated automatically from likes and comments on your recent uploads and refreshed daily. Nothing to enter.",
     avgCcv: "Average CCV",
     avgCcvHint: "Live concurrent viewers, if you stream.",
@@ -2703,6 +2714,11 @@ const en = {
   ...legalConsentEn,
   ...authFlowEn,
   ...dealPayEn,
+  ...verifiedEn,
+  ...dealProgressEn,
+  ...remindersEn,
+  ...draftReviewEn,
+  ...priceStepsEn,
 };
 
 export default en;

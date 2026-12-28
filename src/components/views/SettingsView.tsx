@@ -50,7 +50,7 @@ export function SettingsView({
   claudeConnections?: ConnectionItem[] | null;
   /** The creator's content style (§47): undefined when 0064 is absent or not a creator, null when none saved. */
   style?: SavedStyle | null;
-  /** The creator's news niches (§48): undefined when 0065 is absent, on /preview, or not a creator. */
+  /** The creator's news niches (§51): undefined when 0065 is absent, on /preview, or not a creator. */
   newsInterests?: Interests;
   demo?: boolean;
 }) {

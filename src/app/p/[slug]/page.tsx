@@ -9,6 +9,8 @@ import { PLATFORM_LABELS } from "@/lib/media-kit/platforms";
 import { socialUrl } from "@/lib/media-kit/social-url";
 import type { CreatorPublicProfile, PublicPortfolioItem } from "@/lib/types/database";
 import { T } from "@/components/ui/T";
+import { VerifiedBadge } from "@/components/verified/VerifiedBadge";
+import { loadVerifiedBySlug } from "@/lib/verified/server";
 
 /**
  * Public shareable profile — greenlightadvs.com/p/<slug> (§ Media Kit's
@@ -76,7 +78,11 @@ export default async function PublicProfilePage({
   const { slug } = await params;
   const profile = await fetchProfile(slug);
   if (!profile) notFound();
-  const portfolio = await fetchPortfolio(slug);
+  const [portfolio, verified] = await Promise.all([
+    fetchPortfolio(slug),
+    // "Verified by Green Light" (v0.1.1): worked out from the rows on every visit.
+    loadVerifiedBySlug(slug).catch(() => null),
+  ]);
 
   const socialEntries = SOCIAL_ORDER.filter((key) => profile.social_links?.[key]);
 
@@ -97,6 +103,12 @@ export default async function PublicProfilePage({
         </div>
 
         <h1 className="mt-4 text-xl font-semibold text-fg">{profile.full_name}</h1>
+
+        {verified?.status.verified ? (
+          <div className="mt-2 flex justify-center">
+            <VerifiedBadge href={`/p/${slug}/verified`} />
+          </div>
+        ) : null}
 
         <p className="mt-1 text-xs text-fg-muted">
           {[profile.country, profile.primary_language].filter(Boolean).join(" · ") || null}
