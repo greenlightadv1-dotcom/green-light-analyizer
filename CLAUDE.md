@@ -2095,3 +2095,11 @@ Live since 2026-12-28 (PR #114); migration 0066 (`creator_voice`) applied to the
 - **0066:** `creator_voice_samples`, `creator_voice_profiles`; service role only, creators only, purged on account closure. Tolerated when absent ("not switched on yet").
 - **Privacy:** §4b "Your voice in videos", Groq in §7 and a §9 line, both languages; `PRIVACY_LAST_UPDATED` 28 December 2026; consent version unchanged (the feature asks its own consent).
 - **Not checked live:** no Groq key was available, so no real transcription was made; decoding was not tried in a phone browser (large videos may not decode on low-memory phones; the card says so).
+
+## 53. "Content creation" section in the menu (2026-12-28, owner-requested)
+
+No migration, no env change.
+
+- **Menu (`components/dashboard/nav.ts`):** a new creator section `create`, labelled "صناعة المحتوى" / "Content creation" (`nav.sectionCreate`, all five dictionaries), between Deals and Profile. It holds the Content Plan, the ideas board and the new **My style** page. "Profile & content" is now "Profile" (Media Kit, portfolio). The G room (§54, its own PR) stays a separate item, as the owner asked.
+- **My style (`/my-style`, `MyStyleView`, creators only):** the three cards G learns a creator's content from, moved out of Settings unchanged: My content style (§47), Your voice in videos (§52) and News for your niche (§51). Their actions still live in `app/(app)/settings/*-actions.ts` and now revalidate `/my-style`. `/preview/my-style` shows the style card in demo mode.
+- **Words that pointed to Settings for these** now point to My style: the Privacy Policy (both languages, same date), the news card's "pick your niche" line, the connector's `save_my_style` / `get_my_style` descriptions (`greenlightadvs.com/my-style`) and the /claude page.

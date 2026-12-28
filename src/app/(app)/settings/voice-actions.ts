@@ -23,7 +23,7 @@ export async function learnMyVoice(): Promise<VoiceActionResult> {
   if (!limit.allowed) return { ok: false, reason: "limited" };
   if (!(await consumeGlobalBudget("content_plan_ai", globalLimit()))) return { ok: false, reason: "paused" };
   const r = await learnVoice(profile.id, Date.now() + 45_000);
-  if (r.ok) revalidatePath("/settings");
+  if (r.ok) revalidatePath("/my-style");
   return r;
 }
 
@@ -34,7 +34,7 @@ export async function saveMyVoice(input: unknown): Promise<VoiceActionResult> {
   const voice = readVoice(input);
   const saved = await saveVoice(profile.id, voice, "edited");
   if (!saved.ok) return { ok: false, reason: saved.reason };
-  revalidatePath("/settings");
+  revalidatePath("/my-style");
   return { ok: true, voice };
 }
 
@@ -51,6 +51,6 @@ export async function deleteMyVoice(): Promise<VoiceActionResult> {
   const limit = await consumeRateLimit("style_write", profile.id);
   if (!limit.allowed) return { ok: false, reason: "limited" };
   const ok = await deleteVoice(profile.id);
-  if (ok) revalidatePath("/settings");
+  if (ok) revalidatePath("/my-style");
   return ok ? { ok: true } : { ok: false, reason: "failed" };
 }
