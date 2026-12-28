@@ -302,7 +302,7 @@ export default function PrivacyPage() {
         free public index of world news. We store only the headline, its link,
         the publisher&apos;s web address and the date, for up to 60 days. Which
         niches you get news for is detected from your profile and connected
-        YouTube channel, and you can change them in Settings. A plan item that
+        YouTube channel, and you can change them on the My style page. A plan item that
         used a headline stores that headline&apos;s title and publisher, not a
         link.
       </p>
@@ -357,18 +357,18 @@ export default function PrivacyPage() {
         of how you make content: tone, audience, language and dialect, kinds of
         content, topics, things you never do, posting times, title style,
         recurring bits, which sponsors fit you and other style notes. You write
-        it yourself in Settings, or Claude writes it for you through the
+        it yourself on the My style page, or Claude writes it for you through the
         connector when you ask it to save your style. Green Light&apos;s own AI
         (the Content Plan, the daily idea and reply drafts in your deal rooms)
         then uses it next to your channel data, and the connector can send it
         back to Claude when you ask. It is for content and style only: anything
         that reads as health, money, family or private life, or beliefs is left
         out before it is stored, and contact details are hidden. You can see,
-        edit or delete it in Settings at any time. Only you and Green Light&apos;s
+        edit or delete it on the My style page at any time. Only you and Green Light&apos;s
         systems see it; it is never shown to companies.
       </p>
       <p>
-        <strong>Your voice in videos.</strong> In Settings you can choose 3 to 5
+        <strong>Your voice in videos.</strong> On the My style page you can choose 3 to 5
         of your own videos so the AI learns how you talk. Only after you tick
         the consent box, your browser takes the first 90 seconds of sound from
         each video on your device; the video itself is never uploaded. That
@@ -380,7 +380,7 @@ export default function PrivacyPage() {
         Content Plan, the daily idea and G&apos;s other scripts use them so the
         writing sounds like you, and a draft that does not is not shown. Lines
         about health, money, family or private life, or beliefs are left out of
-        what is learnt. You can see, edit or delete all of it in Settings at
+        what is learnt. You can see, edit or delete all of it on the My style page at
         any time; it is deleted when you close your account, and it is never
         shown to companies.
       </p>
@@ -769,13 +769,13 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Content style</strong> — the last five versions you or Claude
-          saved (section 4b), until you delete it in Settings or close your
+          saved (section 4b), until you delete it on the My style page or close your
           account.
         </li>
         <li>
           <strong>Voice in videos</strong> — the text of the first 90 seconds of up
           to 5 videos you chose and what the AI learnt from it (section 4b),
-          until you delete it in Settings or close your account. The sound
+          until you delete it on the My style page or close your account. The sound
           itself is not kept.
         </li>
         <li>

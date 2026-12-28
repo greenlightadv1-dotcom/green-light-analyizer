@@ -19,9 +19,12 @@ import type { Role } from "@/lib/types/database";
  * rarely (pricing, the app download, support): NavLinks folds it under one
  * "More" row, which opens by itself when one of its pages is the current one.
  * The 2026-12-18 tidy-up: sixteen creator links read as one long column.
+ * `create` ("Content creation", owner-requested 2026-12-28) gathers every
+ * content-making tool for creators: the Content Plan, the ideas board and My
+ * style (content style, voice from videos, news niches).
  */
-export type NavSection = "overview" | "work" | "profile" | "admin" | "money" | "account" | "more";
-export const NAV_SECTIONS: readonly NavSection[] = ["overview", "work", "profile", "admin", "money", "account", "more"];
+export type NavSection = "overview" | "work" | "create" | "profile" | "admin" | "money" | "account" | "more";
+export const NAV_SECTIONS: readonly NavSection[] = ["overview", "work", "create", "profile", "admin", "money", "account", "more"];
 
 export type NavItem = {
   href: string;
@@ -51,8 +54,9 @@ export const NAV: readonly NavItem[] = [
   { href: "/know-your-worth", labelKey: "nav.knowWorth", roles: ["creator", "admin"], section: "work" },
   { href: "/media-kit", labelKey: "nav.mediaKit", roles: ["creator", "admin"], section: "profile", adminSection: "work" },
   { href: "/portfolio", labelKey: "nav.portfolio", roles: ["creator"], section: "profile" },
-  { href: "/content-plan", labelKey: "nav.contentPlan", roles: ["creator"], section: "profile" },
-  { href: "/content", labelKey: "nav.content", roles: ["creator"], section: "profile" },
+  { href: "/content-plan", labelKey: "nav.contentPlan", roles: ["creator"], section: "create" },
+  { href: "/content", labelKey: "nav.content", roles: ["creator"], section: "create" },
+  { href: "/my-style", labelKey: "nav.myStyle", roles: ["creator"], section: "create" },
   { href: "/admin/users", labelKey: "nav.adminUsers", roles: ["admin"], section: "admin" },
   { href: "/admin/requests", labelKey: "nav.adminRequests", roles: ["admin"], section: "admin" },
   { href: "/admin/verification", labelKey: "nav.adminVerification", roles: ["admin"], section: "admin" },
@@ -84,6 +88,7 @@ export function sectionLabelKey(section: NavSection, role: Role): string | null 
   if (section === "work") return role === "creator" ? "nav.sectionDeals" : role === "company" ? "nav.sectionCampaigns" : "nav.sectionMarketplace";
   if (section === "money") return "nav.sectionMoney";
   if (section === "more") return "nav.sectionMore";
+  if (section === "create") return "nav.sectionCreate";
   return section === "profile" ? "nav.sectionProfile" : section === "admin" ? "nav.sectionAdmin" : "nav.sectionAccount";
 }
 

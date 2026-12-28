@@ -71,7 +71,7 @@ const ar: { card: CardCopy; settings: SettingsCopy } = {
     aiNote: "G كتب السكريبت من عنوان الخبر بس. راجع التفاصيل من الخبر نفسه قبل ما تصوّر.",
     openPlan: "افتح الخطة",
     errors: {
-      no_niche: "G لسه مش عارف مجالك. اختاره من الإعدادات تحت \"أخبار مجالك\".",
+      no_niche: "G لسه مش عارف مجالك. اختاره من صفحة \"أسلوبي\" تحت \"أخبار مجالك\".",
       no_news: "مفيش خبر جديد في مجالك النهارده. G هيشوف تاني بكرة.",
       none_fits: "الأخبار النهارده مش مناسبة لقناتك. G هيشوف تاني بكرة.",
       ai_unavailable: "G مش قادر يكتب دلوقتي. جرّب تاني بعد شوية.",
@@ -125,7 +125,7 @@ const en: { card: CardCopy; settings: SettingsCopy } = {
     aiNote: "G wrote this from the headline only. Check the details in the article before you film.",
     openPlan: "Open the plan",
     errors: {
-      no_niche: "G doesn't know your niche yet. Pick it in Settings under \"News for your niche\".",
+      no_niche: "G doesn't know your niche yet. Pick it on the My style page under \"News for your niche\".",
       no_news: "No new news in your niche today. G will look again tomorrow.",
       none_fits: "Today's news doesn't suit your channel. G will look again tomorrow.",
       ai_unavailable: "G can't write right now. Try again in a little while.",
