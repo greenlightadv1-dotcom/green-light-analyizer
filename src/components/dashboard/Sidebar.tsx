@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ThemedLogo } from "@/components/brand/ThemedLogo";
+import { UserAvatar } from "./UserAvatar";
 import { useTranslation } from "@/components/LocaleProvider";
 import type { Role } from "@/lib/types/database";
 import { NavLinks } from "./NavLinks";
@@ -14,16 +15,18 @@ import { NavLinks } from "./NavLinks";
 export function Sidebar({
   role,
   name = "",
+  avatarUrl = null,
   basePath = "",
 }: {
   role: Role;
   /** The account's display name, shown at the foot of the rail. */
   name?: string;
+  /** The picture uploaded on the Media Kit; the name's first letter when none. */
+  avatarUrl?: string | null;
   /** Prefix for every link. Used by the UI preview to stay within /preview. */
   basePath?: string;
 }) {
   const { t } = useTranslation();
-  const initial = name.trim().charAt(0).toUpperCase() || "G";
   return (
     <aside className="app-rail sticky top-4 hidden h-[calc(100vh-2rem)] w-64 shrink-0 flex-col overflow-y-auto p-4 lg:flex">
       <Link href={`${basePath}/dashboard`} className="mb-4 flex w-fit items-center gap-2.5 rounded-full px-2 pt-1.5 text-base font-bold text-fg focus-visible:focus-ring">
@@ -35,7 +38,7 @@ export function Sidebar({
 
       <div className="mt-auto pt-6">
         <div className="app-me">
-          <span className="app-avatar" aria-hidden>{initial}</span>
+          <UserAvatar name={name} avatarUrl={avatarUrl} />
           <div className="min-w-0">
             <p className="truncate font-semibold text-fg">{name}</p>
             <p className="text-xs text-fg-muted">{t(`appShell.roles.${role}`)}</p>

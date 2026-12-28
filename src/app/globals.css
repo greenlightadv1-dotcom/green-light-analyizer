@@ -409,6 +409,16 @@ html[data-g-out] .g-nest { opacity: 0; }
   font-weight: 700;
   flex: none;
 }
+/* A real picture (Media Kit avatar/logo) fills the circle instead of the initial. */
+.app-avatar.has-image {
+  overflow: hidden;
+  background: var(--color-surface-soft);
+}
+.app-avatar.has-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .app-top {
   display: flex;
   align-items: center;
