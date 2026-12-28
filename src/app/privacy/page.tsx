@@ -355,10 +355,12 @@ export default function PrivacyPage() {
       <p>
         <strong>Your Content Plan.</strong> When you ask, Claude can add video
         ideas to your Content Plan on Green Light, or edit one you already have
-        (its title, idea, hook, scenes, script, thumbnail brief, status or day).
-        What it writes is saved like an item you write yourself, with contact
-        details hidden, and you can edit or delete it on the Content Plan page.
-        Claude cannot delete an item.
+        (its title, idea, hook, scenes, script, thumbnail brief, status or day),
+        including one you name by its day. What it writes is saved like an item
+        you write yourself, with contact details hidden, and you can edit or
+        delete it on the Content Plan page. Claude can delete an item only when
+        you ask it to delete that item and confirm, one item at a time; a
+        deleted item cannot be restored.
       </p>
       <p>
         <strong>Who handles it.</strong> Anthropic is not our service provider

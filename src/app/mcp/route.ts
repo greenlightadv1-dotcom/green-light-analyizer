@@ -24,7 +24,7 @@ const INSTRUCTIONS =
   "Green Light is a sponsorship platform for content creators and companies. These tools show the signed-in person's own data: " +
   "their deal rooms and a suggested reply, and their recent content, Content Plan and saved content style for planning new content in their own style. " +
   "Green Light analyzes offers and sets fair prices only on greenlightadvs.com: analyze_on_green_light gives the links. " +
-  "Nothing is sent or paid through these tools. The only things saved, when the creator asks, are their content style and items in their own Content Plan (added or edited, never deleted): replies are sent from the deal room on greenlightadvs.com.";
+  "Nothing is sent or paid through these tools. The only things saved, when the creator asks, are their content style and items in their own Content Plan (added, edited, or deleted one at a time only when the creator explicitly asks and confirms): replies are sent from the deal room on greenlightadvs.com.";
 
 const SERVER_INFO = { name: "green-light", title: "Green Light", version: "1.0.0", instructions: INSTRUCTIONS };
 
