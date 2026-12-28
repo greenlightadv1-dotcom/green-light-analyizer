@@ -114,28 +114,54 @@ export async function saveMediaKit(
     };
   }
 
-  const { error } = await supabase.from("media_kits").upsert(
-    {
-      creator_id: profile.id,
-      platform,
+  // The creator's own fields. Kept apart from creator_id and platform: those
+  // two say *which* kit this is and are never changed by an edit.
+  // Only what the form sent is written: a field the card hides (the handle of
+  // a connected account, the countries a verified connection provides) is
+  // left as it is, never cleared.
+  const fields = {
+    ...(formData.has("platform_handle") && {
       platform_handle: parsePlatformHandle(platform, String(formData.get("platform_handle") ?? "")) || null,
-      // Absent for a connected YouTube channel (the field is hidden and the
-      // value is synced), so an edit never overwrites the synced median.
-      ...(formData.has("avg_views") && { avg_views: num(formData, "avg_views") }),
-      avg_ccv: num(formData, "avg_ccv"),
-      // Absent for a synced YouTube channel (hidden like avg_views), so a
-      // save never overwrites the synced engagement.
-      ...(formData.has("engagement_rate") && { engagement_rate: engagement }),
-      content_category:
-        String(formData.get("content_category") ?? "").trim() || null,
-      content_language:
-        String(formData.get("content_language") ?? "").trim() || null,
+    }),
+    // Absent for a connected YouTube channel (the field is hidden and the
+    // value is synced), so an edit never overwrites the synced median.
+    ...(formData.has("avg_views") && { avg_views: num(formData, "avg_views") }),
+    avg_ccv: num(formData, "avg_ccv"),
+    // Absent for a synced YouTube channel (hidden like avg_views), so a
+    // save never overwrites the synced engagement.
+    ...(formData.has("engagement_rate") && { engagement_rate: engagement }),
+    content_category:
+      String(formData.get("content_category") ?? "").trim() || null,
+    content_language:
+      String(formData.get("content_language") ?? "").trim() || null,
+    ...(formData.has("declared_top_countries") && {
       declared_top_countries: parsed.value.length ? parsed.value : null,
-    },
-    { onConflict: "creator_id,platform" },
-  );
+    }),
+  };
+
+  // An existing kit is updated, a new one inserted. Not an upsert: PostgREST
+  // turns an upsert into INSERT … ON CONFLICT DO UPDATE SET for every column
+  // sent, creator_id and platform included, and `authenticated` holds no
+  // UPDATE grant on those two (0003), so every save of an existing kit was
+  // refused with "permission denied for table media_kits".
+  let error: unknown = null;
+  if (isNew) {
+    ({ error } = await supabase
+      .from("media_kits")
+      .insert({ creator_id: profile.id, platform, ...fields }));
+  } else {
+    const { data: updated, error: updateError } = await supabase
+      .from("media_kits")
+      .update(fields)
+      .eq("creator_id", profile.id)
+      .eq("platform", platform)
+      .select("id");
+    // No row back means nothing was written (RLS), which is a failed save too.
+    error = updateError ?? (updated?.length ? null : "no row updated");
+  }
 
   if (error) {
+    log.warn("media_kit.not_saved", { error });
     return {
       error: "actionErrors.notSaved",
       savedPlatform: null,
