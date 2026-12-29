@@ -18,7 +18,7 @@
 --
 -- ACCESS unchanged: anon + authenticated may execute.
 -- PREREQUISITES 0070, private.is_company(), private.is_admin().
--- IDEMPOTENT (create or replace).
+-- IDEMPOTENT (create or replace). Applied to the live database on 2026-12-29 on the owner's yes.
 --
 -- ROLLBACK (ask first): re-run the function from 0070.
 -- ===========================================================================
