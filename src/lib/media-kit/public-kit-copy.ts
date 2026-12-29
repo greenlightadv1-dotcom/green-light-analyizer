@@ -47,7 +47,12 @@ export type KitCopy = {
   cta: string;
   ctaNote: string;
   footer: (name: string) => string;
-  print: string;
+  lockTitle: string;
+  lockBody: string;
+  lockCta: string;
+  lockMember: string;
+  lockedLabel: string;
+  ownerNote: string;
   noData: string;
 };
 
@@ -92,7 +97,12 @@ const ar: KitCopy = {
   cta: "اشتغل معايا عن طريق Green Light",
   ctaNote: "ابعت عرضك واتفق وادفع بأمان جوه Green Light.",
   footer: (name) => `الملف الإعلامي لـ ${name}، معمول على Green Light.`,
-  print: "اطبع أو احفظ PDF",
+  lockTitle: "الأرقام الحقيقية جوه Green Light",
+  lockBody: "المتابعين والمشاهدات والتفاعل والجمهور، من حسابات صانع المحتوى المربوطة، بتظهر للشركات بعد ما تسجّل دخول.",
+  lockCta: "ادخل كشركة وشوف الأرقام",
+  lockMember: "الأرقام دي بتظهر لحسابات الشركات المفعّلة بس.",
+  lockedLabel: "مقفول، بيظهر للشركات جوه Green Light",
+  ownerNote: "إنت شايف أرقامك لأن ده ملفك. أي حد من بره بيشوفها مقفولة، والشركات بتشوفها بعد ما تسجّل دخول.",
   noData: "الأرقام هتظهر هنا أول ما صانع المحتوى يربط حساباته.",
 };
 
@@ -137,7 +147,12 @@ const en: KitCopy = {
   cta: "Work with me through Green Light",
   ctaNote: "Send your offer, agree and pay safely inside Green Light.",
   footer: (name) => `${name}'s media kit, made on Green Light.`,
-  print: "Print or save as PDF",
+  lockTitle: "The real numbers are inside Green Light",
+  lockBody: "Followers, views, engagement and audience, from the creator's connected accounts, show to companies once they sign in.",
+  lockCta: "Sign in as a company to see the numbers",
+  lockMember: "These numbers show to active company accounts only.",
+  lockedLabel: "Locked, shown to companies inside Green Light",
+  ownerNote: "You see your numbers because this is your kit. Anyone outside sees them locked; companies see them once they sign in.",
   noData: "Numbers show here once the creator connects their accounts.",
 };
 

@@ -102,9 +102,14 @@ export default function PrivacyPage() {
         posts; your most-watched and latest YouTube videos (title, views, date
         and YouTube&apos;s own thumbnail, linking to YouTube); your audience&apos;s
         top countries when they come from YouTube&apos;s own analytics; and the
-        niche, formats and language G worked out from your channel. It never
-        shows your email address, phone number, detailed rates, deals or
-        verification documents. Companies reach you through Green Light.
+        niche, formats and language G worked out from your channel. The
+        numbers (followers, growth, views, live viewers, engagement, posts,
+        each video&apos;s views and your audience&apos;s countries) are shown
+        only to active company accounts signed in to Green Light, to our
+        admins and to you; anyone else sees those sections locked, and the
+        numbers are not sent to their browser. It never shows your email
+        address, phone number, detailed rates, deals or verification
+        documents. Companies reach you through Green Light.
       </p>
 
       <h3>Audience figures</h3>

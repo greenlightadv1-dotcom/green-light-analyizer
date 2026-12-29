@@ -42,9 +42,67 @@ export type PublicKit = {
   topVideos: KitVideo[];
   recentVideos: KitVideo[];
   content: KitContent | null;
+  /** The numbers were held back: only signed-in companies, admins and the creator see them (0071). */
+  locked: boolean;
+  /** When locked: whether the creator has an audience section, shown closed. */
+  hasAudience: boolean;
 };
 
-export const EMPTY_KIT: PublicKit = { platforms: [], topVideos: [], recentVideos: [], content: null };
+export const EMPTY_KIT: PublicKit = { platforms: [], topVideos: [], recentVideos: [], content: null, locked: false, hasAudience: false };
+
+/**
+ * Who is looking at /p/<slug>. Only an active company, an admin or the
+ * creator themselves see the real numbers; the same rule as
+ * creator_public_media_kit (0071) and private.is_company().
+ */
+export type KitViewer = "guest" | "member" | "company" | "owner";
+
+export function kitViewer(input: { signedIn: boolean; role?: string | null; accountStatus?: string | null; banned?: boolean; isOwner?: boolean }): KitViewer {
+  if (!input.signedIn) return "guest";
+  if (input.isOwner) return "owner";
+  if (input.role === "admin") return "company";
+  if (input.role === "company" && (input.accountStatus ?? "active") === "active" && !input.banned) return "company";
+  return "member";
+}
+
+export const seesNumbers = (v: KitViewer): boolean => v === "company" || v === "owner";
+
+/**
+ * The kit with every number taken out, for anyone outside Green Light. Runs
+ * on the server, so the figures never reach the browser, even before 0071
+ * makes the database do the same.
+ */
+export function lockKit(kit: PublicKit): PublicKit {
+  const hasAudience = kit.hasAudience || kit.platforms.some((p) => p.topCountries.length > 0);
+  const bare = (v: KitVideo): KitVideo => ({ ...v, views: null, likes: null });
+  return {
+    platforms: kit.platforms.map((p) => ({
+      platform: p.platform,
+      handle: p.handle,
+      followers: null,
+      followersDeclared: null,
+      growth30d: null,
+      growthBase: null,
+      medianViews: null,
+      viewsLow: null,
+      viewsHigh: null,
+      shortsMedianViews: null,
+      shortsLow: null,
+      shortsHigh: null,
+      avgViewsDeclared: null,
+      avgLiveViewers: null,
+      engagementRate: null,
+      mediaCount: null,
+      syncedAt: null,
+      topCountries: [],
+    })),
+    topVideos: kit.topVideos.map(bare),
+    recentVideos: kit.recentVideos.map(bare),
+    content: kit.content ? { ...kit.content, audience: null } : null,
+    locked: true,
+    hasAudience,
+  };
+}
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
 const str = (v: unknown, max = 300): string | null => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
@@ -137,7 +195,14 @@ export function parsePublicKit(json: unknown): PublicKit {
     ? { niche: str(c.niche, 120), subNiches: strList(c.sub_niches), formats: strList(c.formats), language: str(c.language, 60), audience: str(c.audience, 300) }
     : null;
   const hasContent = !!content && !!(content.niche || content.subNiches.length || content.formats.length || content.language || content.audience);
-  return { platforms, topVideos: videos(j.top_videos), recentVideos: videos(j.recent_videos), content: hasContent ? content : null };
+  return {
+    platforms,
+    topVideos: videos(j.top_videos),
+    recentVideos: videos(j.recent_videos),
+    content: hasContent ? content : null,
+    locked: j.locked === true,
+    hasAudience: j.has_audience === true,
+  };
 }
 
 /**
