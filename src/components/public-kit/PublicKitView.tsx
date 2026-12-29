@@ -7,9 +7,9 @@ import { GLamp } from "@/components/g/GLamp";
 import { PLATFORM_LABELS } from "@/lib/media-kit/platforms";
 import { socialUrl } from "@/lib/media-kit/social-url";
 import { KIT_COPY, type KitLang } from "@/lib/media-kit/public-kit-copy";
-import { cleanVideoTitle, compact, flagOf, growthPct, kitTotals, youtubeThumb, youtubeWatch, type KitPlatform, type KitVideo, type PublicKit } from "@/lib/media-kit/public-kit";
+import { cleanVideoTitle, compact, flagOf, growthPct, kitTotals, youtubeThumb, youtubeWatch, type KitPlatform, type KitVideo, type KitViewer, type PublicKit } from "@/lib/media-kit/public-kit";
 import type { Platform, PublicPortfolioItem } from "@/lib/types/database";
-import { ArrowIcon, CheckBadgeIcon, PlatformMark, ShareIcon } from "./icons";
+import { ArrowIcon, CheckBadgeIcon, LockIcon, PlatformMark, ShareIcon } from "./icons";
 import "./public-kit.css";
 
 /**
@@ -21,6 +21,11 @@ import "./public-kit.css";
  * (fixed field lists, the creator's own switches) and the public portfolio.
  * No email, phone or rate card. Videos are the creator's own YouTube
  * thumbnails linking to YouTube (the page's frame policy allows no embeds).
+ *
+ * Numbers stay inside Green Light: when the kit arrives locked (the server
+ * already took every figure out), the numbers sections show closed, with
+ * soft placeholder shapes under a blur and a lock, and a sign-in button.
+ * The placeholders are fixed shapes, never real or fake figures.
  */
 
 export type KitProfile = {
@@ -90,7 +95,48 @@ function spotlight(e: ReactPointerEvent<HTMLElement>) {
   e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
 }
 
-function PlatformCard({ p, lang, date }: { p: KitPlatform; lang: KitLang; date: (iso: string) => string }) {
+/** Blurred placeholder bars under a lock. Shapes only: no figure, real or made up, is in the page. */
+function LockedStats({ lang, rows = 3 }: { lang: KitLang; rows?: number }) {
+  const c = KIT_COPY[lang];
+  return (
+    <div className="kit-locked" role="img" aria-label={c.lockedLabel}>
+      <div className="kit-locked-blur" aria-hidden>
+        <span className="ph ph-big" />
+        {Array.from({ length: rows }, (_, i) => (
+          <span key={i} className="ph-row">
+            <span className="ph ph-label" style={{ width: `${46 + ((i * 17) % 30)}%` }} />
+            <span className="ph ph-value" />
+          </span>
+        ))}
+      </div>
+      <span className="kit-lock-badge" aria-hidden>
+        <LockIcon />
+      </span>
+    </div>
+  );
+}
+
+/** The closed numbers: what is behind the lock and the one way in. */
+function LockPanel({ lang, slug, viewer }: { lang: KitLang; slug: string; viewer: KitViewer }) {
+  const c = KIT_COPY[lang];
+  return (
+    <div className="kit-lock-panel">
+      <span className="kit-lock-badge"><LockIcon /></span>
+      <p className="title">{c.lockTitle}</p>
+      <p className="body">{c.lockBody}</p>
+      {viewer === "guest" ? (
+        <a href={`/login?next=${encodeURIComponent(`/p/${slug}`)}`} className="kit-lock-cta" onPointerMove={spotlight}>
+          <span>{c.lockCta}</span>
+          <span className="go"><ArrowIcon /></span>
+        </a>
+      ) : (
+        <p className="member">{c.lockMember}</p>
+      )}
+    </div>
+  );
+}
+
+function PlatformCard({ p, lang, date, locked }: { p: KitPlatform; lang: KitLang; date: (iso: string) => string; locked: boolean }) {
   const c = KIT_COPY[lang];
   const pct = growthPct(p);
   const followers = p.followers ?? p.followersDeclared;
@@ -118,7 +164,9 @@ function PlatformCard({ p, lang, date }: { p: KitPlatform; lang: KitLang; date: 
         </span>
       </header>
 
-      {followers !== null ? (
+      {locked ? <LockedStats lang={lang} /> : null}
+
+      {!locked && followers !== null ? (
         <div className="kit-followers">
           <span className="big">
             <CountUp value={followers} />
@@ -148,7 +196,7 @@ function PlatformCard({ p, lang, date }: { p: KitPlatform; lang: KitLang; date: 
         </dl>
       ) : null}
 
-      <p className="kit-source">{p.syncedAt ? c.updated(date(p.syncedAt)) : c.declared}</p>
+      {locked ? null : <p className="kit-source">{p.syncedAt ? c.updated(date(p.syncedAt)) : c.declared}</p>}
     </article>
   );
 }
@@ -189,6 +237,7 @@ export function PublicKitView({
   slug,
   profile,
   kit,
+  viewer,
   portfolio,
   verified,
 }: {
@@ -196,6 +245,7 @@ export function PublicKitView({
   slug: string;
   profile: KitProfile;
   kit: PublicKit;
+  viewer: KitViewer;
   portfolio: PublicPortfolioItem[];
   verified: boolean;
 }) {
@@ -303,8 +353,18 @@ export function PublicKitView({
           </motion.div>
         </section>
 
-        {/* Headline numbers */}
-        {kit.platforms.length ? (
+        {viewer === "owner" && kit.platforms.length ? <p className="kit-owner-note">{c.ownerNote}</p> : null}
+
+        {/* Headline numbers, or the lock when the viewer is outside Green Light */}
+        {kit.locked && (kit.platforms.length || kit.hasAudience) ? (
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <LockPanel lang={lang} slug={slug} viewer={viewer} />
+          </motion.div>
+        ) : !kit.locked && kit.platforms.length ? (
           <motion.div
             className="kit-totals"
             initial={reduce ? false : { opacity: 0, y: 18 }}
@@ -334,7 +394,7 @@ export function PublicKitView({
           <Section title={c.platformsTitle}>
             <div className="kit-platforms">
               {kit.platforms.map((p) => (
-                <PlatformCard key={p.platform} p={p} lang={lang} date={date} />
+                <PlatformCard key={p.platform} p={p} lang={lang} date={date} locked={kit.locked} />
               ))}
             </div>
             {extraPlatforms.length ? (
@@ -348,6 +408,14 @@ export function PublicKitView({
             <ul className="kit-chips">
               {profile.platforms.map((p) => <li key={p}>{platformName(p)}</li>)}
             </ul>
+          </Section>
+        ) : null}
+
+        {kit.locked && kit.hasAudience ? (
+          <Section title={c.audienceTitle}>
+            <div className="kit-card kit-audience">
+              <LockedStats lang={lang} rows={4} />
+            </div>
           </Section>
         ) : null}
 
@@ -469,7 +537,6 @@ export function PublicKitView({
         {!kit.platforms.length && !kit.topVideos.length && !profile.platforms.length ? <p className="kit-empty">{c.noData}</p> : null}
 
         <footer className="kit-foot">
-          <button type="button" className="kit-print" onClick={() => window.print()}>{c.print}</button>
           <p>{c.footer(profile.full_name)}</p>
         </footer>
       </main>
