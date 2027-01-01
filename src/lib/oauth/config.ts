@@ -20,8 +20,9 @@ export function oauthConfigured(): Record<OAuthPlatform, boolean> {
         process.env.GOOGLE_OAUTH_CLIENT_SECRET &&
         appUrl,
     ),
+    // Instagram Login uses the Instagram app id/secret, not the Meta app's.
     instagram: Boolean(
-      process.env.META_APP_ID && process.env.META_APP_SECRET && appUrl,
+      process.env.INSTAGRAM_APP_ID && process.env.INSTAGRAM_APP_SECRET && appUrl,
     ),
   };
 }

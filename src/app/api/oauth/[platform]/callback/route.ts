@@ -15,6 +15,7 @@ import * as youtube from "@/lib/oauth/youtube";
 import * as instagram from "@/lib/oauth/instagram";
 import { syncInstagramKit } from "@/lib/media-kit/instagram-sync";
 import { missingYouTubeScopes } from "@/lib/oauth/youtube-scopes";
+import { hasBasicPermission } from "@/lib/oauth/instagram-login";
 import { log } from "@/lib/log";
 
 /**
@@ -66,6 +67,13 @@ export async function GET(
   const providerError = request.nextUrl.searchParams.get("error");
 
   if (providerError || !code || !state || !verifyOAuthState(state, profile.id)) {
+    // Which of the four failed, never the values themselves.
+    log.warn("oauth_callback.rejected", {
+      platform,
+      provider_error: providerError ? providerError.slice(0, 60) : null,
+      has_code: Boolean(code),
+      has_state: Boolean(state),
+    });
     failureUrl.searchParams.set("oauth_error", platform);
     return NextResponse.redirect(failureUrl);
   }
@@ -78,6 +86,17 @@ export async function GET(
   if (!tokens) {
     failureUrl.searchParams.set("oauth_error", platform);
     return NextResponse.redirect(failureUrl);
+  }
+
+  // Instagram lists what was granted with the token. Without the basic
+  // permission nothing can be read, so nothing is stored.
+  if (platform === "instagram") {
+    const granted = (tokens as { permissions?: string[] }).permissions ?? [];
+    if (!hasBasicPermission(granted)) {
+      log.warn("instagram_oauth.basic_permission_missing", { granted: granted.join(",") });
+      failureUrl.searchParams.set("oauth_error", platform);
+      return NextResponse.redirect(failureUrl);
+    }
   }
 
   // Google's consent is granular: a creator can untick a scope and still land
@@ -96,16 +115,20 @@ export async function GET(
   const externalAccountId =
     platform === "youtube"
       ? await youtube.resolveChannelId(tokens.access_token)
-      : await instagram.resolveInstagramBusinessAccountId(tokens.access_token);
+      : await instagram.resolveInstagramAccountId(
+          tokens.access_token,
+          (tokens as { user_id?: string | null }).user_id ?? null,
+        );
 
   if (!externalAccountId) {
+    log.warn("oauth_callback.no_account", { platform });
     failureUrl.searchParams.set("oauth_error", platform);
     return NextResponse.redirect(failureUrl);
   }
 
-  // Google tokens are short-lived with a refresh_token; Meta's are already
-  // long-lived with no refresh_token — see instagram.ts's getValidAccessToken
-  // doc comment. Falling back to a generous 60-day window covers that case
+  // Google tokens are short-lived with a refresh_token; Instagram's are
+  // long-lived with no refresh_token (refreshed in place instead, see
+  // instagram.ts's getValidAccessToken). Falling back to a generous 60-day window covers that case
   // without the callback needing to know the difference. Known by `platform`
   // rather than a structural `in` check on the union, which TS can't narrow
   // cleanly here since the two token shapes only differ by optional fields.
@@ -127,7 +150,7 @@ export async function GET(
     externalAccountId,
     scope: isGoogleToken
       ? ((tokens as { scope?: string }).scope ?? null)
-      : null,
+      : ((tokens as { permissions?: string[] }).permissions ?? []).join(",") || null,
   });
 
   const service = createAdminClient();

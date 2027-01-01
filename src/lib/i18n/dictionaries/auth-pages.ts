@@ -75,7 +75,7 @@ export const authPagesEn = {
   },
   platformNote: {
     youtube: "Viewer percentage by country, straight from YouTube. Requires your one-time consent.",
-    instagram: "Audience country breakdown. Needs a Business or Creator account linked to a Facebook Page.",
+    instagram: "Audience country breakdown. You sign in with Instagram itself, no Facebook needed. The account must be a Creator or Business (professional) account.",
     twitch: "Twitch exposes no per-viewer country data to third-party apps, so audience geography here stays self-reported.",
     kick: "Kick's official API exposes no audience demographics, so audience geography here stays self-reported.",
     tiktok: "TikTok's Display API exposes no audience demographics, so audience geography here stays self-reported.",
@@ -154,7 +154,7 @@ export const authPagesAr = {
   },
   platformNote: {
     youtube: "نسبة المشاهدين حسب الدولة مباشرة من يوتيوب. تتطلب موافقتك لمرة واحدة.",
-    instagram: "تفصيل دول الجمهور. يتطلب حساب أعمال أو صانع محتوى مرتبطًا بصفحة فيسبوك.",
+    instagram: "تفصيل دول الجمهور. تسجّل الدخول بحساب إنستجرام نفسه، بدون فيسبوك. يجب أن يكون الحساب احترافيًا (صانع محتوى أو أعمال).",
     twitch: "لا يوفّر Twitch بيانات الدول لكل مشاهد للتطبيقات الخارجية، لذلك تبقى جغرافيا الجمهور هنا مُدخلة ذاتيًا.",
     kick: "واجهة Kick الرسمية لا توفّر ديموغرافيا الجمهور، لذلك تبقى جغرافيا الجمهور هنا مُدخلة ذاتيًا.",
     tiktok: "واجهة العرض في TikTok لا توفّر ديموغرافيا الجمهور، لذلك تبقى جغرافيا الجمهور هنا مُدخلة ذاتيًا.",

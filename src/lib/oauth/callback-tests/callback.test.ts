@@ -26,8 +26,8 @@ beforeEach(() => {
   logs = [];
   process.env.GOOGLE_OAUTH_CLIENT_ID = "test-client-id";
   process.env.GOOGLE_OAUTH_CLIENT_SECRET = "test-client-secret";
-  process.env.META_APP_ID = "test-meta-id";
-  process.env.META_APP_SECRET = "test-meta-secret";
+  process.env.INSTAGRAM_APP_ID = "test-ig-id";
+  process.env.INSTAGRAM_APP_SECRET = "test-ig-secret";
   process.env.NEXT_PUBLIC_APP_URL = "https://app.test";
   tokenBody = { access_token: "at", refresh_token: "rt", expires_in: 3600, scope: `${YT} ${YTA}` };
   console.warn = (...args: unknown[]) => void logs.push(args.map(String).join(" "));
@@ -39,9 +39,10 @@ beforeEach(() => {
       new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
     if (url === "https://oauth2.googleapis.com/token") return json(tokenBody);
     if (url.startsWith("https://www.googleapis.com/youtube/v3/channels")) return json({ items: [{ id: "UC123" }] });
-    if (url.startsWith("https://graph.facebook.com/v19.0/oauth/access_token")) return json({ access_token: "ig-at" });
-    if (url.startsWith("https://graph.facebook.com/v19.0/me/accounts"))
-      return json({ data: [{ instagram_business_account: { id: "IG1" } }] });
+    if (url === "https://api.instagram.com/oauth/access_token")
+      return json({ access_token: "ig-at", user_id: "IG1", permissions: "instagram_business_basic" });
+    if (url.startsWith("https://graph.instagram.com/access_token")) return json({ access_token: "ig-long", expires_in: 5183944 });
+    if (url.startsWith("https://graph.instagram.com/v26.0/me")) return json({ user_id: "IG1", username: "c" });
     throw new Error(`unexpected fetch in test: ${url}`);
   }) as typeof fetch;
 });

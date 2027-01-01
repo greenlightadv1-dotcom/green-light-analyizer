@@ -1,34 +1,48 @@
 import "server-only";
 
-import { fetchManagedPages } from "./meta-pages";
-import { getOAuthConnection } from "./tokens";
+import { getOAuthConnection, saveOAuthTokens } from "./tokens";
 import { parseFollowerCountries } from "./instagram-demographics";
 import { parseMediaViews } from "./instagram-views";
+import {
+  IG_LONG_LIVED_URL,
+  IG_REFRESH_URL,
+  IG_TOKEN_URL,
+  buildInstagramAuthorizeUrl,
+  instagramErrorReason,
+  parseLongTokenResponse,
+  parseMeResponse,
+  parseShortTokenResponse,
+  shouldRefresh,
+  type InstagramProfile,
+  type InstagramShortToken,
+} from "./instagram-login";
+import { log } from "@/lib/log";
 import type { CountryShare } from "@/lib/types/database";
 
 /**
- * Instagram Graph API OAuth (§7.3) — needs a Business/Creator account linked
- * to a Facebook Page, plus Meta App Review for `instagram_manage_insights`.
- * Nothing here has been verified against a live call: outbound access to
- * Meta's API is blocked from the sandbox this was built in, and the app
- * itself isn't registered yet. Written from Meta's published Graph API
- * reference — confirm each shape against one real connection before relying
- * on it.
+ * Instagram connection (§7.3) through the Instagram API with Instagram Login
+ * (Business Login for Instagram): the creator signs in on instagram.com with
+ * their own username and password. No Facebook account or Facebook Page is
+ * needed, only a professional (Creator or Business) account. Personal
+ * accounts have no API at all since Meta closed the Basic Display API.
+ *
+ * Until 2027-01-01 this went through Facebook Login and found the Instagram
+ * account via a Facebook Page, so every creator without a linked Page failed
+ * at the callback with no reason shown.
+ *
+ * Needs INSTAGRAM_APP_ID / INSTAGRAM_APP_SECRET: the Instagram app id and
+ * secret from the Meta App Dashboard (Instagram > API setup with Instagram
+ * login > Business login settings). They are not the Meta app's own id and
+ * secret. Advanced Access (App Review) is needed before accounts that are not
+ * added as Instagram testers on the app can connect.
  */
 
 /**
- * One Graph API version for every call. v19.0 expired on 2026-05-21 and every
- * call pinned to it would fail, so this was moved to v26.0 (released
- * 2026-07-29, the latest when checked on 2026-11-23). Meta keeps a version
- * for about two years; move it before that runs out.
+ * One Graph API version for every call. Meta keeps a version for about two
+ * years; move it before that runs out.
  */
 export const GRAPH_VERSION = "v26.0";
-const GRAPH = `https://graph.facebook.com/${GRAPH_VERSION}`;
-const AUTH_URL = `https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth`;
-const TOKEN_URL = `${GRAPH}/oauth/access_token`;
-// Instagram API with Facebook Login: insights need instagram_manage_insights
-// and pages_read_engagement as well as the account basics.
-const SCOPE = "instagram_basic,instagram_manage_insights,pages_show_list,pages_read_engagement";
+const GRAPH = `https://graph.instagram.com/${GRAPH_VERSION}`;
 
 function redirectUri(): string {
   const base = process.env.NEXT_PUBLIC_APP_URL;
@@ -36,96 +50,164 @@ function redirectUri(): string {
   return `${base}/api/oauth/instagram/callback`;
 }
 
-/** null when META_APP_ID or NEXT_PUBLIC_APP_URL is unset. */
+/** null when INSTAGRAM_APP_ID or NEXT_PUBLIC_APP_URL is unset. */
 export function buildAuthorizationUrl(state: string): string | null {
-  const appId = process.env.META_APP_ID;
+  const appId = process.env.INSTAGRAM_APP_ID;
   if (!appId || !process.env.NEXT_PUBLIC_APP_URL) return null;
-
-  const params = new URLSearchParams({
-    client_id: appId,
-    redirect_uri: redirectUri(),
-    response_type: "code",
-    scope: SCOPE,
-    state,
-  });
-  return `${AUTH_URL}?${params.toString()}`;
+  return buildInstagramAuthorizeUrl({ appId, redirectUri: redirectUri(), state });
 }
 
-type MetaTokenResponse = { access_token: string; expires_in?: number };
+type TokenResult = {
+  access_token: string;
+  expires_in?: number;
+  /** The Instagram professional account id from the code exchange. */
+  user_id: string | null;
+  permissions: string[];
+};
 
-async function tokenCall(params: URLSearchParams): Promise<MetaTokenResponse | null> {
+async function readJson(response: Response): Promise<unknown> {
   try {
-    const response = await fetch(`${TOKEN_URL}?${params.toString()}`, {
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!response.ok) return null;
-    const body: Partial<MetaTokenResponse> = await response.json();
-    return typeof body.access_token === "string" && body.access_token
-      ? { access_token: body.access_token, expires_in: body.expires_in }
-      : null;
+    return await response.json();
   } catch {
     return null;
   }
 }
 
 /**
- * Code → short-lived user token (about an hour) → long-lived token (about 60
- * days, with its real expires_in). The second step used to be missing, so a
- * stored token was treated as valid for 60 days while it really died within
- * the hour and every later sync failed.
+ * Code → short-lived token (about an hour) → long-lived token (about 60 days,
+ * with its real expires_in). Every failed step is logged with Instagram's own
+ * error type and message (never a token), so a failed connection can be
+ * traced in the Vercel logs.
  */
-export async function exchangeCodeForTokens(
-  code: string,
-): Promise<MetaTokenResponse | null> {
-  const appId = process.env.META_APP_ID;
-  const appSecret = process.env.META_APP_SECRET;
-  if (!appId || !appSecret) return null;
+export async function exchangeCodeForTokens(code: string): Promise<TokenResult | null> {
+  const appId = process.env.INSTAGRAM_APP_ID;
+  const appSecret = process.env.INSTAGRAM_APP_SECRET;
+  if (!appId || !appSecret) {
+    log.warn("instagram_oauth.not_configured", {});
+    return null;
+  }
 
-  const shortLived = await tokenCall(
-    new URLSearchParams({ client_id: appId, client_secret: appSecret, redirect_uri: redirectUri(), code }),
-  );
-  if (!shortLived) return null;
+  let short: InstagramShortToken | null = null;
+  try {
+    const response = await fetch(IG_TOKEN_URL, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: appId,
+        client_secret: appSecret,
+        grant_type: "authorization_code",
+        redirect_uri: redirectUri(),
+        // Instagram appends "#_" to the redirect; it is not part of the code.
+        code: code.replace(/#_$/, ""),
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const body = await readJson(response);
+    short = response.ok ? parseShortTokenResponse(body) : null;
+    if (!short) {
+      log.warn("instagram_oauth.code_exchange_failed", { status: response.status, reason: instagramErrorReason(body) });
+      return null;
+    }
+  } catch (error) {
+    log.warn("instagram_oauth.code_exchange_failed", { error });
+    return null;
+  }
+  if (!short) return null;
 
-  const longLived = await tokenCall(
-    new URLSearchParams({
-      grant_type: "fb_exchange_token",
-      client_id: appId,
+  let expiresIn: number | undefined;
+  let accessToken = short.accessToken;
+  try {
+    const params = new URLSearchParams({
+      grant_type: "ig_exchange_token",
       client_secret: appSecret,
-      fb_exchange_token: shortLived.access_token,
-    }),
-  );
-  return longLived ?? shortLived;
+      access_token: short.accessToken,
+    });
+    const response = await fetch(`${IG_LONG_LIVED_URL}?${params.toString()}`, {
+      signal: AbortSignal.timeout(10_000),
+    });
+    const body = await readJson(response);
+    const long = response.ok ? parseLongTokenResponse(body) : null;
+    if (long) {
+      accessToken = long.accessToken;
+      expiresIn = long.expiresIn ?? undefined;
+    } else {
+      // The short-lived token still works for the first sync; the creator
+      // reconnects when it runs out.
+      log.warn("instagram_oauth.long_lived_failed", { status: response.status, reason: instagramErrorReason(body) });
+      expiresIn = 3600;
+    }
+  } catch (error) {
+    log.warn("instagram_oauth.long_lived_failed", { error });
+    expiresIn = 3600;
+  }
+
+  return { access_token: accessToken, expires_in: expiresIn, user_id: short.userId, permissions: short.permissions };
+}
+
+/** The professional account behind this token: GET /me. */
+export async function fetchProfile(accessToken: string): Promise<InstagramProfile | null> {
+  try {
+    const params = new URLSearchParams({ fields: "user_id,username,account_type", access_token: accessToken });
+    const response = await fetch(`${GRAPH}/me?${params.toString()}`, { signal: AbortSignal.timeout(10_000) });
+    const body = await readJson(response);
+    const profile = response.ok ? parseMeResponse(body) : null;
+    if (!profile) log.warn("instagram_oauth.profile_failed", { status: response.status, reason: instagramErrorReason(body) });
+    return profile;
+  } catch (error) {
+    log.warn("instagram_oauth.profile_failed", { error });
+    return null;
+  }
 }
 
 /**
- * Resolves the Instagram Business Account behind this token. The Graph API
- * has no direct "my Instagram account" call — it's reached through whichever
- * Facebook Page the account manages.
+ * The Instagram professional account id for this token: /me's user_id, or the
+ * id the code exchange returned when /me cannot be read.
  */
-export async function resolveInstagramBusinessAccountId(
+export async function resolveInstagramAccountId(
   accessToken: string,
+  fromExchange: string | null,
 ): Promise<string | null> {
-  const pages = await fetchManagedPages(accessToken, "instagram_business_account");
-  const data = (pages?.data ?? []) as { instagram_business_account?: { id?: string } }[];
-  return data.find((page) => page.instagram_business_account?.id)?.instagram_business_account?.id ?? null;
+  const profile = await fetchProfile(accessToken);
+  return profile?.userId ?? fromExchange;
 }
 
 /**
  * A currently-valid access token for this creator's Instagram connection.
- *
- * Unlike Google's, a Meta long-lived user token carries no separate
- * refresh_token — it would need re-exchanging via its own long-lived-token
- * endpoint before expiry, which is not implemented here. An expired
- * connection with no refresh path simply asks the creator to reconnect,
- * rather than this module guessing at an unverified refresh flow.
+ * A long-lived token with under 10 days left is refreshed for another 60
+ * days (Instagram allows this for a valid token at least a day old). An
+ * expired one asks the creator to reconnect.
  */
 export async function getValidAccessToken(creatorId: string): Promise<string | null> {
   const connection = await getOAuthConnection(creatorId, "instagram");
   if (!connection) return null;
-  if (new Date(connection.expires_at) > new Date()) {
+  const now = new Date();
+  const expiresAt = new Date(connection.expires_at);
+  if (expiresAt <= now) return null;
+
+  const updatedAt = connection.updated_at ? new Date(connection.updated_at) : null;
+  if (!shouldRefresh({ expiresAt, updatedAt, now })) return connection.access_token;
+
+  try {
+    const params = new URLSearchParams({ grant_type: "ig_refresh_token", access_token: connection.access_token });
+    const response = await fetch(`${IG_REFRESH_URL}?${params.toString()}`, { signal: AbortSignal.timeout(10_000) });
+    const body = await readJson(response);
+    const fresh = response.ok ? parseLongTokenResponse(body) : null;
+    if (!fresh) {
+      log.warn("instagram_oauth.refresh_failed", { status: response.status, reason: instagramErrorReason(body) });
+      return connection.access_token;
+    }
+    await saveOAuthTokens(creatorId, "instagram", {
+      accessToken: fresh.accessToken,
+      refreshToken: null,
+      expiresAt: new Date(now.getTime() + (fresh.expiresIn ?? 60 * 24 * 60 * 60) * 1000).toISOString(),
+      externalAccountId: connection.external_account_id,
+      scope: connection.scope,
+    });
+    return fresh.accessToken;
+  } catch (error) {
+    log.warn("instagram_oauth.refresh_failed", { error });
     return connection.access_token;
   }
-  return null;
 }
 
 export type InstagramBasicMetrics = {

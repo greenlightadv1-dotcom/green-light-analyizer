@@ -92,7 +92,7 @@ export const PROVIDERS: Record<ConnectPlatform, ProviderConfig> = {
     scopeSeparator: ",",
     clientIdParam: "client_id",
     pkce: false,
-    // The same Meta app as the Instagram connection.
+    // The Meta app's own id/secret (Instagram uses its separate Instagram app id).
     clientIdEnv: "META_APP_ID",
     clientSecretEnv: "META_APP_SECRET",
   },
