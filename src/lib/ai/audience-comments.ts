@@ -63,10 +63,10 @@ export async function summarizeAudienceComments(
   try {
     const { value } = await chatJson(
       { prompt: buildPrompt(comments, language), temperature: 0.3, maxTokens: 700 },
-      (parsed) => {
+      (parsed): AudienceSummary => {
         const p = (parsed ?? {}) as Record<string, unknown>;
         if (typeof p.summary !== "string" || !p.summary.trim()) throw new Error("no summary in the response");
-        const mood = p.mood === "positive" || p.mood === "negative" ? p.mood : "mixed";
+        const mood: AudienceSummary["mood"] = p.mood === "positive" || p.mood === "negative" ? p.mood : "mixed";
         return { summary: p.summary.trim().slice(0, 600), likes: phrases(p.likes), asks: phrases(p.asks), mood };
       },
     );
