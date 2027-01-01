@@ -25,6 +25,7 @@ test("the login URL carries the configuration, not a scope list, and offers Inst
   assert.equal(url.searchParams.get("response_type"), "code");
   assert.equal(url.searchParams.get("state"), "s1");
   assert.equal(url.searchParams.get("prompt"), "login");
+  assert.equal(url.searchParams.get("override_default_response_type"), "true");
   assert.equal(url.searchParams.get("scope"), null, "the configuration decides the permissions");
 });
 

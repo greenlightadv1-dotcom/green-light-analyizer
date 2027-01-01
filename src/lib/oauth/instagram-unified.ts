@@ -38,6 +38,9 @@ export function buildUnifiedLoginUrl(input: {
     config_id: input.configId,
     redirect_uri: input.redirectUri,
     response_type: "code",
+    // Meta's own generated login URL for the configuration carries this, so
+    // response_type=code is honoured rather than the configuration's default.
+    override_default_response_type: "true",
     state: input.state,
     // Always offer both Instagram and Facebook sign-in, even to someone
     // already signed in to Facebook in this browser.
