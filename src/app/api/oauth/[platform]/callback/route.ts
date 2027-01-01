@@ -15,7 +15,6 @@ import * as youtube from "@/lib/oauth/youtube";
 import * as instagram from "@/lib/oauth/instagram";
 import { syncInstagramKit } from "@/lib/media-kit/instagram-sync";
 import { missingYouTubeScopes } from "@/lib/oauth/youtube-scopes";
-import { hasBasicPermission } from "@/lib/oauth/instagram-login";
 import { log } from "@/lib/log";
 
 /**
@@ -88,17 +87,6 @@ export async function GET(
     return NextResponse.redirect(failureUrl);
   }
 
-  // Instagram lists what was granted with the token. Without the basic
-  // permission nothing can be read, so nothing is stored.
-  if (platform === "instagram") {
-    const granted = (tokens as { permissions?: string[] }).permissions ?? [];
-    if (!hasBasicPermission(granted)) {
-      log.warn("instagram_oauth.basic_permission_missing", { granted: granted.join(",") });
-      failureUrl.searchParams.set("oauth_error", platform);
-      return NextResponse.redirect(failureUrl);
-    }
-  }
-
   // Google's consent is granular: a creator can untick a scope and still land
   // here. Check what was actually granted before anything is stored, so a
   // token that cannot sync is never saved and the kit never marked connected
@@ -115,10 +103,7 @@ export async function GET(
   const externalAccountId =
     platform === "youtube"
       ? await youtube.resolveChannelId(tokens.access_token)
-      : await instagram.resolveInstagramAccountId(
-          tokens.access_token,
-          (tokens as { user_id?: string | null }).user_id ?? null,
-        );
+      : await instagram.resolveInstagramAccountId(tokens.access_token);
 
   if (!externalAccountId) {
     log.warn("oauth_callback.no_account", { platform });
@@ -126,10 +111,11 @@ export async function GET(
     return NextResponse.redirect(failureUrl);
   }
 
-  // Google tokens are short-lived with a refresh_token; Instagram's are
-  // long-lived with no refresh_token (refreshed in place instead, see
-  // instagram.ts's getValidAccessToken). Falling back to a generous 60-day window covers that case
-  // without the callback needing to know the difference. Known by `platform`
+  // Google tokens are short-lived with a refresh_token; Instagram's
+  // system-user token has none (its lifetime comes from the Unified Login
+  // configuration, see instagram.ts). Falling back to a generous 60-day
+  // window covers a response with no expiry without the callback needing to
+  // know the difference. Known by `platform`
   // rather than a structural `in` check on the union, which TS can't narrow
   // cleanly here since the two token shapes only differ by optional fields.
   const isGoogleToken = platform === "youtube";
@@ -150,7 +136,7 @@ export async function GET(
     externalAccountId,
     scope: isGoogleToken
       ? ((tokens as { scope?: string }).scope ?? null)
-      : ((tokens as { permissions?: string[] }).permissions ?? []).join(",") || null,
+      : null,
   });
 
   const service = createAdminClient();

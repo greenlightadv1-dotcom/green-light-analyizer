@@ -51,8 +51,8 @@ rather than by accident:
 | `IP2WHOIS_API_KEY` | Sender-domain WHOIS in the deal room | Same — "could not check" |
 | `GOOGLE_OAUTH_CLIENT_ID` / `_SECRET` | Verified audience geography, YouTube (§7.3) | Connect button returns a clear "not configured" state |
 | `CRON_SECRET` | The daily YouTube data cleanup, `/api/cron/youtube-data-freshness` (`vercel.json`, 03:17 UTC). It deletes verified geography and synced public stats older than 30 days, and data for revoked tokens (YouTube API Services policy, privacy policy §5) | **Required once `GOOGLE_OAUTH_CLIENT_ID` is set.** The route answers 401 to every call, so nothing is cleaned up. 16+ characters; redeploy after setting it. **Not set in production as of 2026-10-30.** |
-| `META_APP_ID` / `META_APP_SECRET` | Facebook Pages connection | Same |
-| `INSTAGRAM_APP_ID` / `INSTAGRAM_APP_SECRET` | Instagram connection (Instagram Login, no Facebook Page; redirect `<app URL>/api/oauth/instagram/callback`) | Same |
+| `META_APP_ID` / `META_APP_SECRET` | Facebook Pages and Instagram connections | Same |
+| `INSTAGRAM_CONFIG_ID` | Instagram connection (Unified Login configuration id, no Facebook Page; redirect `<app URL>/api/oauth/instagram/callback`) | Same |
 | `WHATSAPP_ACCESS_TOKEN` / `WHATSAPP_PHONE_NUMBER_ID` | New-deal WhatsApp alerts | Toggle still saves; no message is ever sent |
 | `SUPABASE_WEBHOOK_SECRET` | `POST /api/webhooks/supabase` | Endpoint returns 503 rather than accepting unauthenticated calls |
 | `DISCORD_SUPABASE_WEBHOOK_URL` / `_GITHUB_` / `_DEPLOYS_` | Ops notifications to Discord | No notifications. Each value **is** the credential for posting to that channel |
