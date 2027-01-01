@@ -20,8 +20,12 @@ export function oauthConfigured(): Record<OAuthPlatform, boolean> {
         process.env.GOOGLE_OAUTH_CLIENT_SECRET &&
         appUrl,
     ),
+    // Unified Login: the Meta app's id/secret plus the login configuration.
     instagram: Boolean(
-      process.env.META_APP_ID && process.env.META_APP_SECRET && appUrl,
+      process.env.META_APP_ID &&
+        process.env.META_APP_SECRET &&
+        process.env.INSTAGRAM_CONFIG_ID &&
+        appUrl,
     ),
   };
 }

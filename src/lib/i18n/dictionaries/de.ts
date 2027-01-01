@@ -9,6 +9,7 @@ import { firstEmailEn } from "./first-email.ts";
 import { worthEn } from "./worth.ts";
 import { campaignEn } from "./campaign.ts";
 import { verifiedEn } from "./verified.ts";
+import { audienceCommentsEn } from "./audience-comments.ts";
 import { remindersEn } from "./reminders.ts";
 import { draftReviewEn } from "./draft-review.ts";
 import { priceStepsEn } from "./price-steps.ts";
@@ -2704,6 +2705,7 @@ const de: Dictionary = {
   ...authFlowEn,
   ...dealPayEn,
   ...verifiedEn,
+  ...audienceCommentsEn,
   ...dealProgressEn,
   ...remindersEn,
   ...draftReviewEn,

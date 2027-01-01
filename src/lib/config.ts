@@ -172,11 +172,17 @@ export function readConfigReport(): ConfigReport {
         "Every scheduled job refuses its calls: identity and company documents older than the 12-month retention period are not deleted (/api/cron/verification-retention), and the daily YouTube data cleanup (/api/cron/youtube-data-freshness) does not run. Must be 16+ characters.",
     },
     {
+      name: "INSTAGRAM_CONFIG_ID",
+      set: Boolean(process.env.INSTAGRAM_CONFIG_ID),
+      required: false,
+      impact:
+        "Instagram connection (Unified Login, no Facebook Page needed) is not offered. The configuration id from Meta App Dashboard > Instagram API > API setup with Unified login; used with META_APP_ID/SECRET.",
+    },
+    {
       name: "META_APP_ID",
       set: Boolean(process.env.META_APP_ID),
       required: false,
-      impact:
-        "Instagram verified audience geography is in development and not offered to creators until the integration works.",
+      impact: "Facebook Pages and Instagram connections are not offered.",
     },
     {
       name: "META_APP_SECRET",

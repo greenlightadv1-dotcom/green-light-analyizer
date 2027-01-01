@@ -30,6 +30,7 @@ const GUARDED: [file: string, fn: string, action: string][] = [
   ["app/(app)/pricing/actions.ts", "redeemCode", "promo_redeem"],
   ["lib/invites/actions.ts", "sendJoinInvite", "join_invite"],
   ["lib/media-kit/actions.ts", "detectNiche", "ai_detect_niche"],
+  ["lib/media-kit/actions.ts", "summarizeInstagramAudience", "ai_audience_comments"],
   ["lib/media-kit/actions.ts", "syncYoutubeStats", "platform_sync"],
   ["lib/media-kit/actions.ts", "syncVerifiedGeo", "platform_sync"],
   ["lib/media-kit/actions.ts", "syncInstagramStats", "platform_sync"],

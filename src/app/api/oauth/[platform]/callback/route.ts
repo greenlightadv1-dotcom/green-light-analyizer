@@ -66,6 +66,13 @@ export async function GET(
   const providerError = request.nextUrl.searchParams.get("error");
 
   if (providerError || !code || !state || !verifyOAuthState(state, profile.id)) {
+    // Which of the four failed, never the values themselves.
+    log.warn("oauth_callback.rejected", {
+      platform,
+      provider_error: providerError ? providerError.slice(0, 60) : null,
+      has_code: Boolean(code),
+      has_state: Boolean(state),
+    });
     failureUrl.searchParams.set("oauth_error", platform);
     return NextResponse.redirect(failureUrl);
   }
@@ -96,17 +103,19 @@ export async function GET(
   const externalAccountId =
     platform === "youtube"
       ? await youtube.resolveChannelId(tokens.access_token)
-      : await instagram.resolveInstagramBusinessAccountId(tokens.access_token);
+      : await instagram.resolveInstagramAccountId(tokens.access_token);
 
   if (!externalAccountId) {
+    log.warn("oauth_callback.no_account", { platform });
     failureUrl.searchParams.set("oauth_error", platform);
     return NextResponse.redirect(failureUrl);
   }
 
-  // Google tokens are short-lived with a refresh_token; Meta's are already
-  // long-lived with no refresh_token — see instagram.ts's getValidAccessToken
-  // doc comment. Falling back to a generous 60-day window covers that case
-  // without the callback needing to know the difference. Known by `platform`
+  // Google tokens are short-lived with a refresh_token; Instagram's
+  // system-user token has none (its lifetime comes from the Unified Login
+  // configuration, see instagram.ts). Falling back to a generous 60-day
+  // window covers a response with no expiry without the callback needing to
+  // know the difference. Known by `platform`
   // rather than a structural `in` check on the union, which TS can't narrow
   // cleanly here since the two token shapes only differ by optional fields.
   const isGoogleToken = platform === "youtube";

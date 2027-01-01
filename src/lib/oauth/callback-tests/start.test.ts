@@ -27,6 +27,7 @@ beforeEach(() => {
   process.env.GOOGLE_OAUTH_CLIENT_SECRET = "test-client-secret";
   process.env.META_APP_ID = "test-meta-id";
   process.env.META_APP_SECRET = "test-meta-secret";
+  process.env.INSTAGRAM_CONFIG_ID = "test-config";
   process.env.NEXT_PUBLIC_APP_URL = "https://app.test";
   globalThis.fetch = (async (input: string | URL | Request) => {
     fetchCalls.push(String(input instanceof Request ? input.url : input));

@@ -38,7 +38,7 @@ export const VERIFICATION_SUPPORT: Record<Platform, VerificationSupport> = {
   instagram: {
     supported: true,
     source: "Instagram Graph API insights",
-    note: "Audience country breakdown. Needs a Business or Creator account linked to a Facebook Page.",
+    note: "Audience country breakdown. Needs a Creator or Business (professional) account. No Facebook Page needed.",
   },
   twitch: {
     supported: false,
