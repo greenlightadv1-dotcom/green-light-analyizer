@@ -10,6 +10,7 @@ import {
   parseAssignedAccounts,
   parseUnifiedTokenResponse,
 } from "./instagram-unified";
+import { COMMENTS_PER_POST, commentTexts, postsWithComments } from "./instagram-comments";
 import { log } from "@/lib/log";
 import type { CountryShare } from "@/lib/types/database";
 
@@ -28,7 +29,8 @@ import type { CountryShare } from "@/lib/types/database";
  * Needs META_APP_ID / META_APP_SECRET (the Meta app's own) and
  * INSTAGRAM_CONFIG_ID: the id of the configuration made in App Dashboard >
  * Instagram API > API setup with Unified login > Create new configuration,
- * with instagram_basic and instagram_manage_insights. Before App Review
+ * with instagram_basic, instagram_manage_insights and
+ * instagram_manage_comments. Before App Review
  * (Advanced Access), only people with a role on the app or invited as
  * Instagram testers can connect.
  */
@@ -252,4 +254,36 @@ export async function fetchAudienceCountries(
   } catch {
     return null;
   }
+}
+
+/**
+ * Comment texts under the creator's latest posts that have comments
+ * (instagram_manage_comments): up to POSTS_TO_READ posts, COMMENTS_PER_POST
+ * each. Null when the post list cannot be read; an empty list when nobody
+ * has commented. Used once for a summary and never stored.
+ */
+export async function fetchRecentComments(accessToken: string, igUserId: string): Promise<string[] | null> {
+  const get = async (path: string, params: Record<string, string>): Promise<{ ok: boolean; body: unknown }> => {
+    try {
+      const query = new URLSearchParams({ ...params, access_token: accessToken });
+      const response = await fetch(`${GRAPH}/${path}?${query.toString()}`, { signal: AbortSignal.timeout(10_000) });
+      const body = await readJson(response);
+      if (!response.ok) log.warn("instagram.comments_request_failed", { status: response.status, reason: graphErrorReason(body) });
+      return { ok: response.ok, body };
+    } catch (error) {
+      log.warn("instagram.comments_request_failed", { error });
+      return { ok: false, body: null };
+    }
+  };
+
+  const list = await get(`${encodeURIComponent(igUserId)}/media`, { fields: "id,comments_count", limit: "15" });
+  if (!list.ok) return null;
+  const postIds = postsWithComments(list.body);
+  const perPost = await Promise.all(
+    postIds.map(async (id) => {
+      const page = await get(`${encodeURIComponent(id)}/comments`, { fields: "text", limit: String(COMMENTS_PER_POST) });
+      return page.ok ? commentTexts(page.body) : [];
+    }),
+  );
+  return perPost.flat();
 }

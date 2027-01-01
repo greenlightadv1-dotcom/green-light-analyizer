@@ -9,6 +9,7 @@ import { firstEmailAr } from "./first-email.ts";
 import { worthAr } from "./worth.ts";
 import { campaignAr } from "./campaign.ts";
 import { verifiedAr } from "./verified.ts";
+import { audienceCommentsAr } from "./audience-comments.ts";
 import { remindersAr } from "./reminders.ts";
 import { draftReviewAr } from "./draft-review.ts";
 import { priceStepsAr } from "./price-steps.ts";
@@ -2696,6 +2697,7 @@ const ar: Dictionary = {
   ...authFlowAr,
   ...dealPayAr,
   ...verifiedAr,
+  ...audienceCommentsAr,
   ...dealProgressAr,
   ...remindersAr,
   ...draftReviewAr,

@@ -36,6 +36,7 @@ const MEDIA_KIT_ACTIONS = [
   "syncYoutubeStats",
   "syncInstagramStats",
   "detectNiche",
+  "summarizeInstagramAudience",
   "saveCreatorProfile",
 ];
 

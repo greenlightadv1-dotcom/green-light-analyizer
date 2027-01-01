@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 import { Alert } from "@/components/ui/Alert";
 import { VerifiedTag } from "@/components/deals/VerifiedTag";
 import { NicheDetector } from "@/components/media-kit/NicheDetector";
+import { AudienceCommentsPanel } from "@/components/media-kit/AudienceCommentsPanel";
 import { useTranslation } from "@/components/LocaleProvider";
 import {
   syncInstagramStats,
@@ -101,6 +102,8 @@ export function InstagramSyncPanel({ kit }: { kit: MediaKit }) {
         currentCategory={kit.content_category}
         currentTags={kit.content_tags}
       />
+
+      <AudienceCommentsPanel />
     </div>
   );
 }

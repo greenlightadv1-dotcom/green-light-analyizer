@@ -589,9 +589,13 @@ export default function PrivacyPage() {
         its follower count, post count, the view counts of your recent posts
         (we keep only their median) and your audience&apos;s country breakdown,
         and to recent post captions if you ask us to detect your content niche.
+        If you press &ldquo;Read my comments&rdquo;, we also read the text of the
+        comments under your latest posts and send it to our AI provider once to
+        summarise what your audience likes and asks for; the comments and the
+        summary are not stored.
       </p>
       <p>
-        We use it only for your media kit, pricing suggestions and niche detection,
+        We use it only for your media kit, pricing suggestions, niche detection and the audience summary,
         we do not use it for advertising,
         and we do not sell or transfer it. Disconnecting in your media kit
         settings deletes the tokens and clears the derived figures immediately.

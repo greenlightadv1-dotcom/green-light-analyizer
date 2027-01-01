@@ -35,6 +35,7 @@ export type RateLimitAction =
   | "platform_sync"
   | "ai_reply_draft"
   | "ai_detect_niche"
+  | "ai_audience_comments"
   | "ai_company_intel"
   | "g_chat"
   | "g_applicant"
@@ -139,6 +140,11 @@ const RULES: Record<RateLimitAction, Rule[]> = {
   ai_detect_niche: [
     { limit: 10, windowSeconds: HOUR, label: "hour" },
     { limit: 30, windowSeconds: DAY, label: "day" },
+  ],
+  // "What your audience says": up to six Instagram reads and one AI call each.
+  ai_audience_comments: [
+    { limit: 5, windowSeconds: HOUR, label: "hour" },
+    { limit: 15, windowSeconds: DAY, label: "day" },
   ],
   // Tighter than the reply drafter: a company profile is cached on the deal
   // row, so the honest usage pattern is once per deal and occasionally a

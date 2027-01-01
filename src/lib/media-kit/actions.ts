@@ -21,6 +21,8 @@ import { youtubeSyncScopeError } from "@/lib/oauth/youtube-scopes";
 import { clearedVerifiedGeo } from "@/lib/oauth/youtube-freshness";
 import { log } from "@/lib/log";
 import { detectNiche as detectNicheWithAi } from "@/lib/ai/niche";
+import { summarizeAudienceComments, type AudienceSummary } from "@/lib/ai/audience-comments";
+import { MIN_COMMENTS_FOR_SUMMARY } from "@/lib/oauth/instagram-comments";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import type { CountryShare, Database, Platform, SocialLinks } from "@/lib/types/database";
 import { parseCountryShares } from "./countries";
@@ -635,6 +637,50 @@ export async function detectNiche(
   revalidatePath("/media-kit");
   revalidatePath("/analyzer");
   return { error: null, result: niche };
+}
+
+export type AudienceCommentsState = {
+  error: string | null;
+  result: (AudienceSummary & { commentCount: number }) | null;
+};
+
+/**
+ * "What your audience says": reads the comments under the creator's latest
+ * Instagram posts (instagram_manage_comments) and returns an AI summary of
+ * what they praise and ask for. At the creator's request only; the comment
+ * texts go to the AI once and are not stored, and nothing is saved.
+ */
+export async function summarizeInstagramAudience(
+  _prev: AudienceCommentsState,
+  formData: FormData,
+): Promise<AudienceCommentsState> {
+  const profile = await requireProfile();
+  if (!canUseCreatorFeatures(profile.role)) return { error: CREATOR_ONLY_ERROR, result: null };
+
+  const language = formData.get("language") === "ar" ? "ar" : "en";
+
+  // Before the Instagram reads, not just the AI call: both cost.
+  const limit = await consumeRateLimit("ai_audience_comments", profile.id);
+  if (!limit.allowed) return { error: limit.message, result: null };
+
+  const accessToken = await instagramOAuth.getValidAccessToken(profile.id);
+  if (!accessToken) return { error: "audienceComments.reconnect", result: null };
+  const service = createAdminClient();
+  const { data: connection } = await service
+    .from("oauth_connections")
+    .select("external_account_id")
+    .eq("creator_id", profile.id)
+    .eq("platform", "instagram")
+    .maybeSingle();
+  if (!connection?.external_account_id) return { error: "audienceComments.reconnect", result: null };
+
+  const comments = await instagramOAuth.fetchRecentComments(accessToken, connection.external_account_id);
+  if (!comments) return { error: "audienceComments.unreadable", result: null };
+  if (comments.length < MIN_COMMENTS_FOR_SUMMARY) return { error: "audienceComments.tooFew", result: null };
+
+  const summary = await summarizeAudienceComments(comments, language);
+  if (!summary) return { error: "audienceComments.unavailable", result: null };
+  return { error: null, result: { ...summary, commentCount: comments.length } };
 }
 
 export type CreatorProfileState = { error: string | null; saved: boolean };
