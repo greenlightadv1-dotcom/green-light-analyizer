@@ -15,7 +15,7 @@
  */
 
 /** Offers a creator without a subscription can analyse by hand in one day. */
-export const FREE_MANUAL_ANALYSES_PER_DAY = 10;
+export const FREE_MANUAL_ANALYSES_PER_DAY = 5;
 
 /**
  * New offers from email (new senders, after the spam screen) a creator without
@@ -23,7 +23,7 @@ export const FREE_MANUAL_ANALYSES_PER_DAY = 10;
  * never count. Over the limit, the mail is held, listed in the held panel and
  * can still be pasted into the analyzer.
  */
-export const FREE_EMAIL_OFFERS_PER_DAY = 20;
+export const FREE_EMAIL_OFFERS_PER_DAY = 10;
 
 /**
  * The daily content tools: each path and every page beneath it needs an active
