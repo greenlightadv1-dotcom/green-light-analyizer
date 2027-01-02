@@ -3,6 +3,7 @@ import "server-only";
 import { escapeHtml, relaySubject } from "./format";
 import { fromAddress } from "./from";
 import { relayFromAddress } from "./threading";
+import { dealLinkLine } from "@/lib/deals/deal-link";
 
 /**
  * Outbound relay — CLAUDE.md §6.
@@ -45,6 +46,7 @@ export async function relayMessageToCompany({
   idempotencyKey,
   firstContactNote,
   threadHeaders,
+  dealLinkUrl,
 }: {
   /** The company's address, from deal_chats.sender_email. */
   to: string;
@@ -70,6 +72,11 @@ export async function relayMessageToCompany({
    * conversation the company started. Only these two names are ever sent.
    */
   threadHeaders?: Record<string, string>;
+  /**
+   * The "complete the deal" page for this room (lib/deals/deal-link.ts), so a
+   * company can move the deal onto Green Light in one press. Email rooms only.
+   */
+  dealLinkUrl?: string | null;
 }): Promise<RelayResult> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -78,7 +85,8 @@ export async function relayMessageToCompany({
 
   const relayNote =
     "You are corresponding through Green Light. Replying to this email keeps the conversation, and the payment protection, on the platform.";
-  const footer = firstContactNote ? `${relayNote}\n\n${firstContactNote}` : relayNote;
+  const withLink = dealLinkUrl ? `${dealLinkLine(dealLinkUrl)}\n\n${relayNote}` : relayNote;
+  const footer = firstContactNote ? `${withLink}\n\n${firstContactNote}` : withLink;
 
   const headers: Record<string, string> = {};
   for (const name of ["In-Reply-To", "References"] as const) {

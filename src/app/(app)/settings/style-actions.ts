@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireProfile } from "@/lib/auth";
+import { requireProfile, requireToolUnlocked } from "@/lib/auth";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { readStyle, type CreatorStyle, type StyleDrop } from "@/lib/style/profile";
 import { deleteStyle, saveStyle } from "@/lib/style/server";
@@ -18,6 +18,7 @@ export type SaveStyleResult =
 
 export async function saveMyStyle(input: unknown): Promise<SaveStyleResult> {
   const profile = await requireProfile();
+  requireToolUnlocked(profile, "/my-style");
   if (profile.role !== "creator") return { ok: false, reason: "failed" };
   const read = readStyle(input);
   if (!read.ok) return { ok: false, reason: "empty" };

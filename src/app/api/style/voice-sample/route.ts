@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { loadApiSession } from "@/lib/api-session";
+import { isCreatorLocked } from "@/lib/subscription";
 import { consumeGlobalBudget, consumeRateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { parseChannelProfile } from "@/lib/ai/channel-profile";
@@ -27,6 +28,8 @@ export async function POST(request: Request) {
   if (!session.ok) return NextResponse.json({ error: session.error }, { status: session.status });
   const { profile } = session;
   if (profile.role !== "creator") return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  // My style is one of the paid daily tools (lib/billing/free-tier.ts).
+  if (isCreatorLocked(profile)) return NextResponse.json({ error: "subscription_inactive" }, { status: 403 });
 
   const form = await request.formData().catch(() => null);
   const file = form?.get("audio");

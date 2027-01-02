@@ -12,6 +12,7 @@ import { siteUrl } from "@/lib/constants/site";
 import { maskSensitiveData } from "@/lib/mask";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { LIST_FIELDS, TEXT_FIELDS, readStyle } from "@/lib/style/profile";
+import { isCreatorLocked } from "@/lib/subscription";
 import { loadStyle, saveStyle } from "@/lib/style/server";
 import { EDITABLE_STATUSES, MAX_ITEMS_PER_CALL, pickPlanItem, planKey, readPlanEdit, readPlanItems, type PlanRow } from "./plan-input";
 import { parseTikTokVideos, parseTwitchVideos, summarize, youtubeItem, type ContentItem } from "./content-core";
@@ -58,6 +59,11 @@ export type McpContext = {
 
 function creatorOnly(ctx: McpContext) {
   if (ctx.profile.role !== "creator") throw new ToolError("This tool is for creator accounts. Your Green Light account is a " + ctx.profile.role + " account.");
+}
+
+/** The content tools need an active subscription (lib/billing/free-tier.ts); deals and replies do not. */
+function subscribed(ctx: McpContext) {
+  if (isCreatorLocked(ctx.profile)) throw new ToolError("This tool needs an active Green Light subscription. Activate it on greenlightadvs.com under Subscription, then try again.");
 }
 
 async function charge(action: "mcp_call" | "style_write" | "content_plan_write", ctx: McpContext) {
@@ -380,6 +386,7 @@ const getMyContentStats: Tool<McpContext> = {
   },
   async run(args, ctx) {
     creatorOnly(ctx);
+    subscribed(ctx);
     const which = readEnum(args, "platform", ["all", ...CONTENT_PLATFORMS] as const, { fallback: "all" }) as "all" | ContentPlatform;
     const limit = readNumber(args, "limit", { min: 1, max: 30, integer: true }) ?? 15;
     await charge("mcp_call", ctx);
@@ -418,6 +425,7 @@ const getMyContentPlan: Tool<McpContext> = {
   },
   async run(args, ctx) {
     creatorOnly(ctx);
+    subscribed(ctx);
     const today = new Date();
     const from = readDate(args, "from") ?? new Date(today.getTime() - 7 * DAY_MS).toISOString().slice(0, 10);
     const to = readDate(args, "to") ?? new Date(today.getTime() + 35 * DAY_MS).toISOString().slice(0, 10);
@@ -489,6 +497,7 @@ const saveMyStyle: Tool<McpContext> = {
   },
   async run(args, ctx) {
     creatorOnly(ctx);
+    subscribed(ctx);
     const read = readStyle(args);
     if (!read.ok) throw new ToolError(read.error);
     await charge("style_write", ctx);
@@ -520,6 +529,7 @@ const getMyStyle: Tool<McpContext> = {
   },
   async run(_args, ctx) {
     creatorOnly(ctx);
+    subscribed(ctx);
     await charge("mcp_call", ctx);
     const saved = await loadStyle(ctx.profile.id);
     if (!saved) return { saved: false, note: "No style is saved yet. The creator can ask you to save one, or write it at greenlightadvs.com/my-style." };
@@ -582,6 +592,7 @@ const addToContentPlan: Tool<McpContext> = {
   },
   async run(args, ctx) {
     creatorOnly(ctx);
+    subscribed(ctx);
     const read = readPlanItems(args, new Date());
     if (!read.ok) throw new ToolError(read.error);
     await charge("mcp_call", ctx);
@@ -712,6 +723,7 @@ const updateContentPlanItem: Tool<McpContext> = {
   },
   async run(args, ctx) {
     creatorOnly(ctx);
+    subscribed(ctx);
     const edit = readPlanEdit(args, new Date());
     if (!edit.ok) throw new ToolError(edit.error);
     await charge("mcp_call", ctx);

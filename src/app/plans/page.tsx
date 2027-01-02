@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/LegalPage";
 import { WHATSAPP_PHONE, WHATSAPP_URL } from "@/lib/constants/contact";
 import { FREE_MONTHS, INTERNATIONAL_PRICE_USD, MENA_PRICE_USD } from "@/lib/billing/pricing";
+import { COMPANY_COMMISSION, CREATOR_COMMISSION, PLATFORM_FEE } from "@/lib/plans";
 import { ENTITY_ADDRESS, ENTITY_NAME, SUPPORT_EMAIL, TERMS_LAST_UPDATED } from "@/lib/constants/legal";
 
 export const metadata: Metadata = {
@@ -24,6 +25,11 @@ export default function PlansPage() {
           {INTERNATIONAL_PRICE_USD} دولار. {FREE_MONTHS === 1 ? "أول شهر مجاني لصانع المحتوى اللي يقدّم من عرض الشهر المجاني على موقعنا." : null} السعر بالدولار، وتدفع
           بعملتك العادية. الشركات لا تدفع اشتراكًا.
         </p>
+        <p>
+          الاشتراك بيفتح أدوات المحتوى اليومية: غرفة G ورسمها البياني، وخطة المحتوى، ولوحة الأفكار والأخبار،
+          وأسلوبي. أما تحليل العروض وغرف الصفقات والميديا كيت والصفقات مع الشركات فمجانية لكل صانع محتوى في
+          حدود يومية. وعلى كل صفقة رسوم منصة {PLATFORM_FEE} ({COMPANY_COMMISSION} على الشركة و{CREATOR_COMMISSION} على صانع المحتوى).
+        </p>
         <p>التفعيل يتم عن طريق فريق الدعم بعد تأكيد الدفع.</p>
         <h2>الإلغاء والاسترداد</h2>
         <p>
@@ -38,6 +44,12 @@ export default function PlansPage() {
         {INTERNATIONAL_PRICE_USD}. {FREE_MONTHS === 1 ? "A creator who applies through the free-month offer on our website gets the first month free." : null} Prices are in US
         dollars and you pay in your own currency. Companies pay no subscription. Our team activates it
         once the payment is confirmed.
+      </p>
+      <p>
+        The subscription opens the daily content tools: the G room and its chart, the content plan, the
+        ideas board and news, and My style. Analysing offers, deal rooms, the media kit and deals with
+        companies are free for every creator, within daily limits. Each deal carries a {PLATFORM_FEE}{" "}
+        platform fee ({COMPANY_COMMISSION} the company&apos;s and {CREATOR_COMMISSION} the creator&apos;s).
       </p>
       <h2>Cancellation and refunds</h2>
       <p>

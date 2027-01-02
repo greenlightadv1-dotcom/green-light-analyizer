@@ -44,7 +44,11 @@ export function isSubscriptionActive(expiresAt: string | null | undefined, now: 
   return Number.isFinite(t) && t > now;
 }
 
-/** A creator whose subscription is not active. Companies and admins are never locked. */
+/**
+ * A creator whose subscription is not active. Companies and admins are never
+ * locked. Since 2027-01-02 this locks only the daily content tools
+ * (lib/billing/free-tier.ts), not the whole product.
+ */
 export function isCreatorLocked(profile: { role: string | null; subscription_expires_at?: string | null }, now: number = Date.now()): boolean {
   return profile.role === "creator" && !isSubscriptionActive(profile.subscription_expires_at, now);
 }

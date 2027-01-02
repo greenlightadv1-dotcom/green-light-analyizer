@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { MyStyleView } from "@/components/views/MyStyleView";
-import { requireRole } from "@/lib/auth";
+import { requireRole, requireToolUnlocked } from "@/lib/auth";
 import { loadStyle, styleAvailable, type SavedStyle } from "@/lib/style/server";
 import { listSamples, loadVoice, voiceAvailable, type SavedVoice, type VoiceSampleRow } from "@/lib/style/voice-server";
 import { interestsFor, newsTablesReady, type Interests } from "@/lib/news/interests";
@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: "My style" };
 /** My style (Content creation section): content style, voice from videos, news niches. Creators only. */
 export default async function MyStylePage() {
   const profile = await requireRole("creator");
+  requireToolUnlocked(profile, "/my-style");
   const [style, voice, newsInterests] = await Promise.all([creatorStyle(profile.id), creatorVoice(profile.id), creatorNews(profile.id)]);
   return <MyStyleView style={style} voice={voice} newsInterests={newsInterests} />;
 }

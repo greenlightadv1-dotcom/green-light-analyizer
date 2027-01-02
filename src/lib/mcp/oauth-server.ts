@@ -3,7 +3,6 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
 import { siteUrl } from "@/lib/constants/site";
-import { isCreatorLocked } from "@/lib/subscription";
 import type { Profile } from "@/lib/auth";
 import {
   CODE_TTL_MS,
@@ -55,7 +54,8 @@ export function accountBlock(profile: Pick<Profile, "role" | "banned_at" | "acco
   if (profile.banned_at) return "This Green Light account is closed or suspended.";
   if (profile.account_status && profile.account_status !== "active") return "This Green Light account is still waiting for approval.";
   if (profile.must_change_password) return "Sign in to greenlightadvs.com and set a new password first.";
-  if (isCreatorLocked(profile)) return "Your Green Light subscription is not active. Renew it on greenlightadvs.com, then try again.";
+  // 2027-01-02: a creator without a subscription may still connect; the content
+  // tools refuse one by one (tools.ts subscribed()), the deal tools stay free.
   return null;
 }
 

@@ -13,6 +13,7 @@ import { GLamp } from "@/components/g/GLamp";
 import type { Profile } from "@/lib/auth";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { MobileNav } from "./MobileNav";
+import { isCreatorLocked } from "@/lib/subscription";
 
 /**
  * The app's top bar, as in the approved demo: search, Ask G (Ctrl/Cmd K),
@@ -46,7 +47,7 @@ export function TopBar({
   return (
     <header className="app-top mb-6">
       <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
-        <MobileNav role={profile.role} basePath={basePath} />
+        <MobileNav role={profile.role} basePath={basePath} locked={isCreatorLocked(profile)} />
         <ThemedLogo size={30} />
       </div>
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PlanCalendar } from "@/components/content-plan/PlanCalendar";
-import { requireRole } from "@/lib/auth";
+import { requireRole, requireToolUnlocked } from "@/lib/auth";
 import { parseMonth, monthKey, shiftMonth } from "@/lib/content/rules";
 import { isProfileFresh } from "@/lib/ai/channel-profile";
 import { createClient } from "@/lib/supabase/server";
@@ -14,6 +14,7 @@ export const maxDuration = 60;
 /** The creator's calendar, read under RLS (owner-only). */
 export default async function ContentPlanPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const profile = await requireRole("creator");
+  requireToolUnlocked(profile, "/content-plan");
   const sp = await searchParams;
   const { year, month } = parseMonth(sp.month, new Date().toISOString().slice(0, 10));
   const next = shiftMonth(year, month, 1);

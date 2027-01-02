@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ContentView } from "@/components/content/ContentView";
-import { requireRole } from "@/lib/auth";
+import { requireRole, requireToolUnlocked } from "@/lib/auth";
 import { briefTitlesFor } from "@/lib/collab/queries";
 import { CONTENT_KINDS, parseMonth } from "@/lib/content/rules";
 import { createClient } from "@/lib/supabase/server";
@@ -15,6 +15,7 @@ export const maxDuration = 60;
 /** A creator's private content plan, read under RLS (owner-only). */
 export default async function ContentPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const profile = await requireRole("creator");
+  requireToolUnlocked(profile, "/content");
   const sp = await searchParams;
   const supabase = await createClient();
   const [{ data: items }, { data: collabs }, { data: kit }] = await Promise.all([

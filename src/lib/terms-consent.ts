@@ -9,7 +9,9 @@
  * change, with the notice in lib/constants/legal.ts). Every account is then
  * asked once more. A typo fix to the page needs no new version.
  */
-export const TERMS_CONSENT_VERSION = "2026-12-26";
+// 2027-01-02: the platform fee rose to 10% (5% + 5%) and section 7 changed
+// what the subscription covers, a change every account accepts again.
+export const TERMS_CONSENT_VERSION = "2027-01-02";
 export const PRIVACY_CONSENT_VERSION = "2026-12-26";
 
 /**

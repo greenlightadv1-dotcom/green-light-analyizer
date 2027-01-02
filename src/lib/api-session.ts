@@ -3,7 +3,6 @@ import "server-only";
 import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/auth";
-import { isCreatorLocked } from "@/lib/subscription";
 
 /**
  * The signed-in profile for an API route, or why there is none. Never
@@ -26,7 +25,8 @@ export async function loadApiSession(): Promise<
   // 0032: an account awaiting verification approval uses no API but the
   // verification upload route, which checks this itself.
   if (profile.account_status && profile.account_status !== "active") return { ok: false, status: 403, error: "pending_verification" };
-  if (isCreatorLocked(profile)) return { ok: false, status: 403, error: "subscription_inactive" };
+  // 2027-01-02: no longer refused here when the subscription is not active.
+  // Only the paid daily tools check it, route by route (lib/billing/free-tier.ts).
   if (profile.must_change_password) return { ok: false, status: 403, error: "password_reset_required" };
   return { ok: true, profile };
 }

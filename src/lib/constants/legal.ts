@@ -116,9 +116,13 @@ export const LEGAL_LAST_UPDATED = "22 November 2026";
  * offer's (offer accounts only, starting on approval). The
  * commission sentence still names its own date (COMMISSION_EFFECTIVE_DATE /
  * LEGAL_LAST_UPDATED), which did not move. Update on every substantive change
- * to the Terms.
+ * to the Terms. 2 January 2027 (owner decision): section 6's platform fee
+ * became 10% (5% company, 5% creator; it was 7%: 4% + 3%) and section 7 names
+ * what is free (the offer analyzer, deal rooms, media kit, deals) and what the
+ * subscription unlocks (the daily content tools). Move this date to the day
+ * the change is actually published.
  */
-export const TERMS_LAST_UPDATED = "26 December 2026";
+export const TERMS_LAST_UPDATED = "2 January 2027";
 /**
  * 26 December 2026 (legal review): the Arabic version was published, section
  * 6 describes the direct payment while the wallet is paused, section 7 the
@@ -126,7 +130,7 @@ export const TERMS_LAST_UPDATED = "26 December 2026";
  * review's wording, and sections 18 to 23 were added. The Arabic page shows
  * the same date in Arabic.
  */
-export const TERMS_LAST_UPDATED_AR = "26 ديسمبر 2026";
+export const TERMS_LAST_UPDATED_AR = "2 يناير 2027";
 
 /**
  * The Privacy Policy's own revision date. It moved apart from the Terms on

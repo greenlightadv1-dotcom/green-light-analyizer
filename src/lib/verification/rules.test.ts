@@ -117,7 +117,7 @@ test("decision emails state no price and never call the account identity-verifie
       assert.match(m.ctaUrl, /^https:\/\/www\.greenlightadvs\.com\//);
     }
   }
-  assert.match(decisionEmail("creator_kyc", "approved", "https://x.example").message, /a 7% platform fee before work starts: 4% is the company.s fee and 3% is your fee/);
+  assert.match(decisionEmail("creator_kyc", "approved", "https://x.example").message, /a 10% platform fee before work starts: 5% is the company.s fee and 5% is your fee/);
   // The wallet is paused (lib/wallet/money.ts): no email promises to hold deal money.
   for (const kind of ["creator_kyc", "company_kyb"] as const) {
     assert.doesNotMatch(decisionEmail(kind, "approved", "https://x.example").message, /held in (the|your) wallet/);

@@ -7,7 +7,7 @@
  *   - "email": an offer that came by email or the Manual Analyzer (no company
  *     account). The sponsor pays the creator directly, outside Green Light.
  *   - "inapp": an offer a company sent from Discover. The site already tells
- *     both sides the 7% fee arrangement (wallet.escrow.direct*); the line
+ *     both sides the 10% fee arrangement (wallet.escrow.direct*); the line
  *     follows the room's status.
  *   - "collab": a room opened by a collaboration (0026). Its money steps are
  *     the deal contract's (0062, lib/collab/payments.ts), and the actions stay

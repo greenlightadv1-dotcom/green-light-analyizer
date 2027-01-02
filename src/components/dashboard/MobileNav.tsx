@@ -84,7 +84,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
  * While open it locks page scroll, keeps Tab inside the panel, and returns
  * focus to the menu button when it closes.
  */
-export function MobileNav({ role, basePath = "" }: { role: Role; basePath?: string }) {
+export function MobileNav({ role, basePath = "", locked = false }: { role: Role; basePath?: string; locked?: boolean }) {
   const { t } = useTranslation();
   const pathname = usePathname();
   const badges = useNavBadges(basePath);
@@ -226,7 +226,7 @@ export function MobileNav({ role, basePath = "" }: { role: Role; basePath?: stri
                     </svg>
                   </button>
                 </div>
-                <NavLinks role={role} basePath={basePath} onNavigate={close} />
+                <NavLinks role={role} basePath={basePath} onNavigate={close} locked={locked} />
               </div>
             </div>,
             document.body,

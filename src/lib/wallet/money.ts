@@ -9,15 +9,16 @@
  */
 
 /**
- * The platform's fees on a deal (owner's proposal, 2026-12-11, still to be
- * confirmed): 4 % is added to what the company pays, 3 % comes off what the
- * creator receives. In basis points so the maths stays integer.
+ * The platform's fees on a deal (owner decision, 2027-01-02; was 4 % + 3 %):
+ * 5 % is added to what the company pays, 5 % comes off what the creator
+ * receives, 10 % in all. In basis points so the maths stays integer. Mirrored
+ * in the collaborations.fee_*_bps column defaults (migration 0072).
  *
  * The same numbers must be in Terms §6 before money moves for real. That text
  * is for legal review; this file does not decide it.
  */
-export const COMPANY_FEE_BPS = 400;
-export const CREATOR_FEE_BPS = 300;
+export const COMPANY_FEE_BPS = 500;
+export const CREATOR_FEE_BPS = 500;
 
 /**
  * The wallet is paused (legal review, 2026-12-26). Taking a company's money,

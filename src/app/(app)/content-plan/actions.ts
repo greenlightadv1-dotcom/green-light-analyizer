@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/auth";
+import { requireRole, requireToolUnlocked } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
 import { maskSensitiveData } from "@/lib/mask";
@@ -50,6 +50,7 @@ function maskPatch<T extends Record<string, unknown>>(patch: T): T {
 
 export async function generateMonthPlanAction(): Promise<PlanResult<{ added: number }>> {
   const profile = await requireRole("creator");
+  requireToolUnlocked(profile, "/content-plan");
   const limit = await checkPlanAi("month", profile.id);
   if (!limit.ok) return err(limit.error);
 
@@ -86,6 +87,7 @@ export async function generateMonthPlanAction(): Promise<PlanResult<{ added: num
 
 export async function createPlanItem(input: { plan_date: string; title?: string }): Promise<PlanResult<{ id: string }>> {
   const profile = await requireRole("creator");
+  requireToolUnlocked(profile, "/content-plan");
   if (!isIsoDate(input?.plan_date)) return err("invalid");
   const w = await checkPlanWrite(profile.id);
   if (!w.ok) return err(w.error);
@@ -107,6 +109,7 @@ export async function createPlanItem(input: { plan_date: string; title?: string 
 /** Autosave: only the fields sent are written. */
 export async function savePlanItem(id: string, patch: Record<string, unknown>): Promise<PlanResult> {
   const profile = await requireRole("creator");
+  requireToolUnlocked(profile, "/content-plan");
   if (typeof id !== "string" || !UUID.test(id)) return err("invalid");
   const parsed = parsePlanPatch(patch ?? {});
   if (!parsed.ok) return err(parsed.error);
@@ -149,6 +152,7 @@ export async function deletePlanItem(id: string): Promise<PlanResult> {
  */
 export async function generateItemSections(id: string, sections: string[]): Promise<PlanResult<{ item: PlanItem }>> {
   const profile = await requireRole("creator");
+  requireToolUnlocked(profile, "/content-plan");
   if (typeof id !== "string" || !UUID.test(id) || !Array.isArray(sections)) return err("invalid");
   const wanted = [...new Set(sections)].filter((s): s is SectionKey => SECTION_SET.has(s));
   if (wanted.length === 0 || wanted.length !== sections.length) return err("invalid");

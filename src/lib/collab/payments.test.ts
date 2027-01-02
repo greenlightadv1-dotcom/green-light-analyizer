@@ -13,16 +13,17 @@ const row = (over: Partial<PaymentRow> = {}): PaymentRow => ({
   ...over,
 });
 
-test("the 7% platform fee and the direct transfer add up to the same totals as before", () => {
+test("the 10% platform fee and the direct transfer add up to the same totals as the split", () => {
   const p = dealPayments(50_000);
-  assert.equal(p.platformFeeCents, 3_500, "7% of $500");
-  assert.equal(p.creatorTransferCents, 48_500, "$500 minus the creator's 3%");
-  assert.equal(p.companyTotalCents, 52_000, "$500 plus the company's 4%");
+  assert.equal(p.platformFeeCents, 5_000, "10% of $500");
+  assert.equal(p.creatorTransferCents, 47_500, "$500 minus the creator's 5%");
+  assert.equal(p.companyTotalCents, 52_500, "$500 plus the company's 5%");
   const s = splitDeal(50_000);
   assert.equal(p.companyTotalCents, s.companyPaysCents);
   assert.equal(p.creatorTransferCents, s.creatorGetsCents);
   // Rates locked on the deal's row win over today's constants.
-  assert.equal(dealPayments(100_000, 500, 300).platformFeeCents, 8_000);
+  // A deal agreed at the old 4% + 3% keeps them.
+  assert.equal(dealPayments(100_000, 400, 300).platformFeeCents, 7_000);
   // Rounding: each share rounds on its own, like the database.
   const odd = dealPayments(12_345);
   assert.equal(odd.platformFeeCents, odd.companyFeeCents + odd.creatorFeeCents);

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isSubscriptionActive } from "@/lib/subscription";
 import { isAuthorizedCron } from "@/lib/cron-auth";
 import { log } from "@/lib/log";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -71,9 +72,11 @@ export async function GET(request: NextRequest) {
   const ids = [...new Set((subs ?? []).map((s) => s.profile_id as string))];
   if (ids.length === 0) return NextResponse.json({ processed: 0, pushed: 0, skipped });
 
-  const { data: profs } = await admin.from("profiles").select("id, role, account_status").in("id", ids);
+  const { data: profs } = await admin.from("profiles").select("id, role, account_status, subscription_expires_at").in("id", ids);
+  // The daily idea belongs to the content tools, which need the subscription
+  // (2027-01-02, lib/billing/free-tier.ts): no AI call for a locked creator.
   const creatorIds = (profs ?? [])
-    .filter((p) => p.role === "creator" && (p.account_status ?? "active") === "active")
+    .filter((p) => p.role === "creator" && (p.account_status ?? "active") === "active" && isSubscriptionActive(p.subscription_expires_at))
     .map((p) => p.id as string);
   if (creatorIds.length === 0) return NextResponse.json({ processed: 0, pushed: 0, skipped });
 

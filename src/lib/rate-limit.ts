@@ -2,6 +2,7 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
+import { FREE_EMAIL_OFFERS_PER_DAY, FREE_MANUAL_ANALYSES_PER_DAY } from "@/lib/billing/free-tier";
 
 /**
  * Rate limiting for the actions that cost money per click.
@@ -10,12 +11,11 @@ import { log } from "@/lib/log";
  * button, and the Manual Analyzer additionally spends a WHOIS lookup and a
  * Safe Browsing call. None of them had any ceiling.
  *
- * This is an abuse and cost guard, not a plan quota. Under the unified
- * Creator Plan there are no per-plan quotas at all (the old "5 email
- * analyses/mo" and "unlimited" tiers are retired), so these limits apply the
- * same to every account. The Pricing page calls them fair-use limits and
- * never "unlimited". Adding a monthly quota here would be a new billing rule
- * nobody has agreed to.
+ * These are abuse and cost guards that apply the same to every account. The
+ * Pricing page calls them fair-use limits and never "unlimited". The two
+ * exceptions are the free-tier daily limits (ai_analyze_offer_free,
+ * inbound_offer_free; owner decision 2027-01-02), counted only for a creator
+ * without an active subscription.
  *
  * The counter lives in Postgres (migration 0019) because the app is
  * serverless: a module-level Map is per-instance and per-cold-start, so on
@@ -51,6 +51,8 @@ export type RateLimitAction =
   | "inbound_role_mail"
   | "inbound_role_mail_global"
   | "inbound_new_sender"
+  | "inbound_offer_free"
+  | "ai_analyze_offer_free"
   | "inbound_new_sender_global"
   | "email_code_check"
   | "application_write"
@@ -92,6 +94,9 @@ const RULES: Record<RateLimitAction, Rule[]> = {
     { limit: 12, windowSeconds: HOUR, label: "hour" },
     { limit: 50, windowSeconds: DAY, label: "day" },
   ],
+  // Free tier: offers a creator without a subscription can analyse by hand in a
+  // day, counted on top of ai_analyze_offer (which every account meets).
+  ai_analyze_offer_free: [{ limit: FREE_MANUAL_ANALYSES_PER_DAY, windowSeconds: DAY, label: "day" }],
   ai_offer_preview: [
     { limit: 20, windowSeconds: HOUR, label: "hour" },
     { limit: 100, windowSeconds: DAY, label: "day" },
@@ -211,6 +216,10 @@ const RULES: Record<RateLimitAction, Rule[]> = {
     { limit: 30, windowSeconds: HOUR, label: "hour" },
     { limit: 150, windowSeconds: DAY, label: "day" },
   ],
+  // Free tier (2027-01-02, lib/billing/free-tier.ts): new emailed offers a
+  // creator without a subscription gets analysed in a day. A plan quota, not an
+  // abuse guard: subscribed creators are never counted against it.
+  inbound_offer_free: [{ limit: FREE_EMAIL_OFFERS_PER_DAY, windowSeconds: DAY, label: "day" }],
   inbound_new_sender_global: [
     { limit: 600, windowSeconds: HOUR, label: "hour" },
     { limit: 4000, windowSeconds: DAY, label: "day" },

@@ -21,6 +21,7 @@ import { inviteRepliesAr } from "./invite-replies.ts";
 import { legalConsentAr } from "./legal-consent.ts";
 import { authFlowAr } from "./auth-flow.ts";
 import { dealPayAr } from "./deal-pay.ts";
+import { freeTierAr } from "./free-tier.ts";
 
 const ar: Dictionary = {
   nav: {
@@ -269,7 +270,7 @@ const ar: Dictionary = {
     mathRecommended: "السعر المقترح",
     mathGap: "المقترح مقارنةً بالمعروض",
     mathNet: "تستلم بعد رسوم {fee}",
-    mathNetHint: "تدفع لك الشركة مباشرة، بعد خصم نصيبك 3% من رسوم Green Light الذي تدفعه الشركة عنك.",
+    mathNetHint: "تدفع لك الشركة مباشرة، بعد خصم نصيبك 5% من رسوم Green Light الذي تدفعه الشركة عنك.",
     mathNoOffer: "لم يُذكر مبلغ في العرض، فلا يوجد ما نقارن به السعر العادل بعد.",
     nextStepHint: "رُدّ على الراعي من غرفة صفقة: هاتفك وبريدك يبقيان مخفيين، والسعر أعلاه يبقى معك.",
     domainSecurityCheck: "فحص النطاق والأمان",
@@ -635,9 +636,9 @@ const ar: Dictionary = {
   },
   pricing: {
     title: "الأسعار",
-    description: "خطة واحدة لكل صناع المحتوى. ودخول الشركات مجاني.",
+    description: "تحليل العروض مجاني لكل صناع المحتوى، وGreen Light بيكسب من الصفقات. ودخول الشركات مجاني.",
     creatorName: "خطة صانع المحتوى",
-    creatorSummary: "كل صناع المحتوى يحصلون على نفس الوصول لكل مزايا صانع المحتوى.",
+    creatorSummary: "أدوات الصفقات مجانية لكل صناع المحتوى، والاشتراك بيفتح أدوات المحتوى اليومية.",
     yourPlan: "خطتك",
     commissionPerDeal: "عمولة على كل صفقة مكتملة",
     commissionEffective: "بدأ سريان نسبة 10% في 22 نوفمبر 2026 على جميع صناع المحتوى، كتغيير لمرة واحدة دون فترة إخطار. وتشمل الصفقات التي فُتحت قبل ذلك ولم يُتفق عليها بعد، أما الصفقة المتفق عليها قبل 22 نوفمبر 2026 فتبقى على النسبة التي كانت سارية وقت الاتفاق عليها. وأي تغيير لاحق في العمولة سيُعلَن قبل {days} يومًا على الأقل.",
@@ -2696,6 +2697,7 @@ const ar: Dictionary = {
   ...legalConsentAr,
   ...authFlowAr,
   ...dealPayAr,
+  ...freeTierAr,
   ...verifiedAr,
   ...audienceCommentsAr,
   ...dealProgressAr,

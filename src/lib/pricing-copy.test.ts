@@ -9,8 +9,10 @@ import es from "./i18n/dictionaries/es.ts";
 import de from "./i18n/dictionaries/de.ts";
 import {
   COMMISSION_EFFECTIVE_DATE,
+  COMPANY_COMMISSION,
   CREATOR_COMMISSION,
   CREATOR_PLAN,
+  PLATFORM_FEE,
   formatCommissionEffectiveDate,
 } from "./plans.ts";
 import { LEGAL_LAST_UPDATED } from "./constants/legal.ts";
@@ -33,9 +35,11 @@ function lookup(dict: Dict, key: string): string | undefined {
   return (dict as unknown as Record<string, Record<string, string>>)[ns]?.[k];
 }
 
-test("the fees are 3% from the creator and 4% added for the company", () => {
-  assert.equal(CREATOR_COMMISSION, "3%");
-  assert.equal(CREATOR_PLAN.commission, "3%");
+test("the fees are 5% from the creator and 5% added for the company, 10% in all (2027-01-02)", () => {
+  assert.equal(CREATOR_COMMISSION, "5%");
+  assert.equal(COMPANY_COMMISSION, "5%");
+  assert.equal(PLATFORM_FEE, "10%");
+  assert.equal(CREATOR_PLAN.commission, "5%");
 });
 
 for (const [lang, dict] of Object.entries(DICTIONARIES)) {
@@ -187,20 +191,21 @@ test("Terms §14 keeps its 30-day notice and no-retroactivity rule, with no exce
   assert.match(s14, /including any change to the fees in clause 6, is given\s+the full notice/);
 });
 
-test("Terms §6 describes the 7% platform fee and the direct payment (deal contract 6.2, 7, 15.3)", () => {
+test("Terms §6 describes the 10% platform fee and the direct payment (deal contract 6.2, 7, 15.3)", () => {
   // Legal review, 2026-12-26: Green Light does not receive, hold or transfer deal money.
   const terms = readFileSync(new URL("../app/terms/page.tsx", import.meta.url), "utf8");
   const s6 = terms.slice(terms.indexOf("<h2>6. Fees and payments</h2>"), terms.indexOf("<h2>7."));
   assert.ok(s6.length > 100);
-  assert.match(s6, /service fee of 7% of the deal value/);
-  assert.match(s6, /on a deal of \$500 the company pays\s+Green Light \$35 and pays the creator \$485/);
+  assert.match(s6, /service fee of \{PLATFORM_FEE\} of the deal value/);
+  assert.match(s6, /on a deal of \$500 the company pays\s+Green Light \$50 and pays the creator \$475/);
   assert.match(s6, /Green Light does not receive, hold, transfer or guarantee any\s+deal funds/);
   assert.match(s6, /deemed received/);
   assert.match(s6, /If the company cancels after activation without fault of the\s+creator, the fee is not refunded\./);
   assert.doesNotMatch(s6, /invoices|place its\s+amount on hold|released to\s+the creator/);
   const ar = readFileSync(new URL("../app/terms/ar/page.tsx", import.meta.url), "utf8");
   const a6 = ar.slice(ar.indexOf("<h2>6. "), ar.indexOf("<h2>7. "));
-  assert.match(a6, /رسوم\s+خدمة المنصة بنسبة 7% من قيمة الصفقة/);
+  assert.match(a6, /رسوم\s+خدمة المنصة بنسبة \{PLATFORM_FEE\} من قيمة الصفقة/);
+  assert.match(a6, /مبلغ 50 دولارًا وتدفع لصانع المحتوى 475 دولارًا/);
   assert.match(a6, /لا تتسلم Green Light أي مبالغ خاصة بالصفقة ولا تحتفظ بها ولا تحولها ولا تضمن سدادها/);
 });
 

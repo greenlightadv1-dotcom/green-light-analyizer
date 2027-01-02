@@ -12,7 +12,7 @@ import {
   SUPPORT_EMAIL,
   TERMS_LAST_UPDATED,
 } from "@/lib/constants/legal";
-import { COMPANY_COMMISSION, CREATOR_COMMISSION } from "@/lib/plans";
+import { COMPANY_COMMISSION, CREATOR_COMMISSION, PLATFORM_FEE } from "@/lib/plans";
 import { DISCORD_INVITE_URL } from "@/lib/constants/contact";
 import { INTERNATIONAL_PRICE_USD, MENA_PRICE_USD } from "@/lib/billing/pricing";
 
@@ -165,14 +165,14 @@ export default function TermsPage() {
         <strong>Platform service fee.</strong> When a company and a creator
         agree a deal, the company pays Green Light directly, through a payment
         link from a licensed payment gateway (such as Kashier), a platform
-        service fee of 7% of the deal value, of which{" "}
+        service fee of {PLATFORM_FEE} of the deal value, of which{" "}
         <strong>{COMPANY_COMMISSION}</strong> is the company&apos;s fee and{" "}
         <strong>{CREATOR_COMMISSION}</strong> is the creator&apos;s fee paid by
         the company on the creator&apos;s behalf. The creator authorises the
         company to pay that share to Green Light and deduct it from the deal
         amount, so the company pays the creator the deal value less{" "}
         {CREATOR_COMMISSION}. For example, on a deal of $500 the company pays
-        Green Light $35 and pays the creator $485. This fee is Green
+        Green Light $50 and pays the creator $475. This fee is Green
         Light&apos;s earned remuneration for its service, not a security,
         deposit or amount held for anyone. The deal is not activated, the brief
         is not sent and the creator has no obligation until it is paid, and
@@ -200,7 +200,7 @@ export default function TermsPage() {
         <strong>Refund of the platform fee.</strong> If the creator breaches or
         cancels without lawful cause, refuses before work starts, or
         performance becomes impossible by force majeure before work starts,
-        Green Light refunds the full 7% to the company or credits it to a future
+        Green Light refunds the full platform fee to the company or credits it to a future
         deal, at the company&apos;s choice, within 10 business days of its
         request. If the company cancels after activation without fault of the
         creator, the fee is not refunded.
@@ -215,9 +215,14 @@ export default function TermsPage() {
 
       <h2>7. The Creator Plan and promotional codes</h2>
       <p>
-        There is one plan for creators, the Creator Plan, and every creator
-        account has the same access to the product&apos;s creator features.
-        Company access is free. Questions about your account and payment
+        There is one plan for creators, the Creator Plan. Without a
+        subscription, every approved creator account can use the offer
+        analyzer (pasted offers and offers forwarded to its inbound address),
+        the deal rooms and negotiation replies, the media kit and its public
+        page, and deals with companies, within daily limits that protect the
+        platform from abuse. The subscription unlocks the daily content tools:
+        the G room and its charts, the content plan, the ideas board and news,
+        and My style. Company access is free. Questions about your account and payment
         confirmation are handled by our team over our{" "}
         <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">
           Discord support server
@@ -232,8 +237,8 @@ export default function TermsPage() {
         approved, applies once per account, and only to accounts opened
         through that offer. We may change or end the offer at any time; that
         does not affect a free month already started. Prices are in US dollars; you pay in your
-        own currency and the conversion is made at the time of payment. A creator&apos;s features stay
-        locked until the subscription is activated. See the{" "}
+        own currency and the conversion is made at the time of payment. The content tools stay
+        locked until the subscription is activated; the free features above do not need it. See the{" "}
         <Link href="/plans">plans page</Link>.
       </p>
       <p>

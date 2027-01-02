@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/auth";
+import { requireRole, requireToolUnlocked } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { log } from "@/lib/log";
@@ -18,6 +18,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function saveContentItem(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const profile = await requireRole("creator");
+  requireToolUnlocked(profile, "/content");
   const parsed = parseContentItem(Object.fromEntries(fd.entries()));
   if (!parsed.ok) return fail(parsed.errorKey);
   if (!(await consumeRateLimit("content_write", profile.id)).allowed) return fail("content.errors.rate_limited");
@@ -63,6 +64,7 @@ export async function deleteContentItem(_prev: ActionResult | null, fd: FormData
 /** Approve an idea (→ drafting) or set it aside (→ archived). Own items only. */
 export async function decideIdea(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const profile = await requireRole("creator");
+  requireToolUnlocked(profile, "/content");
   const id = String(fd.get("item_id") ?? "");
   const decision = fd.get("decision") === "approve" ? "drafting" : fd.get("decision") === "reject" ? "archived" : null;
   if (!UUID.test(id) || !decision) return fail("ui.errors.invalid");

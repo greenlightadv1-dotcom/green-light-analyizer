@@ -6,6 +6,7 @@ import { firstContactFooter } from "./first-contact";
 import { firstContactStopLink, hasWrittenToCreator } from "./first-contact-server";
 import { relayMessageToCompany } from "./outbound";
 import { loadRelayThread } from "./relay-thread";
+import { completeDealUrl } from "@/lib/deals/deal-link-server";
 import { runRelay, type RelayOutcome } from "./relay-lifecycle";
 
 /**
@@ -47,6 +48,7 @@ export async function processRelay(messageId: string): Promise<RelayOutcome> {
           creatorCopyTo: creator?.primary_email ?? null,
           idempotencyKey,
           firstContactNote: stopLink ? firstContactFooter(creatorName, stopLink) : null,
+          dealLinkUrl: completeDealUrl(chat.id),
         });
       },
       async record(id, r) {
