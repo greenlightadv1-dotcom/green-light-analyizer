@@ -74,7 +74,7 @@ export function bareEmail(address: string | null | undefined): string | null {
   return m ? m[1].toLowerCase() : null;
 }
 
-export type ClaimRoom = { company_id: string | null; sender_email: string | null; deal_status: string };
+export type ClaimRoom = { company_id: string | null; sender_email: string | null; deal_status: string | null };
 export type ClaimCompany = { role: string | null; account_status?: string | null; banned_at?: string | null; primary_email: string | null };
 export type ClaimVerdict = "ok" | "taken" | "closed" | "not_company" | "pending" | "wrong_email";
 
