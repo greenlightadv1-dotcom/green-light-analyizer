@@ -11,10 +11,11 @@
 
 Green Light is a closed, admin-vetted marketplace (`Admin-Gated Sponsorship
 Marketplace`) that connects content **Creators** with **Companies/Sponsors**
-for paid sponsorship deals. The platform takes a **10% commission** on every
-deal, the same for every creator, settled through an internal escrow flow
-(effective 31 October 2026; the earlier 5–15% plan-based range is retired, see
-§8's update).
+for paid sponsorship deals. The platform takes a **10% platform fee** on every
+deal: 5% the company's and 5% the creator's, paid by the company to Green Light
+once the deal is agreed; the company then pays the creator directly and Green
+Light never holds deal money (§57, 2027-01-02; before that 7% = 4% + 3%, and
+earlier a 10% commission through escrow).
 
 ### Core value propositions (design every feature around these)
 1. **Kill screenshot fraud** — creators are verified via official platform
@@ -2154,3 +2155,13 @@ Live since 2026-12-28 (PR #119); migration 0070 (`public_media_kit`) applied to 
 - **Text:** the Instagram note in the media kit says an Instagram sign-in works and no Facebook Page is needed; the "choose current Pages" hint no longer shows for Instagram (still for Facebook Pages).
 - **Set up on 2027-01-01 (owner's ask, done in his Chrome):** `instagram_manage_comments` added to the app's Instagram API permissions; configuration "Green Light Instagram" (General, system-user token, Never, Instagram accounts required, the three permissions; "Instagram Login Compatible", selected with the redirect above); `INSTAGRAM_CONFIG_ID` set in Vercel (Production + Preview).
 - **Not checked live:** no real Unified Login call was made from here. Meta's docs leave open whether a creator with no business portfolio gets one made during sign-in.
+
+## 57. Free offer analyzer, subscription for the content tools, 10% fee (5% + 5%), "complete the deal" link (2027-01-02, owner decision)
+
+- **Why:** competitors give offer analysis away, so Green Light earns from deals; the subscription pays for the daily content tools.
+- **Free for every approved creator:** the analyzer (pasted offers and offers forwarded to the alias), deal rooms and reply drafts, the media kit and its public page, opportunities, collaborations, wallet ledger, settings. Daily limits without a subscription (`lib/billing/free-tier.ts`): `FREE_MANUAL_ANALYSES_PER_DAY` 10 (rate limit `ai_analyze_offer_free`) and `FREE_EMAIL_OFFERS_PER_DAY` 20 new emailed offers (`inbound_offer_free`, counted only for a new sender that passed the screen; over it the mail is held like the burst limit). Subscribed creators keep the old fair-use ceilings only.
+- **Subscription:** unlocks `PAID_TOOL_PATHS` (`/g-room`, `/content-plan`, `/content`, `/my-style`). `requireProfile()` no longer redirects a locked creator; each tool page and its server actions call `requireToolUnlocked(profile, tool)` (redirects to `/subscribe?tool=…`; deletes stay allowed). `loadApiSession()` no longer refuses; `/api/style/voice-sample` checks itself. The Claude connector lets a locked creator connect; content tools refuse one by one (`subscribed()` in `mcp/tools.ts`). The daily idea push skips locked creators. The nav shows a lock on paid links for a locked creator. Price unchanged in code ($7 Arab region / $12 elsewhere, `lib/billing/pricing.ts`).
+- **Fee:** `CREATOR_COMMISSION` 5%, `COMPANY_COMMISSION` 5%, `PLATFORM_FEE` 10%, `COMPANY_FEE_BPS`/`CREATOR_FEE_BPS` 500. Same flow as 0062. **Migration 0072** (`fee_five_plus_five`): column defaults 500/500, and negotiating collaborations (not agreed, fee unpaid) move to 500/500; agreed ones keep their rates. Not applied until the owner says so.
+- **Complete the deal:** relayed replies from email rooms end with a link `/deal/<token>` (`lib/deals/deal-link.ts`: room id + 60-day expiry, HMAC from the service-role key, nothing stored). The public page shows the creator's name, what was asked and the amount from the offer, why to finish on Green Light and the fee. A signed-in active company with its details filled in, whose email equals the offer's sender (or the same non-webmail domain), presses once and the room becomes its in-app room (compare-and-set on `company_id is null`; 0043's trigger swaps the stored address for the company name). Otherwise the page says why (signed out → sign in / create a company account; other email; pending; taken).
+- **Legal text:** Terms §6 (fee 10%, example $500 → $50 / $475, refund "the full platform fee") and §7 (what is free, what the subscription unlocks), both languages; `TERMS_LAST_UPDATED` 2 January 2027; `TERMS_CONSENT_VERSION` 2027-01-02 (every account accepts again). Privacy unchanged. Terms §14 promises 30 days' email notice before a material fee change: the owner decides how to give it.
+
