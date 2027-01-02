@@ -31,7 +31,7 @@ import { aalFromAccessToken, FEDERATED_MARK_COOKIE, isFederatedSession, needsSec
  * public setup page. "/oauth/consent" is deliberately NOT public: a signed-out
  * person is sent to /login first.
  */
-const PUBLIC_PATHS = ["/", "/login", "/auth", "/p", "/links", "/terms", "/privacy", "/plans", "/how-money-works", "/know-your-worth", "/get-started", "/register", "/apply", "/activate", "/api/applications", "/api/g/applicant", "/forgot-password", "/reset-password", "/invite/stop", "/api/invites/stop", "/go", "/claude", "/mcp", "/.well-known", "/oauth/authorize", "/oauth/register", "/oauth/token", "/oauth/revoke"];
+const PUBLIC_PATHS = ["/", "/login", "/auth", "/p", "/links", "/terms", "/privacy", "/plans", "/how-money-works", "/deal", "/know-your-worth", "/get-started", "/register", "/apply", "/activate", "/api/applications", "/api/g/applicant", "/forgot-password", "/reset-password", "/invite/stop", "/api/invites/stop", "/go", "/claude", "/mcp", "/.well-known", "/oauth/authorize", "/oauth/register", "/oauth/token", "/oauth/revoke"];
 
 /** Where a user with a pending forced password change is pinned (§4.2). */
 export const SET_PASSWORD_PATH = "/set-password";

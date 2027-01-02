@@ -45,13 +45,13 @@ export const growthPagesEn = {
   fees: {
     creatorLabel: "from the creator's payout",
     companyLabel: "added for the company",
-    creatorShort: "Creator 3%",
-    companyShort: "Company 4%",
-    summary: "3% is taken from what the creator receives and 4% is added to what the company pays, on each completed deal.",
-    example: "A $500 deal: the company pays $520, the creator receives $485.",
-    settlement: "The company pays Green Light's 7% platform fee before the deal starts, then pays the creator directly. The Green Light wallet is coming soon.",
-    dashboardNote: "Creator Plan · 3% fee on each completed deal",
-    collabNote: "Green Light's platform fee is 7% of the deal: 4% from the company and 3% from the creator, all paid by the company before work starts. The company then pays the creator the amount minus 3%, directly.",
+    creatorShort: "Creator 5%",
+    companyShort: "Company 5%",
+    summary: "5% is taken from what the creator receives and 5% is added to what the company pays, on each completed deal.",
+    example: "A $500 deal: the company pays $525, the creator receives $475.",
+    settlement: "The company pays Green Light's 10% platform fee before the deal starts, then pays the creator directly. The Green Light wallet is coming soon.",
+    dashboardNote: "Creator Plan · 5% fee on each completed deal",
+    collabNote: "Green Light's platform fee is 10% of the deal: 5% from the company and 5% from the creator, all paid by the company before work starts. The company then pays the creator the amount minus 5%, directly.",
   },
   adminAccounts: {
     resetTrigger: "Reset password",
@@ -169,9 +169,9 @@ export const growthPagesEn = {
     escrow: {
       title: "Payment protection",
       directTitle: "Payment",
-      directCompany: "Once the deal is agreed, you pay Green Light's 7% platform fee to start it. After you approve the draft, you pay the creator the amount minus 3% directly and upload the proof of transfer.",
-      directCreator: "Once the deal is agreed, the company pays Green Light the 7% platform fee, which includes your 3%, to start it. After it approves your draft, it pays you the amount minus 3% directly, and you confirm it arrived before you publish.",
-      directOther: "The company pays Green Light's 7% fee to start the deal, then pays the creator directly. Green Light does not hold deal money.",
+      directCompany: "Once the deal is agreed, you pay Green Light's 10% platform fee to start it. After you approve the draft, you pay the creator the amount minus 5% directly and upload the proof of transfer.",
+      directCreator: "Once the deal is agreed, the company pays Green Light the 10% platform fee, which includes your 5%, to start it. After it approves your draft, it pays you the amount minus 5% directly, and you confirm it arrived before you publish.",
+      directOther: "The company pays Green Light's 10% fee to start the deal, then pays the creator directly. Green Light does not hold deal money.",
       notAgreed: "Funding opens once the deal is marked agreed.",
       companyFundBody: "You pay {amount} plus a {fee} platform fee, {total} in all. It stays on hold until you confirm delivery.",
       amountLabel: "Deal amount (USD)",
@@ -235,7 +235,7 @@ export const growthPagesEn = {
       platformEarned: "Platform fees so far",
       notReady: "Wallets are not on this database yet. Ask the developer to apply the latest database update.",
       pausedTitle: "The wallet is paused",
-      pausedBody: "Green Light does not take in company money for now, so no top-up can be recorded. Companies pay creators directly, and pay Green Light only its 7% platform fee.",
+      pausedBody: "Green Light does not take in company money for now, so no top-up can be recorded. Companies pay creators directly, and pay Green Light only its 10% platform fee.",
     },
   },
 
@@ -292,7 +292,7 @@ export const growthPagesEn = {
 
   subscription: {
     title: "Subscription",
-    description: "One plan for every creator.",
+    description: "Analysing offers is free. The subscription opens the daily content tools.",
     planName: "Creator plan",
     perMonth: "{price} / month",
     firstMonthFree: "First month free if you applied through our website offer",
@@ -312,7 +312,7 @@ export const growthPagesEn = {
     paymentSoon: "Online payment is being connected. Until it is, our team activates your subscription after you pay.",
     payButton: "Pay online (coming soon)",
     activate: "Ask us to activate",
-    commissionNote: "Deal fees are separate: a 7% platform fee on each deal, paid by the company.",
+    commissionNote: "Deal fees are separate: a 10% platform fee on each deal, 5% the company's and 5% yours, which the company pays to Green Light and deducts from what it pays you.",
   },
 
   ux: {
@@ -389,13 +389,13 @@ export const growthPagesAr: typeof growthPagesEn = {
   fees: {
     creatorLabel: "من اللي بيستلمه صانع المحتوى",
     companyLabel: "بتتضاف على اللي بتدفعه الشركة",
-    creatorShort: "صانع المحتوى 3%",
-    companyShort: "الشركة 4%",
-    summary: "3% بتتخصم من اللي بيستلمه صانع المحتوى، و4% بتتضاف على اللي بتدفعه الشركة، على كل صفقة مكتملة.",
-    example: "صفقة بـ$500: الشركة بتدفع $520 وصانع المحتوى بيستلم $485.",
-    settlement: "الشركة بتدفع رسوم المنصة 7% لـ Green Light قبل ما الصفقة تبدأ، وبعدين بتدفع لصانع المحتوى مباشرة. محفظة Green Light قريبًا.",
-    dashboardNote: "باقة صانع المحتوى · عمولة 3% على كل صفقة مكتملة",
-    collabNote: "رسوم المنصة 7% من الصفقة: 4% على الشركة و3% على صانع المحتوى، والشركة بتدفعهم كلهم قبل بدء الشغل. وبعدين الشركة بتدفع لصانع المحتوى المبلغ ناقص 3% مباشرة.",
+    creatorShort: "صانع المحتوى 5%",
+    companyShort: "الشركة 5%",
+    summary: "5% بتتخصم من اللي بيستلمه صانع المحتوى، و5% بتتضاف على اللي بتدفعه الشركة، على كل صفقة مكتملة.",
+    example: "صفقة بـ$500: الشركة بتدفع $525 وصانع المحتوى بيستلم $475.",
+    settlement: "الشركة بتدفع رسوم المنصة 10% لـ Green Light قبل ما الصفقة تبدأ، وبعدين بتدفع لصانع المحتوى مباشرة. محفظة Green Light قريبًا.",
+    dashboardNote: "باقة صانع المحتوى · عمولة 5% على كل صفقة مكتملة",
+    collabNote: "رسوم المنصة 10% من الصفقة: 5% على الشركة و5% على صانع المحتوى، والشركة بتدفعهم كلهم قبل بدء الشغل. وبعدين الشركة بتدفع لصانع المحتوى المبلغ ناقص 5% مباشرة.",
   },
   adminAccounts: {
     resetTrigger: "إعادة تعيين كلمة المرور",
@@ -513,9 +513,9 @@ export const growthPagesAr: typeof growthPagesEn = {
     escrow: {
       title: "حماية الدفع",
       directTitle: "الدفع",
-      directCompany: "أول ما الصفقة تتفق، ادفع رسوم المنصة 7% لـ Green Light عشان تبدأ. وبعد ما تعتمد المسودة، ادفع لصانع المحتوى المبلغ ناقص 3% مباشرة وارفع إثبات التحويل.",
-      directCreator: "أول ما الصفقة تتفق، الشركة بتدفع رسوم المنصة 7% لـ Green Light ومنهم الـ3% بتوعك، وبكده الصفقة تبدأ. وبعد ما تعتمد المسودة، بتدفعلك المبلغ ناقص 3% مباشرة، وانت تأكد إنه وصل قبل ما تنشر.",
-      directOther: "الشركة بتدفع رسوم 7% لـ Green Light عشان الصفقة تبدأ، وبعدين بتدفع لصانع المحتوى مباشرة. Green Light مش بيحتفظ بفلوس الصفقات.",
+      directCompany: "أول ما الصفقة تتفق، ادفع رسوم المنصة 10% لـ Green Light عشان تبدأ. وبعد ما تعتمد المسودة، ادفع لصانع المحتوى المبلغ ناقص 5% مباشرة وارفع إثبات التحويل.",
+      directCreator: "أول ما الصفقة تتفق، الشركة بتدفع رسوم المنصة 10% لـ Green Light ومنهم الـ5% بتوعك، وبكده الصفقة تبدأ. وبعد ما تعتمد المسودة، بتدفعلك المبلغ ناقص 5% مباشرة، وانت تأكد إنه وصل قبل ما تنشر.",
+      directOther: "الشركة بتدفع رسوم 10% لـ Green Light عشان الصفقة تبدأ، وبعدين بتدفع لصانع المحتوى مباشرة. Green Light مش بيحتفظ بفلوس الصفقات.",
       notAgreed: "التمويل بيتفتح لما الصفقة تتعلّم متفق عليها.",
       companyFundBody: "هتدفع {amount} زائد عمولة المنصة {fee}، الإجمالي {total}. الفلوس بتفضل محجوزة لحد ما تأكد التسليم.",
       amountLabel: "مبلغ الصفقة (دولار)",
@@ -579,7 +579,7 @@ export const growthPagesAr: typeof growthPagesEn = {
       platformEarned: "عمولات المنصة لحد دلوقتي",
       notReady: "المحافظ مش موجودة على قاعدة البيانات دي لسه. اطلب من المطوّر يطبّق آخر تحديث لها.",
       pausedTitle: "المحفظة متوقفة",
-      pausedBody: "Green Light مش بيستلم فلوس من الشركات دلوقتي، فمفيش إيداع يتسجّل. الشركات بتدفع لصناع المحتوى مباشرة، وبتدفع لـ Green Light رسوم المنصة 7% بس.",
+      pausedBody: "Green Light مش بيستلم فلوس من الشركات دلوقتي، فمفيش إيداع يتسجّل. الشركات بتدفع لصناع المحتوى مباشرة، وبتدفع لـ Green Light رسوم المنصة 10% بس.",
     },
   },
 
@@ -636,7 +636,7 @@ export const growthPagesAr: typeof growthPagesEn = {
 
   subscription: {
     title: "الاشتراك",
-    description: "باقة واحدة لكل صناع المحتوى.",
+    description: "تحليل العروض مجاني. والاشتراك بيفتح أدوات المحتوى اليومية.",
     planName: "باقة صانع المحتوى",
     perMonth: "{price} / شهر",
     firstMonthFree: "أول شهر مجانًا لو قدّمت من عرض الموقع",
@@ -656,7 +656,7 @@ export const growthPagesAr: typeof growthPagesEn = {
     paymentSoon: "الدفع أونلاين لسه بيتربط. لحد ما يخلص، فريقنا بيفعّل اشتراكك بعد ما تدفع.",
     payButton: "ادفع أونلاين (قريبًا)",
     activate: "اطلب التفعيل",
-    commissionNote: "رسوم الصفقات منفصلة: 7% رسوم منصة على كل صفقة، والشركة هي اللي بتدفعها.",
+    commissionNote: "رسوم الصفقات منفصلة: 10% رسوم منصة على كل صفقة، 5% على الشركة و5% عليك، والشركة بتدفعها لـ Green Light وبتخصم نصيبك من المبلغ اللي بتدفعهولك.",
   },
 
   ux: {

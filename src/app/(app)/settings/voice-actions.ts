@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/auth";
+import { requireRole, requireToolUnlocked } from "@/lib/auth";
 import { consumeGlobalBudget, consumeRateLimit } from "@/lib/rate-limit";
 import { globalLimit } from "@/lib/content-plan/limits";
 import { readVoice, type CreatorVoice } from "@/lib/style/voice";
@@ -19,6 +19,7 @@ export type VoiceActionResult = { ok: true; voice?: CreatorVoice } | { ok: false
 
 export async function learnMyVoice(): Promise<VoiceActionResult> {
   const profile = await requireRole("creator");
+  requireToolUnlocked(profile, "/my-style");
   const limit = await consumeRateLimit("voice_learn", profile.id);
   if (!limit.allowed) return { ok: false, reason: "limited" };
   if (!(await consumeGlobalBudget("content_plan_ai", globalLimit()))) return { ok: false, reason: "paused" };
@@ -29,6 +30,7 @@ export async function learnMyVoice(): Promise<VoiceActionResult> {
 
 export async function saveMyVoice(input: unknown): Promise<VoiceActionResult> {
   const profile = await requireRole("creator");
+  requireToolUnlocked(profile, "/my-style");
   const limit = await consumeRateLimit("style_write", profile.id);
   if (!limit.allowed) return { ok: false, reason: "limited" };
   const voice = readVoice(input);

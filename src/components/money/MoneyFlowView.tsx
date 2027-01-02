@@ -22,8 +22,8 @@ const STEPS = [
  * basics pass, after Ugly Cash's and Pool's honest money pages). Since the
  * legal review of 2026-12-26 the wallet is paused (WALLET_PAUSED), and the
  * deal contract (clauses 6.2, 7 and 15.3) sets the flow these steps describe:
- * the company pays Green Light a 7% platform fee before the deal starts, then
- * pays the creator the amount minus the creator's 3% directly. Every figure is computed from the fee
+ * the company pays Green Light a 10% platform fee before the deal starts, then
+ * pays the creator the amount minus the creator's 5% directly. Every figure is computed from the fee
  * constants, so this page cannot drift from the fees the Terms state.
  */
 export function MoneyFlowView() {
@@ -53,7 +53,7 @@ export function MoneyFlowView() {
         <dl className="mt-3 grid gap-3 sm:grid-cols-3">
           {(
             [
-              // The 7% platform fee goes to Green Light; the amount minus the
+              // The 10% platform fee goes to Green Light; the amount minus the
               // creator's 3% goes straight to the creator. Together that is
               // the amount plus the company's 4%.
               ["moneyPage.exampleCompany", EXAMPLE.platformKeepsCents],

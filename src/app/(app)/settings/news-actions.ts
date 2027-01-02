@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/auth";
+import { requireRole, requireToolUnlocked } from "@/lib/auth";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { cleanInterests } from "@/lib/news/topics";
 import { interestsFor, resetInterests, saveInterests, type Interests } from "@/lib/news/interests";
@@ -16,6 +16,7 @@ export type NewsInterestsResult = { ok: true; interests: Interests } | { ok: fal
 
 export async function saveNewsInterests(terms: unknown): Promise<NewsInterestsResult> {
   const profile = await requireRole("creator");
+  requireToolUnlocked(profile, "/my-style");
   const limit = await consumeRateLimit("news_write", profile.id);
   if (!limit.allowed) return { ok: false, reason: "limited" };
   const saved = await saveInterests(profile.id, cleanInterests(terms));

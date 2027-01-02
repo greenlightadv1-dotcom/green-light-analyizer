@@ -21,6 +21,7 @@ import { inviteRepliesEn } from "./invite-replies.ts";
 import { legalConsentEn } from "./legal-consent.ts";
 import { authFlowEn } from "./auth-flow.ts";
 import { dealPayEn } from "./deal-pay.ts";
+import { freeTierEn } from "./free-tier.ts";
 
 const fr: Dictionary = {
   nav: {
@@ -271,7 +272,7 @@ const fr: Dictionary = {
     mathRecommended: "Prix recommandé",
     mathGap: "Recommandé par rapport au proposé",
     mathNet: "Vous recevez après les frais de {fee}",
-    mathNetHint: "L'entreprise vous paie directement, moins votre part de 3 % des frais Green Light, qu'elle verse à Green Light pour vous.",
+    mathNetHint: "L'entreprise vous paie directement, moins votre part de 5 % des frais Green Light, qu'elle verse à Green Light pour vous.",
     mathNoOffer: "Aucun montant n'a été trouvé dans l'offre, il n'y a donc rien à comparer au prix juste pour l'instant.",
     nextStepHint: "Répondez au sponsor depuis un espace de négociation : votre téléphone et votre e-mail restent masqués, et le prix ci-dessus vous suit.",
     domainSecurityCheck: "Vérification du domaine et de la sécurité",
@@ -645,7 +646,7 @@ const fr: Dictionary = {
     title: "Tarifs",
     description: "Une seule offre pour tous les créateurs. L'accès entreprise est gratuit.",
     creatorName: "Offre Créateur",
-    creatorSummary: "Chaque créateur a le même accès à toutes les fonctionnalités créateur.",
+    creatorSummary: "Les outils de deal sont gratuits pour chaque créateur. L'abonnement ouvre les outils de contenu quotidiens.",
     yourPlan: "Votre offre",
     commissionPerDeal: "de commission sur chaque accord conclu",
     commissionEffective: "Le taux de 10 % est entré en vigueur le 22 novembre 2026 pour tous les créateurs, en tant que changement ponctuel sans délai de préavis. Il couvre les accords ouverts avant cette date mais pas encore conclus ; un accord conclu avant le 22 novembre 2026 conserve le taux applicable au moment où il a été conclu. Tout changement ultérieur de la commission sera annoncé au moins {days} jours à l'avance.",
@@ -2704,6 +2705,7 @@ const fr: Dictionary = {
   ...legalConsentEn,
   ...authFlowEn,
   ...dealPayEn,
+  ...freeTierEn,
   ...verifiedEn,
   ...audienceCommentsEn,
   ...dealProgressEn,

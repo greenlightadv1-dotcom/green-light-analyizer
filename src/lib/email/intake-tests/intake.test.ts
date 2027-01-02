@@ -88,20 +88,30 @@ test("a delivery is fetched, masked, stored and marked processed", async () => {
   assertLogsClean();
 });
 
-test("a creator whose subscription is not active gets no deal room", async () => {
+test("a creator without a subscription still gets the offer analysed (free tier, 2027-01-02)", async () => {
   db.profiles[0].subscription_expires_at = null;
-  const outcome = await processInboundEmail(meta(), { fetchContent: content() });
+  const counted: string[] = [];
+  const outcome = await processInboundEmail(meta(), { fetchContent: content(), limit: async (action) => (counted.push(action), true) });
+  assert.notEqual(outcome.status, "rejected");
+  assert.equal(db.deal_chats.length, 1);
+  assert.equal(state.evaluations.length, 1);
+  assert.ok(counted.includes("inbound_offer_free"), "the free daily limit is counted");
+});
+
+test("over the free daily limit, a creator without a subscription has the offer held, not analysed", async () => {
+  db.profiles[0].subscription_expires_at = "2020-01-01T00:00:00.000Z";
+  const outcome = await processInboundEmail(meta(), { fetchContent: content(), limit: async (action) => action !== "inbound_offer_free" });
   assert.equal(outcome.status, "rejected");
-  assert.equal(outcome.detail, "creator subscription is not active");
+  assert.equal(outcome.detail, "held: free daily limit of new offers reached");
   assert.equal(db.deal_chats.length, 0);
   assert.equal(state.evaluations.length, 0);
 });
 
-test("a creator whose subscription has ended gets no deal room", async () => {
-  db.profiles[0].subscription_expires_at = "2020-01-01T00:00:00.000Z";
-  const outcome = await processInboundEmail(meta(), { fetchContent: content() });
-  assert.equal(outcome.status, "rejected");
-  assert.equal(db.deal_chats.length, 0);
+test("a subscribed creator is never counted against the free daily limit", async () => {
+  const counted: string[] = [];
+  await processInboundEmail(meta(), { fetchContent: content(), limit: async (action) => (counted.push(action), true) });
+  assert.ok(!counted.includes("inbound_offer_free"));
+  assert.equal(db.deal_chats.length, 1);
 });
 
 test("the platform's own copy of a relayed reply is not an offer", async () => {

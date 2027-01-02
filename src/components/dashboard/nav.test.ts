@@ -67,9 +67,9 @@ test("Sidebar and the mobile drawer both render the shared list, and nothing els
 test("each layout gives the desktop Sidebar and the mobile menu the same role and link prefix", () => {
   const read = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
   // TopBar renders MobileNav from the same profile.role and basePath it is given.
-  assert.match(read("./TopBar.tsx"), /<MobileNav role=\{profile\.role\} basePath=\{basePath\} \/>/);
+  assert.match(read("./TopBar.tsx"), /<MobileNav role=\{profile\.role\} basePath=\{basePath\} locked=\{isCreatorLocked\(profile\)\} \/>/);
   const app = read("../../app/(app)/layout.tsx");
-  assert.match(app, /<Sidebar role=\{profile\.role\} name=\{profile\.full_name\} avatarUrl=\{profile\.avatar_url\} \/>/);
+  assert.match(app, /<Sidebar role=\{profile\.role\} name=\{profile\.full_name\} avatarUrl=\{profile\.avatar_url\} locked=\{isCreatorLocked\(profile\)\} \/>/);
   assert.match(app, /<TopBar profile=\{profile\} \/>/);
   const preview = read("../../app/preview/layout.tsx");
   assert.match(preview, /<Sidebar role=\{mockProfile\.role\} name=\{mockProfile\.full_name\} basePath="\/preview" \/>/);

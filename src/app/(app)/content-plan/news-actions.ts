@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/auth";
+import { requireRole, requireToolUnlocked } from "@/lib/auth";
 import { consumeGlobalBudget, consumeRateLimit } from "@/lib/rate-limit";
 import { globalLimit } from "@/lib/content-plan/limits";
 import { acceptSuggestion, createSuggestion, declineSuggestion, type AnswerResult, type CreateResult } from "@/lib/news/suggestions";
@@ -22,6 +22,7 @@ export type NewsCreateResult = CreateResult | { ok: false; reason: "limited" | "
 
 export async function generateNewsSuggestion(): Promise<NewsCreateResult> {
   const profile = await requireRole("creator");
+  requireToolUnlocked(profile, "/content-plan");
   const limit = await consumeRateLimit("news_script", profile.id);
   if (!limit.allowed) return { ok: false, reason: "limited" };
   if (!(await consumeGlobalBudget("content_plan_ai", globalLimit()))) return { ok: false, reason: "paused" };
@@ -32,6 +33,7 @@ export type NewsAnswerResult = AnswerResult | { ok: false; reason: "limited" | "
 
 export async function answerNewsSuggestion(id: string, answer: "accept" | "decline"): Promise<NewsAnswerResult> {
   const profile = await requireRole("creator");
+  requireToolUnlocked(profile, "/content-plan");
   if (typeof id !== "string" || !UUID.test(id) || (answer !== "accept" && answer !== "decline")) return { ok: false, reason: "invalid" };
   const limit = await consumeRateLimit("news_write", profile.id);
   if (!limit.allowed) return { ok: false, reason: "limited" };

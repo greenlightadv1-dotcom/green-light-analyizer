@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { maskSensitiveData } from "@/lib/mask";
 import { log } from "@/lib/log";
+import { completeDealUrl } from "@/lib/deals/deal-link-server";
 import { relayMessageToCompany } from "@/lib/email/outbound";
 import { loadRelayThread } from "@/lib/email/relay-thread";
 import { processRelay } from "@/lib/email/relay-queue";
@@ -215,6 +216,7 @@ export async function sendMessage(
         creatorAlias: profile.inbound_alias,
         creatorCopyTo: profile.primary_email,
         idempotencyKey: relayIdempotencyKey(inserted.id),
+        dealLinkUrl: completeDealUrl(chatId),
       });
       const { error: recordError } = await admin
         .from("messages")

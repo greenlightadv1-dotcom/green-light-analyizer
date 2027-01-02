@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PrepRoom } from "@/components/content-plan/PrepRoom";
-import { requireRole } from "@/lib/auth";
+import { requireRole, requireToolUnlocked } from "@/lib/auth";
 import { isProfileFresh } from "@/lib/ai/channel-profile";
 import { isIsoDate, type PlanItem } from "@/lib/content-plan/rules";
 import { createClient } from "@/lib/supabase/server";
@@ -12,6 +12,7 @@ export const maxDuration = 60;
 
 export default async function PrepRoomPage({ params }: { params: Promise<{ date: string }> }) {
   const profile = await requireRole("creator");
+  requireToolUnlocked(profile, "/content-plan");
   const { date } = await params;
   if (!isIsoDate(date)) notFound();
   const supabase = await createClient();

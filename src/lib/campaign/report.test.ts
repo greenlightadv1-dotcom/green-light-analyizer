@@ -65,9 +65,9 @@ test("cost: the wallet amount plus the company fee, or the agreed amount plus th
   assert.deepEqual(costFromEscrow({ amount_cents: 50_000, company_fee_cents: 2_000 }), { cents: 52_000, source: "wallet" });
   assert.equal(costFromEscrow(null), null);
   assert.equal(costFromEscrow({ amount_cents: 0, company_fee_cents: 0 }), null);
-  // $500 agreed + 4% = $520.
-  assert.deepEqual(costFromAgreed(500), { cents: 52_000, source: "agreed" });
-  assert.deepEqual(costFromAgreed("500.00"), { cents: 52_000, source: "agreed" });
+  // $500 agreed + 5% = $525.
+  assert.deepEqual(costFromAgreed(500), { cents: 52_500, source: "agreed" });
+  assert.deepEqual(costFromAgreed("500.00"), { cents: 52_500, source: "agreed" });
   assert.equal(costFromAgreed(null), null);
   assert.equal(costFromAgreed(0), null);
   assert.equal(costFromAgreed("abc"), null);

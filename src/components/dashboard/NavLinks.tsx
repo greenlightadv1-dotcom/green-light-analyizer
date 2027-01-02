@@ -10,6 +10,7 @@ import { NotificationDot } from "@/components/ui/NotificationDot";
 import type { BadgeHref } from "@/lib/notifications/rules";
 import { isActivePath, navSectionsForRole, sectionLabelKey } from "./nav";
 import { useNavBadges } from "./useNavBadges";
+import { isPaidToolPath } from "@/lib/billing/free-tier";
 
 /**
  * The role-filtered link list, shared by the desktop Sidebar and the mobile
@@ -23,8 +24,11 @@ export function NavLinks({
   basePath = "",
   onNavigate,
   tone = "default",
+  locked = false,
 }: {
   role: Role;
+  /** A creator without an active subscription: the paid tools show a lock (lib/billing/free-tier.ts). */
+  locked?: boolean;
   /** Prefix for every link. Used by the UI preview to stay within /preview. */
   basePath?: string;
   /** Called when a link is chosen — the mobile drawer closes itself on it. */
@@ -76,6 +80,13 @@ export function NavLinks({
                     <span className="relative flex min-w-0 items-center gap-3">
                       <NavIcon href={item.href} className={`h-[18px] w-[18px] ${active ? "" : dark ? "text-white/60" : "text-fg-muted"}`} />
                       <span className="truncate">{t(item.labelKey)}</span>
+                      {locked && isPaidToolPath(item.href) ? (
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={t("freeTier.navLocked")} className={`shrink-0 ${active ? "" : dark ? "text-white/50" : "text-fg-muted"}`}>
+                          <title>{t("freeTier.navLocked")}</title>
+                          <rect x="5" y="11" width="14" height="9" rx="2" />
+                          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                        </svg>
+                      ) : null}
                     </span>
                     <NotificationDot className="relative" count={count} label={t("notifications.navUnread", { count })} />
                   </Link>

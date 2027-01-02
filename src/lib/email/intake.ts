@@ -198,7 +198,7 @@ export type IntakeDeps = {
    * classifier/evaluation for a new sender). The webhook route supplies the
    * database-backed limiter; absent (tests), nothing is limited.
    */
-  limit?: (action: "inbound_role_mail" | "inbound_role_mail_global" | "inbound_new_sender" | "inbound_new_sender_global", subject: string) => Promise<boolean>;
+  limit?: (action: "inbound_role_mail" | "inbound_role_mail_global" | "inbound_new_sender" | "inbound_new_sender_global" | "inbound_offer_free", subject: string) => Promise<boolean>;
 };
 
 /** Send one forwarded role-mailbox message through Resend, from the platform address. */
@@ -418,9 +418,9 @@ export async function processInboundEmail(
   if (isPlatformSender(sender)) {
     return finish({ status: "rejected", detail: "platform's own mail (creator copy)", creatorId: creator.id });
   }
-  if (isCreatorLocked(creator)) {
-    return finish({ status: "rejected", detail: "creator subscription is not active", creatorId: creator.id });
-  }
+  // 2027-01-02: offers forwarded to the alias are analysed for every creator,
+  // subscribed or not; a creator without a subscription has a daily limit on
+  // new offers (below, after the screen), not a refusal.
   if (creator.banned_at) {
     return finish({
       status: "rejected",
@@ -710,6 +710,23 @@ export async function processInboundEmail(
         spamReasons: [...screen.reasons, `judged other: ${why}`],
       });
     }
+  }
+
+  // Free tier (lib/billing/free-tier.ts): a creator without an active
+  // subscription gets FREE_EMAIL_OFFERS_PER_DAY new offers analysed a day.
+  // Counted only for a new sender that passed every check above, so spam and
+  // replies in an open room never use it up. Over the limit the mail is held,
+  // the same way as the burst limit above, and can still be pasted into the
+  // analyzer.
+  if (!priorChatId && !continuing && isCreatorLocked(creator) && deps.limit && !(await deps.limit("inbound_offer_free", creator.id))) {
+    log.info("inbound.free_daily_limit", { email_id: key, creator_id: creator.id });
+    return finish({
+      status: "rejected",
+      detail: "held: free daily limit of new offers reached",
+      creatorId: creator.id,
+      spamScore: screen.score,
+      spamReasons: [...screen.reasons, "held: free daily limit of new offers reached"],
+    });
   }
 
   // Price and deliverable are filled only when the mail EXPLICITLY offers

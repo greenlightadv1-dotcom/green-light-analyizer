@@ -21,6 +21,7 @@ import { inviteRepliesEn } from "./invite-replies.ts";
 import { legalConsentEn } from "./legal-consent.ts";
 import { authFlowEn } from "./auth-flow.ts";
 import { dealPayEn } from "./deal-pay.ts";
+import { freeTierEn } from "./free-tier.ts";
 
 const de: Dictionary = {
   nav: {
@@ -271,7 +272,7 @@ const de: Dictionary = {
     mathRecommended: "Empfohlener Preis",
     mathGap: "Empfohlen im Vergleich zum Angebot",
     mathNet: "Du erhältst nach der Gebühr von {fee}",
-    mathNetHint: "Das Unternehmen zahlt dir direkt, abzüglich deines Anteils von 3 % an der Green-Light-Gebühr, den es für dich an Green Light zahlt.",
+    mathNetHint: "Das Unternehmen zahlt dir direkt, abzüglich deines Anteils von 5 % an der Green-Light-Gebühr, den es für dich an Green Light zahlt.",
     mathNoOffer: "Im Angebot wurde kein Betrag gefunden, daher gibt es noch nichts, womit der faire Preis verglichen werden kann.",
     nextStepHint: "Antworte dem Sponsor aus einem Deal-Raum: Telefon und E-Mail bleiben verborgen, und der Preis oben geht mit.",
     domainSecurityCheck: "Domain- & Sicherheitsprüfung",
@@ -645,7 +646,7 @@ const de: Dictionary = {
     title: "Preise",
     description: "Ein Tarif für alle Creator. Der Zugang für Unternehmen ist kostenlos.",
     creatorName: "Creator-Tarif",
-    creatorSummary: "Jeder Creator erhält denselben Zugang zu allen Creator-Funktionen.",
+    creatorSummary: "Die Deal-Werkzeuge sind für jeden Creator kostenlos. Das Abo öffnet die täglichen Content-Werkzeuge.",
     yourPlan: "Ihr Tarif",
     commissionPerDeal: "Provision auf jeden abgeschlossenen Deal",
     commissionEffective: "Der Satz von 10 % gilt seit dem 22. November 2026 für alle Creator, als einmalige Änderung ohne Ankündigungsfrist. Er umfasst Deals, die vorher eröffnet, aber noch nicht vereinbart wurden; ein vor dem 22. November 2026 vereinbarter Deal behält den Satz, der bei seiner Vereinbarung galt. Jede spätere Änderung der Provision wird mindestens {days} Tage im Voraus angekündigt.",
@@ -2704,6 +2705,7 @@ const de: Dictionary = {
   ...legalConsentEn,
   ...authFlowEn,
   ...dealPayEn,
+  ...freeTierEn,
   ...verifiedEn,
   ...audienceCommentsEn,
   ...dealProgressEn,

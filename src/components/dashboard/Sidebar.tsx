@@ -17,8 +17,11 @@ export function Sidebar({
   name = "",
   avatarUrl = null,
   basePath = "",
+  locked = false,
 }: {
   role: Role;
+  /** A creator without an active subscription (the paid tools show a lock). */
+  locked?: boolean;
   /** The account's display name, shown at the foot of the rail. */
   name?: string;
   /** The picture uploaded on the Media Kit; the name's first letter when none. */
@@ -34,7 +37,7 @@ export function Sidebar({
         <span>Green Light</span>
       </Link>
 
-      <NavLinks role={role} basePath={basePath} />
+      <NavLinks role={role} basePath={basePath} locked={locked} />
 
       <div className="mt-auto pt-6">
         <div className="app-me">

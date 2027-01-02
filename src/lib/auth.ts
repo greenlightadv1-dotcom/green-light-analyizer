@@ -7,6 +7,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import { log } from "@/lib/log";
 import { canUseCreatorFeatures } from "@/lib/access";
 import { isCreatorLocked } from "@/lib/subscription";
+import type { PaidToolPath } from "@/lib/billing/free-tier";
 import { ACCEPT_TERMS_PATH, needsConsent } from "@/lib/terms-consent";
 import type { Database, Role } from "@/lib/types/database";
 
@@ -30,11 +31,23 @@ export async function requireProfile(): Promise<Profile> {
   // forced first-login password change is re-enforced here (loadApiSession does
   // the same for API routes).
   if (profile.must_change_password) redirect("/set-password");
-  // Owner decision (2026-12-02): a creator's platform is locked until an admin
-  // activates their subscription. /subscribe sits outside (app) and uses
-  // requireAnyStatusProfile, so this cannot loop.
-  if (isCreatorLocked(profile)) redirect("/subscribe");
+  // Owner decision (2027-01-02): the subscription no longer locks the whole
+  // product. The offer analyzer, deal rooms, media kit and deals are free for
+  // every approved creator; only the daily content tools (lib/billing/
+  // free-tier.ts PAID_TOOL_PATHS) need it, through requireToolUnlocked().
   return profile;
+}
+
+/**
+ * A page of one of the daily content tools (G room, Content plan, Ideas board,
+ * My style), called with the profile the page already loaded: redirects a
+ * creator without an active subscription to /subscribe, which says which tool
+ * needs it. Companies and admins are never locked, and each page still checks
+ * its own role first. /subscribe sits outside (app) and uses
+ * requireAnyStatusProfile, so this cannot loop.
+ */
+export function requireToolUnlocked(profile: Pick<Profile, "role" | "subscription_expires_at">, tool: PaidToolPath): void {
+  if (isCreatorLocked(profile)) redirect(`/subscribe?tool=${encodeURIComponent(tool)}`);
 }
 
 /**

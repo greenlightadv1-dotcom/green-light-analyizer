@@ -13,11 +13,11 @@ test("fees are integer and round half up, like the database", () => {
   assert.equal(feeCents(13, 400), 1);
 });
 
-test("a $500 deal: company pays $520, creator gets $485, platform keeps $35", () => {
+test("a $500 deal: company pays $525, creator gets $475, platform keeps $50 (5% + 5%)", () => {
   const s = splitDeal(50000);
-  assert.equal(s.companyPaysCents, 52000);
-  assert.equal(s.creatorGetsCents, 48500);
-  assert.equal(s.platformKeepsCents, 3500);
+  assert.equal(s.companyPaysCents, 52500);
+  assert.equal(s.creatorGetsCents, 47500);
+  assert.equal(s.platformKeepsCents, 5000);
   assert.equal(s.companyPaysCents - s.creatorGetsCents, s.platformKeepsCents);
 });
 
@@ -71,8 +71,8 @@ test("escrow stages", () => {
 });
 
 test("the creator's net before agreeing matches the wallet's split (v0.0.1)", () => {
-  assert.deepEqual(creatorNetFromDollars(500), { amountCents: 50_000, netCents: 48_500, feeCents: 1_500 });
-  assert.deepEqual(creatorNetFromDollars("1250.50"), { amountCents: 125_050, netCents: 121_298, feeCents: 3_752 });
+  assert.deepEqual(creatorNetFromDollars(500), { amountCents: 50_000, netCents: 47_500, feeCents: 2_500 });
+  assert.deepEqual(creatorNetFromDollars("1250.50"), { amountCents: 125_050, netCents: 118_797, feeCents: 6_253 });
   assert.equal(creatorNetFromDollars(null), null);
   assert.equal(creatorNetFromDollars(0), null);
   assert.equal(creatorNetFromDollars(""), null);

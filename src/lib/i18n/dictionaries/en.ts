@@ -20,6 +20,7 @@ import { inviteRepliesEn } from "./invite-replies.ts";
 import { legalConsentEn } from "./legal-consent.ts";
 import { authFlowEn } from "./auth-flow.ts";
 import { dealPayEn } from "./deal-pay.ts";
+import { freeTierEn } from "./free-tier.ts";
 /**
  * English is the structural source of truth: every other dictionary must
  * carry exactly these keys (enforced by TypeScript — dictionaries/{ar,fr,es,de}.ts
@@ -283,7 +284,7 @@ const en = {
     mathRecommended: "Recommended price",
     mathGap: "Recommended vs. offered",
     mathNet: "You receive after the {fee} fee",
-    mathNetHint: "The company pays you directly, minus your 3% share of Green Light's fee, which it pays to Green Light for you.",
+    mathNetHint: "The company pays you directly, minus your 5% share of Green Light's fee, which it pays to Green Light for you.",
     mathNoOffer: "No amount was found in the offer, so there is nothing to compare the fair price with yet.",
     nextStepHint: "Reply to the sponsor from a deal room: your phone and email stay hidden, and the price above goes with you.",
     domainSecurityCheck: "Domain & security check",
@@ -655,9 +656,9 @@ const en = {
   },
   pricing: {
     title: "Pricing",
-    description: "One plan for every creator. Company access is free.",
+    description: "Analysing offers is free for every creator. Green Light earns from deals. Company access is free.",
     creatorName: "Creator Plan",
-    creatorSummary: "Every creator gets the same access to every creator feature.",
+    creatorSummary: "The deal tools are free for every creator. The subscription opens the daily content tools.",
     yourPlan: "Your plan",
     commissionPerDeal: "commission on each completed deal",
     commissionEffective: "The 10% rate took effect on 22 November 2026 for every creator, as a one-time change with no notice period. It covers deals opened before then but not yet agreed; a deal agreed before 22 November 2026 keeps the rate that applied when it was agreed. Any later change to the commission will be announced at least {days} days in advance.",
@@ -2716,6 +2717,7 @@ const en = {
   ...legalConsentEn,
   ...authFlowEn,
   ...dealPayEn,
+  ...freeTierEn,
   ...verifiedEn,
   ...audienceCommentsEn,
   ...dealProgressEn,

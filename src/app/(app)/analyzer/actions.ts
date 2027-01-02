@@ -21,6 +21,8 @@ import { withSponsorVerdict } from "@/lib/deals/sponsor-check";
 import { extractOfferedAmount } from "@/lib/email/parse";
 import { maskSensitiveData } from "@/lib/mask";
 import { consumeRateLimit } from "@/lib/rate-limit";
+import { FREE_MANUAL_ANALYSES_PER_DAY } from "@/lib/billing/free-tier";
+import { isCreatorLocked } from "@/lib/subscription";
 import { runSecurityCheck } from "@/lib/security/check";
 import type { SecurityCheckResult } from "@/lib/security/types";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -100,6 +102,20 @@ export async function analyzeOffer(
   // Charged after validation, before the spend: a mistyped form should not
   // cost the user quota. This one press buys an AI evaluation, a WHOIS lookup
   // and a Safe Browsing call.
+  // Free tier (owner decision, 2027-01-02): the analyzer is free for every
+  // creator, with FREE_MANUAL_ANALYSES_PER_DAY a day without a subscription.
+  if (isCreatorLocked(profile)) {
+    const free = await consumeRateLimit("ai_analyze_offer_free", profile.id);
+    if (!free.allowed) {
+      return {
+        error: await serverText(
+          `You've used today's ${FREE_MANUAL_ANALYSES_PER_DAY} free analyses. Come back tomorrow, or activate the subscription for more.`,
+          `استخدمت الـ ${FREE_MANUAL_ANALYSES_PER_DAY} تحليلات المجانية بتوع النهارده. ارجع بكرة، أو فعّل الاشتراك عشان تحلل أكتر.`,
+        ),
+        result: null,
+      };
+    }
+  }
   const limit = await consumeRateLimit("ai_analyze_offer", profile.id);
   if (!limit.allowed) return { error: limit.message, result: null };
 

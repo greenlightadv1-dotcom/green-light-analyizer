@@ -5,7 +5,10 @@ import { GlassPanel } from "@/components/ui/GlassPanel";
 import { useTranslation } from "@/components/LocaleProvider";
 import { BTN_PRIMARY, BTN_QUIET } from "@/components/wallet/classes";
 import { DISCORD_INVITE_URL, WHATSAPP_URL } from "@/lib/constants/contact";
-import { CREATOR_PLAN } from "@/lib/plans";
+import { CREATOR_PLAN, SUBSCRIPTION_TOOL_KEYS } from "@/lib/plans";
+import { FREE_EMAIL_OFFERS_PER_DAY, FREE_MANUAL_ANALYSES_PER_DAY } from "@/lib/billing/free-tier";
+
+const FREE_KEYS = ["freeTier.freeItemAnalyzer", "freeTier.freeItemInbox", "freeTier.freeItemReplies", "freeTier.freeItemMediaKit", "freeTier.freeItemDeals"];
 
 export function SubscriptionView({
   region, priceUsd, suspectedVpn, ipCountry, zoneCountry, activeUntil,
@@ -55,10 +58,21 @@ export function SubscriptionView({
 
           <h2 className="mt-6 text-base font-semibold text-fg">{t("subscription.includesTitle")}</h2>
           <ul className="mt-3 grid gap-2 text-sm leading-relaxed text-fg-muted sm:grid-cols-2">
-            {CREATOR_PLAN.featureKeys.map((key) => (
+            {SUBSCRIPTION_TOOL_KEYS.map((key) => (
               <li key={key} className="flex gap-2">
                 <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-green" aria-hidden />
                 <span>{t(key)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs text-fg-muted">{t("freeTier.subscribedNote")}</p>
+          {/* 2027-01-02: the deal tools stay free without the subscription. */}
+          <h2 className="mt-6 text-base font-semibold text-fg">{t("freeTier.freeTitle")}</h2>
+          <ul className="mt-3 grid gap-2 text-sm leading-relaxed text-fg-muted sm:grid-cols-2">
+            {FREE_KEYS.map((key) => (
+              <li key={key} className="flex gap-2">
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-fg/30" aria-hidden />
+                <span>{t(key, { manual: FREE_MANUAL_ANALYSES_PER_DAY, email: FREE_EMAIL_OFFERS_PER_DAY })}</span>
               </li>
             ))}
           </ul>

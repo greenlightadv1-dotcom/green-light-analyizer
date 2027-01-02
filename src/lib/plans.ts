@@ -1,5 +1,7 @@
 /**
- * The unified Creator Plan (owner decision, 2026-10-31).
+ * The unified Creator Plan (owner decision, 2026-10-31; since 2027-01-02 its
+ * deal features are free and the subscription covers the daily content tools,
+ * SUBSCRIPTION_TOOL_KEYS).
  *
  * Starter, Pro and Elite are retired. Every creator has the same access to
  * the creator features, and company access stays free. The old values are
@@ -16,18 +18,22 @@
  */
 
 /** Fee taken from the creator's payout on each completed deal. */
-export const CREATOR_COMMISSION = "3%";
+export const CREATOR_COMMISSION = "5%";
 
 /** Fee added to what the company pays on each completed deal. */
-export const COMPANY_COMMISSION = "4%";
+export const COMPANY_COMMISSION = "5%";
 
 /**
- * Green Light's platform service fee on a deal (deal contract clause 6.2,
- * 2026-12-26): the company pays it to Green Light before the deal starts. It
- * is the two commissions together, COMPANY_COMMISSION + CREATOR_COMMISSION;
- * the company deducts the creator's share from what it pays the creator.
+ * Green Light's platform service fee on a deal (deal contract clause 6.2): the
+ * company pays it to Green Light before the deal starts. It is the two
+ * commissions together, COMPANY_COMMISSION + CREATOR_COMMISSION; the company
+ * deducts the creator's share from what it pays the creator.
+ *
+ * Owner decision, 2027-01-02: 10%, split 5% company and 5% creator (was 7%:
+ * 4% + 3%). It goes with the free offer analyzer: Green Light earns from deals,
+ * and the creator subscription covers the daily content tools only.
  */
-export const PLATFORM_FEE = "7%";
+export const PLATFORM_FEE = "10%";
 
 /**
  * The day the single 10% rate took effect (owner decision, 2026-10-31):
@@ -63,6 +69,18 @@ export type CreatorPlan = {
   /** Dictionary keys, one per implemented feature. */
   featureKeys: string[];
 };
+
+/**
+ * What the subscription unlocks (owner decision, 2027-01-02): the daily
+ * content tools, the pages in lib/billing/free-tier.ts PAID_TOOL_PATHS. Every
+ * key in CREATOR_PLAN.featureKeys below is free for every approved creator.
+ */
+export const SUBSCRIPTION_TOOL_KEYS: readonly string[] = [
+  "freeTier.toolGRoom",
+  "freeTier.toolContentPlan",
+  "freeTier.toolIdeas",
+  "freeTier.toolMyStyle",
+];
 
 export const CREATOR_PLAN: CreatorPlan = {
   nameKey: "pricing.creatorName",

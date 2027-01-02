@@ -21,6 +21,7 @@ import { inviteRepliesEn } from "./invite-replies.ts";
 import { legalConsentEn } from "./legal-consent.ts";
 import { authFlowEn } from "./auth-flow.ts";
 import { dealPayEn } from "./deal-pay.ts";
+import { freeTierEn } from "./free-tier.ts";
 
 const es: Dictionary = {
   nav: {
@@ -271,7 +272,7 @@ const es: Dictionary = {
     mathRecommended: "Precio recomendado",
     mathGap: "Recomendado frente a ofrecido",
     mathNet: "Recibes después de la comisión del {fee}",
-    mathNetHint: "La empresa te paga directamente, menos tu parte del 3 % de la comisión de Green Light, que paga a Green Light por ti.",
+    mathNetHint: "La empresa te paga directamente, menos tu parte del 5 % de la comisión de Green Light, que paga a Green Light por ti.",
     mathNoOffer: "No se encontró un importe en la oferta, así que todavía no hay con qué comparar el precio justo.",
     nextStepHint: "Responde al patrocinador desde una sala de negociación: tu teléfono y tu correo siguen ocultos, y el precio de arriba va contigo.",
     domainSecurityCheck: "Verificación de dominio y seguridad",
@@ -645,7 +646,7 @@ const es: Dictionary = {
     title: "Precios",
     description: "Un solo plan para todos los creadores. El acceso para empresas es gratuito.",
     creatorName: "Plan Creador",
-    creatorSummary: "Todos los creadores tienen el mismo acceso a todas las funciones de creador.",
+    creatorSummary: "Las herramientas de acuerdos son gratis para todos los creadores. La suscripción abre las herramientas de contenido diarias.",
     yourPlan: "Tu plan",
     commissionPerDeal: "de comisión en cada acuerdo completado",
     commissionEffective: "La tarifa del 10% entró en vigor el 22 de noviembre de 2026 para todos los creadores, como un cambio único sin plazo de preaviso. Cubre los acuerdos abiertos antes de esa fecha pero aún no cerrados; un acuerdo cerrado antes del 22 de noviembre de 2026 mantiene la tarifa vigente cuando se cerró. Cualquier cambio posterior de la comisión se anunciará con al menos {days} días de antelación.",
@@ -2704,6 +2705,7 @@ const es: Dictionary = {
   ...legalConsentEn,
   ...authFlowEn,
   ...dealPayEn,
+  ...freeTierEn,
   ...verifiedEn,
   ...audienceCommentsEn,
   ...dealProgressEn,
